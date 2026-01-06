@@ -147,7 +147,7 @@ export default function Home() {
             </div>
             <div>
               <p className="text-sm font-semibold text-[#1A1A1A]">Free Delivery</p>
-              <p className="text-xs text-[#6B6B6B]">Orders over £50</p>
+              <p className="text-xs text-[#6B6B6B]">Orders over ₹500</p>
             </div>
           </div>
           <div className="bg-white rounded-xl p-4 flex items-center gap-3">

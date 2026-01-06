@@ -36,7 +36,7 @@ export default function Cart() {
   });
 
   const subtotal = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-  const deliveryFee = subtotal >= 50 ? 0 : 4.99;
+  const deliveryFee = subtotal >= 500 ? 0 : 49;
   const total = subtotal + deliveryFee;
 
   if (isLoading) {
@@ -101,7 +101,7 @@ export default function Cart() {
                     {item.product_name}
                   </h3>
                   <p className="text-base font-bold text-[#003A70] mt-1">
-                    £{item.price?.toFixed(2)}
+                    ₹{item.price?.toFixed(0)}
                   </p>
                   
                   <div className="flex items-center justify-between mt-3">
@@ -157,15 +157,15 @@ export default function Cart() {
         </div>
 
         {/* Free Delivery Banner */}
-        {subtotal < 50 && (
+        {subtotal < 500 && (
           <div className="bg-[#FFD100]/20 rounded-xl p-4 mt-4">
             <p className="text-sm text-[#003A70] font-medium">
-              Add £{(50 - subtotal).toFixed(2)} more for FREE delivery
+              Add ₹{(500 - subtotal).toFixed(0)} more for FREE delivery
             </p>
             <div className="mt-2 h-2 bg-white rounded-full overflow-hidden">
               <div 
                 className="h-full bg-[#FFD100] rounded-full"
-                style={{ width: `${Math.min(100, (subtotal / 50) * 100)}%` }}
+                style={{ width: `${Math.min(100, (subtotal / 500) * 100)}%` }}
               />
             </div>
           </div>
@@ -179,17 +179,17 @@ export default function Cart() {
           <div className="space-y-2 mb-4">
             <div className="flex justify-between text-sm">
               <span className="text-[#6B6B6B]">Subtotal</span>
-              <span className="text-[#1A1A1A]">£{subtotal.toFixed(2)}</span>
+              <span className="text-[#1A1A1A]">₹{subtotal.toFixed(0)}</span>
             </div>
             <div className="flex justify-between text-sm">
               <span className="text-[#6B6B6B]">Delivery</span>
               <span className={deliveryFee === 0 ? 'text-green-600 font-medium' : 'text-[#1A1A1A]'}>
-                {deliveryFee === 0 ? 'FREE' : `£${deliveryFee.toFixed(2)}`}
+                {deliveryFee === 0 ? 'FREE' : `₹${deliveryFee.toFixed(0)}`}
               </span>
             </div>
             <div className="flex justify-between pt-2 border-t border-gray-200">
               <span className="font-semibold text-[#1A1A1A]">Total</span>
-              <span className="font-bold text-lg text-[#003A70]">£{total.toFixed(2)}</span>
+              <span className="font-bold text-lg text-[#003A70]">₹{total.toFixed(0)}</span>
             </div>
           </div>
 

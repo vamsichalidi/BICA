@@ -64,11 +64,11 @@ export default function ProductCard({ product, onAddToCart, showFitment = true }
         <div className="mt-auto pt-3">
           <div className="flex items-baseline gap-2">
             <span className="text-lg font-bold text-[#003A70]">
-              £{product.price?.toFixed(2)}
+              ₹{product.price?.toFixed(0)}
             </span>
             {hasDiscount && (
               <span className="text-sm text-[#6B6B6B] line-through">
-                £{product.original_price?.toFixed(2)}
+                ₹{product.original_price?.toFixed(0)}
               </span>
             )}
           </div>

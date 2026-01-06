@@ -193,11 +193,11 @@ export default function ProductDetails() {
 
           <div className="flex items-baseline gap-3 mt-4">
             <span className="text-2xl font-bold text-[#003A70]">
-              £{product.price?.toFixed(2)}
+              ₹{product.price?.toFixed(0)}
             </span>
             {hasDiscount && (
               <span className="text-lg text-[#6B6B6B] line-through">
-                £{product.original_price?.toFixed(2)}
+                ₹{product.original_price?.toFixed(0)}
               </span>
             )}
           </div>
@@ -211,7 +211,7 @@ export default function ProductDetails() {
               <p className="text-sm font-medium text-[#1A1A1A]">
                 Delivery in {product.delivery_days || 2}-{(product.delivery_days || 2) + 1} days
               </p>
-              <p className="text-xs text-[#6B6B6B]">Free delivery over £50</p>
+              <p className="text-xs text-[#6B6B6B]">Free delivery over ₹500</p>
             </div>
           </div>
           <div className="flex items-center gap-3">
@@ -315,7 +315,7 @@ export default function ProductDetails() {
             ) : (
               <>
                 <ShoppingCart className="w-5 h-5 mr-2" />
-                Add to Cart - £{(product.price * quantity).toFixed(2)}
+                Add to Cart - ₹{(product.price * quantity).toFixed(0)}
               </>
             )}
           </Button>
