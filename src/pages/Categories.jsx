@@ -76,26 +76,45 @@ export default function Categories() {
       </div>
 
       <div className="px-4 py-5">
-        {/* Categories Grid - 3 columns */}
-        <div className="grid grid-cols-3 gap-3">
-          {displayCategories.map((category) => {
-            const Icon = iconMap[category.icon] || Cog;
-            return (
-              <Link
-                key={category.id}
-                to={createPageUrl('SubCategories') + `?category=${category.id}`}
-                className="bg-white rounded-xl p-4 flex flex-col items-center text-center hover:shadow-md transition-all group border border-gray-100 hover:border-[#003A70]"
-              >
-                <div className="w-14 h-14 rounded-full bg-[#F4F4F4] group-hover:bg-[#003A70]/10 flex items-center justify-center mb-3 transition-colors">
-                  <Icon className="w-7 h-7 text-[#003A70]" />
+                {/* Service Combo - Featured Category */}
+                <Link
+                  to={createPageUrl('SubCategories') + `?category=service-combo-${vehicleType}`}
+                  className="block bg-[#FFD100] rounded-xl p-4 mb-5 hover:shadow-lg transition-all"
+                >
+                  <div className="flex items-center gap-4">
+                    <div className="w-16 h-16 rounded-full bg-[#003A70] flex items-center justify-center">
+                      <Wrench className="w-8 h-8 text-white" />
+                    </div>
+                    <div className="flex-1">
+                      <h3 className="text-lg font-bold text-[#003A70]">Service Combo</h3>
+                      <p className="text-sm text-[#003A70]/70">
+                        Complete service packages for your {vehicleType === 'bike' ? 'bike' : 'car'}
+                      </p>
+                    </div>
+                    <ChevronRight className="w-6 h-6 text-[#003A70]" />
+                  </div>
+                </Link>
+
+                {/* Categories Grid - 3 columns */}
+                <div className="grid grid-cols-3 gap-3">
+                  {displayCategories.filter(c => !c.isServiceCombo).map((category) => {
+                    const Icon = iconMap[category.icon] || Cog;
+                    return (
+                      <Link
+                        key={category.id}
+                        to={createPageUrl('SubCategories') + `?category=${category.id}`}
+                        className="bg-white rounded-xl p-4 flex flex-col items-center text-center hover:shadow-md transition-all group border border-gray-100 hover:border-[#003A70]"
+                      >
+                        <div className="w-14 h-14 rounded-full bg-[#F4F4F4] group-hover:bg-[#003A70]/10 flex items-center justify-center mb-3 transition-colors">
+                          <Icon className="w-7 h-7 text-[#003A70]" />
+                        </div>
+                        <h3 className="text-sm font-semibold text-[#1A1A1A] leading-tight">
+                          {category.name}
+                        </h3>
+                      </Link>
+                    );
+                  })}
                 </div>
-                <h3 className="text-sm font-semibold text-[#1A1A1A] leading-tight">
-                  {category.name}
-                </h3>
-              </Link>
-            );
-          })}
-        </div>
 
         {/* All Products Link */}
         <Link

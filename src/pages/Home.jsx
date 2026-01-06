@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
-import { Car, Bike, ChevronRight, Phone, Truck, Shield, RotateCcw } from 'lucide-react';
+import { Car, Bike, ChevronRight, Phone, Truck, Shield, RotateCcw, Wrench } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import TopHeader from '@/components/navigation/TopHeader';
 import SearchBar from '@/components/search/SearchBar';
@@ -121,24 +121,43 @@ export default function Home() {
           </Link>
         </div>
 
-        {/* Categories Grid */}
-        <div>
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-bold text-[#1A1A1A]">Shop by Category</h2>
-            <Link 
-              to={createPageUrl('Categories')}
-              className="flex items-center text-sm text-[#003A70] font-medium"
-            >
-              View All
-              <ChevronRight className="w-4 h-4" />
-            </Link>
-          </div>
-          <div className="grid grid-cols-3 gap-3">
-            {displayCategories.map((category) => (
-              <CategoryCard key={category.id} category={category} />
-            ))}
-          </div>
-        </div>
+        {/* Service Combo - Featured Category */}
+                    <Link
+                      to={createPageUrl('SubCategories') + `?category=service-combo-${vehicleType}`}
+                      className="block bg-[#FFD100] rounded-xl p-4 hover:shadow-lg transition-all"
+                    >
+                      <div className="flex items-center gap-4">
+                        <div className="w-16 h-16 rounded-full bg-[#003A70] flex items-center justify-center">
+                          <Wrench className="w-8 h-8 text-white" />
+                        </div>
+                        <div className="flex-1">
+                          <h3 className="text-lg font-bold text-[#003A70]">Service Combo</h3>
+                          <p className="text-sm text-[#003A70]/70">
+                            Complete service packages for your {vehicleType === 'bike' ? 'bike' : 'car'}
+                          </p>
+                        </div>
+                        <ChevronRight className="w-6 h-6 text-[#003A70]" />
+                      </div>
+                    </Link>
+
+                    {/* Categories Grid */}
+                    <div>
+                      <div className="flex items-center justify-between mb-4">
+                        <h2 className="text-lg font-bold text-[#1A1A1A]">Shop by Category</h2>
+                        <Link 
+                          to={createPageUrl('Categories')}
+                          className="flex items-center text-sm text-[#003A70] font-medium"
+                        >
+                          View All
+                          <ChevronRight className="w-4 h-4" />
+                        </Link>
+                      </div>
+                      <div className="grid grid-cols-3 gap-3">
+                        {displayCategories.filter(c => !c.isServiceCombo).map((category) => (
+                          <CategoryCard key={category.id} category={category} />
+                        ))}
+                      </div>
+                    </div>
 
         {/* Offer Banner */}
         <OfferBanner 
