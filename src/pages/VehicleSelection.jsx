@@ -1,0 +1,210 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { base44 } from '@/api/base44Client';
+import { Car, Check, Trash2, Plus, Star } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import TopHeader from '@/components/navigation/TopHeader';
+import VehicleRegLookup from '@/components/vehicle/VehicleRegLookup';
+import VehicleSelector from '@/components/vehicle/VehicleSelector';
+
+export default function VehicleSelection() {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [foundVehicle, setFoundVehicle] = useState(null);
+  const [activeTab, setActiveTab] = useState('registration');
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const regFromUrl = urlParams.get('reg');
+
+  useEffect(() => {
+    if (regFromUrl) {
+      // Mock vehicle lookup from URL
+      setFoundVehicle({
+        registration: regFromUrl,
+        make: 'BMW',
+        model: '3 Series',
+        year: 2019,
+        engine: '2.0L Diesel',
+        fuel_type: 'diesel'
+      });
+    }
+  }, [regFromUrl]);
+
+  const { data: savedVehicles = [] } = useQuery({
+    queryKey: ['savedVehicles'],
+    queryFn: () => base44.entities.SavedVehicle.list(),
+  });
+
+  const saveVehicleMutation = useMutation({
+    mutationFn: (vehicle) => base44.entities.SavedVehicle.create({
+      ...vehicle,
+      is_primary: savedVehicles.length === 0
+    }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['savedVehicles'] });
+    }
+  });
+
+  const deleteVehicleMutation = useMutation({
+    mutationFn: (id) => base44.entities.SavedVehicle.delete(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['savedVehicles'] });
+    }
+  });
+
+  const setPrimaryMutation = useMutation({
+    mutationFn: async (id) => {
+      // Set all to non-primary first
+      await Promise.all(
+        savedVehicles.map(v => 
+          base44.entities.SavedVehicle.update(v.id, { is_primary: v.id === id })
+        )
+      );
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['savedVehicles'] });
+    }
+  });
+
+  const handleVehicleFound = (vehicle) => {
+    setFoundVehicle(vehicle);
+  };
+
+  const handleSaveAndContinue = () => {
+    if (foundVehicle) {
+      saveVehicleMutation.mutate(foundVehicle);
+      navigate(createPageUrl('Categories'));
+    }
+  };
+
+  const handleSelectVehicle = (vehicle) => {
+    setPrimaryMutation.mutate(vehicle.id);
+    navigate(createPageUrl('Categories'));
+  };
+
+  return (
+    <div className="min-h-screen bg-[#F4F4F4]">
+      <TopHeader title="Select Vehicle" showBack={true} />
+
+      <div className="px-4 py-5 space-y-5">
+        {/* Saved Vehicles */}
+        {savedVehicles.length > 0 && (
+          <div>
+            <h2 className="text-base font-bold text-[#1A1A1A] mb-3">Your Vehicles</h2>
+            <div className="space-y-3">
+              {savedVehicles.map((vehicle) => (
+                <Card 
+                  key={vehicle.id}
+                  className={`p-4 cursor-pointer transition-all ${
+                    vehicle.is_primary ? 'border-[#003A70] border-2' : 'border-gray-200'
+                  }`}
+                  onClick={() => handleSelectVehicle(vehicle)}
+                >
+                  <div className="flex items-start justify-between">
+                    <div className="flex items-start gap-3">
+                      <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
+                        vehicle.is_primary ? 'bg-[#003A70]' : 'bg-[#F4F4F4]'
+                      }`}>
+                        <Car className={`w-5 h-5 ${vehicle.is_primary ? 'text-white' : 'text-[#003A70]'}`} />
+                      </div>
+                      <div>
+                        <p className="font-semibold text-[#1A1A1A]">
+                          {vehicle.make} {vehicle.model}
+                        </p>
+                        <p className="text-sm text-[#6B6B6B]">
+                          {vehicle.year} • {vehicle.engine}
+                        </p>
+                        {vehicle.registration && (
+                          <span className="inline-block mt-1 px-2 py-0.5 bg-[#FFD100] text-[#003A70] text-xs font-bold rounded">
+                            {vehicle.registration}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {vehicle.is_primary && (
+                        <Star className="w-4 h-4 text-[#FFD100] fill-[#FFD100]" />
+                      )}
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          deleteVehicleMutation.mutate(vehicle.id);
+                        }}
+                        className="p-2 text-[#6B6B6B] hover:text-red-500"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Add New Vehicle */}
+        <div className="bg-white rounded-xl p-4 shadow-sm">
+          <h2 className="text-base font-bold text-[#1A1A1A] mb-4">
+            <Plus className="w-5 h-5 inline mr-2" />
+            Add New Vehicle
+          </h2>
+
+          <Tabs value={activeTab} onValueChange={setActiveTab}>
+            <TabsList className="grid w-full grid-cols-2 mb-4">
+              <TabsTrigger value="registration">Registration</TabsTrigger>
+              <TabsTrigger value="manual">Manual Select</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="registration" className="space-y-4">
+              <VehicleRegLookup onVehicleFound={handleVehicleFound} />
+              
+              {foundVehicle && (
+                <Card className="p-4 border-[#003A70] border-2 bg-[#003A70]/5">
+                  <div className="flex items-center gap-2 mb-3">
+                    <Check className="w-5 h-5 text-green-600" />
+                    <span className="text-sm font-medium text-green-600">Vehicle Found</span>
+                  </div>
+                  <div className="space-y-1">
+                    <p className="font-semibold text-[#1A1A1A]">
+                      {foundVehicle.make} {foundVehicle.model}
+                    </p>
+                    <p className="text-sm text-[#6B6B6B]">
+                      {foundVehicle.year} • {foundVehicle.engine}
+                    </p>
+                  </div>
+                  <Button
+                    onClick={handleSaveAndContinue}
+                    className="w-full mt-4 h-12 bg-[#003A70] hover:bg-[#002855] text-white font-semibold rounded-lg"
+                  >
+                    Save & Find Parts
+                  </Button>
+                </Card>
+              )}
+            </TabsContent>
+
+            <TabsContent value="manual">
+              <VehicleSelector 
+                onVehicleSelect={(vehicle) => {
+                  setFoundVehicle(vehicle);
+                  saveVehicleMutation.mutate(vehicle);
+                  navigate(createPageUrl('Categories'));
+                }}
+              />
+            </TabsContent>
+          </Tabs>
+        </div>
+
+        {/* Help Text */}
+        <div className="text-center py-4">
+          <p className="text-sm text-[#6B6B6B]">
+            Adding your vehicle helps us show compatible parts
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
