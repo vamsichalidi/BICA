@@ -1,0 +1,120 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
+import { useQuery } from '@tanstack/react-query';
+import { base44 } from '@/api/base44Client';
+import { Package, ChevronRight, Clock, Truck, CheckCircle2, XCircle, Loader2 } from 'lucide-react';
+import TopHeader from '@/components/navigation/TopHeader';
+import { Badge } from '@/components/ui/badge';
+
+const statusConfig = {
+  pending: { icon: Clock, color: 'bg-yellow-100 text-yellow-800', label: 'Pending' },
+  confirmed: { icon: Package, color: 'bg-blue-100 text-blue-800', label: 'Confirmed' },
+  processing: { icon: Package, color: 'bg-blue-100 text-blue-800', label: 'Processing' },
+  shipped: { icon: Truck, color: 'bg-purple-100 text-purple-800', label: 'Shipped' },
+  delivered: { icon: CheckCircle2, color: 'bg-green-100 text-green-800', label: 'Delivered' },
+  cancelled: { icon: XCircle, color: 'bg-red-100 text-red-800', label: 'Cancelled' },
+};
+
+export default function Orders() {
+  const { data: orders = [], isLoading } = useQuery({
+    queryKey: ['orders'],
+    queryFn: () => base44.entities.Order.list('-created_date'),
+  });
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-[#F4F4F4]">
+        <TopHeader title="My Orders" showBack={true} />
+        <div className="flex items-center justify-center py-20">
+          <Loader2 className="w-8 h-8 animate-spin text-[#003A70]" />
+        </div>
+      </div>
+    );
+  }
+
+  if (orders.length === 0) {
+    return (
+      <div className="min-h-screen bg-[#F4F4F4]">
+        <TopHeader title="My Orders" showBack={true} />
+        <div className="flex flex-col items-center justify-center px-4 py-20">
+          <div className="w-20 h-20 rounded-full bg-[#F4F4F4] flex items-center justify-center mb-4">
+            <Package className="w-10 h-10 text-[#6B6B6B]" />
+          </div>
+          <h2 className="text-lg font-semibold text-[#1A1A1A] mb-2">No orders yet</h2>
+          <p className="text-sm text-[#6B6B6B] text-center mb-6">
+            When you place an order, it will appear here
+          </p>
+          <Link to={createPageUrl('Categories')}>
+            <button className="px-6 py-3 bg-[#003A70] text-white font-semibold rounded-lg">
+              Start Shopping
+            </button>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-[#F4F4F4]">
+      <TopHeader title="My Orders" showBack={true} />
+
+      <div className="px-4 py-5 space-y-4">
+        {orders.map((order) => {
+          const status = statusConfig[order.status] || statusConfig.pending;
+          const StatusIcon = status.icon;
+          
+          return (
+            <Link
+              key={order.id}
+              to={createPageUrl('OrderConfirmation') + `?order=${order.order_number}`}
+              className="block bg-white rounded-xl p-4 hover:shadow-md transition-shadow"
+            >
+              <div className="flex items-start justify-between mb-3">
+                <div>
+                  <p className="font-mono font-bold text-[#003A70]">{order.order_number}</p>
+                  <p className="text-xs text-[#6B6B6B] mt-1">
+                    {new Date(order.created_date).toLocaleDateString('en-GB', {
+                      day: 'numeric',
+                      month: 'short',
+                      year: 'numeric'
+                    })}
+                  </p>
+                </div>
+                <Badge className={`${status.color} flex items-center gap-1`}>
+                  <StatusIcon className="w-3 h-3" />
+                  {status.label}
+                </Badge>
+              </div>
+
+              <div className="flex items-center gap-2 mb-3">
+                {order.items?.slice(0, 3).map((item, idx) => (
+                  <div key={idx} className="w-12 h-12 bg-[#F4F4F4] rounded-lg overflow-hidden">
+                    {item.product_image && (
+                      <img src={item.product_image} alt="" className="w-full h-full object-contain p-1" />
+                    )}
+                  </div>
+                ))}
+                {(order.items?.length || 0) > 3 && (
+                  <div className="w-12 h-12 bg-[#F4F4F4] rounded-lg flex items-center justify-center">
+                    <span className="text-xs font-medium text-[#6B6B6B]">
+                      +{order.items.length - 3}
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              <div className="flex items-center justify-between pt-3 border-t border-gray-100">
+                <div>
+                  <p className="text-xs text-[#6B6B6B]">{order.items?.length || 0} items</p>
+                  <p className="font-bold text-[#1A1A1A]">£{order.total?.toFixed(2)}</p>
+                </div>
+                <ChevronRight className="w-5 h-5 text-[#6B6B6B]" />
+              </div>
+            </Link>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
