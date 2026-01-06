@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
-import { ChevronRight, Disc, Battery, Cog, Wind, Lightbulb, Droplet, ThermometerSun, Car, Radio, Wrench, Shield, Gauge } from 'lucide-react';
+import { ChevronRight, Disc, Battery, Cog, Wind, Lightbulb, Droplet, ThermometerSun, Car, Radio, Wrench, Shield, Gauge, Link, Circle } from 'lucide-react';
 import TopHeader from '@/components/navigation/TopHeader';
 import SearchBar from '@/components/search/SearchBar';
 
@@ -20,9 +20,12 @@ const iconMap = {
   'Wrench': Wrench,
   'Shield': Shield,
   'Gauge': Gauge,
+  'Link': Link,
+  'Circle': Circle,
 };
 
-const MOCK_CATEGORIES = [
+const CAR_CATEGORIES = [
+  { id: 'service-combo-car', name: 'Service Combo', icon: 'Wrench', slug: 'service-combo', description: 'Complete service packages', isServiceCombo: true },
   { id: '1', name: 'Brakes', icon: 'Disc', slug: 'brakes', description: 'Pads, discs, calipers & more' },
   { id: '2', name: 'Batteries', icon: 'Battery', slug: 'batteries', description: 'Car batteries & accessories' },
   { id: '3', name: 'Engine Parts', icon: 'Cog', slug: 'engine', description: 'Belts, gaskets, sensors' },
@@ -34,12 +37,29 @@ const MOCK_CATEGORIES = [
   { id: '9', name: 'Electrical', icon: 'Radio', slug: 'electrical', description: 'Starters, alternators, wiring' },
   { id: '10', name: 'Service Parts', icon: 'Wrench', slug: 'service', description: 'Service kits & consumables' },
   { id: '11', name: 'Body & Exterior', icon: 'Shield', slug: 'body', description: 'Mirrors, wipers, panels' },
-  { id: '12', name: 'Exhaust', icon: 'Gauge', slug: 'exhaust', description: 'Catalysts, mufflers, pipes' },
+];
+
+const BIKE_CATEGORIES = [
+  { id: 'service-combo-bike', name: 'Service Combo', icon: 'Wrench', slug: 'service-combo', description: 'Complete service packages', isServiceCombo: true },
+  { id: 'b1', name: 'Brakes', icon: 'Disc', slug: 'brakes', description: 'Pads, discs, calipers & more' },
+  { id: 'b2', name: 'Batteries', icon: 'Battery', slug: 'batteries', description: 'Bike batteries & accessories' },
+  { id: 'b3', name: 'Engine Parts', icon: 'Cog', slug: 'engine', description: 'Belts, gaskets, sensors' },
+  { id: 'b4', name: 'Chains & Sprockets', icon: 'Link', slug: 'chains', description: 'Drive chains, sprockets' },
+  { id: 'b5', name: 'Tyres', icon: 'Circle', slug: 'tyres', description: 'Bike tyres & tubes' },
+  { id: 'b6', name: 'Oils & Fluids', icon: 'Droplet', slug: 'oils-fluids', description: 'Engine oil, coolant, brake fluid' },
+  { id: 'b7', name: 'Lighting', icon: 'Lightbulb', slug: 'lighting', description: 'Headlights, bulbs, indicators' },
+  { id: 'b8', name: 'Electrical', icon: 'Radio', slug: 'electrical', description: 'Starters, CDI, wiring' },
+  { id: 'b9', name: 'Filters', icon: 'Wind', slug: 'filters', description: 'Air & oil filters' },
+  { id: 'b10', name: 'Body Parts', icon: 'Shield', slug: 'body', description: 'Fairings, mirrors, panels' },
+  { id: 'b11', name: 'Exhaust', icon: 'Gauge', slug: 'exhaust', description: 'Silencers, pipes' },
 ];
 
 export default function Categories() {
+  const vehicleType = localStorage.getItem('selectedVehicleType') || 'car';
+  const MOCK_CATEGORIES = vehicleType === 'bike' ? BIKE_CATEGORIES : CAR_CATEGORIES;
+
   const { data: categories = MOCK_CATEGORIES } = useQuery({
-    queryKey: ['allCategories'],
+    queryKey: ['allCategories', vehicleType],
     queryFn: () => base44.entities.Category.filter({ parent_id: null }),
     initialData: MOCK_CATEGORIES,
   });

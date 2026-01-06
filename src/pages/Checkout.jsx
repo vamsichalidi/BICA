@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
-import { ChevronLeft, ChevronRight, Check, MapPin, Truck, CreditCard, Loader2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Check, MapPin, Truck, CreditCard, Loader2, LocateFixed } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -25,6 +25,7 @@ export default function Checkout() {
     deliveryMethod: 'standard',
     paymentMethod: 'card',
   });
+  const [isLocating, setIsLocating] = useState(false);
 
   const { data: cartItems = [] } = useQuery({
     queryKey: ['cartItems'],
@@ -84,6 +85,43 @@ export default function Checkout() {
 
   const handleInputChange = (field, value) => {
     setFormData(prev => ({ ...prev, [field]: value }));
+  };
+
+  const handleUseCurrentLocation = () => {
+    if (!navigator.geolocation) {
+      alert('Geolocation is not supported by your browser');
+      return;
+    }
+
+    setIsLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const { latitude, longitude } = position.coords;
+        
+        // Use reverse geocoding to get address
+        const response = await fetch(
+          `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&addressdetails=1`
+        );
+        const data = await response.json();
+        
+        if (data && data.address) {
+          const addr = data.address;
+          setFormData(prev => ({
+            ...prev,
+            addressLine1: [addr.house_number, addr.road].filter(Boolean).join(' ') || addr.suburb || '',
+            addressLine2: addr.neighbourhood || addr.suburb || '',
+            city: addr.city || addr.town || addr.village || addr.state_district || '',
+            postcode: addr.postcode || '',
+          }));
+        }
+        setIsLocating(false);
+      },
+      (error) => {
+        setIsLocating(false);
+        alert('Unable to retrieve your location. Please enter address manually.');
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
   };
 
   const canProceed = () => {
@@ -161,9 +199,26 @@ export default function Checkout() {
         {/* Step 1: Address */}
         {currentStep === 0 && (
           <div className="bg-white rounded-xl p-4 space-y-4">
-            <div className="flex items-center gap-2 mb-4">
-              <MapPin className="w-5 h-5 text-[#003A70]" />
-              <h2 className="font-semibold text-[#1A1A1A]">Delivery Address</h2>
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <MapPin className="w-5 h-5 text-[#003A70]" />
+                <h2 className="font-semibold text-[#1A1A1A]">Delivery Address</h2>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleUseCurrentLocation}
+                disabled={isLocating}
+                className="text-[#003A70] border-[#003A70] hover:bg-[#003A70]/5"
+              >
+                {isLocating ? (
+                  <Loader2 className="w-4 h-4 animate-spin mr-1" />
+                ) : (
+                  <LocateFixed className="w-4 h-4 mr-1" />
+                )}
+                Use Current Location
+              </Button>
             </div>
             
             <div>

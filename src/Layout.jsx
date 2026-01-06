@@ -1,7 +1,7 @@
 import React from 'react';
 import BottomNav from '@/components/navigation/BottomNav';
 
-const pagesWithoutBottomNav = ['Checkout', 'OrderConfirmation'];
+const pagesWithoutBottomNav = ['Checkout', 'OrderConfirmation', 'Landing'];
 
 export default function Layout({ children, currentPageName }) {
   const showBottomNav = !pagesWithoutBottomNav.includes(currentPageName);

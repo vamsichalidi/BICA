@@ -21,6 +21,7 @@ const iconMap = {
 
 export default function CategoryCard({ category, size = 'default' }) {
   const Icon = iconMap[category.icon] || Box;
+  const isServiceCombo = category.isServiceCombo;
   
   const sizeClasses = {
     small: 'p-3',
