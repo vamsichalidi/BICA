@@ -18,6 +18,10 @@ export default function Layout({ children, currentPageName }) {
           --bica-light-text: #6B6B6B;
         }
         
+        * {
+          -webkit-tap-highlight-color: transparent;
+        }
+        
         .safe-area-bottom {
           padding-bottom: env(safe-area-inset-bottom);
         }
@@ -30,9 +34,13 @@ export default function Layout({ children, currentPageName }) {
           -ms-overflow-style: none;
           scrollbar-width: none;
         }
+        
+        input, textarea, select {
+          font-size: 16px !important;
+        }
       `}</style>
       
-      <div className="max-w-lg mx-auto bg-white min-h-screen shadow-xl">
+      <div className="max-w-lg mx-auto bg-white min-h-screen shadow-xl relative">
         <main className={showBottomNav ? 'pb-20' : ''}>
           {children}
         </main>
