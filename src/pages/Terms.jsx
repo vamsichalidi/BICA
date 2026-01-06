@@ -25,7 +25,7 @@ export default function Terms() {
           <div>
             <h2 className="font-semibold text-[#1A1A1A] text-lg mb-2">2. Products & Pricing</h2>
             <p className="text-sm text-[#6B6B6B] leading-relaxed mb-2">
-              All prices shown are in GBP and include VAT where applicable. We strive to ensure all pricing is accurate, but errors may occasionally occur. We reserve the right to correct any pricing errors and cancel orders placed at incorrect prices.
+              All prices shown are in INR and include GST where applicable. We strive to ensure all pricing is accurate, but errors may occasionally occur. We reserve the right to correct any pricing errors and cancel orders placed at incorrect prices.
             </p>
             <p className="text-sm text-[#6B6B6B] leading-relaxed">
               Product availability is subject to change without notice. Images are for illustration purposes only and may differ from actual products.
@@ -82,7 +82,7 @@ export default function Terms() {
             <p className="text-sm text-[#6B6B6B] leading-relaxed">
               For any questions regarding these terms, please contact us at:<br />
               Email: legal@bica.com<br />
-              Phone: 0800 123 4567
+              Phone: 1800 123 4567
             </p>
           </div>
         </div>

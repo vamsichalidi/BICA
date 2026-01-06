@@ -44,13 +44,13 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
       <div className={`flex gap-2 ${compact ? "" : "flex-col sm:flex-row"}`}>
         <div className="relative flex-1">
           <div className="absolute left-0 top-0 bottom-0 w-10 bg-[#003A70] rounded-l-lg flex items-center justify-center">
-            <span className="text-[#FFD100] font-bold text-xs">GB</span>
+            <span className="text-[#FFD100] font-bold text-xs">IND</span>
           </div>
           <Input
             type="text"
             value={registration}
             onChange={(e) => setRegistration(e.target.value.toUpperCase())}
-            placeholder="ENTER REG"
+            placeholder="MH 01 AB 1234"
             className="h-12 pl-12 pr-4 rounded-lg bg-[#FFD100] border-2 border-[#1A1A1A] text-[#1A1A1A] font-bold text-lg tracking-wider placeholder:text-[#1A1A1A]/50 uppercase text-center"
             maxLength={8}
           />

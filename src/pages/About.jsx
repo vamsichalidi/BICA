@@ -23,7 +23,7 @@ export default function About() {
         <div className="bg-white rounded-xl p-4">
           <h2 className="font-semibold text-[#1A1A1A] text-lg mb-3">Our Story</h2>
           <p className="text-sm text-[#6B6B6B] leading-relaxed">
-            Founded with a passion for automotive excellence, BICA has grown to become one of the UK's leading suppliers of quality car parts. We believe that every driver deserves access to reliable, affordable parts that keep their vehicles running smoothly.
+            Founded with a passion for automotive excellence, BICA has grown to become one of India's leading suppliers of quality car parts. We believe that every driver deserves access to reliable, affordable parts that keep their vehicles running smoothly.
           </p>
           <p className="text-sm text-[#6B6B6B] leading-relaxed mt-3">
             Our team of automotive experts works tirelessly to source the best parts from trusted manufacturers worldwide. Whether you're a DIY enthusiast or a professional mechanic, we're here to help you find exactly what you need.
@@ -53,7 +53,7 @@ export default function About() {
               <div>
                 <h3 className="font-medium text-[#1A1A1A]">Fast Delivery</h3>
                 <p className="text-sm text-[#6B6B6B] mt-1">
-                  Free delivery on orders over £50, with next-day options available
+                  Free delivery on orders over ₹500, with next-day options available
                 </p>
               </div>
             </div>
@@ -77,7 +77,7 @@ export default function About() {
               <div>
                 <h3 className="font-medium text-[#1A1A1A]">Trusted by Thousands</h3>
                 <p className="text-sm text-[#6B6B6B] mt-1">
-                  Join our community of satisfied customers across the UK
+                  Join our community of satisfied customers across India
                 </p>
               </div>
             </div>

@@ -63,7 +63,7 @@ export default function Support() {
               </div>
               <div>
                 <p className="font-medium text-[#1A1A1A]">Call Us</p>
-                <p className="text-sm text-[#6B6B6B]">0800 123 4567</p>
+                <p className="text-sm text-[#6B6B6B]">1800 123 4567</p>
               </div>
             </a>
             

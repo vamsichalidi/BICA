@@ -33,9 +33,9 @@ export default function Checkout() {
 
   const subtotal = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
   const deliveryCosts = {
-    standard: subtotal >= 50 ? 0 : 4.99,
-    express: 7.99,
-    next_day: 12.99,
+    standard: subtotal >= 500 ? 0 : 49,
+    express: 99,
+    next_day: 149,
     click_collect: 0,
   };
   const deliveryFee = deliveryCosts[formData.deliveryMethod];
@@ -207,7 +207,7 @@ export default function Checkout() {
                 />
               </div>
               <div>
-                <Label htmlFor="postcode">Postcode *</Label>
+                <Label htmlFor="postcode">PIN Code *</Label>
                 <Input
                   id="postcode"
                   value={formData.postcode}
@@ -254,7 +254,7 @@ export default function Checkout() {
                   </div>
                 </div>
                 <span className={`font-semibold ${subtotal >= 50 ? 'text-green-600' : 'text-[#1A1A1A]'}`}>
-                  {subtotal >= 50 ? 'FREE' : '£4.99'}
+                  {subtotal >= 500 ? 'FREE' : '₹49'}
                 </span>
               </label>
               
@@ -268,7 +268,7 @@ export default function Checkout() {
                     <p className="text-sm text-[#6B6B6B]">1-2 business days</p>
                   </div>
                 </div>
-                <span className="font-semibold text-[#1A1A1A]">£7.99</span>
+                <span className="font-semibold text-[#1A1A1A]">₹99</span>
               </label>
               
               <label className={`flex items-center justify-between p-4 rounded-lg border-2 cursor-pointer ${
@@ -281,7 +281,7 @@ export default function Checkout() {
                     <p className="text-sm text-[#6B6B6B]">Order before 3pm</p>
                   </div>
                 </div>
-                <span className="font-semibold text-[#1A1A1A]">£12.99</span>
+                <span className="font-semibold text-[#1A1A1A]">₹149</span>
               </label>
               
               <label className={`flex items-center justify-between p-4 rounded-lg border-2 cursor-pointer ${
@@ -370,7 +370,7 @@ export default function Checkout() {
                       <p className="text-xs text-[#6B6B6B]">Qty: {item.quantity}</p>
                     </div>
                     <span className="text-sm font-semibold text-[#1A1A1A]">
-                      £{(item.price * item.quantity).toFixed(2)}
+                      ₹{(item.price * item.quantity).toFixed(0)}
                     </span>
                   </div>
                 ))}
@@ -391,17 +391,17 @@ export default function Checkout() {
             <div className="bg-white rounded-xl p-4 space-y-2">
               <div className="flex justify-between text-sm">
                 <span className="text-[#6B6B6B]">Subtotal</span>
-                <span className="text-[#1A1A1A]">£{subtotal.toFixed(2)}</span>
+                <span className="text-[#1A1A1A]">₹{subtotal.toFixed(0)}</span>
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-[#6B6B6B]">Delivery</span>
                 <span className={deliveryFee === 0 ? 'text-green-600' : 'text-[#1A1A1A]'}>
-                  {deliveryFee === 0 ? 'FREE' : `£${deliveryFee.toFixed(2)}`}
+                  {deliveryFee === 0 ? 'FREE' : `₹${deliveryFee.toFixed(0)}`}
                 </span>
               </div>
               <div className="flex justify-between pt-2 border-t">
                 <span className="font-semibold text-[#1A1A1A]">Total</span>
-                <span className="font-bold text-lg text-[#003A70]">£{total.toFixed(2)}</span>
+                <span className="font-bold text-lg text-[#003A70]">₹{total.toFixed(0)}</span>
               </div>
             </div>
           </div>
@@ -419,7 +419,7 @@ export default function Checkout() {
             {createOrderMutation.isPending ? (
               <Loader2 className="w-5 h-5 animate-spin" />
             ) : currentStep === STEPS.length - 1 ? (
-              <>Place Order - £{total.toFixed(2)}</>
+              <>Place Order - ₹{total.toFixed(0)}</>
             ) : (
               <>
                 Continue

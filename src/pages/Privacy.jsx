@@ -73,7 +73,7 @@ export default function Privacy() {
           <div>
             <h2 className="font-semibold text-[#1A1A1A] text-lg mb-2">6. Your Rights</h2>
             <p className="text-sm text-[#6B6B6B] leading-relaxed">
-              Under GDPR, you have the right to:
+              Under applicable data protection laws, you have the right to:
             </p>
             <ul className="text-sm text-[#6B6B6B] list-disc pl-5 mt-2 space-y-1">
               <li>Access your personal data</li>
@@ -111,8 +111,8 @@ export default function Privacy() {
             <p className="text-sm text-[#6B6B6B] leading-relaxed">
               For any questions or concerns about this Privacy Policy, please contact our Data Protection Officer at:<br />
               Email: privacy@bica.com<br />
-              Phone: 0800 123 4567<br />
-              Address: BICA Ltd, 123 Auto Street, London, UK
+              Phone: 1800 123 4567<br />
+              Address: BICA Pvt Ltd, 123 Auto Street, Mumbai, India
             </p>
           </div>
         </div>
