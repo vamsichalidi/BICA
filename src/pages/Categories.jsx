@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
-import { ChevronRight, Disc, Battery, Cog, Wind, Lightbulb, Droplet, ThermometerSun, Car, Radio, Wrench, Shield, Gauge, Link, Circle } from 'lucide-react';
+import { ChevronRight, Disc, Battery, Cog, Wind, Lightbulb, Droplet, ThermometerSun, Car, Radio, Wrench, Shield, Gauge, Link as LinkIcon, Circle } from 'lucide-react';
 import TopHeader from '@/components/navigation/TopHeader';
 import SearchBar from '@/components/search/SearchBar';
 
@@ -20,7 +20,7 @@ const iconMap = {
   'Wrench': Wrench,
   'Shield': Shield,
   'Gauge': Gauge,
-  'Link': Link,
+  'Link': LinkIcon,
   'Circle': Circle,
 };
 
