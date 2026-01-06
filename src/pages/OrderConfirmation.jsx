@@ -122,7 +122,7 @@ export default function OrderConfirmation() {
                       <p className="text-xs text-[#6B6B6B]">Qty: {item.quantity}</p>
                     </div>
                     <span className="text-sm font-semibold text-[#1A1A1A]">
-                      £{(item.price * item.quantity).toFixed(2)}
+                      ₹{(item.price * item.quantity).toFixed(0)}
                     </span>
                   </div>
                 ))}
@@ -131,17 +131,17 @@ export default function OrderConfirmation() {
               <div className="border-t mt-4 pt-4 space-y-2">
                 <div className="flex justify-between text-sm">
                   <span className="text-[#6B6B6B]">Subtotal</span>
-                  <span className="text-[#1A1A1A]">£{order.subtotal?.toFixed(2)}</span>
+                  <span className="text-[#1A1A1A]">₹{order.subtotal?.toFixed(0)}</span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-[#6B6B6B]">Delivery</span>
                   <span className={order.shipping_cost === 0 ? 'text-green-600' : 'text-[#1A1A1A]'}>
-                    {order.shipping_cost === 0 ? 'FREE' : `£${order.shipping_cost?.toFixed(2)}`}
+                    {order.shipping_cost === 0 ? 'FREE' : `₹${order.shipping_cost?.toFixed(0)}`}
                   </span>
                 </div>
                 <div className="flex justify-between pt-2 border-t">
                   <span className="font-semibold text-[#1A1A1A]">Total Paid</span>
-                  <span className="font-bold text-lg text-[#003A70]">£{order.total?.toFixed(2)}</span>
+                  <span className="font-bold text-lg text-[#003A70]">₹{order.total?.toFixed(0)}</span>
                 </div>
               </div>
             </div>

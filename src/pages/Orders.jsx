@@ -107,7 +107,7 @@ export default function Orders() {
               <div className="flex items-center justify-between pt-3 border-t border-gray-100">
                 <div>
                   <p className="text-xs text-[#6B6B6B]">{order.items?.length || 0} items</p>
-                  <p className="font-bold text-[#1A1A1A]">£{order.total?.toFixed(2)}</p>
+                  <p className="font-bold text-[#1A1A1A]">₹{order.total?.toFixed(0)}</p>
                 </div>
                 <ChevronRight className="w-5 h-5 text-[#6B6B6B]" />
               </div>

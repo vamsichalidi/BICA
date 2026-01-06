@@ -17,7 +17,7 @@ const BRANDS = ['Bosch', 'Brembo', 'Continental', 'Denso', 'Febi', 'Gates', 'LuK
 export default function FilterDrawer({ open, onClose, filters, onApplyFilters }) {
   const [localFilters, setLocalFilters] = useState(filters || {
     brands: [],
-    priceRange: [0, 500],
+    priceRange: [0, 5000],
     inStock: false,
     onSale: false,
   });
@@ -39,7 +39,7 @@ export default function FilterDrawer({ open, onClose, filters, onApplyFilters })
   const handleReset = () => {
     setLocalFilters({
       brands: [],
-      priceRange: [0, 500],
+      priceRange: [0, 5000],
       inStock: false,
       onSale: false,
     });
@@ -66,14 +66,14 @@ export default function FilterDrawer({ open, onClose, filters, onApplyFilters })
                 <Slider
                   value={localFilters.priceRange}
                   min={0}
-                  max={500}
+                  max={5000}
                   step={10}
                   onValueChange={(value) => setLocalFilters(prev => ({ ...prev, priceRange: value }))}
                   className="mb-2"
                 />
                 <div className="flex justify-between text-sm text-[#6B6B6B]">
-                  <span>£{localFilters.priceRange[0]}</span>
-                  <span>£{localFilters.priceRange[1]}+</span>
+                  <span>₹{localFilters.priceRange[0]}</span>
+                  <span>₹{localFilters.priceRange[1]}+</span>
                 </div>
               </div>
             </div>

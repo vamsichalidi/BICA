@@ -258,7 +258,7 @@ export default function Addresses() {
                 />
               </div>
               <div>
-                <Label htmlFor="postcode">Postcode</Label>
+                <Label htmlFor="postcode">PIN Code</Label>
                 <Input
                   id="postcode"
                   value={formData.postcode}

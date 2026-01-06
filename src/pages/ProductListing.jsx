@@ -36,7 +36,7 @@ export default function ProductListing() {
   const [showFilters, setShowFilters] = useState(false);
   const [filters, setFilters] = useState({
     brands: [],
-    priceRange: [0, 500],
+    priceRange: [0, 5000],
     inStock: false,
     onSale: false,
   });
