@@ -17,6 +17,7 @@ import Terms from './pages/Terms';
 import VehicleSelection from './pages/VehicleSelection';
 import Wishlist from './pages/Wishlist';
 import Landing from './pages/Landing';
+import OrderDetails from './pages/OrderDetails';
 import __Layout from './Layout.jsx';
 
 
@@ -40,6 +41,7 @@ export const PAGES = {
     "VehicleSelection": VehicleSelection,
     "Wishlist": Wishlist,
     "Landing": Landing,
+    "OrderDetails": OrderDetails,
 }
 
 export const pagesConfig = {

@@ -67,7 +67,7 @@ export default function Orders() {
           return (
             <Link
               key={order.id}
-              to={createPageUrl('OrderConfirmation') + `?order=${order.order_number}`}
+              to={createPageUrl('OrderDetails') + `?order=${order.order_number}`}
               className="block bg-white rounded-xl p-4 hover:shadow-md transition-shadow"
             >
               <div className="flex items-start justify-between mb-3">
