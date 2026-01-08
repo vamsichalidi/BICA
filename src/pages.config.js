@@ -19,13 +19,6 @@ import Terms from './pages/Terms';
 import VehicleSelection from './pages/VehicleSelection';
 import Wishlist from './pages/Wishlist';
 import AdminDashboard from './pages/AdminDashboard';
-import AdminProducts from './pages/AdminProducts';
-import AdminOrders from './pages/AdminOrders';
-import AdminCustomers from './pages/AdminCustomers';
-import AdminInventory from './pages/AdminInventory';
-import AdminReports from './pages/AdminReports';
-import AdminSettings from './pages/AdminSettings';
-import AdminRoles from './pages/AdminRoles';
 import __Layout from './Layout.jsx';
 
 
@@ -51,13 +44,6 @@ export const PAGES = {
     "VehicleSelection": VehicleSelection,
     "Wishlist": Wishlist,
     "AdminDashboard": AdminDashboard,
-    "AdminProducts": AdminProducts,
-    "AdminOrders": AdminOrders,
-    "AdminCustomers": AdminCustomers,
-    "AdminInventory": AdminInventory,
-    "AdminReports": AdminReports,
-    "AdminSettings": AdminSettings,
-    "AdminRoles": AdminRoles,
 }
 
 export const pagesConfig = {
