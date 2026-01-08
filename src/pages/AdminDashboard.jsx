@@ -1,226 +1,254 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { 
-  LayoutDashboard, Package, ShoppingCart, Users, BarChart3, Settings, 
-  TrendingUp, TrendingDown, IndianRupee, Clock, CheckCircle2, XCircle,
-  Bell, Search, Menu, X, ChevronDown, LogOut
+  TrendingUp, ShoppingCart, Package, Users, IndianRupee, 
+  ArrowUpRight, ArrowDownRight, Clock, Truck, CheckCircle2, XCircle
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import AdminOverview from '@/components/admin/AdminOverview';
-import AdminProducts from '@/components/admin/AdminProducts';
-import AdminOrders from '@/components/admin/AdminOrders';
-import AdminCustomers from '@/components/admin/AdminCustomers';
-import AdminInventory from '@/components/admin/AdminInventory';
-import AdminReports from '@/components/admin/AdminReports';
-import AdminSettings from '@/components/admin/AdminSettings';
-import AdminRoles from '@/components/admin/AdminRoles';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
+import AdminLayout from '@/components/admin/AdminLayout';
 
-const navItems = [
-  { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-  { id: 'products', label: 'Products', icon: Package },
-  { id: 'orders', label: 'Orders', icon: ShoppingCart },
-  { id: 'customers', label: 'Customers', icon: Users },
-  { id: 'inventory', label: 'Inventory', icon: BarChart3 },
-  { id: 'reports', label: 'Reports', icon: TrendingUp },
-  { id: 'settings', label: 'Settings', icon: Settings },
-  { id: 'roles', label: 'User Roles', icon: Users },
-];
+const COLORS = ['#003A70', '#FFD100', '#4CAF50', '#FF5722', '#9C27B0'];
 
 export default function AdminDashboard() {
-  const [activeSection, setActiveSection] = useState('overview');
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [user, setUser] = useState(null);
-  const [isAuthorized, setIsAuthorized] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const { data: orders = [] } = useQuery({
+    queryKey: ['admin-orders'],
+    queryFn: () => base44.entities.Order.list('-created_date'),
+  });
 
-  useEffect(() => {
-    const checkAuth = async () => {
-      try {
-        const currentUser = await base44.auth.me();
-        setUser(currentUser);
-        // Only admin users can access
-        if (currentUser.role === 'admin') {
-          setIsAuthorized(true);
-        }
-      } catch (e) {
-        console.log('Not authenticated');
-      }
-      setLoading(false);
-    };
-    checkAuth();
-  }, []);
+  const { data: products = [] } = useQuery({
+    queryKey: ['admin-products'],
+    queryFn: () => base44.entities.Product.list(),
+  });
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-[#F4F4F4] flex items-center justify-center">
-        <div className="animate-spin w-8 h-8 border-4 border-[#003A70] border-t-transparent rounded-full" />
-      </div>
-    );
-  }
+  const { data: users = [] } = useQuery({
+    queryKey: ['admin-users'],
+    queryFn: () => base44.entities.User.list(),
+  });
 
-  if (!isAuthorized) {
-    return (
-      <div className="min-h-screen bg-[#F4F4F4] flex items-center justify-center p-4">
-        <div className="bg-white rounded-xl p-8 max-w-md w-full text-center shadow-lg">
-          <div className="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-4">
-            <XCircle className="w-8 h-8 text-red-500" />
-          </div>
-          <h1 className="text-xl font-bold text-[#1A1A1A] mb-2">Access Denied</h1>
-          <p className="text-[#6B6B6B] mb-6">
-            You don't have permission to access the Admin Dashboard. Please contact an administrator.
-          </p>
-          <Button 
-            onClick={() => window.history.back()}
-            className="bg-[#003A70] hover:bg-[#002855]"
-          >
-            Go Back
-          </Button>
-        </div>
-      </div>
-    );
-  }
+  // Calculate stats
+  const totalRevenue = orders.reduce((sum, o) => sum + (o.total || 0), 0);
+  const pendingOrders = orders.filter(o => o.status === 'pending' || o.status === 'processing').length;
+  const completedOrders = orders.filter(o => o.status === 'delivered').length;
+  const cancelledOrders = orders.filter(o => o.status === 'cancelled').length;
+  const shippedOrders = orders.filter(o => o.status === 'shipped').length;
 
-  const renderContent = () => {
-    switch (activeSection) {
-      case 'overview': return <AdminOverview />;
-      case 'products': return <AdminProducts />;
-      case 'orders': return <AdminOrders />;
-      case 'customers': return <AdminCustomers />;
-      case 'inventory': return <AdminInventory />;
-      case 'reports': return <AdminReports />;
-      case 'settings': return <AdminSettings />;
-      case 'roles': return <AdminRoles />;
-      default: return <AdminOverview />;
-    }
-  };
+  const stats = [
+    { 
+      label: 'Total Revenue', 
+      value: `₹${totalRevenue.toLocaleString()}`, 
+      icon: IndianRupee, 
+      change: '+12.5%', 
+      positive: true,
+      color: 'bg-green-500'
+    },
+    { 
+      label: 'Total Orders', 
+      value: orders.length, 
+      icon: ShoppingCart, 
+      change: '+8.2%', 
+      positive: true,
+      color: 'bg-blue-500'
+    },
+    { 
+      label: 'Active Orders', 
+      value: pendingOrders + shippedOrders, 
+      icon: Clock, 
+      change: '+5.1%', 
+      positive: true,
+      color: 'bg-yellow-500'
+    },
+    { 
+      label: 'Customers', 
+      value: users.length, 
+      icon: Users, 
+      change: '+15.3%', 
+      positive: true,
+      color: 'bg-purple-500'
+    },
+  ];
+
+  const orderStatusData = [
+    { name: 'Pending', value: orders.filter(o => o.status === 'pending').length },
+    { name: 'Processing', value: orders.filter(o => o.status === 'processing').length },
+    { name: 'Shipped', value: shippedOrders },
+    { name: 'Delivered', value: completedOrders },
+    { name: 'Cancelled', value: cancelledOrders },
+  ].filter(d => d.value > 0);
+
+  const revenueByMonth = [
+    { month: 'Jan', revenue: 45000 },
+    { month: 'Feb', revenue: 52000 },
+    { month: 'Mar', revenue: 48000 },
+    { month: 'Apr', revenue: 61000 },
+    { month: 'May', revenue: 55000 },
+    { month: 'Jun', revenue: 67000 },
+  ];
+
+  const topCategories = [
+    { name: 'Brakes', sales: 156, revenue: 89500 },
+    { name: 'Batteries', sales: 124, revenue: 74200 },
+    { name: 'Engine Parts', sales: 98, revenue: 65800 },
+    { name: 'Filters', sales: 87, revenue: 23400 },
+    { name: 'Service Combo', sales: 76, revenue: 91200 },
+  ];
+
+  const recentOrders = orders.slice(0, 5);
 
   return (
-    <div className="min-h-screen bg-[#F4F4F4] flex">
-      {/* Mobile Sidebar Overlay */}
-      {sidebarOpen && (
-        <div 
-          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
-          onClick={() => setSidebarOpen(false)}
-        />
-      )}
-
-      {/* Sidebar */}
-      <aside className={`fixed lg:static inset-y-0 left-0 z-50 w-64 bg-[#003A70] transform transition-transform duration-300 ${
-        sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
-      }`}>
-        <div className="flex items-center justify-between h-16 px-4 border-b border-white/10">
-          <div className="flex items-center gap-2">
-            <span className="text-2xl font-black text-white">BICA</span>
-            <span className="text-[#FFD100] text-2xl font-black">.</span>
-            <span className="text-xs text-white/60 ml-1">Admin</span>
-          </div>
-          <button 
-            onClick={() => setSidebarOpen(false)}
-            className="lg:hidden text-white p-1"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        <nav className="p-4 space-y-1">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = activeSection === item.id;
+    <AdminLayout currentPage="AdminDashboard">
+      <div className="space-y-6">
+        {/* Stats Cards */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          {stats.map((stat, idx) => {
+            const Icon = stat.icon;
             return (
-              <button
-                key={item.id}
-                onClick={() => {
-                  setActiveSection(item.id);
-                  setSidebarOpen(false);
-                }}
-                className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
-                  isActive 
-                    ? 'bg-[#FFD100] text-[#003A70] font-semibold' 
-                    : 'text-white/80 hover:bg-white/10'
-                }`}
-              >
-                <Icon className="w-5 h-5" />
-                {item.label}
-              </button>
+              <Card key={idx} className="bg-white">
+                <CardContent className="p-4">
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <p className="text-sm text-[#6B6B6B]">{stat.label}</p>
+                      <p className="text-2xl font-bold text-[#1A1A1A] mt-1">{stat.value}</p>
+                      <div className={`flex items-center gap-1 mt-2 text-xs ${
+                        stat.positive ? 'text-green-600' : 'text-red-600'
+                      }`}>
+                        {stat.positive ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
+                        {stat.change} vs last month
+                      </div>
+                    </div>
+                    <div className={`w-10 h-10 rounded-lg ${stat.color} flex items-center justify-center`}>
+                      <Icon className="w-5 h-5 text-white" />
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
             );
           })}
-        </nav>
-
-        <div className="absolute bottom-4 left-4 right-4">
-          <button 
-            onClick={() => base44.auth.logout()}
-            className="w-full flex items-center gap-3 px-4 py-3 text-white/60 hover:text-white hover:bg-white/10 rounded-lg transition-all"
-          >
-            <LogOut className="w-5 h-5" />
-            Logout
-          </button>
         </div>
-      </aside>
 
-      {/* Main Content */}
-      <div className="flex-1 flex flex-col min-h-screen">
-        {/* Top Bar */}
-        <header className="bg-white h-16 px-4 flex items-center justify-between shadow-sm sticky top-0 z-30">
-          <div className="flex items-center gap-4">
-            <button 
-              onClick={() => setSidebarOpen(true)}
-              className="lg:hidden p-2 hover:bg-gray-100 rounded-lg"
-            >
-              <Menu className="w-5 h-5" />
-            </button>
-            <div className="hidden sm:flex items-center gap-2 bg-[#F4F4F4] rounded-lg px-3 py-2 w-64">
-              <Search className="w-4 h-4 text-[#6B6B6B]" />
-              <input 
-                type="text" 
-                placeholder="Search..." 
-                className="bg-transparent border-none outline-none text-sm flex-1"
-              />
-            </div>
-          </div>
+        {/* Charts Row */}
+        <div className="grid lg:grid-cols-3 gap-6">
+          {/* Revenue Chart */}
+          <Card className="lg:col-span-2">
+            <CardHeader>
+              <CardTitle className="text-lg">Revenue Overview</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="h-64">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={revenueByMonth}>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                    <XAxis dataKey="month" axisLine={false} tickLine={false} />
+                    <YAxis axisLine={false} tickLine={false} tickFormatter={(v) => `₹${v/1000}k`} />
+                    <Tooltip formatter={(v) => `₹${v.toLocaleString()}`} />
+                    <Bar dataKey="revenue" fill="#003A70" radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </CardContent>
+          </Card>
 
-          <div className="flex items-center gap-3">
-            <button className="relative p-2 hover:bg-gray-100 rounded-lg">
-              <Bell className="w-5 h-5 text-[#6B6B6B]" />
-              <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full" />
-            </button>
-
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button className="flex items-center gap-2 p-2 hover:bg-gray-100 rounded-lg">
-                  <div className="w-8 h-8 rounded-full bg-[#003A70] flex items-center justify-center text-white font-semibold text-sm">
-                    {user?.full_name?.charAt(0) || 'A'}
+          {/* Order Status Pie */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">Order Status</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="h-48">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={orderStatusData}
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={50}
+                      outerRadius={70}
+                      paddingAngle={2}
+                      dataKey="value"
+                    >
+                      {orderStatusData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                      ))}
+                    </Pie>
+                    <Tooltip />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+              <div className="flex flex-wrap gap-2 mt-2 justify-center">
+                {orderStatusData.map((item, idx) => (
+                  <div key={idx} className="flex items-center gap-1 text-xs">
+                    <div className="w-2 h-2 rounded-full" style={{ backgroundColor: COLORS[idx] }} />
+                    <span>{item.name}</span>
                   </div>
-                  <span className="hidden sm:block text-sm font-medium">{user?.full_name || 'Admin'}</span>
-                  <ChevronDown className="w-4 h-4 text-[#6B6B6B]" />
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={() => setActiveSection('settings')}>
-                  <Settings className="w-4 h-4 mr-2" />
-                  Settings
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => base44.auth.logout()}>
-                  <LogOut className="w-4 h-4 mr-2" />
-                  Logout
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-        </header>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
 
-        {/* Page Content */}
-        <main className="flex-1 p-4 lg:p-6 overflow-auto">
-          {renderContent()}
-        </main>
+        {/* Bottom Row */}
+        <div className="grid lg:grid-cols-2 gap-6">
+          {/* Recent Orders */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">Recent Orders</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                {recentOrders.length === 0 ? (
+                  <p className="text-sm text-[#6B6B6B] text-center py-4">No orders yet</p>
+                ) : (
+                  recentOrders.map((order) => (
+                    <div key={order.id} className="flex items-center justify-between p-3 bg-[#F4F4F4] rounded-lg">
+                      <div>
+                        <p className="font-mono font-semibold text-sm text-[#003A70]">{order.order_number}</p>
+                        <p className="text-xs text-[#6B6B6B]">{order.items?.length || 0} items</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-semibold">₹{order.total?.toFixed(0)}</p>
+                        <span className={`text-xs px-2 py-0.5 rounded-full ${
+                          order.status === 'delivered' ? 'bg-green-100 text-green-700' :
+                          order.status === 'shipped' ? 'bg-purple-100 text-purple-700' :
+                          order.status === 'cancelled' ? 'bg-red-100 text-red-700' :
+                          'bg-yellow-100 text-yellow-700'
+                        }`}>
+                          {order.status}
+                        </span>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Top Categories */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">Top Selling Categories</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                {topCategories.map((cat, idx) => (
+                  <div key={idx} className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <span className="w-6 h-6 bg-[#003A70] text-white text-xs rounded-full flex items-center justify-center">
+                        {idx + 1}
+                      </span>
+                      <span className="font-medium">{cat.name}</span>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-semibold">₹{cat.revenue.toLocaleString()}</p>
+                      <p className="text-xs text-[#6B6B6B]">{cat.sales} sales</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
       </div>
-    </div>
+    </AdminLayout>
   );
 }
