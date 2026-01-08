@@ -4,7 +4,7 @@ import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { 
   User, Package, Car, Heart, MapPin, CreditCard, 
-  HelpCircle, FileText, Shield, ChevronRight, LogOut, Loader2 
+  HelpCircle, FileText, Shield, ChevronRight, LogOut, Loader2, LayoutDashboard 
 } from 'lucide-react';
 import TopHeader from '@/components/navigation/TopHeader';
 import { Button } from '@/components/ui/button';
@@ -158,6 +158,17 @@ export default function Account() {
             );
           })}
         </div>
+
+        {/* Admin Dashboard Link */}
+        {isAuthenticated && user?.role === 'admin' && (
+          <Link
+            to={createPageUrl('AdminDashboard')}
+            className="flex items-center justify-center gap-2 p-4 bg-[#003A70] rounded-xl text-white font-medium hover:bg-[#002855] transition-colors"
+          >
+            <LayoutDashboard className="w-5 h-5" />
+            Admin Dashboard
+          </Link>
+        )}
 
         {/* Logout Button */}
         {isAuthenticated && (
