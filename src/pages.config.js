@@ -1,6 +1,14 @@
 import About from './pages/About';
 import Account from './pages/Account';
 import Addresses from './pages/Addresses';
+import AdminCustomers from './pages/AdminCustomers';
+import AdminDashboard from './pages/AdminDashboard';
+import AdminInventory from './pages/AdminInventory';
+import AdminOrders from './pages/AdminOrders';
+import AdminProducts from './pages/AdminProducts';
+import AdminReports from './pages/AdminReports';
+import AdminRoles from './pages/AdminRoles';
+import AdminSettings from './pages/AdminSettings';
 import Cart from './pages/Cart';
 import Categories from './pages/Categories';
 import Checkout from './pages/Checkout';
@@ -18,14 +26,6 @@ import Support from './pages/Support';
 import Terms from './pages/Terms';
 import VehicleSelection from './pages/VehicleSelection';
 import Wishlist from './pages/Wishlist';
-import AdminDashboard from './pages/AdminDashboard';
-import AdminProducts from './pages/AdminProducts';
-import AdminOrders from './pages/AdminOrders';
-import AdminCustomers from './pages/AdminCustomers';
-import AdminInventory from './pages/AdminInventory';
-import AdminReports from './pages/AdminReports';
-import AdminSettings from './pages/AdminSettings';
-import AdminRoles from './pages/AdminRoles';
 import __Layout from './Layout.jsx';
 
 
@@ -33,6 +33,14 @@ export const PAGES = {
     "About": About,
     "Account": Account,
     "Addresses": Addresses,
+    "AdminCustomers": AdminCustomers,
+    "AdminDashboard": AdminDashboard,
+    "AdminInventory": AdminInventory,
+    "AdminOrders": AdminOrders,
+    "AdminProducts": AdminProducts,
+    "AdminReports": AdminReports,
+    "AdminRoles": AdminRoles,
+    "AdminSettings": AdminSettings,
     "Cart": Cart,
     "Categories": Categories,
     "Checkout": Checkout,
@@ -50,14 +58,6 @@ export const PAGES = {
     "Terms": Terms,
     "VehicleSelection": VehicleSelection,
     "Wishlist": Wishlist,
-    "AdminDashboard": AdminDashboard,
-    "AdminProducts": AdminProducts,
-    "AdminOrders": AdminOrders,
-    "AdminCustomers": AdminCustomers,
-    "AdminInventory": AdminInventory,
-    "AdminReports": AdminReports,
-    "AdminSettings": AdminSettings,
-    "AdminRoles": AdminRoles,
 }
 
 export const pagesConfig = {

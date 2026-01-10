@@ -21,7 +21,7 @@ import AdminCustomers from '@/components/admin/AdminCustomers';
 import AdminInventory from '@/components/admin/AdminInventory';
 import AdminReports from '@/components/admin/AdminReports';
 import AdminSettings from '@/components/admin/AdminSettings';
-import AdminRoles from '@/components/admin/AdminRoles.jsx';
+
 
 const navItems = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
@@ -31,7 +31,6 @@ const navItems = [
   { id: 'inventory', label: 'Inventory', icon: BarChart3 },
   { id: 'reports', label: 'Reports', icon: TrendingUp },
   { id: 'settings', label: 'Settings', icon: Settings },
-  { id: 'roles', label: 'User Roles', icon: Users },
 ];
 
 export default function AdminDashboard() {
@@ -97,7 +96,6 @@ export default function AdminDashboard() {
       case 'inventory': return <AdminInventory />;
       case 'reports': return <AdminReports />;
       case 'settings': return <AdminSettings />;
-      case 'roles': return <AdminRoles />;
       default: return <AdminOverview />;
     }
   };
