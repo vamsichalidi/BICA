@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
-import { Plus, Pencil, Trash2, Search, Upload, X, Loader2, Car, Bike, Wrench } from 'lucide-react';
+import { Plus, Pencil, Trash2, Search, Loader2, Car, Bike, Wrench } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -13,6 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Switch } from '@/components/ui/switch';
 import { toast } from 'sonner';
 import FitmentEditor from './FitmentEditor';
+import ImageUploader from './ImageUploader';
 
 const CATEGORIES = {
   car: [
@@ -45,7 +46,7 @@ const CATEGORIES = {
 
 const emptyForm = {
   name: '', description: '', price: '', original_price: '',
-  sku: '', brand: '', category_id: '', image_url: '', stock_quantity: '',
+  sku: '', brand: '', category_id: '', image_url: '', images: [], stock_quantity: '',
   is_featured: false, delivery_days: '3', vehicle_type: 'car', compatible_vehicles: []
 };
 
@@ -107,6 +108,7 @@ export default function AdminProducts() {
       brand: product.brand || '',
       category_id: product.category_id || '',
       image_url: product.image_url || '',
+      images: product.images || [],
       stock_quantity: product.stock_quantity?.toString() || '',
       is_featured: product.is_featured || false,
       delivery_days: product.delivery_days?.toString() || '3',
@@ -129,6 +131,7 @@ export default function AdminProducts() {
       brand: formData.brand,
       category_id: formData.category_id,
       image_url: formData.image_url,
+      images: formData.images,
       stock_quantity: parseInt(formData.stock_quantity) || 0,
       is_featured: formData.is_featured,
       delivery_days: parseInt(formData.delivery_days) || 3,
@@ -142,18 +145,7 @@ export default function AdminProducts() {
     }
   };
 
-  const handleImageUpload = async (e) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      try {
-        const { file_url } = await base44.integrations.Core.UploadFile({ file });
-        setFormData(prev => ({ ...prev, image_url: file_url }));
-        toast.success('Image uploaded');
-      } catch (error) {
-        toast.error('Upload failed');
-      }
-    }
-  };
+
 
   const getCategories = () => {
     if (formData.vehicle_type === 'service') return CATEGORIES.service;
@@ -432,28 +424,16 @@ export default function AdminProducts() {
                     />
                   </div>
 
-                  {/* Image */}
+                  {/* Images */}
                   <div>
-                    <Label className="text-sm">Image</Label>
-                    <div className="mt-1 flex items-center gap-3">
-                      {formData.image_url ? (
-                        <div className="relative">
-                          <img src={formData.image_url} alt="" className="w-16 h-16 object-contain rounded border" />
-                          <button
-                            type="button"
-                            onClick={() => setFormData(prev => ({ ...prev, image_url: '' }))}
-                            className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white rounded-full flex items-center justify-center"
-                          >
-                            <X className="w-2.5 h-2.5" />
-                          </button>
-                        </div>
-                      ) : (
-                        <label className="flex items-center gap-2 px-3 py-2 border border-dashed rounded cursor-pointer hover:bg-gray-50 text-sm">
-                          <Upload className="w-4 h-4" />
-                          Upload
-                          <input type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
-                        </label>
-                      )}
+                    <Label className="text-sm">Product Images</Label>
+                    <div className="mt-1">
+                      <ImageUploader
+                        mainImage={formData.image_url}
+                        additionalImages={formData.images}
+                        onMainImageChange={(url) => setFormData(prev => ({ ...prev, image_url: url }))}
+                        onImagesChange={(imgs) => setFormData(prev => ({ ...prev, images: imgs }))}
+                      />
                     </div>
                   </div>
 
