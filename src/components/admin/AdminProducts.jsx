@@ -1,42 +1,62 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
-import { Plus, Pencil, Trash2, Search, Upload, X, Loader2 } from 'lucide-react';
+import { Plus, Pencil, Trash2, Search, Upload, X, Loader2, Car, Bike, Wrench } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Switch } from '@/components/ui/switch';
 import { toast } from 'sonner';
+import FitmentEditor from './FitmentEditor';
 
-const CATEGORIES = [
-  { id: 'brakes', name: 'Brakes', type: 'both' },
-  { id: 'batteries', name: 'Batteries', type: 'both' },
-  { id: 'engine', name: 'Engine Parts', type: 'both' },
-  { id: 'filters', name: 'Filters', type: 'both' },
-  { id: 'oils-fluids', name: 'Oils & Fluids', type: 'both' },
-  { id: 'lighting', name: 'Lighting', type: 'both' },
-  { id: 'service-combo-car', name: 'Service Combo (Car)', type: 'car' },
-  { id: 'service-combo-bike', name: 'Service Combo (Bike)', type: 'bike' },
-  { id: 'suspension', name: 'Suspension', type: 'car' },
-  { id: 'chains', name: 'Chains & Sprockets', type: 'bike' },
-  { id: 'tyres', name: 'Tyres', type: 'bike' },
-];
+const CATEGORIES = {
+  car: [
+    { id: 'brakes', name: 'Brakes' },
+    { id: 'batteries', name: 'Batteries' },
+    { id: 'engine', name: 'Engine Parts' },
+    { id: 'filters', name: 'Filters' },
+    { id: 'oils-fluids', name: 'Oils & Fluids' },
+    { id: 'lighting', name: 'Lighting' },
+    { id: 'suspension', name: 'Suspension' },
+    { id: 'cooling', name: 'Cooling System' },
+    { id: 'electrical', name: 'Electrical' },
+  ],
+  bike: [
+    { id: 'brakes', name: 'Brakes' },
+    { id: 'batteries', name: 'Batteries' },
+    { id: 'engine', name: 'Engine Parts' },
+    { id: 'filters', name: 'Filters' },
+    { id: 'oils-fluids', name: 'Oils & Fluids' },
+    { id: 'lighting', name: 'Lighting' },
+    { id: 'chains', name: 'Chains & Sprockets' },
+    { id: 'tyres', name: 'Tyres' },
+    { id: 'electrical', name: 'Electrical' },
+  ],
+  service: [
+    { id: 'service-combo-car', name: 'Service Combo (Car)' },
+    { id: 'service-combo-bike', name: 'Service Combo (Bike)' },
+  ],
+};
+
+const emptyForm = {
+  name: '', description: '', price: '', original_price: '',
+  sku: '', brand: '', category_id: '', image_url: '', stock_quantity: '',
+  is_featured: false, delivery_days: '3', vehicle_type: 'car', compatible_vehicles: []
+};
 
 export default function AdminProducts() {
   const queryClient = useQueryClient();
   const [showForm, setShowForm] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [filterCategory, setFilterCategory] = useState('all');
-  const [formData, setFormData] = useState({
-    name: '', slug: '', description: '', price: '', original_price: '',
-    sku: '', brand: '', category_id: '', image_url: '', stock_quantity: '',
-    is_featured: false, delivery_days: '3'
-  });
+  const [filterType, setFilterType] = useState('all');
+  const [formData, setFormData] = useState(emptyForm);
+  const [activeTab, setActiveTab] = useState('details');
 
   const { data: products = [], isLoading } = useQuery({
     queryKey: ['adminProducts'],
@@ -47,7 +67,7 @@ export default function AdminProducts() {
     mutationFn: (data) => base44.entities.Product.create(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['adminProducts'] });
-      toast.success('Product created successfully');
+      toast.success('Product created');
       resetForm();
     },
   });
@@ -56,7 +76,7 @@ export default function AdminProducts() {
     mutationFn: ({ id, data }) => base44.entities.Product.update(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['adminProducts'] });
-      toast.success('Product updated successfully');
+      toast.success('Product updated');
       resetForm();
     },
   });
@@ -65,25 +85,21 @@ export default function AdminProducts() {
     mutationFn: (id) => base44.entities.Product.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['adminProducts'] });
-      toast.success('Product deleted successfully');
+      toast.success('Product deleted');
     },
   });
 
   const resetForm = () => {
-    setFormData({
-      name: '', slug: '', description: '', price: '', original_price: '',
-      sku: '', brand: '', category_id: '', image_url: '', stock_quantity: '',
-      is_featured: false, delivery_days: '3'
-    });
+    setFormData(emptyForm);
     setEditingProduct(null);
     setShowForm(false);
+    setActiveTab('details');
   };
 
   const handleEdit = (product) => {
     setEditingProduct(product);
     setFormData({
       name: product.name || '',
-      slug: product.slug || '',
       description: product.description || '',
       price: product.price?.toString() || '',
       original_price: product.original_price?.toString() || '',
@@ -93,7 +109,10 @@ export default function AdminProducts() {
       image_url: product.image_url || '',
       stock_quantity: product.stock_quantity?.toString() || '',
       is_featured: product.is_featured || false,
-      delivery_days: product.delivery_days?.toString() || '3'
+      delivery_days: product.delivery_days?.toString() || '3',
+      vehicle_type: product.category_id?.includes('bike') ? 'bike' : 
+                   product.category_id?.includes('service') ? 'service' : 'car',
+      compatible_vehicles: product.compatible_vehicles || []
     });
     setShowForm(true);
   };
@@ -101,12 +120,19 @@ export default function AdminProducts() {
   const handleSubmit = (e) => {
     e.preventDefault();
     const data = {
-      ...formData,
+      name: formData.name,
+      slug: formData.name.toLowerCase().replace(/\s+/g, '-'),
+      description: formData.description,
       price: parseFloat(formData.price),
       original_price: formData.original_price ? parseFloat(formData.original_price) : null,
+      sku: formData.sku,
+      brand: formData.brand,
+      category_id: formData.category_id,
+      image_url: formData.image_url,
       stock_quantity: parseInt(formData.stock_quantity) || 0,
+      is_featured: formData.is_featured,
       delivery_days: parseInt(formData.delivery_days) || 3,
-      slug: formData.slug || formData.name.toLowerCase().replace(/\s+/g, '-'),
+      compatible_vehicles: formData.compatible_vehicles,
     };
 
     if (editingProduct) {
@@ -124,25 +150,31 @@ export default function AdminProducts() {
         setFormData(prev => ({ ...prev, image_url: file_url }));
         toast.success('Image uploaded');
       } catch (error) {
-        toast.error('Failed to upload image');
+        toast.error('Upload failed');
       }
     }
+  };
+
+  const getCategories = () => {
+    if (formData.vehicle_type === 'service') return CATEGORIES.service;
+    if (formData.vehicle_type === 'bike') return CATEGORIES.bike;
+    return CATEGORIES.car;
   };
 
   const filteredProducts = products.filter(p => {
     const matchesSearch = p.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
                          p.sku?.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesCategory = filterCategory === 'all' || p.category_id === filterCategory;
-    return matchesSearch && matchesCategory;
+    const matchesType = filterType === 'all' || 
+      (filterType === 'car' && !p.category_id?.includes('bike') && !p.category_id?.includes('service')) ||
+      (filterType === 'bike' && p.category_id?.includes('bike')) ||
+      (filterType === 'service' && p.category_id?.includes('service'));
+    return matchesSearch && matchesType;
   });
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-[#1A1A1A]">Product Management</h1>
-          <p className="text-[#6B6B6B]">Manage your products, categories, and inventory</p>
-        </div>
+    <div className="space-y-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <h1 className="text-xl font-bold text-[#1A1A1A]">Products</h1>
         <Button onClick={() => setShowForm(true)} className="bg-[#003A70] hover:bg-[#002855]">
           <Plus className="w-4 h-4 mr-2" />
           Add Product
@@ -151,26 +183,26 @@ export default function AdminProducts() {
 
       {/* Filters */}
       <Card className="bg-white">
-        <CardContent className="p-4">
-          <div className="flex flex-col sm:flex-row gap-4">
+        <CardContent className="p-3">
+          <div className="flex flex-col sm:flex-row gap-3">
             <div className="flex-1 relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6B6B6B]" />
               <Input
                 placeholder="Search products..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10"
+                className="pl-9 h-9"
               />
             </div>
-            <Select value={filterCategory} onValueChange={setFilterCategory}>
-              <SelectTrigger className="w-full sm:w-48">
-                <SelectValue placeholder="All Categories" />
+            <Select value={filterType} onValueChange={setFilterType}>
+              <SelectTrigger className="w-full sm:w-40 h-9">
+                <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Categories</SelectItem>
-                {CATEGORIES.map(cat => (
-                  <SelectItem key={cat.id} value={cat.id}>{cat.name}</SelectItem>
-                ))}
+                <SelectItem value="all">All Types</SelectItem>
+                <SelectItem value="car">Car Parts</SelectItem>
+                <SelectItem value="bike">Bike Parts</SelectItem>
+                <SelectItem value="service">Service Combo</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -183,53 +215,44 @@ export default function AdminProducts() {
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="border-b border-gray-100 bg-gray-50">
-                  <th className="text-left py-3 px-4 text-sm font-medium text-[#6B6B6B]">Product</th>
-                  <th className="text-left py-3 px-4 text-sm font-medium text-[#6B6B6B]">SKU</th>
-                  <th className="text-left py-3 px-4 text-sm font-medium text-[#6B6B6B]">Category</th>
-                  <th className="text-right py-3 px-4 text-sm font-medium text-[#6B6B6B]">Price</th>
-                  <th className="text-right py-3 px-4 text-sm font-medium text-[#6B6B6B]">Stock</th>
-                  <th className="text-right py-3 px-4 text-sm font-medium text-[#6B6B6B]">Actions</th>
+                <tr className="border-b bg-gray-50">
+                  <th className="text-left py-2 px-3 text-xs font-medium text-[#6B6B6B]">Product</th>
+                  <th className="text-left py-2 px-3 text-xs font-medium text-[#6B6B6B] hidden sm:table-cell">Category</th>
+                  <th className="text-right py-2 px-3 text-xs font-medium text-[#6B6B6B]">Price</th>
+                  <th className="text-right py-2 px-3 text-xs font-medium text-[#6B6B6B]">Stock</th>
+                  <th className="text-right py-2 px-3 text-xs font-medium text-[#6B6B6B]">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {isLoading ? (
                   <tr>
-                    <td colSpan={6} className="py-8 text-center">
-                      <Loader2 className="w-6 h-6 animate-spin mx-auto text-[#003A70]" />
+                    <td colSpan={5} className="py-8 text-center">
+                      <Loader2 className="w-5 h-5 animate-spin mx-auto text-[#003A70]" />
                     </td>
                   </tr>
                 ) : filteredProducts.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-8 text-center text-[#6B6B6B]">No products found</td>
+                    <td colSpan={5} className="py-8 text-center text-[#6B6B6B] text-sm">No products found</td>
                   </tr>
                 ) : filteredProducts.map((product) => (
                   <tr key={product.id} className="border-b border-gray-50 hover:bg-gray-50">
-                    <td className="py-3 px-4">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 bg-gray-100 rounded-lg overflow-hidden">
-                          {product.image_url && (
-                            <img src={product.image_url} alt="" className="w-full h-full object-contain" />
-                          )}
+                    <td className="py-2 px-3">
+                      <div className="flex items-center gap-2">
+                        <div className="w-9 h-9 bg-gray-100 rounded overflow-hidden shrink-0">
+                          {product.image_url && <img src={product.image_url} alt="" className="w-full h-full object-contain" />}
                         </div>
-                        <div>
-                          <p className="font-medium text-[#1A1A1A] text-sm">{product.name}</p>
-                          <p className="text-xs text-[#6B6B6B]">{product.brand}</p>
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium text-[#1A1A1A] truncate">{product.name}</p>
+                          <p className="text-xs text-[#6B6B6B]">{product.brand || product.sku || '-'}</p>
                         </div>
                       </div>
                     </td>
-                    <td className="py-3 px-4 text-sm text-[#6B6B6B] font-mono">{product.sku || '-'}</td>
-                    <td className="py-3 px-4 text-sm text-[#6B6B6B]">
-                      {CATEGORIES.find(c => c.id === product.category_id)?.name || product.category_id || '-'}
+                    <td className="py-2 px-3 text-sm text-[#6B6B6B] hidden sm:table-cell">
+                      {product.category_id || '-'}
                     </td>
-                    <td className="py-3 px-4 text-right">
-                      <p className="font-medium">₹{product.price?.toLocaleString()}</p>
-                      {product.original_price && (
-                        <p className="text-xs text-[#6B6B6B] line-through">₹{product.original_price}</p>
-                      )}
-                    </td>
-                    <td className="py-3 px-4 text-right">
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                    <td className="py-2 px-3 text-right text-sm font-medium">₹{product.price?.toLocaleString()}</td>
+                    <td className="py-2 px-3 text-right">
+                      <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
                         (product.stock_quantity || 0) === 0 ? 'bg-red-100 text-red-800' :
                         (product.stock_quantity || 0) < 10 ? 'bg-yellow-100 text-yellow-800' :
                         'bg-green-100 text-green-800'
@@ -237,18 +260,18 @@ export default function AdminProducts() {
                         {product.stock_quantity || 0}
                       </span>
                     </td>
-                    <td className="py-3 px-4 text-right">
-                      <div className="flex items-center justify-end gap-2">
-                        <Button variant="ghost" size="icon" onClick={() => handleEdit(product)}>
-                          <Pencil className="w-4 h-4" />
+                    <td className="py-2 px-3 text-right">
+                      <div className="flex items-center justify-end gap-1">
+                        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleEdit(product)}>
+                          <Pencil className="w-3.5 h-3.5" />
                         </Button>
                         <Button 
                           variant="ghost" 
                           size="icon" 
-                          className="text-red-500 hover:text-red-700"
+                          className="h-7 w-7 text-red-500"
                           onClick={() => deleteMutation.mutate(product.id)}
                         >
-                          <Trash2 className="w-4 h-4" />
+                          <Trash2 className="w-3.5 h-3.5" />
                         </Button>
                       </div>
                     </td>
@@ -262,127 +285,210 @@ export default function AdminProducts() {
 
       {/* Add/Edit Product Dialog */}
       <Dialog open={showForm} onOpenChange={setShowForm}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>{editingProduct ? 'Edit Product' : 'Add New Product'}</DialogTitle>
+        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto p-0">
+          <DialogHeader className="p-4 pb-0">
+            <DialogTitle>{editingProduct ? 'Edit Product' : 'Add Product'}</DialogTitle>
           </DialogHeader>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <Label>Product Name *</Label>
-                <Input
-                  value={formData.name}
-                  onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                  required
-                />
-              </div>
-              <div>
-                <Label>SKU</Label>
-                <Input
-                  value={formData.sku}
-                  onChange={(e) => setFormData(prev => ({ ...prev, sku: e.target.value }))}
-                />
-              </div>
-            </div>
+          
+          <form onSubmit={handleSubmit}>
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+              <TabsList className="w-full rounded-none border-b bg-transparent h-auto p-0">
+                <TabsTrigger value="details" className="flex-1 rounded-none border-b-2 border-transparent data-[state=active]:border-[#003A70] data-[state=active]:bg-transparent py-2">
+                  Details
+                </TabsTrigger>
+                <TabsTrigger value="fitment" className="flex-1 rounded-none border-b-2 border-transparent data-[state=active]:border-[#003A70] data-[state=active]:bg-transparent py-2">
+                  Fitment
+                </TabsTrigger>
+              </TabsList>
 
-            <div>
-              <Label>Description</Label>
-              <Textarea
-                value={formData.description}
-                onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
-                rows={3}
-              />
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div>
-                <Label>Price (₹) *</Label>
-                <Input
-                  type="number"
-                  value={formData.price}
-                  onChange={(e) => setFormData(prev => ({ ...prev, price: e.target.value }))}
-                  required
-                />
-              </div>
-              <div>
-                <Label>Original Price (₹)</Label>
-                <Input
-                  type="number"
-                  value={formData.original_price}
-                  onChange={(e) => setFormData(prev => ({ ...prev, original_price: e.target.value }))}
-                />
-              </div>
-              <div>
-                <Label>Stock Quantity</Label>
-                <Input
-                  type="number"
-                  value={formData.stock_quantity}
-                  onChange={(e) => setFormData(prev => ({ ...prev, stock_quantity: e.target.value }))}
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <Label>Brand</Label>
-                <Input
-                  value={formData.brand}
-                  onChange={(e) => setFormData(prev => ({ ...prev, brand: e.target.value }))}
-                />
-              </div>
-              <div>
-                <Label>Category</Label>
-                <Select 
-                  value={formData.category_id} 
-                  onValueChange={(v) => setFormData(prev => ({ ...prev, category_id: v }))}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select category" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {CATEGORIES.map(cat => (
-                      <SelectItem key={cat.id} value={cat.id}>{cat.name}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-
-            <div>
-              <Label>Product Image</Label>
-              <div className="mt-2 flex items-center gap-4">
-                {formData.image_url ? (
-                  <div className="relative">
-                    <img src={formData.image_url} alt="" className="w-20 h-20 object-contain rounded-lg border" />
-                    <button
-                      type="button"
-                      onClick={() => setFormData(prev => ({ ...prev, image_url: '' }))}
-                      className="absolute -top-2 -right-2 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center"
-                    >
-                      <X className="w-3 h-3" />
-                    </button>
+              <div className="p-4 space-y-4">
+                <TabsContent value="details" className="mt-0 space-y-4">
+                  {/* Vehicle Type */}
+                  <div>
+                    <Label className="text-sm">Product Type *</Label>
+                    <div className="flex gap-2 mt-1">
+                      <Button
+                        type="button"
+                        variant={formData.vehicle_type === 'car' ? 'default' : 'outline'}
+                        size="sm"
+                        className={formData.vehicle_type === 'car' ? 'bg-[#003A70]' : ''}
+                        onClick={() => setFormData(prev => ({ ...prev, vehicle_type: 'car', category_id: '' }))}
+                      >
+                        <Car className="w-4 h-4 mr-1" />
+                        Car
+                      </Button>
+                      <Button
+                        type="button"
+                        variant={formData.vehicle_type === 'bike' ? 'default' : 'outline'}
+                        size="sm"
+                        className={formData.vehicle_type === 'bike' ? 'bg-[#003A70]' : ''}
+                        onClick={() => setFormData(prev => ({ ...prev, vehicle_type: 'bike', category_id: '' }))}
+                      >
+                        <Bike className="w-4 h-4 mr-1" />
+                        Bike
+                      </Button>
+                      <Button
+                        type="button"
+                        variant={formData.vehicle_type === 'service' ? 'default' : 'outline'}
+                        size="sm"
+                        className={formData.vehicle_type === 'service' ? 'bg-[#003A70]' : ''}
+                        onClick={() => setFormData(prev => ({ ...prev, vehicle_type: 'service', category_id: '' }))}
+                      >
+                        <Wrench className="w-4 h-4 mr-1" />
+                        Service
+                      </Button>
+                    </div>
                   </div>
-                ) : (
-                  <label className="flex items-center gap-2 px-4 py-2 border border-dashed rounded-lg cursor-pointer hover:bg-gray-50">
-                    <Upload className="w-4 h-4" />
-                    <span className="text-sm">Upload Image</span>
-                    <input type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
-                  </label>
-                )}
-              </div>
-            </div>
 
-            <div className="flex justify-end gap-3 pt-4">
-              <Button type="button" variant="outline" onClick={resetForm}>Cancel</Button>
+                  {/* Name & SKU */}
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <Label className="text-sm">Name *</Label>
+                      <Input
+                        value={formData.name}
+                        onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
+                        className="h-9 mt-1"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-sm">SKU</Label>
+                      <Input
+                        value={formData.sku}
+                        onChange={(e) => setFormData(prev => ({ ...prev, sku: e.target.value }))}
+                        className="h-9 mt-1"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Category & Brand */}
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <Label className="text-sm">Category *</Label>
+                      <Select 
+                        value={formData.category_id} 
+                        onValueChange={(v) => setFormData(prev => ({ ...prev, category_id: v }))}
+                      >
+                        <SelectTrigger className="h-9 mt-1">
+                          <SelectValue placeholder="Select" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {getCategories().map(cat => (
+                            <SelectItem key={cat.id} value={cat.id}>{cat.name}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label className="text-sm">Brand</Label>
+                      <Input
+                        value={formData.brand}
+                        onChange={(e) => setFormData(prev => ({ ...prev, brand: e.target.value }))}
+                        className="h-9 mt-1"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Price & Stock */}
+                  <div className="grid grid-cols-3 gap-3">
+                    <div>
+                      <Label className="text-sm">Price (₹) *</Label>
+                      <Input
+                        type="number"
+                        value={formData.price}
+                        onChange={(e) => setFormData(prev => ({ ...prev, price: e.target.value }))}
+                        className="h-9 mt-1"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-sm">MRP (₹)</Label>
+                      <Input
+                        type="number"
+                        value={formData.original_price}
+                        onChange={(e) => setFormData(prev => ({ ...prev, original_price: e.target.value }))}
+                        className="h-9 mt-1"
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-sm">Stock</Label>
+                      <Input
+                        type="number"
+                        value={formData.stock_quantity}
+                        onChange={(e) => setFormData(prev => ({ ...prev, stock_quantity: e.target.value }))}
+                        className="h-9 mt-1"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Description */}
+                  <div>
+                    <Label className="text-sm">Description</Label>
+                    <Textarea
+                      value={formData.description}
+                      onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
+                      rows={2}
+                      className="mt-1"
+                    />
+                  </div>
+
+                  {/* Image */}
+                  <div>
+                    <Label className="text-sm">Image</Label>
+                    <div className="mt-1 flex items-center gap-3">
+                      {formData.image_url ? (
+                        <div className="relative">
+                          <img src={formData.image_url} alt="" className="w-16 h-16 object-contain rounded border" />
+                          <button
+                            type="button"
+                            onClick={() => setFormData(prev => ({ ...prev, image_url: '' }))}
+                            className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white rounded-full flex items-center justify-center"
+                          >
+                            <X className="w-2.5 h-2.5" />
+                          </button>
+                        </div>
+                      ) : (
+                        <label className="flex items-center gap-2 px-3 py-2 border border-dashed rounded cursor-pointer hover:bg-gray-50 text-sm">
+                          <Upload className="w-4 h-4" />
+                          Upload
+                          <input type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
+                        </label>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Featured */}
+                  <div className="flex items-center justify-between py-2">
+                    <Label className="text-sm">Featured Product</Label>
+                    <Switch
+                      checked={formData.is_featured}
+                      onCheckedChange={(checked) => setFormData(prev => ({ ...prev, is_featured: checked }))}
+                    />
+                  </div>
+                </TabsContent>
+
+                <TabsContent value="fitment" className="mt-0">
+                  <FitmentEditor
+                    fitments={formData.compatible_vehicles}
+                    onChange={(vehicles) => setFormData(prev => ({ ...prev, compatible_vehicles: vehicles }))}
+                    vehicleType={formData.vehicle_type === 'service' ? 'car' : formData.vehicle_type}
+                  />
+                </TabsContent>
+              </div>
+            </Tabs>
+
+            <div className="flex justify-end gap-2 p-4 border-t bg-gray-50">
+              <Button type="button" variant="outline" size="sm" onClick={resetForm}>Cancel</Button>
               <Button 
                 type="submit" 
+                size="sm"
                 className="bg-[#003A70] hover:bg-[#002855]"
                 disabled={createMutation.isPending || updateMutation.isPending}
               >
                 {(createMutation.isPending || updateMutation.isPending) && (
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  <Loader2 className="w-4 h-4 mr-1 animate-spin" />
                 )}
-                {editingProduct ? 'Update Product' : 'Create Product'}
+                {editingProduct ? 'Update' : 'Create'}
               </Button>
             </div>
           </form>
