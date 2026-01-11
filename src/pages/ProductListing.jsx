@@ -47,7 +47,24 @@ export default function ProductListing() {
     queryFn: async () => {
       let query = {};
       if (categoryId) query.category_id = categoryId;
-      const results = await base44.entities.Product.filter(query);
+      let results = await base44.entities.Product.filter(query);
+      
+      // Filter out inactive products and enforce Brakes category requirements
+      results = results.filter(product => {
+        // Must be active
+        if (product.is_active === false) return false;
+        
+        // Brakes category requires: image, price, stock, fitment
+        if (product.category_id === 'brakes') {
+          if (!product.image_url) return false;
+          if (!product.price || product.price <= 0) return false;
+          if (product.stock_quantity === undefined || product.stock_quantity < 0) return false;
+          if (!product.compatible_vehicles || product.compatible_vehicles.length === 0) return false;
+        }
+        
+        return true;
+      });
+      
       return results.length > 0 ? results : MOCK_PRODUCTS;
     },
     initialData: MOCK_PRODUCTS,
