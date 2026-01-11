@@ -135,6 +135,16 @@ export default function AdminProducts() {
   const handleSubmit = (e) => {
     e.preventDefault();
     
+    // Validate vehicle type and category are selected
+    if (!formData.vehicle_type) {
+      toast.error('Please select a vehicle type (Car, Bike, or Service)');
+      return;
+    }
+    if (!formData.category_id) {
+      toast.error('Please select a category');
+      return;
+    }
+    
     // Validate Brakes category requirements
     if (isBrakesCategory && !brakesValid) {
       const missing = [];
@@ -325,39 +335,29 @@ export default function AdminProducts() {
                 <TabsContent value="details" className="mt-0 space-y-4">
                   {/* Vehicle Type */}
                   <div>
-                    <Label className="text-sm">Product Type *</Label>
-                    <div className="flex gap-2 mt-1">
-                      <Button
-                        type="button"
-                        variant={formData.vehicle_type === 'car' ? 'default' : 'outline'}
-                        size="sm"
-                        className={formData.vehicle_type === 'car' ? 'bg-[#003A70]' : ''}
-                        onClick={() => setFormData(prev => ({ ...prev, vehicle_type: 'car', category_id: '' }))}
-                      >
-                        <Car className="w-4 h-4 mr-1" />
-                        Car
-                      </Button>
-                      <Button
-                        type="button"
-                        variant={formData.vehicle_type === 'bike' ? 'default' : 'outline'}
-                        size="sm"
-                        className={formData.vehicle_type === 'bike' ? 'bg-[#003A70]' : ''}
-                        onClick={() => setFormData(prev => ({ ...prev, vehicle_type: 'bike', category_id: '' }))}
-                      >
-                        <Bike className="w-4 h-4 mr-1" />
-                        Bike
-                      </Button>
-                      <Button
-                        type="button"
-                        variant={formData.vehicle_type === 'service' ? 'default' : 'outline'}
-                        size="sm"
-                        className={formData.vehicle_type === 'service' ? 'bg-[#003A70]' : ''}
-                        onClick={() => setFormData(prev => ({ ...prev, vehicle_type: 'service', category_id: '' }))}
-                      >
-                        <Wrench className="w-4 h-4 mr-1" />
-                        Service
-                      </Button>
-                    </div>
+                    <Label className="text-sm">Vehicle Type *</Label>
+                    <Select 
+                      value={formData.vehicle_type} 
+                      onValueChange={(v) => setFormData(prev => ({ ...prev, vehicle_type: v, category_id: '' }))}
+                    >
+                      <SelectTrigger className={`h-9 mt-1 ${!formData.vehicle_type ? 'border-red-300' : ''}`}>
+                        <SelectValue placeholder="Select vehicle type" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="car">
+                          <span className="flex items-center gap-2"><Car className="w-4 h-4" /> Car</span>
+                        </SelectItem>
+                        <SelectItem value="bike">
+                          <span className="flex items-center gap-2"><Bike className="w-4 h-4" /> Bike</span>
+                        </SelectItem>
+                        <SelectItem value="service">
+                          <span className="flex items-center gap-2"><Wrench className="w-4 h-4" /> Service</span>
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                    {!formData.vehicle_type && (
+                      <p className="text-xs text-red-500 mt-1">Required</p>
+                    )}
                   </div>
 
                   {/* Name & SKU */}
@@ -388,9 +388,10 @@ export default function AdminProducts() {
                       <Select 
                         value={formData.category_id} 
                         onValueChange={(v) => setFormData(prev => ({ ...prev, category_id: v }))}
+                        disabled={!formData.vehicle_type}
                       >
-                        <SelectTrigger className="h-9 mt-1">
-                          <SelectValue placeholder="Select" />
+                        <SelectTrigger className={`h-9 mt-1 ${!formData.category_id && formData.vehicle_type ? 'border-red-300' : ''}`}>
+                          <SelectValue placeholder={formData.vehicle_type ? "Select category" : "Select type first"} />
                         </SelectTrigger>
                         <SelectContent>
                           {getCategories().map(cat => (
@@ -398,6 +399,9 @@ export default function AdminProducts() {
                           ))}
                         </SelectContent>
                       </Select>
+                      {!formData.category_id && formData.vehicle_type && (
+                        <p className="text-xs text-red-500 mt-1">Required</p>
+                      )}
                     </div>
                     <div>
                       <Label className="text-sm">Brand</Label>
