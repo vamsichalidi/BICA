@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
-import { Plus, Pencil, Trash2, Search, Loader2, Car, Bike, Wrench } from 'lucide-react';
+import { Plus, Pencil, Trash2, Search, Loader2, Car, Bike, Wrench, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -47,7 +47,7 @@ const CATEGORIES = {
 const emptyForm = {
   name: '', description: '', price: '', original_price: '',
   sku: '', brand: '', category_id: '', image_url: '', images: [], stock_quantity: '',
-  is_featured: false, delivery_days: '3', vehicle_type: 'car', compatible_vehicles: []
+  is_featured: false, is_active: true, delivery_days: '3', vehicle_type: 'car', compatible_vehicles: []
 };
 
 export default function AdminProducts() {
@@ -111,6 +111,7 @@ export default function AdminProducts() {
       images: product.images || [],
       stock_quantity: product.stock_quantity?.toString() || '',
       is_featured: product.is_featured || false,
+      is_active: product.is_active !== false,
       delivery_days: product.delivery_days?.toString() || '3',
       vehicle_type: product.category_id?.includes('bike') ? 'bike' : 
                    product.category_id?.includes('service') ? 'service' : 'car',
@@ -119,8 +120,34 @@ export default function AdminProducts() {
     setShowForm(true);
   };
 
+  // Validation for Brakes category
+  const isBrakesCategory = formData.category_id === 'brakes';
+  const brakesValidation = {
+    hasCategory: !!formData.category_id,
+    hasFitment: formData.compatible_vehicles?.length > 0,
+    hasImage: !!formData.image_url,
+    hasPrice: !!formData.price && parseFloat(formData.price) > 0,
+    hasStock: !!formData.stock_quantity && parseInt(formData.stock_quantity) >= 0,
+    isActive: formData.is_active,
+  };
+  const brakesValid = !isBrakesCategory || Object.values(brakesValidation).every(v => v);
+
   const handleSubmit = (e) => {
     e.preventDefault();
+    
+    // Validate Brakes category requirements
+    if (isBrakesCategory && !brakesValid) {
+      const missing = [];
+      if (!brakesValidation.hasCategory) missing.push('Category');
+      if (!brakesValidation.hasFitment) missing.push('Fitment details');
+      if (!brakesValidation.hasImage) missing.push('Main image');
+      if (!brakesValidation.hasPrice) missing.push('Price');
+      if (!brakesValidation.hasStock) missing.push('Stock quantity');
+      if (!brakesValidation.isActive) missing.push('Published/Active status');
+      toast.error(`Missing required fields: ${missing.join(', ')}`);
+      return;
+    }
+
     const data = {
       name: formData.name,
       slug: formData.name.toLowerCase().replace(/\s+/g, '-'),
@@ -134,6 +161,7 @@ export default function AdminProducts() {
       images: formData.images,
       stock_quantity: parseInt(formData.stock_quantity) || 0,
       is_featured: formData.is_featured,
+      is_active: formData.is_active,
       delivery_days: parseInt(formData.delivery_days) || 3,
       compatible_vehicles: formData.compatible_vehicles,
     };
@@ -403,7 +431,7 @@ export default function AdminProducts() {
                       />
                     </div>
                     <div>
-                      <Label className="text-sm">Stock</Label>
+                      <Label className="text-sm">Stock {isBrakesCategory && '*'}</Label>
                       <Input
                         type="number"
                         value={formData.stock_quantity}
@@ -426,7 +454,7 @@ export default function AdminProducts() {
 
                   {/* Images */}
                   <div>
-                    <Label className="text-sm">Product Images</Label>
+                    <Label className="text-sm">Product Images {isBrakesCategory && '*'}</Label>
                     <div className="mt-1">
                       <ImageUploader
                         mainImage={formData.image_url}
@@ -437,14 +465,51 @@ export default function AdminProducts() {
                     </div>
                   </div>
 
-                  {/* Featured */}
-                  <div className="flex items-center justify-between py-2">
-                    <Label className="text-sm">Featured Product</Label>
-                    <Switch
-                      checked={formData.is_featured}
-                      onCheckedChange={(checked) => setFormData(prev => ({ ...prev, is_featured: checked }))}
-                    />
+                  {/* Featured & Active */}
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between py-2">
+                      <Label className="text-sm">Featured Product</Label>
+                      <Switch
+                        checked={formData.is_featured}
+                        onCheckedChange={(checked) => setFormData(prev => ({ ...prev, is_featured: checked }))}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between py-2">
+                      <div>
+                        <Label className="text-sm">Published / Active {isBrakesCategory && '*'}</Label>
+                        <p className="text-xs text-[#6B6B6B]">Product visible to customers</p>
+                      </div>
+                      <Switch
+                        checked={formData.is_active}
+                        onCheckedChange={(checked) => setFormData(prev => ({ ...prev, is_active: checked }))}
+                      />
+                    </div>
                   </div>
+
+                  {/* Brakes Validation Checklist */}
+                  {isBrakesCategory && (
+                    <div className="bg-gray-50 rounded-lg p-3 space-y-2">
+                      <p className="text-xs font-medium text-[#6B6B6B] flex items-center gap-1">
+                        <AlertCircle className="w-3 h-3" />
+                        Brakes category requires:
+                      </p>
+                      <div className="grid grid-cols-2 gap-1 text-xs">
+                        {[
+                          { key: 'hasCategory', label: 'Category selected' },
+                          { key: 'hasFitment', label: 'Fitment added' },
+                          { key: 'hasImage', label: 'Main image' },
+                          { key: 'hasPrice', label: 'Price set' },
+                          { key: 'hasStock', label: 'Stock quantity' },
+                          { key: 'isActive', label: 'Published' },
+                        ].map(({ key, label }) => (
+                          <div key={key} className={`flex items-center gap-1 ${brakesValidation[key] ? 'text-green-600' : 'text-red-500'}`}>
+                            {brakesValidation[key] ? <CheckCircle2 className="w-3 h-3" /> : <AlertCircle className="w-3 h-3" />}
+                            {label}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </TabsContent>
 
                 <TabsContent value="fitment" className="mt-0">
