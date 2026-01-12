@@ -32,42 +32,52 @@ export default function ProductListing() {
   const categoryId = urlParams.get('category');
   const subcategoryId = urlParams.get('subcategory');
   const searchQuery = urlParams.get('search');
+  const vehicleType = urlParams.get('type') || localStorage.getItem('selectedVehicleType') || 'car';
 
   const [showFilters, setShowFilters] = useState(false);
   const [filters, setFilters] = useState({
     brands: [],
-    priceRange: [0, 5000],
+    priceRange: [0, 50000],
     inStock: false,
     onSale: false,
   });
   const [sortBy, setSortBy] = useState('relevance');
 
   const { data: products = MOCK_PRODUCTS, isLoading } = useQuery({
-    queryKey: ['products', categoryId, subcategoryId, searchQuery],
+    queryKey: ['products', categoryId, subcategoryId, searchQuery, vehicleType],
     queryFn: async () => {
-      let query = {};
+      let query = { is_active: true };
       if (categoryId) query.category_id = categoryId;
+      if (vehicleType) query.vehicle_type = vehicleType;
+      
       let results = await base44.entities.Product.filter(query);
       
-      // Filter out inactive products and enforce Brakes category requirements
+      // Filter out products without required fields
       results = results.filter(product => {
-        // Must be active
-        if (product.is_active === false) return false;
-        
-        // Brakes category requires: image, price, stock, fitment
-        if (product.category_id === 'brakes') {
-          if (!product.image_url) return false;
-          if (!product.price || product.price <= 0) return false;
-          if (product.stock_quantity === undefined || product.stock_quantity < 0) return false;
-          if (!product.compatible_vehicles || product.compatible_vehicles.length === 0) return false;
-        }
-        
+        if (!product.image_url) return false;
+        if (!product.price || product.price <= 0) return false;
+        if (product.stock_quantity === undefined || product.stock_quantity < 0) return false;
+        if (!product.compatible_vehicles || product.compatible_vehicles.length === 0) return false;
         return true;
       });
       
       return results.length > 0 ? results : MOCK_PRODUCTS;
     },
     initialData: MOCK_PRODUCTS,
+  });
+
+  const saveToWishlistMutation = useMutation({
+    mutationFn: async (product) => {
+      return base44.entities.WishlistItem.create({
+        product_id: product.id,
+        product_name: product.name,
+        product_image: product.image_url,
+        price: product.price
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['wishlistItems'] });
+    }
   });
 
   const addToCartMutation = useMutation({
@@ -193,6 +203,7 @@ export default function ProductListing() {
                 key={product.id} 
                 product={product} 
                 onAddToCart={(p) => addToCartMutation.mutate(p)}
+                onSave={(p) => saveToWishlistMutation.mutate(p)}
               />
             ))}
           </div>
