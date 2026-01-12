@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
-import { Car, Bike, ChevronRight, Phone, Truck, Shield, RotateCcw, Wrench } from 'lucide-react';
+import { Car, Bike, ChevronRight, Phone, Truck, Shield, RotateCcw, Gauge } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import TopHeader from '@/components/navigation/TopHeader';
 import SearchBar from '@/components/search/SearchBar';
@@ -14,27 +14,26 @@ import PopularProducts from '@/components/home/PopularProducts';
 import VehicleTypeHeader from '@/components/vehicle/VehicleTypeHeader';
 
 const CAR_CATEGORIES = [
-  { id: 'service-combo-car', name: 'Service Combo', icon: 'Wrench', slug: 'service-combo', isServiceCombo: true },
-  { id: '1', name: 'Brakes', icon: 'Disc', slug: 'brakes' },
-  { id: '2', name: 'Batteries', icon: 'Battery', slug: 'batteries' },
-  { id: '3', name: 'Engine', icon: 'Cog', slug: 'engine' },
-  { id: '4', name: 'Filters', icon: 'Wind', slug: 'filters' },
-  { id: '5', name: 'Lighting', icon: 'Lightbulb', slug: 'lighting' },
-  { id: '6', name: 'Oils & Fluids', icon: 'Droplet', slug: 'oils-fluids' },
-  { id: '7', name: 'Cooling', icon: 'ThermometerSun', slug: 'cooling' },
-  { id: '8', name: 'Electrical', icon: 'Radio', slug: 'electrical' },
+  { id: 'car-parts', name: 'Car Parts', icon: 'Cog', slug: 'car-parts' },
+  { id: 'batteries', name: 'Batteries', icon: 'Battery', slug: 'batteries' },
+  { id: 'oils', name: 'Oils', icon: 'Droplet', slug: 'oils' },
+  { id: 'wiper-blades', name: 'Wipers', icon: 'Sparkles', slug: 'wiper-blades' },
+  { id: 'bulbs', name: 'Bulbs', icon: 'Lightbulb', slug: 'bulbs' },
+  { id: 'winter', name: 'Winter', icon: 'Snowflake', slug: 'winter' },
+  { id: 'accessories-care', name: 'Accessories', icon: 'Car', slug: 'accessories-care' },
+  { id: 'tools', name: 'Tools', icon: 'Wrench', slug: 'tools' },
+  { id: 'performance', name: 'Performance', icon: 'Gauge', slug: 'performance' },
 ];
 
 const BIKE_CATEGORIES = [
-  { id: 'service-combo-bike', name: 'Service Combo', icon: 'Wrench', slug: 'service-combo', isServiceCombo: true },
-  { id: 'b1', name: 'Brakes', icon: 'Disc', slug: 'brakes' },
-  { id: 'b2', name: 'Batteries', icon: 'Battery', slug: 'batteries' },
-  { id: 'b3', name: 'Engine', icon: 'Cog', slug: 'engine' },
-  { id: 'b4', name: 'Chains', icon: 'Link', slug: 'chains' },
-  { id: 'b5', name: 'Tyres', icon: 'Circle', slug: 'tyres' },
-  { id: 'b6', name: 'Oils & Fluids', icon: 'Droplet', slug: 'oils-fluids' },
-  { id: 'b7', name: 'Lighting', icon: 'Lightbulb', slug: 'lighting' },
-  { id: 'b8', name: 'Electrical', icon: 'Radio', slug: 'electrical' },
+  { id: 'bike-parts', name: 'Bike Parts', icon: 'Cog', slug: 'bike-parts' },
+  { id: 'batteries', name: 'Batteries', icon: 'Battery', slug: 'batteries' },
+  { id: 'oils', name: 'Oils', icon: 'Droplet', slug: 'oils' },
+  { id: 'bulbs', name: 'Bulbs', icon: 'Lightbulb', slug: 'bulbs' },
+  { id: 'accessories', name: 'Accessories', icon: 'Bike', slug: 'accessories' },
+  { id: 'tools', name: 'Tools', icon: 'Wrench', slug: 'tools' },
+  { id: 'performance', name: 'Performance', icon: 'Gauge', slug: 'performance' },
+  { id: 'clearance', name: 'Clearance', icon: 'Tag', slug: 'clearance' },
 ];
 
 const MOCK_PRODUCTS = [
@@ -121,25 +120,6 @@ export default function Home() {
           </Link>
         </div>
 
-        {/* Service Combo - Featured Category */}
-                    <Link
-                      to={createPageUrl('SubCategories') + `?category=service-combo-${vehicleType}`}
-                      className="block bg-[#FFD100] rounded-xl p-4 hover:shadow-lg transition-all"
-                    >
-                      <div className="flex items-center gap-4">
-                        <div className="w-16 h-16 rounded-full bg-[#003A70] flex items-center justify-center">
-                          <Wrench className="w-8 h-8 text-white" />
-                        </div>
-                        <div className="flex-1">
-                          <h3 className="text-lg font-bold text-[#003A70]">Service Combo</h3>
-                          <p className="text-sm text-[#003A70]/70">
-                            Complete service packages for your {vehicleType === 'bike' ? 'bike' : 'car'}
-                          </p>
-                        </div>
-                        <ChevronRight className="w-6 h-6 text-[#003A70]" />
-                      </div>
-                    </Link>
-
                     {/* Categories Grid */}
                     <div>
                       <div className="flex items-center justify-between mb-4">
@@ -153,8 +133,8 @@ export default function Home() {
                         </Link>
                       </div>
                       <div className="grid grid-cols-3 gap-3">
-                        {displayCategories.filter(c => !c.isServiceCombo).map((category) => (
-                          <CategoryCard key={category.id} category={category} />
+                        {displayCategories.map((category) => (
+                          <CategoryCard key={category.id} category={category} vehicleType={vehicleType} />
                         ))}
                       </div>
                     </div>
