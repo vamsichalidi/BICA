@@ -17,37 +17,41 @@ import ImageUploader from './ImageUploader';
 
 const CATEGORIES = {
   car: [
-    { id: 'brakes', name: 'Brakes' },
+    { id: 'car-parts', name: 'Car Parts' },
     { id: 'batteries', name: 'Batteries' },
-    { id: 'engine', name: 'Engine Parts' },
-    { id: 'filters', name: 'Filters' },
-    { id: 'oils-fluids', name: 'Oils & Fluids' },
-    { id: 'lighting', name: 'Lighting' },
-    { id: 'suspension', name: 'Suspension' },
-    { id: 'cooling', name: 'Cooling System' },
-    { id: 'electrical', name: 'Electrical' },
+    { id: 'oils', name: 'Oils' },
+    { id: 'wiper-blades', name: 'Wiper Blades' },
+    { id: 'bulbs', name: 'Bulbs' },
+    { id: 'winter', name: 'Winter' },
+    { id: 'accessories-care', name: 'Car Accessories & Car Care' },
+    { id: 'tools', name: 'Tools' },
+    { id: 'travel-touring', name: 'Travel & Touring' },
+    { id: 'performance', name: 'Performance' },
+    { id: 'clearance', name: 'Clearance' },
   ],
   bike: [
-    { id: 'brakes', name: 'Brakes' },
+    { id: 'bike-parts', name: 'Bike Parts' },
     { id: 'batteries', name: 'Batteries' },
-    { id: 'engine', name: 'Engine Parts' },
-    { id: 'filters', name: 'Filters' },
-    { id: 'oils-fluids', name: 'Oils & Fluids' },
-    { id: 'lighting', name: 'Lighting' },
-    { id: 'chains', name: 'Chains & Sprockets' },
-    { id: 'tyres', name: 'Tyres' },
-    { id: 'electrical', name: 'Electrical' },
-  ],
-  service: [
-    { id: 'service-combo-car', name: 'Service Combo (Car)' },
-    { id: 'service-combo-bike', name: 'Service Combo (Bike)' },
+    { id: 'oils', name: 'Oils' },
+    { id: 'bulbs', name: 'Bulbs' },
+    { id: 'accessories', name: 'Bike Accessories' },
+    { id: 'tools', name: 'Tools' },
+    { id: 'performance', name: 'Performance' },
+    { id: 'clearance', name: 'Clearance' },
   ],
 };
+
+const DELIVERY_OPTIONS = [
+  { id: 'home_delivery', name: 'Home Delivery' },
+  { id: 'click_collect', name: 'Click & Collect' },
+  { id: 'garage_service', name: 'Garage Service' },
+];
 
 const emptyForm = {
   name: '', description: '', price: '', original_price: '',
   sku: '', brand: '', category_id: '', image_url: '', images: [], stock_quantity: '',
-  is_featured: false, is_active: true, delivery_days: '3', vehicle_type: 'car', compatible_vehicles: []
+  is_featured: false, is_active: true, delivery_days: '3', vehicle_type: '', compatible_vehicles: [],
+  delivery_options: ['home_delivery', 'click_collect', 'garage_service']
 };
 
 export default function AdminProducts() {
@@ -113,24 +117,23 @@ export default function AdminProducts() {
       is_featured: product.is_featured || false,
       is_active: product.is_active !== false,
       delivery_days: product.delivery_days?.toString() || '3',
-      vehicle_type: product.category_id?.includes('bike') ? 'bike' : 
-                   product.category_id?.includes('service') ? 'service' : 'car',
-      compatible_vehicles: product.compatible_vehicles || []
+      vehicle_type: product.vehicle_type || (product.category_id?.includes('bike') ? 'bike' : 'car'),
+      compatible_vehicles: product.compatible_vehicles || [],
+      delivery_options: product.delivery_options || ['home_delivery', 'click_collect', 'garage_service']
     });
     setShowForm(true);
   };
 
-  // Validation for Brakes category
-  const isBrakesCategory = formData.category_id === 'brakes';
-  const brakesValidation = {
+  // Validation for all products
+  const productValidation = {
+    hasVehicleType: !!formData.vehicle_type,
     hasCategory: !!formData.category_id,
     hasFitment: formData.compatible_vehicles?.length > 0,
     hasImage: !!formData.image_url,
     hasPrice: !!formData.price && parseFloat(formData.price) > 0,
     hasStock: !!formData.stock_quantity && parseInt(formData.stock_quantity) >= 0,
-    isActive: formData.is_active,
   };
-  const brakesValid = !isBrakesCategory || Object.values(brakesValidation).every(v => v);
+  const isProductValid = Object.values(productValidation).every(v => v);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -145,15 +148,15 @@ export default function AdminProducts() {
       return;
     }
     
-    // Validate Brakes category requirements
-    if (isBrakesCategory && !brakesValid) {
+    // Validate all required fields
+    if (!isProductValid) {
       const missing = [];
-      if (!brakesValidation.hasCategory) missing.push('Category');
-      if (!brakesValidation.hasFitment) missing.push('Fitment details');
-      if (!brakesValidation.hasImage) missing.push('Main image');
-      if (!brakesValidation.hasPrice) missing.push('Price');
-      if (!brakesValidation.hasStock) missing.push('Stock quantity');
-      if (!brakesValidation.isActive) missing.push('Published/Active status');
+      if (!productValidation.hasVehicleType) missing.push('Vehicle type');
+      if (!productValidation.hasCategory) missing.push('Category');
+      if (!productValidation.hasFitment) missing.push('Fitment details');
+      if (!productValidation.hasImage) missing.push('Main image');
+      if (!productValidation.hasPrice) missing.push('Price');
+      if (!productValidation.hasStock) missing.push('Stock quantity');
       toast.error(`Missing required fields: ${missing.join(', ')}`);
       return;
     }
@@ -167,6 +170,7 @@ export default function AdminProducts() {
       sku: formData.sku,
       brand: formData.brand,
       category_id: formData.category_id,
+      vehicle_type: formData.vehicle_type,
       image_url: formData.image_url,
       images: formData.images,
       stock_quantity: parseInt(formData.stock_quantity) || 0,
@@ -174,6 +178,7 @@ export default function AdminProducts() {
       is_active: formData.is_active,
       delivery_days: parseInt(formData.delivery_days) || 3,
       compatible_vehicles: formData.compatible_vehicles,
+      delivery_options: formData.delivery_options,
     };
 
     if (editingProduct) {
@@ -186,7 +191,6 @@ export default function AdminProducts() {
 
 
   const getCategories = () => {
-    if (formData.vehicle_type === 'service') return CATEGORIES.service;
     if (formData.vehicle_type === 'bike') return CATEGORIES.bike;
     return CATEGORIES.car;
   };
@@ -194,10 +198,7 @@ export default function AdminProducts() {
   const filteredProducts = products.filter(p => {
     const matchesSearch = p.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
                          p.sku?.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesType = filterType === 'all' || 
-      (filterType === 'car' && !p.category_id?.includes('bike') && !p.category_id?.includes('service')) ||
-      (filterType === 'bike' && p.category_id?.includes('bike')) ||
-      (filterType === 'service' && p.category_id?.includes('service'));
+    const matchesType = filterType === 'all' || p.vehicle_type === filterType;
     return matchesSearch && matchesType;
   });
 
@@ -230,9 +231,8 @@ export default function AdminProducts() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Types</SelectItem>
-                <SelectItem value="car">Car Parts</SelectItem>
-                <SelectItem value="bike">Bike Parts</SelectItem>
-                <SelectItem value="service">Service Combo</SelectItem>
+                <SelectItem value="car">Car</SelectItem>
+                <SelectItem value="bike">Bike</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -350,9 +350,6 @@ export default function AdminProducts() {
                         <SelectItem value="bike">
                           <span className="flex items-center gap-2"><Bike className="w-4 h-4" /> Bike</span>
                         </SelectItem>
-                        <SelectItem value="service">
-                          <span className="flex items-center gap-2"><Wrench className="w-4 h-4" /> Service</span>
-                        </SelectItem>
                       </SelectContent>
                     </Select>
                     {!formData.vehicle_type && (
@@ -435,13 +432,38 @@ export default function AdminProducts() {
                       />
                     </div>
                     <div>
-                      <Label className="text-sm">Stock {isBrakesCategory && '*'}</Label>
+                      <Label className="text-sm">Stock *</Label>
                       <Input
                         type="number"
                         value={formData.stock_quantity}
                         onChange={(e) => setFormData(prev => ({ ...prev, stock_quantity: e.target.value }))}
                         className="h-9 mt-1"
                       />
+                    </div>
+                  </div>
+
+                  {/* Delivery Options */}
+                  <div>
+                    <Label className="text-sm">Delivery Options</Label>
+                    <div className="flex flex-wrap gap-2 mt-1">
+                      {DELIVERY_OPTIONS.map(opt => (
+                        <label key={opt.id} className="flex items-center gap-1.5 text-sm cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={formData.delivery_options?.includes(opt.id)}
+                            onChange={(e) => {
+                              const opts = formData.delivery_options || [];
+                              if (e.target.checked) {
+                                setFormData(prev => ({ ...prev, delivery_options: [...opts, opt.id] }));
+                              } else {
+                                setFormData(prev => ({ ...prev, delivery_options: opts.filter(o => o !== opt.id) }));
+                              }
+                            }}
+                            className="rounded border-gray-300"
+                          />
+                          {opt.name}
+                        </label>
+                      ))}
                     </div>
                   </div>
 
@@ -458,7 +480,7 @@ export default function AdminProducts() {
 
                   {/* Images */}
                   <div>
-                    <Label className="text-sm">Product Images {isBrakesCategory && '*'}</Label>
+                    <Label className="text-sm">Product Images *</Label>
                     <div className="mt-1">
                       <ImageUploader
                         mainImage={formData.image_url}
@@ -480,7 +502,7 @@ export default function AdminProducts() {
                     </div>
                     <div className="flex items-center justify-between py-2">
                       <div>
-                        <Label className="text-sm">Published / Active {isBrakesCategory && '*'}</Label>
+                        <Label className="text-sm">Publish / Active</Label>
                         <p className="text-xs text-[#6B6B6B]">Product visible to customers</p>
                       </div>
                       <Switch
@@ -490,30 +512,28 @@ export default function AdminProducts() {
                     </div>
                   </div>
 
-                  {/* Brakes Validation Checklist */}
-                  {isBrakesCategory && (
-                    <div className="bg-gray-50 rounded-lg p-3 space-y-2">
-                      <p className="text-xs font-medium text-[#6B6B6B] flex items-center gap-1">
-                        <AlertCircle className="w-3 h-3" />
-                        Brakes category requires:
-                      </p>
-                      <div className="grid grid-cols-2 gap-1 text-xs">
-                        {[
-                          { key: 'hasCategory', label: 'Category selected' },
-                          { key: 'hasFitment', label: 'Fitment added' },
-                          { key: 'hasImage', label: 'Main image' },
-                          { key: 'hasPrice', label: 'Price set' },
-                          { key: 'hasStock', label: 'Stock quantity' },
-                          { key: 'isActive', label: 'Published' },
-                        ].map(({ key, label }) => (
-                          <div key={key} className={`flex items-center gap-1 ${brakesValidation[key] ? 'text-green-600' : 'text-red-500'}`}>
-                            {brakesValidation[key] ? <CheckCircle2 className="w-3 h-3" /> : <AlertCircle className="w-3 h-3" />}
-                            {label}
-                          </div>
-                        ))}
-                      </div>
+                  {/* Validation Checklist */}
+                  <div className="bg-gray-50 rounded-lg p-3 space-y-2">
+                    <p className="text-xs font-medium text-[#6B6B6B] flex items-center gap-1">
+                      <AlertCircle className="w-3 h-3" />
+                      Required before saving:
+                    </p>
+                    <div className="grid grid-cols-2 gap-1 text-xs">
+                      {[
+                        { key: 'hasVehicleType', label: 'Vehicle type' },
+                        { key: 'hasCategory', label: 'Category' },
+                        { key: 'hasFitment', label: 'Fitment added' },
+                        { key: 'hasImage', label: 'Main image' },
+                        { key: 'hasPrice', label: 'Price set' },
+                        { key: 'hasStock', label: 'Stock quantity' },
+                      ].map(({ key, label }) => (
+                        <div key={key} className={`flex items-center gap-1 ${productValidation[key] ? 'text-green-600' : 'text-red-500'}`}>
+                          {productValidation[key] ? <CheckCircle2 className="w-3 h-3" /> : <AlertCircle className="w-3 h-3" />}
+                          {label}
+                        </div>
+                      ))}
                     </div>
-                  )}
+                  </div>
                 </TabsContent>
 
                 <TabsContent value="fitment" className="mt-0">
