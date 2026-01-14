@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
-import { Car, Bike, ChevronRight, Phone, Truck, Shield, RotateCcw, Gauge } from 'lucide-react';
+import { Car, ChevronRight, Phone, Truck, Shield, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import TopHeader from '@/components/navigation/TopHeader';
 import SearchBar from '@/components/search/SearchBar';
@@ -11,29 +11,17 @@ import VehicleRegLookup from '@/components/vehicle/VehicleRegLookup';
 import CategoryCard from '@/components/products/CategoryCard';
 import OfferBanner from '@/components/home/OfferBanner';
 import PopularProducts from '@/components/home/PopularProducts';
-import VehicleTypeHeader from '@/components/vehicle/VehicleTypeHeader';
 
-const CAR_CATEGORIES = [
-  { id: 'car-parts', name: 'Car Parts', icon: 'Cog', slug: 'car-parts' },
-  { id: 'batteries', name: 'Batteries', icon: 'Battery', slug: 'batteries' },
-  { id: 'oils', name: 'Oils', icon: 'Droplet', slug: 'oils' },
-  { id: 'wiper-blades', name: 'Wipers', icon: 'Sparkles', slug: 'wiper-blades' },
-  { id: 'bulbs', name: 'Bulbs', icon: 'Lightbulb', slug: 'bulbs' },
-  { id: 'winter', name: 'Winter', icon: 'Snowflake', slug: 'winter' },
-  { id: 'accessories-care', name: 'Accessories', icon: 'Car', slug: 'accessories-care' },
-  { id: 'tools', name: 'Tools', icon: 'Wrench', slug: 'tools' },
-  { id: 'performance', name: 'Performance', icon: 'Gauge', slug: 'performance' },
-];
-
-const BIKE_CATEGORIES = [
-  { id: 'bike-parts', name: 'Bike Parts', icon: 'Cog', slug: 'bike-parts' },
-  { id: 'batteries', name: 'Batteries', icon: 'Battery', slug: 'batteries' },
-  { id: 'oils', name: 'Oils', icon: 'Droplet', slug: 'oils' },
-  { id: 'bulbs', name: 'Bulbs', icon: 'Lightbulb', slug: 'bulbs' },
-  { id: 'accessories', name: 'Accessories', icon: 'Bike', slug: 'accessories' },
-  { id: 'tools', name: 'Tools', icon: 'Wrench', slug: 'tools' },
-  { id: 'performance', name: 'Performance', icon: 'Gauge', slug: 'performance' },
-  { id: 'clearance', name: 'Clearance', icon: 'Tag', slug: 'clearance' },
+const MOCK_CATEGORIES = [
+  { id: '1', name: 'Brakes', icon: 'Disc', slug: 'brakes' },
+  { id: '2', name: 'Batteries', icon: 'Battery', slug: 'batteries' },
+  { id: '3', name: 'Engine', icon: 'Cog', slug: 'engine' },
+  { id: '4', name: 'Filters', icon: 'Wind', slug: 'filters' },
+  { id: '5', name: 'Lighting', icon: 'Lightbulb', slug: 'lighting' },
+  { id: '6', name: 'Oils & Fluids', icon: 'Droplet', slug: 'oils-fluids' },
+  { id: '7', name: 'Cooling', icon: 'ThermometerSun', slug: 'cooling' },
+  { id: '8', name: 'Suspension', icon: 'Car', slug: 'suspension' },
+  { id: '9', name: 'Electrical', icon: 'Radio', slug: 'electrical' },
 ];
 
 const MOCK_PRODUCTS = [
@@ -45,8 +33,6 @@ const MOCK_PRODUCTS = [
 
 export default function Home() {
   const queryClient = useQueryClient();
-  const vehicleType = localStorage.getItem('selectedVehicleType') || 'car';
-  const MOCK_CATEGORIES = vehicleType === 'bike' ? BIKE_CATEGORIES : CAR_CATEGORIES;
 
   const { data: categories = MOCK_CATEGORIES } = useQuery({
     queryKey: ['categories'],
@@ -87,7 +73,7 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-[#F4F4F4]">
       {/* Header with Logo */}
-              <TopHeader showLogo={true} rightAction={<VehicleTypeHeader />} />
+      <TopHeader showLogo={true} />
       
       {/* Search Section */}
       <div className="bg-[#003A70] px-4 pb-6 pt-2">
@@ -99,8 +85,8 @@ export default function Home() {
         {/* Vehicle Lookup Section */}
         <div className="bg-white rounded-xl p-4 shadow-sm">
           <h2 className="text-base font-bold text-[#1A1A1A] mb-3">
-                          Find Parts for Your {vehicleType === 'bike' ? 'Bike' : 'Car'}
-                        </h2>
+            Find Parts for Your Vehicle
+          </h2>
           <VehicleRegLookup />
           
           <div className="flex items-center gap-2 my-3">
@@ -114,30 +100,30 @@ export default function Home() {
               variant="outline" 
               className="w-full h-12 border-[#003A70] text-[#003A70] font-semibold rounded-lg hover:bg-[#003A70]/5"
             >
-              {vehicleType === 'bike' ? <Bike className="w-5 h-5 mr-2" /> : <Car className="w-5 h-5 mr-2" />}
-                                Select Your {vehicleType === 'bike' ? 'Bike' : 'Vehicle'} Manually
+              <Car className="w-5 h-5 mr-2" />
+              Select Your Vehicle Manually
             </Button>
           </Link>
         </div>
 
-                    {/* Categories Grid */}
-                    <div>
-                      <div className="flex items-center justify-between mb-4">
-                        <h2 className="text-lg font-bold text-[#1A1A1A]">Shop by Category</h2>
-                        <Link 
-                          to={createPageUrl('Categories')}
-                          className="flex items-center text-sm text-[#003A70] font-medium"
-                        >
-                          View All
-                          <ChevronRight className="w-4 h-4" />
-                        </Link>
-                      </div>
-                      <div className="grid grid-cols-3 gap-3">
-                        {displayCategories.map((category) => (
-                          <CategoryCard key={category.id} category={category} vehicleType={vehicleType} />
-                        ))}
-                      </div>
-                    </div>
+        {/* Categories Grid */}
+        <div>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-bold text-[#1A1A1A]">Shop by Category</h2>
+            <Link 
+              to={createPageUrl('Categories')}
+              className="flex items-center text-sm text-[#003A70] font-medium"
+            >
+              View All
+              <ChevronRight className="w-4 h-4" />
+            </Link>
+          </div>
+          <div className="grid grid-cols-3 gap-3">
+            {displayCategories.map((category) => (
+              <CategoryCard key={category.id} category={category} />
+            ))}
+          </div>
+        </div>
 
         {/* Offer Banner */}
         <OfferBanner 
