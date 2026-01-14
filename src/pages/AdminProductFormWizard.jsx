@@ -188,7 +188,7 @@ export default function AdminProductFormWizard() {
     }
     
     if (step === 5) {
-      if (!formData.image_url) newErrors.image_url = 'Main image is required';
+      // Image is optional
     }
 
     setErrors(newErrors);
@@ -578,8 +578,8 @@ export default function AdminProductFormWizard() {
             <h2 className="text-lg font-semibold text-[#1A1A1A] mb-4">Product Images</h2>
             
             <div className="mb-6">
-              <Label>Main Image *</Label>
-              <p className="text-xs text-[#6B6B6B] mb-3">This image will be displayed on product cards</p>
+              <Label>Main Image</Label>
+              <p className="text-xs text-[#6B6B6B] mb-3">This image will be displayed on product cards (optional)</p>
               <div className="mt-2">
                 {formData.image_url ? (
                   <div className="relative inline-block">

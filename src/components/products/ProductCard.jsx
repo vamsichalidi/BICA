@@ -30,7 +30,10 @@ export default function ProductCard({ product, onAddToCart, showFitment = true }
             className="max-w-full max-h-full object-contain"
           />
         ) : (
-          <div className="w-16 h-16 bg-gray-200 rounded-lg" />
+          <div className="w-full h-full flex flex-col items-center justify-center bg-gray-200 rounded-lg">
+            <div className="w-12 h-12 bg-gray-300 rounded-lg mb-2" />
+            <span className="text-xs text-gray-500 font-medium">No Image</span>
+          </div>
         )}
         
         {hasDiscount && (

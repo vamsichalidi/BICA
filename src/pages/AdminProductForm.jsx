@@ -143,7 +143,6 @@ export default function AdminProductForm() {
     if (!formData.price) newErrors.price = 'Price is required';
     if (!formData.vehicle_type) newErrors.vehicle_type = 'Vehicle type is required';
     if (!formData.category_id) newErrors.category_id = 'Category is required';
-    if (!formData.image_url) newErrors.image_url = 'Main image is required';
     if (!formData.stock_quantity && formData.stock_quantity !== 0) {
       newErrors.stock_quantity = 'Stock quantity is required';
     }
@@ -330,7 +329,7 @@ export default function AdminProductForm() {
           <h2 className="text-lg font-semibold text-[#1A1A1A] mb-4">Product Images</h2>
           
           <div className="mb-4">
-            <Label>Main Image *</Label>
+            <Label>Main Image</Label>
             <div className="mt-2">
               {formData.image_url ? (
                 <div className="relative inline-block">
