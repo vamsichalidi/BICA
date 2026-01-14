@@ -59,7 +59,9 @@ export default function AdminProductForm() {
 
   useEffect(() => {
     if (existingProduct) {
-      setFormData(existingProduct);
+      // Extract only editable fields, excluding system fields
+      const { id, created_date, updated_date, created_by, created_by_id, entity_name, app_id, is_sample, is_deleted, deleted_date, environment, ...editableData } = existingProduct;
+      setFormData(editableData);
     }
   }, [existingProduct]);
 
@@ -158,8 +160,11 @@ export default function AdminProductForm() {
     e.preventDefault();
     if (!validate()) return;
 
+    // Clean payload: exclude system fields
+    const { id, created_date, updated_date, created_by, created_by_id, entity_name, app_id, is_sample, is_deleted, deleted_date, environment, ...cleanData } = formData;
+    
     const dataToSave = {
-      ...formData,
+      ...cleanData,
       price: parseFloat(formData.price),
       original_price: formData.original_price ? parseFloat(formData.original_price) : undefined,
       stock_quantity: parseInt(formData.stock_quantity),

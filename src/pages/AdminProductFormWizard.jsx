@@ -62,7 +62,9 @@ export default function AdminProductFormWizard() {
 
   useEffect(() => {
     if (existingProduct) {
-      setFormData(existingProduct);
+      // Extract only editable fields, excluding system fields
+      const { id, created_date, updated_date, created_by, created_by_id, entity_name, app_id, is_sample, is_deleted, deleted_date, environment, ...editableData } = existingProduct;
+      setFormData(editableData);
     }
   }, [existingProduct]);
 
@@ -213,8 +215,11 @@ export default function AdminProductFormWizard() {
       ? formData.subcategory_id 
       : formData.category_id;
 
+    // Clean payload: exclude system fields and undefined/empty values
+    const { id, created_date, updated_date, created_by, created_by_id, entity_name, app_id, is_sample, is_deleted, deleted_date, environment, subcategory_id, ...cleanData } = formData;
+    
     const dataToSave = {
-      ...formData,
+      ...cleanData,
       category_id: finalCategoryId,
       price: parseFloat(formData.price),
       original_price: formData.original_price ? parseFloat(formData.original_price) : undefined,
