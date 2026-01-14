@@ -1,7 +1,6 @@
 import About from './pages/About';
 import Account from './pages/Account';
 import Addresses from './pages/Addresses';
-import AdminDashboard from './pages/AdminDashboard';
 import AdminProductForm from './pages/AdminProductForm';
 import AdminProductFormWizard from './pages/AdminProductFormWizard';
 import AdminProducts from './pages/AdminProducts';
@@ -21,6 +20,7 @@ import Terms from './pages/Terms';
 import VehicleSelection from './pages/VehicleSelection';
 import VehicleTypeLanding from './pages/VehicleTypeLanding';
 import Wishlist from './pages/Wishlist';
+import AdminDashboard from './pages/AdminDashboard';
 import __Layout from './Layout.jsx';
 
 
@@ -28,7 +28,6 @@ export const PAGES = {
     "About": About,
     "Account": Account,
     "Addresses": Addresses,
-    "AdminDashboard": AdminDashboard,
     "AdminProductForm": AdminProductForm,
     "AdminProductFormWizard": AdminProductFormWizard,
     "AdminProducts": AdminProducts,
@@ -48,6 +47,7 @@ export const PAGES = {
     "VehicleSelection": VehicleSelection,
     "VehicleTypeLanding": VehicleTypeLanding,
     "Wishlist": Wishlist,
+    "AdminDashboard": AdminDashboard,
 }
 
 export const pagesConfig = {
