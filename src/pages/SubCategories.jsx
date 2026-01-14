@@ -3,43 +3,27 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, Disc, Battery, Cog, Wind, Lightbulb, Droplet, ThermometerSun, Car, Radio, Wrench, Shield, Gauge, Snowflake, Sparkles, Luggage, Tag } from 'lucide-react';
 import TopHeader from '@/components/navigation/TopHeader';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 
-const MOCK_SUBCATEGORIES = {
-  '1': [
-    { id: 's1', name: 'Brake Pads', slug: 'brake-pads' },
-    { id: 's2', name: 'Brake Discs', slug: 'brake-discs' },
-    { id: 's3', name: 'Brake Calipers', slug: 'brake-calipers' },
-    { id: 's4', name: 'Brake Drums', slug: 'brake-drums' },
-    { id: 's5', name: 'Brake Hoses', slug: 'brake-hoses' },
-    { id: 's6', name: 'Brake Shoes', slug: 'brake-shoes' },
-  ],
-  '2': [
-    { id: 's7', name: 'Car Batteries', slug: 'car-batteries' },
-    { id: 's8', name: 'Battery Chargers', slug: 'battery-chargers' },
-    { id: 's9', name: 'Jump Starters', slug: 'jump-starters' },
-  ],
-  '3': [
-    { id: 's10', name: 'Timing Belts', slug: 'timing-belts' },
-    { id: 's11', name: 'Gaskets', slug: 'gaskets' },
-    { id: 's12', name: 'Engine Sensors', slug: 'engine-sensors' },
-    { id: 's13', name: 'Spark Plugs', slug: 'spark-plugs' },
-    { id: 's14', name: 'Engine Mounts', slug: 'engine-mounts' },
-  ],
-};
-
-const CATEGORY_NAMES = {
-  '1': 'Brakes',
-  '2': 'Batteries',
-  '3': 'Engine Parts',
-  '4': 'Filters',
-  '5': 'Lighting',
-  '6': 'Oils & Fluids',
-  '7': 'Cooling System',
-  '8': 'Suspension',
-  '9': 'Electrical',
+const iconMap = {
+  'Disc': Disc,
+  'Battery': Battery,
+  'Cog': Cog,
+  'Wind': Wind,
+  'Lightbulb': Lightbulb,
+  'Droplet': Droplet,
+  'ThermometerSun': ThermometerSun,
+  'Car': Car,
+  'Radio': Radio,
+  'Wrench': Wrench,
+  'Shield': Shield,
+  'Gauge': Gauge,
+  'Snowflake': Snowflake,
+  'Sparkles': Sparkles,
+  'Luggage': Luggage,
+  'Tag': Tag,
 };
 
 export default function SubCategories() {
@@ -50,18 +34,17 @@ export default function SubCategories() {
     queryKey: ['category', categoryId],
     queryFn: async () => {
       const categories = await base44.entities.Category.filter({ id: categoryId });
-      return categories[0] || { id: categoryId, name: CATEGORY_NAMES[categoryId] || 'Category' };
+      return categories[0];
     },
   });
 
-  const { data: subCategories = MOCK_SUBCATEGORIES[categoryId] || [] } = useQuery({
+  const { data: subCategories = [] } = useQuery({
     queryKey: ['subCategories', categoryId],
     queryFn: () => base44.entities.Category.filter({ parent_id: categoryId }),
-    initialData: MOCK_SUBCATEGORIES[categoryId] || [],
   });
 
-  const categoryName = category?.name || CATEGORY_NAMES[categoryId] || 'Category';
-  const displaySubCategories = subCategories.length > 0 ? subCategories : MOCK_SUBCATEGORIES[categoryId] || [];
+  const categoryName = category?.name || 'Category';
+  const hasSubcategories = subCategories.length > 0;
 
   return (
     <div className="min-h-screen bg-[#F4F4F4]">
@@ -87,20 +70,31 @@ export default function SubCategories() {
         </Link>
 
         {/* Subcategories List */}
-        <div className="bg-white rounded-xl overflow-hidden">
-          {displaySubCategories.map((subCategory, index) => (
-            <Link
-              key={subCategory.id}
-              to={createPageUrl('ProductListing') + `?category=${categoryId}&subcategory=${subCategory.id}`}
-              className={`flex items-center justify-between p-4 hover:bg-[#F4F4F4] transition-colors ${
-                index !== displaySubCategories.length - 1 ? 'border-b border-gray-100' : ''
-              }`}
-            >
-              <span className="text-[#1A1A1A] font-medium">{subCategory.name}</span>
-              <ChevronRight className="w-5 h-5 text-[#6B6B6B]" />
-            </Link>
-          ))}
-        </div>
+        {hasSubcategories ? (
+          <div className="grid grid-cols-2 gap-3">
+            {subCategories.map((subCategory) => {
+              const Icon = iconMap[subCategory.icon] || Cog;
+              return (
+                <Link
+                  key={subCategory.id}
+                  to={createPageUrl('ProductListing') + `?category=${categoryId}&subcategory=${subCategory.id}`}
+                  className="bg-white rounded-xl p-4 flex flex-col items-center text-center hover:shadow-md transition-all border border-gray-100 hover:border-[#003A70]"
+                >
+                  <div className="w-14 h-14 rounded-full bg-[#F4F4F4] hover:bg-[#003A70]/10 flex items-center justify-center mb-3 transition-colors">
+                    <Icon className="w-7 h-7 text-[#003A70]" />
+                  </div>
+                  <h3 className="text-sm font-semibold text-[#1A1A1A] leading-tight">
+                    {subCategory.name}
+                  </h3>
+                </Link>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="bg-white rounded-xl p-6 text-center">
+            <p className="text-[#6B6B6B]">No subcategories available</p>
+          </div>
+        )}
       </div>
     </div>
   );
