@@ -23,19 +23,20 @@ const iconMap = {
 };
 
 const MOCK_CATEGORIES = [
-  { id: '1', name: 'Brakes', icon: 'Disc', slug: 'brakes', description: 'Pads, discs, calipers & more' },
-  { id: '2', name: 'Batteries', icon: 'Battery', slug: 'batteries', description: 'Car batteries & accessories' },
-  { id: '3', name: 'Engine Parts', icon: 'Cog', slug: 'engine', description: 'Belts, gaskets, sensors' },
-  { id: '4', name: 'Filters', icon: 'Wind', slug: 'filters', description: 'Air, oil, fuel & cabin filters' },
-  { id: '5', name: 'Lighting', icon: 'Lightbulb', slug: 'lighting', description: 'Headlights, bulbs, LEDs' },
-  { id: '6', name: 'Oils & Fluids', icon: 'Droplet', slug: 'oils-fluids', description: 'Engine oil, coolant, brake fluid' },
-  { id: '7', name: 'Cooling System', icon: 'ThermometerSun', slug: 'cooling', description: 'Radiators, fans, thermostats' },
-  { id: '8', name: 'Suspension', icon: 'Car', slug: 'suspension', description: 'Shocks, springs, bushings' },
-  { id: '9', name: 'Electrical', icon: 'Radio', slug: 'electrical', description: 'Starters, alternators, wiring' },
-  { id: '10', name: 'Service Parts', icon: 'Wrench', slug: 'service', description: 'Service kits & consumables' },
-  { id: '11', name: 'Body & Exterior', icon: 'Shield', slug: 'body', description: 'Mirrors, wipers, panels' },
-  { id: '12', name: 'Exhaust', icon: 'Gauge', slug: 'exhaust', description: 'Catalysts, mufflers, pipes' },
-];
+    { id: '0', name: 'Service Combo', icon: 'Wrench', slug: 'service-combo', description: 'Complete service packages' },
+    { id: '1', name: 'Brakes', icon: 'Disc', slug: 'brakes', description: 'Pads, discs, calipers & more' },
+    { id: '2', name: 'Batteries', icon: 'Battery', slug: 'batteries', description: 'Car batteries & accessories' },
+    { id: '3', name: 'Engine Parts', icon: 'Cog', slug: 'engine', description: 'Belts, gaskets, sensors' },
+    { id: '4', name: 'Filters', icon: 'Wind', slug: 'filters', description: 'Air, oil, fuel & cabin filters' },
+    { id: '5', name: 'Lighting', icon: 'Lightbulb', slug: 'lighting', description: 'Headlights, bulbs, LEDs' },
+    { id: '6', name: 'Oils & Fluids', icon: 'Droplet', slug: 'oils-fluids', description: 'Engine oil, coolant, brake fluid' },
+    { id: '7', name: 'Cooling System', icon: 'ThermometerSun', slug: 'cooling', description: 'Radiators, fans, thermostats' },
+    { id: '8', name: 'Suspension', icon: 'Car', slug: 'suspension', description: 'Shocks, springs, bushings' },
+    { id: '9', name: 'Electrical', icon: 'Radio', slug: 'electrical', description: 'Starters, alternators, wiring' },
+    { id: '10', name: 'Service Parts', icon: 'Wrench', slug: 'service', description: 'Service kits & consumables' },
+    { id: '11', name: 'Body & Exterior', icon: 'Shield', slug: 'body', description: 'Mirrors, wipers, panels' },
+    { id: '12', name: 'Exhaust', icon: 'Gauge', slug: 'exhaust', description: 'Catalysts, mufflers, pipes' },
+  ];
 
 export default function Categories() {
   const { data: categories = MOCK_CATEGORIES } = useQuery({
@@ -56,9 +57,28 @@ export default function Categories() {
       </div>
 
       <div className="px-4 py-5">
+        {/* Service Combo - Full Width Featured */}
+        {displayCategories.find(c => c.slug === 'service-combo') && (
+          <Link
+            to={createPageUrl('ProductListing') + `?category=${displayCategories.find(c => c.slug === 'service-combo').id}`}
+            className="bg-gradient-to-r from-[#003A70] to-[#0052a3] rounded-xl p-6 flex items-center justify-between hover:shadow-lg transition-all mb-4"
+          >
+            <div className="flex items-center gap-4">
+              <div className="w-16 h-16 rounded-full bg-[#FFD100] flex items-center justify-center">
+                <Wrench className="w-8 h-8 text-[#003A70]" />
+              </div>
+              <div>
+                <h3 className="text-xl font-bold text-white mb-1">Service Combo</h3>
+                <p className="text-sm text-white/80">Complete service packages</p>
+              </div>
+            </div>
+            <ChevronRight className="w-6 h-6 text-white" />
+          </Link>
+        )}
+
         {/* Categories Grid - 3 columns */}
         <div className="grid grid-cols-3 gap-3">
-          {displayCategories.map((category) => {
+          {displayCategories.filter(c => c.slug !== 'service-combo').map((category) => {
             const Icon = iconMap[category.icon] || Cog;
             return (
               <Link

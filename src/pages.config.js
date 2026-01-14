@@ -1,43 +1,45 @@
-import Home from './pages/Home';
-import VehicleSelection from './pages/VehicleSelection';
-import Categories from './pages/Categories';
-import SubCategories from './pages/SubCategories';
-import ProductListing from './pages/ProductListing';
-import ProductDetails from './pages/ProductDetails';
+import About from './pages/About';
+import Addresses from './pages/Addresses';
 import Cart from './pages/Cart';
-import Checkout from './pages/Checkout';
 import OrderConfirmation from './pages/OrderConfirmation';
+import Privacy from './pages/Privacy';
+import ProductDetails from './pages/ProductDetails';
+import SavedVehicles from './pages/SavedVehicles';
+import SubCategories from './pages/SubCategories';
+import Support from './pages/Support';
+import Terms from './pages/Terms';
+import VehicleSelection from './pages/VehicleSelection';
+import Wishlist from './pages/Wishlist';
+import ProductListing from './pages/ProductListing';
 import Account from './pages/Account';
 import Orders from './pages/Orders';
-import SavedVehicles from './pages/SavedVehicles';
-import Wishlist from './pages/Wishlist';
-import Addresses from './pages/Addresses';
-import Support from './pages/Support';
-import About from './pages/About';
-import Terms from './pages/Terms';
-import Privacy from './pages/Privacy';
+import Categories from './pages/Categories';
+import Checkout from './pages/Checkout';
+import Home from './pages/Home';
+import VehicleTypeLanding from './pages/VehicleTypeLanding';
 import __Layout from './Layout.jsx';
 
 
 export const PAGES = {
-    "Home": Home,
-    "VehicleSelection": VehicleSelection,
-    "Categories": Categories,
-    "SubCategories": SubCategories,
-    "ProductListing": ProductListing,
-    "ProductDetails": ProductDetails,
+    "About": About,
+    "Addresses": Addresses,
     "Cart": Cart,
-    "Checkout": Checkout,
     "OrderConfirmation": OrderConfirmation,
+    "Privacy": Privacy,
+    "ProductDetails": ProductDetails,
+    "SavedVehicles": SavedVehicles,
+    "SubCategories": SubCategories,
+    "Support": Support,
+    "Terms": Terms,
+    "VehicleSelection": VehicleSelection,
+    "Wishlist": Wishlist,
+    "ProductListing": ProductListing,
     "Account": Account,
     "Orders": Orders,
-    "SavedVehicles": SavedVehicles,
-    "Wishlist": Wishlist,
-    "Addresses": Addresses,
-    "Support": Support,
-    "About": About,
-    "Terms": Terms,
-    "Privacy": Privacy,
+    "Categories": Categories,
+    "Checkout": Checkout,
+    "Home": Home,
+    "VehicleTypeLanding": VehicleTypeLanding,
 }
 
 export const pagesConfig = {
