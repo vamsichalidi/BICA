@@ -39,6 +39,7 @@ export default function AdminProductFormWizard() {
     image_url: '',
     images: [],
     stock_quantity: '',
+    registration_number: '',
     is_active: true,
     is_featured: false,
     delivery_options: ['home_delivery'],
@@ -166,6 +167,18 @@ export default function AdminProductFormWizard() {
     }
   };
 
+  const validateRegistrationNumber = (value) => {
+    if (!value) return 'Registration Number is required';
+    const cleanValue = value.replace(/[^A-Z0-9]/gi, '');
+    if (cleanValue.length < 6 || cleanValue.length > 10) {
+      return 'Registration Number must be between 6 and 10 characters';
+    }
+    if (!/^[A-Z0-9]+$/i.test(value)) {
+      return 'Registration Number must contain only letters and numbers';
+    }
+    return null;
+  };
+
   const validateStep = (step) => {
     const newErrors = {};
     
@@ -180,6 +193,9 @@ export default function AdminProductFormWizard() {
     }
     
     if (step === 3) {
+      const regError = validateRegistrationNumber(formData.registration_number);
+      if (regError) newErrors.registration_number = regError;
+      
       if ((formData.compatible_vehicles || []).length === 0) {
         newErrors.compatible_vehicles = 'At least one fitment detail is required';
       }
@@ -252,6 +268,7 @@ export default function AdminProductFormWizard() {
           image_url: '',
           images: [],
           stock_quantity: '',
+          registration_number: '',
           is_active: true,
           is_featured: false,
           delivery_options: ['home_delivery'],
@@ -457,8 +474,32 @@ export default function AdminProductFormWizard() {
         {/* Step 3: Fitment Details */}
         {currentStep === 3 && (
           <div className="bg-white rounded-xl p-6">
+            <h2 className="text-lg font-semibold text-[#1A1A1A] mb-4">Fitment & Registration</h2>
+            
+            {/* Registration Number Field */}
+            <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+              <Label htmlFor="registration_number">Registration Number *</Label>
+              <Input
+                id="registration_number"
+                value={formData.registration_number}
+                onChange={(e) => {
+                  const value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+                  handleInputChange('registration_number', value);
+                }}
+                className={`mt-2 h-11 font-mono tracking-wider ${errors.registration_number ? 'border-red-500' : ''}`}
+                placeholder="ABC123"
+                maxLength={10}
+              />
+              {errors.registration_number && (
+                <p className="text-xs text-red-600 font-medium mt-2">{errors.registration_number}</p>
+              )}
+              <p className="text-xs text-blue-700 mt-2">
+                Must be 6-10 characters, letters and numbers only
+              </p>
+            </div>
+
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-[#1A1A1A]">Fitment Details *</h2>
+              <h3 className="text-base font-semibold text-[#1A1A1A]">Compatible Vehicles *</h3>
               <Button type="button" onClick={addCompatibleVehicle} variant="outline" size="sm">
                 <Plus className="w-4 h-4 mr-2" />
                 Add Fitment
@@ -741,6 +782,10 @@ export default function AdminProductFormWizard() {
                   <div>
                     <p className="text-[#6B6B6B]">Stock</p>
                     <p className="font-semibold">{formData.stock_quantity} units</p>
+                  </div>
+                  <div>
+                    <p className="text-[#6B6B6B]">Registration Number</p>
+                    <p className="font-semibold font-mono">{formData.registration_number}</p>
                   </div>
                   <div>
                     <p className="text-[#6B6B6B]">Fitments</p>
