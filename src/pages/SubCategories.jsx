@@ -1,11 +1,12 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { ChevronRight, Disc, Battery, Cog, Wind, Lightbulb, Droplet, ThermometerSun, Car, Radio, Wrench, Shield, Gauge, Snowflake, Sparkles, Luggage, Tag } from 'lucide-react';
 import TopHeader from '@/components/navigation/TopHeader';
 import Breadcrumb from '@/components/ui/Breadcrumb';
+import ProductCard from '@/components/products/ProductCard';
 
 const iconMap = {
   'Disc': Disc,
@@ -27,6 +28,7 @@ const iconMap = {
 };
 
 export default function SubCategories() {
+  const queryClient = useQueryClient();
   const urlParams = new URLSearchParams(window.location.search);
   const categoryId = urlParams.get('category') || '1';
 
@@ -43,8 +45,35 @@ export default function SubCategories() {
     queryFn: () => base44.entities.Category.filter({ parent_id: categoryId }),
   });
 
+  const { data: directProducts = [] } = useQuery({
+    queryKey: ['directProducts', categoryId],
+    queryFn: () => base44.entities.Product.filter({ category_id: categoryId, is_active: true }),
+  });
+
+  const addToCartMutation = useMutation({
+    mutationFn: async (product) => {
+      const existingItems = await base44.entities.CartItem.filter({ product_id: product.id });
+      if (existingItems.length > 0) {
+        return base44.entities.CartItem.update(existingItems[0].id, {
+          quantity: existingItems[0].quantity + 1
+        });
+      }
+      return base44.entities.CartItem.create({
+        product_id: product.id,
+        product_name: product.name,
+        product_image: product.image_url,
+        price: product.price,
+        quantity: 1
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['cartItems'] });
+    }
+  });
+
   const categoryName = category?.name || 'Category';
   const hasSubcategories = subCategories.length > 0;
+  const hasDirectProducts = directProducts.length > 0;
 
   return (
     <div className="min-h-screen bg-[#F4F4F4]">
@@ -70,29 +99,54 @@ export default function SubCategories() {
         </Link>
 
         {/* Subcategories List */}
-        {hasSubcategories ? (
-          <div className="grid grid-cols-2 gap-3">
-            {subCategories.map((subCategory) => {
-              const Icon = iconMap[subCategory.icon] || Cog;
-              return (
-                <Link
-                  key={subCategory.id}
-                  to={createPageUrl('ProductListing') + `?category=${categoryId}&subcategory=${subCategory.id}`}
-                  className="bg-white rounded-xl p-4 flex flex-col items-center text-center hover:shadow-md transition-all border border-gray-100 hover:border-[#003A70]"
-                >
-                  <div className="w-14 h-14 rounded-full bg-[#F4F4F4] hover:bg-[#003A70]/10 flex items-center justify-center mb-3 transition-colors">
-                    <Icon className="w-7 h-7 text-[#003A70]" />
-                  </div>
-                  <h3 className="text-sm font-semibold text-[#1A1A1A] leading-tight">
-                    {subCategory.name}
-                  </h3>
-                </Link>
-              );
-            })}
-          </div>
-        ) : (
+        {hasSubcategories && (
+          <>
+            <h2 className="text-sm font-semibold text-[#6B6B6B] uppercase tracking-wide mt-4 mb-2">
+              Browse by Type
+            </h2>
+            <div className="grid grid-cols-2 gap-3">
+              {subCategories.map((subCategory) => {
+                const Icon = iconMap[subCategory.icon] || Cog;
+                return (
+                  <Link
+                    key={subCategory.id}
+                    to={createPageUrl('ProductListing') + `?category=${categoryId}&subcategory=${subCategory.id}`}
+                    className="bg-white rounded-xl p-4 flex flex-col items-center text-center hover:shadow-md transition-all border border-gray-100 hover:border-[#003A70]"
+                  >
+                    <div className="w-14 h-14 rounded-full bg-[#F4F4F4] hover:bg-[#003A70]/10 flex items-center justify-center mb-3 transition-colors">
+                      <Icon className="w-7 h-7 text-[#003A70]" />
+                    </div>
+                    <h3 className="text-sm font-semibold text-[#1A1A1A] leading-tight">
+                      {subCategory.name}
+                    </h3>
+                  </Link>
+                );
+              })}
+            </div>
+          </>
+        )}
+
+        {/* Direct Products in Main Category */}
+        {hasDirectProducts && (
+          <>
+            <h2 className="text-sm font-semibold text-[#6B6B6B] uppercase tracking-wide mt-6 mb-2">
+              {hasSubcategories ? 'Products in this Category' : 'All Products'}
+            </h2>
+            <div className="grid grid-cols-2 gap-3">
+              {directProducts.map((product) => (
+                <ProductCard 
+                  key={product.id} 
+                  product={product} 
+                  onAddToCart={(p) => addToCartMutation.mutate(p)}
+                />
+              ))}
+            </div>
+          </>
+        )}
+
+        {!hasSubcategories && !hasDirectProducts && (
           <div className="bg-white rounded-xl p-6 text-center">
-            <p className="text-[#6B6B6B]">No subcategories available</p>
+            <p className="text-[#6B6B6B]">No products or subcategories available</p>
           </div>
         )}
       </div>
