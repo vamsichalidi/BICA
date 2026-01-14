@@ -115,7 +115,7 @@ export default function AdminProducts() {
                 ))}
               </SelectContent>
             </Select>
-            <Link to={createPageUrl('AdminProductForm')}>
+            <Link to={createPageUrl('AdminProductFormWizard')}>
               <Button className="w-full md:w-auto h-11 bg-[#003A70] hover:bg-[#002855]">
                 <Plus className="w-4 h-4 mr-2" />
                 Add Product
@@ -132,7 +132,7 @@ export default function AdminProducts() {
         ) : filteredProducts.length === 0 ? (
           <div className="text-center py-12 bg-white rounded-xl">
             <p className="text-[#6B6B6B] mb-4">No products found</p>
-            <Link to={createPageUrl('AdminProductForm')}>
+            <Link to={createPageUrl('AdminProductFormWizard')}>
               <Button className="bg-[#003A70] hover:bg-[#002855]">
                 <Plus className="w-4 h-4 mr-2" />
                 Create First Product
@@ -210,7 +210,7 @@ export default function AdminProducts() {
                   </div>
                   <div className="flex gap-2">
                     <Link 
-                      to={createPageUrl('AdminProductForm') + `?id=${product.id}`}
+                      to={createPageUrl('AdminProductFormWizard') + `?id=${product.id}`}
                       className="flex-1"
                     >
                       <Button variant="outline" className="w-full h-9 text-sm">

@@ -19,6 +19,7 @@ import Home from './pages/Home';
 import VehicleTypeLanding from './pages/VehicleTypeLanding';
 import AdminProducts from './pages/AdminProducts';
 import AdminProductForm from './pages/AdminProductForm';
+import AdminProductFormWizard from './pages/AdminProductFormWizard';
 import __Layout from './Layout.jsx';
 
 
@@ -44,6 +45,7 @@ export const PAGES = {
     "VehicleTypeLanding": VehicleTypeLanding,
     "AdminProducts": AdminProducts,
     "AdminProductForm": AdminProductForm,
+    "AdminProductFormWizard": AdminProductFormWizard,
 }
 
 export const pagesConfig = {
