@@ -51,7 +51,14 @@ export default function Categories() {
     initialData: MOCK_CATEGORIES,
   });
 
+  // Categories that should only appear as subcategories, not top-level
+  const subcategoryOnlySlugs = [
+    'service', 'brakes', 'engine', 'suspension', 'transmission',
+    'cooling', 'electrical', 'lighting', 'body', 'exhaust', 'oils-fluids'
+  ];
+
   const displayCategories = (categories.length > 0 ? categories : MOCK_CATEGORIES)
+    .filter(c => !c.parent_id && !subcategoryOnlySlugs.includes(c.slug))
     .sort((a, b) => (a.display_order || 0) - (b.display_order || 0));
 
   return (
