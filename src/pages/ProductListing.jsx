@@ -42,10 +42,12 @@ export default function ProductListing() {
   });
   const [sortBy, setSortBy] = useState('relevance');
 
+  const vehicleType = localStorage.getItem('vehicleType') || 'car';
+
   const { data: products = MOCK_PRODUCTS, isLoading } = useQuery({
-    queryKey: ['products', categoryId, subcategoryId, searchQuery],
+    queryKey: ['products', categoryId, subcategoryId, searchQuery, vehicleType],
     queryFn: async () => {
-      let query = {};
+      let query = { vehicle_type: vehicleType, is_active: true };
       if (categoryId) query.category_id = categoryId;
       const results = await base44.entities.Product.filter(query);
       return results.length > 0 ? results : MOCK_PRODUCTS;

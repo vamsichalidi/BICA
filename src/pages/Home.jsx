@@ -43,14 +43,14 @@ export default function Home() {
   }, [navigate]);
 
   const { data: categories = MOCK_CATEGORIES } = useQuery({
-    queryKey: ['categories'],
-    queryFn: () => base44.entities.Category.list(),
+    queryKey: ['categories', vehicleType],
+    queryFn: () => base44.entities.Category.filter({ vehicle_type: vehicleType }),
     initialData: MOCK_CATEGORIES,
   });
 
   const { data: products = MOCK_PRODUCTS } = useQuery({
-    queryKey: ['featuredProducts'],
-    queryFn: () => base44.entities.Product.filter({ is_featured: true }),
+    queryKey: ['featuredProducts', vehicleType],
+    queryFn: () => base44.entities.Product.filter({ is_featured: true, vehicle_type: vehicleType, is_active: true }),
     initialData: MOCK_PRODUCTS,
   });
 

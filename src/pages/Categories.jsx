@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
-import { ChevronRight, Disc, Battery, Cog, Wind, Lightbulb, Droplet, ThermometerSun, Car, Radio, Wrench, Shield, Gauge } from 'lucide-react';
+import { ChevronRight, Disc, Battery, Cog, Wind, Lightbulb, Droplet, ThermometerSun, Car, Radio, Wrench, Shield, Gauge, Snowflake, Sparkles, Luggage, Tag } from 'lucide-react';
 import TopHeader from '@/components/navigation/TopHeader';
 import SearchBar from '@/components/search/SearchBar';
 
@@ -20,6 +20,10 @@ const iconMap = {
   'Wrench': Wrench,
   'Shield': Shield,
   'Gauge': Gauge,
+  'Snowflake': Snowflake,
+  'Sparkles': Sparkles,
+  'Luggage': Luggage,
+  'Tag': Tag,
 };
 
 const MOCK_CATEGORIES = [
@@ -39,13 +43,16 @@ const MOCK_CATEGORIES = [
   ];
 
 export default function Categories() {
+  const vehicleType = localStorage.getItem('vehicleType') || 'car';
+
   const { data: categories = MOCK_CATEGORIES } = useQuery({
-    queryKey: ['allCategories'],
-    queryFn: () => base44.entities.Category.filter({ parent_id: null }),
+    queryKey: ['allCategories', vehicleType],
+    queryFn: () => base44.entities.Category.filter({ vehicle_type: vehicleType }),
     initialData: MOCK_CATEGORIES,
   });
 
-  const displayCategories = categories.length > 0 ? categories : MOCK_CATEGORIES;
+  const displayCategories = (categories.length > 0 ? categories : MOCK_CATEGORIES)
+    .sort((a, b) => (a.display_order || 0) - (b.display_order || 0));
 
   return (
     <div className="min-h-screen bg-[#F4F4F4]">
