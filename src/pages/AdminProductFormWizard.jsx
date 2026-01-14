@@ -172,10 +172,6 @@ export default function AdminProductFormWizard() {
     if (step === 1) {
       if (!formData.vehicle_type) newErrors.vehicle_type = 'Vehicle type is required';
       if (!formData.category_id) newErrors.category_id = 'Category is required';
-      const selectedCategory = categories.find(c => c.id === formData.category_id);
-      if (selectedCategory?.name === 'Car Parts' && !formData.subcategory_id) {
-        newErrors.subcategory_id = 'Subcategory is required for Car Parts';
-      }
     }
     
     if (step === 2) {
@@ -217,8 +213,7 @@ export default function AdminProductFormWizard() {
   const handleSubmit = async (saveAndAddAnother = false) => {
     if (!validateStep(currentStep)) return;
 
-    const selectedCategory = categories.find(c => c.id === formData.category_id);
-    const finalCategoryId = selectedCategory?.name === 'Car Parts' && formData.subcategory_id 
+    const finalCategoryId = formData.subcategory_id && formData.subcategory_id !== ''
       ? formData.subcategory_id 
       : formData.category_id;
 
@@ -344,23 +339,23 @@ export default function AdminProductFormWizard() {
                 {errors.category_id && <p className="text-xs text-red-500 mt-1">{errors.category_id}</p>}
               </div>
 
-              {formData.category_id && categories.find(c => c.id === formData.category_id)?.name === 'Car Parts' && (
+              {formData.category_id && categories.filter(c => c.parent_id === formData.category_id).length > 0 && (
                 <div>
-                  <Label htmlFor="subcategory_id">Subcategory *</Label>
+                  <Label htmlFor="subcategory_id">Subcategory (Optional)</Label>
                   <Select 
                     value={formData.subcategory_id} 
                     onValueChange={(v) => handleInputChange('subcategory_id', v)}
                   >
-                    <SelectTrigger className={`mt-1 h-11 ${errors.subcategory_id ? 'border-red-500' : ''}`}>
-                      <SelectValue placeholder="Select subcategory" />
+                    <SelectTrigger className="mt-1 h-11">
+                      <SelectValue placeholder="Select subcategory (or leave empty for main category)" />
                     </SelectTrigger>
                     <SelectContent>
+                      <SelectItem value={null}>None - Add to main category</SelectItem>
                       {categories.filter(c => c.parent_id === formData.category_id).map(subcat => (
                         <SelectItem key={subcat.id} value={subcat.id}>{subcat.name}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
-                  {errors.subcategory_id && <p className="text-xs text-red-500 mt-1">{errors.subcategory_id}</p>}
                 </div>
               )}
             </div>
