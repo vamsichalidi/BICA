@@ -227,6 +227,45 @@ export default function Checkout() {
                 className="mt-1 h-11"
               />
             </div>
+
+            <Button
+              type="button"
+              variant="outline"
+              onClick={async () => {
+                if (!navigator.geolocation) {
+                  alert('Geolocation is not supported by your browser');
+                  return;
+                }
+                
+                navigator.geolocation.getCurrentPosition(
+                  async (position) => {
+                    try {
+                      const { latitude, longitude } = position.coords;
+                      const response = await fetch(
+                        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`
+                      );
+                      const data = await response.json();
+                      
+                      if (data.address) {
+                        handleInputChange('addressLine1', data.address.road || data.address.suburb || '');
+                        handleInputChange('city', data.address.city || data.address.town || data.address.state_district || '');
+                        handleInputChange('postcode', data.address.postcode || '');
+                        handleInputChange('addressLine2', data.address.neighbourhood || '');
+                      }
+                    } catch (error) {
+                      alert('Unable to retrieve address from location');
+                    }
+                  },
+                  () => {
+                    alert('Unable to retrieve your location');
+                  }
+                );
+              }}
+              className="w-full h-11 mt-4 border-[#003A70] text-[#003A70] hover:bg-[#003A70] hover:text-white"
+            >
+              <MapPin className="w-4 h-4 mr-2" />
+              Use Current Location
+            </Button>
           </div>
         )}
 
