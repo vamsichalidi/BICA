@@ -225,12 +225,20 @@ export default function AdminProductFormWizard() {
     // Clean payload: exclude system fields and undefined/empty values
     const { id, created_date, updated_date, created_by, created_by_id, entity_name, app_id, is_sample, is_deleted, deleted_date, environment, subcategory_id, ...cleanData } = formData;
     
+    // Parse compatible_vehicles year fields to numbers
+    const cleanedVehicles = (cleanData.compatible_vehicles || []).map(v => ({
+      ...v,
+      year_from: v.year_from ? parseInt(v.year_from) : undefined,
+      year_to: v.year_to ? parseInt(v.year_to) : undefined,
+    }));
+    
     const dataToSave = {
       ...cleanData,
       category_id: finalCategoryId,
       price: parseFloat(formData.price),
       original_price: formData.original_price ? parseFloat(formData.original_price) : undefined,
       stock_quantity: parseInt(formData.stock_quantity),
+      compatible_vehicles: cleanedVehicles,
     };
 
     try {
