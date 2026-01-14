@@ -48,7 +48,11 @@ export default function ProductListing() {
     queryKey: ['products', categoryId, subcategoryId, searchQuery, vehicleType],
     queryFn: async () => {
       let query = { vehicle_type: vehicleType, is_active: true };
-      if (categoryId) query.category_id = categoryId;
+      if (subcategoryId) {
+        query.category_id = subcategoryId;
+      } else if (categoryId) {
+        query.category_id = categoryId;
+      }
       const results = await base44.entities.Product.filter(query);
       return results.length > 0 ? results : MOCK_PRODUCTS;
     },

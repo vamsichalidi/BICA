@@ -35,6 +35,7 @@ export default function AdminProductFormWizard() {
     brand: '',
     vehicle_type: '',
     category_id: '',
+    subcategory_id: '',
     image_url: '',
     images: [],
     stock_quantity: '',
@@ -162,6 +163,10 @@ export default function AdminProductFormWizard() {
     if (step === 1) {
       if (!formData.vehicle_type) newErrors.vehicle_type = 'Vehicle type is required';
       if (!formData.category_id) newErrors.category_id = 'Category is required';
+      const selectedCategory = categories.find(c => c.id === formData.category_id);
+      if (selectedCategory?.name === 'Car Parts' && !formData.subcategory_id) {
+        newErrors.subcategory_id = 'Subcategory is required for Car Parts';
+      }
     }
     
     if (step === 2) {
@@ -203,8 +208,14 @@ export default function AdminProductFormWizard() {
   const handleSubmit = async (saveAndAddAnother = false) => {
     if (!validateStep(currentStep)) return;
 
+    const selectedCategory = categories.find(c => c.id === formData.category_id);
+    const finalCategoryId = selectedCategory?.name === 'Car Parts' && formData.subcategory_id 
+      ? formData.subcategory_id 
+      : formData.category_id;
+
     const dataToSave = {
       ...formData,
+      category_id: finalCategoryId,
       price: parseFloat(formData.price),
       original_price: formData.original_price ? parseFloat(formData.original_price) : undefined,
       stock_quantity: parseInt(formData.stock_quantity),
@@ -222,6 +233,7 @@ export default function AdminProductFormWizard() {
           brand: '',
           vehicle_type: formData.vehicle_type,
           category_id: formData.category_id,
+          subcategory_id: formData.subcategory_id,
           image_url: '',
           images: [],
           stock_quantity: '',
@@ -275,6 +287,7 @@ export default function AdminProductFormWizard() {
                   onValueChange={(v) => {
                     handleInputChange('vehicle_type', v);
                     handleInputChange('category_id', '');
+                    handleInputChange('subcategory_id', '');
                   }}
                 >
                   <SelectTrigger className={`mt-1 h-11 ${errors.vehicle_type ? 'border-red-500' : ''}`}>
@@ -292,20 +305,43 @@ export default function AdminProductFormWizard() {
                 <Label htmlFor="category_id">Category *</Label>
                 <Select 
                   value={formData.category_id} 
-                  onValueChange={(v) => handleInputChange('category_id', v)}
+                  onValueChange={(v) => {
+                    handleInputChange('category_id', v);
+                    handleInputChange('subcategory_id', '');
+                  }}
                   disabled={!formData.vehicle_type}
                 >
                   <SelectTrigger className={`mt-1 h-11 ${errors.category_id ? 'border-red-500' : ''}`}>
                     <SelectValue placeholder="Select category" />
                   </SelectTrigger>
                   <SelectContent>
-                    {filteredCategories.map(cat => (
+                    {filteredCategories.filter(c => !c.parent_id).map(cat => (
                       <SelectItem key={cat.id} value={cat.id}>{cat.name}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
                 {errors.category_id && <p className="text-xs text-red-500 mt-1">{errors.category_id}</p>}
               </div>
+
+              {formData.category_id && categories.find(c => c.id === formData.category_id)?.name === 'Car Parts' && (
+                <div>
+                  <Label htmlFor="subcategory_id">Subcategory *</Label>
+                  <Select 
+                    value={formData.subcategory_id} 
+                    onValueChange={(v) => handleInputChange('subcategory_id', v)}
+                  >
+                    <SelectTrigger className={`mt-1 h-11 ${errors.subcategory_id ? 'border-red-500' : ''}`}>
+                      <SelectValue placeholder="Select subcategory" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {categories.filter(c => c.parent_id === formData.category_id).map(subcat => (
+                        <SelectItem key={subcat.id} value={subcat.id}>{subcat.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {errors.subcategory_id && <p className="text-xs text-red-500 mt-1">{errors.subcategory_id}</p>}
+                </div>
+              )}
             </div>
           </div>
         )}
