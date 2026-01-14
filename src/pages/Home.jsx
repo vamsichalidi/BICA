@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
@@ -32,7 +32,15 @@ const MOCK_PRODUCTS = [
 ];
 
 export default function Home() {
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const vehicleType = localStorage.getItem('vehicleType') || 'car';
+
+  React.useEffect(() => {
+    if (!localStorage.getItem('vehicleType')) {
+      navigate(createPageUrl('VehicleTypeLanding'));
+    }
+  }, [navigate]);
 
   const { data: categories = MOCK_CATEGORIES } = useQuery({
     queryKey: ['categories'],
