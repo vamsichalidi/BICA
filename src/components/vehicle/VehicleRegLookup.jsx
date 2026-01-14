@@ -11,30 +11,72 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
   const [error, setError] = useState('');
   const navigate = useNavigate();
 
+  const validateRegistration = (reg) => {
+    const cleaned = reg.replace(/\s/g, '');
+    
+    // Check length (6-10 characters)
+    if (cleaned.length < 6 || cleaned.length > 10) {
+      return 'Please enter a valid registration number (6–10 characters, letters and numbers only).';
+    }
+    
+    // Check only letters and numbers
+    if (!/^[A-Z0-9]+$/.test(cleaned)) {
+      return 'Please enter a valid registration number (6–10 characters, letters and numbers only).';
+    }
+    
+    return null;
+  };
+
+  const detectVehicleType = (reg) => {
+    const cleaned = reg.replace(/\s/g, '');
+    
+    // Simple heuristic: Bikes typically have shorter registration numbers in India
+    // or specific patterns. This is a mock - production would use an API
+    if (cleaned.length <= 8) {
+      return 'bike';
+    }
+    return 'car';
+  };
+
   const handleLookup = async (e) => {
     e.preventDefault();
-    if (!registration.trim()) return;
+    
+    const trimmedReg = registration.trim();
+    if (!trimmedReg) {
+      setError('Registration number is required.');
+      return;
+    }
+
+    const validationError = validateRegistration(trimmedReg);
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
 
     setLoading(true);
     setError('');
 
-    // Simulate API lookup - in production this would call DVLA API
+    // Simulate API lookup - in production this would call vehicle registration API
     setTimeout(() => {
       setLoading(false);
+      const cleanedReg = trimmedReg.toUpperCase().replace(/\s/g, '');
+      const vehicleType = detectVehicleType(cleanedReg);
+      
       // Mock vehicle data
       const mockVehicle = {
-        registration: registration.toUpperCase().replace(/\s/g, ''),
-        make: 'BMW',
-        model: '3 Series',
-        year: 2019,
-        engine: '2.0L Diesel',
-        fuel_type: 'diesel'
+        registration: cleanedReg,
+        vehicle_type: vehicleType,
+        make: vehicleType === 'car' ? 'Maruti Suzuki' : 'Honda',
+        model: vehicleType === 'car' ? 'Swift' : 'Activa',
+        year: 2020,
+        engine: vehicleType === 'car' ? '1.2L Petrol' : '110cc',
+        fuel_type: 'petrol'
       };
       
       if (onVehicleFound) {
         onVehicleFound(mockVehicle);
       } else {
-        navigate(createPageUrl('VehicleSelection') + `?reg=${mockVehicle.registration}`);
+        navigate(createPageUrl('ProductListing') + `?reg=${mockVehicle.registration}&vehicle_type=${vehicleType}`);
       }
     }, 1500);
   };
@@ -49,10 +91,15 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
           <Input
             type="text"
             value={registration}
-            onChange={(e) => setRegistration(e.target.value.toUpperCase())}
-            placeholder="MH 01 AB 1234"
+            onChange={(e) => {
+              const value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+              setRegistration(value);
+              setError('');
+            }}
+            placeholder="MH01AB1234"
             className="h-12 pl-12 pr-4 rounded-lg bg-[#FFD100] border-2 border-[#1A1A1A] text-[#1A1A1A] font-bold text-lg tracking-wider placeholder:text-[#1A1A1A]/50 uppercase text-center"
-            maxLength={8}
+            maxLength={10}
+            required
           />
         </div>
         <Button
