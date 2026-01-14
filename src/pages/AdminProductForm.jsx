@@ -74,7 +74,12 @@ export default function AdminProductForm() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['adminProducts'] });
+      queryClient.invalidateQueries({ queryKey: ['products'] });
       navigate(createPageUrl('AdminProducts'));
+    },
+    onError: (error) => {
+      console.error('Product save error:', error);
+      alert(`Failed to save product: ${error?.message || JSON.stringify(error)}`);
     },
   });
 

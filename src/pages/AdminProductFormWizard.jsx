@@ -70,13 +70,20 @@ export default function AdminProductFormWizard() {
 
   const saveProductMutation = useMutation({
     mutationFn: async (data) => {
+      console.log('Saving product with data:', data);
       if (productId) {
+        console.log('Updating product ID:', productId);
         return base44.entities.Product.update(productId, data);
       }
+      console.log('Creating new product');
       return base44.entities.Product.create(data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['adminProducts'] });
+      queryClient.invalidateQueries({ queryKey: ['products'] });
+    },
+    onError: (error) => {
+      console.error('Product mutation error:', error);
     },
   });
 
@@ -253,7 +260,8 @@ export default function AdminProductFormWizard() {
         navigate(createPageUrl('AdminProducts'));
       }
     } catch (error) {
-      alert('Failed to save product');
+      console.error('Product save error:', error);
+      alert(`Failed to save product: ${error?.message || JSON.stringify(error)}`);
     }
   };
 
