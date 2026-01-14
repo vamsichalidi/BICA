@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { Heart, Check, ShoppingCart } from 'lucide-react';
+import { Heart, Check, ShoppingCart, Star, Home, MapPin, Wrench } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 
@@ -10,6 +10,12 @@ export default function ProductCard({ product, onAddToCart, showFitment = true }
   const discountPercent = hasDiscount 
     ? Math.round((1 - product.price / product.original_price) * 100) 
     : 0;
+
+  const deliveryIcons = {
+    home_delivery: { icon: Home, label: 'Home' },
+    click_collect: { icon: MapPin, label: 'Collect' },
+    garage_service: { icon: Wrench, label: 'Garage' },
+  };
 
   return (
     <div className="bg-white rounded-xl overflow-hidden shadow-sm border border-gray-100 flex flex-col">
@@ -53,11 +59,55 @@ export default function ProductCard({ product, onAddToCart, showFitment = true }
             {product.name}
           </h3>
         </Link>
+
+        {product.product_code && (
+          <p className="text-xs text-[#6B6B6B] mt-1">Code: {product.product_code}</p>
+        )}
+
+        {/* Rating */}
+        {product.rating > 0 && (
+          <div className="flex items-center gap-1 mt-2">
+            <div className="flex items-center">
+              {[...Array(5)].map((_, i) => (
+                <Star 
+                  key={i} 
+                  className={`w-3 h-3 ${
+                    i < Math.floor(product.rating) 
+                      ? 'fill-[#FFD100] text-[#FFD100]' 
+                      : 'text-gray-300'
+                  }`} 
+                />
+              ))}
+            </div>
+            <span className="text-xs text-[#6B6B6B]">({product.review_count || 0})</span>
+          </div>
+        )}
         
-        {showFitment && (
+        {showFitment && product.compatible_vehicles?.length > 0 && (
           <div className="flex items-center gap-1 mt-2">
             <Check className="w-3.5 h-3.5 text-green-600" />
             <span className="text-xs text-green-600 font-medium">Fits your vehicle</span>
+          </div>
+        )}
+
+        {/* Delivery Options */}
+        {product.delivery_options?.length > 0 && (
+          <div className="flex flex-wrap gap-1 mt-2">
+            {product.delivery_options.map((option) => {
+              const delivery = deliveryIcons[option];
+              if (!delivery) return null;
+              const Icon = delivery.icon;
+              return (
+                <div 
+                  key={option}
+                  className="flex items-center gap-1 text-xs text-[#6B6B6B] bg-[#F4F4F4] px-2 py-1 rounded"
+                  title={delivery.label}
+                >
+                  <Icon className="w-3 h-3" />
+                  <span>{delivery.label}</span>
+                </div>
+              );
+            })}
           </div>
         )}
         
