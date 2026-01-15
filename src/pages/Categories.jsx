@@ -45,20 +45,14 @@ const MOCK_CATEGORIES = [
 export default function Categories() {
   const vehicleType = localStorage.getItem('vehicleType') || 'car';
 
-  const { data: categories = MOCK_CATEGORIES } = useQuery({
+  const { data: categories = [] } = useQuery({
     queryKey: ['allCategories', vehicleType],
     queryFn: () => base44.entities.Category.filter({ vehicle_type: vehicleType }),
-    initialData: MOCK_CATEGORIES,
   });
 
-  // Categories that should only appear as subcategories, not top-level
-  const subcategoryOnlySlugs = [
-    'service', 'brakes', 'engine', 'suspension', 'transmission',
-    'cooling', 'electrical', 'lighting', 'body', 'exhaust', 'oils-fluids'
-  ];
-
-  const displayCategories = (categories.length > 0 ? categories : MOCK_CATEGORIES)
-    .filter(c => !c.parent_id && !subcategoryOnlySlugs.includes(c.slug))
+  // Only show top-level categories (those without a parent_id)
+  const displayCategories = categories
+    .filter(c => !c.parent_id)
     .sort((a, b) => (a.display_order || 0) - (b.display_order || 0));
 
   return (
