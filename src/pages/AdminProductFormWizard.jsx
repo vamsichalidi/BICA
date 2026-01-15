@@ -81,6 +81,8 @@ export default function AdminProductFormWizard() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['adminProducts'] });
       queryClient.invalidateQueries({ queryKey: ['products'] });
+      queryClient.invalidateQueries({ queryKey: ['featuredProducts'] });
+      queryClient.invalidateQueries({ queryKey: ['directProducts'] });
     },
     onError: (error) => {
       console.error('Product mutation error:', error);

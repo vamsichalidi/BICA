@@ -44,19 +44,30 @@ export default function ProductListing() {
 
   const vehicleType = localStorage.getItem('vehicleType') || 'car';
 
-  const { data: products = MOCK_PRODUCTS, isLoading } = useQuery({
+  const { data: products = [], isLoading } = useQuery({
     queryKey: ['products', categoryId, subcategoryId, searchQuery, vehicleType],
     queryFn: async () => {
       let query = { vehicle_type: vehicleType, is_active: true };
+      
       if (subcategoryId) {
         query.category_id = subcategoryId;
       } else if (categoryId) {
-        query.category_id = categoryId;
+        // When browsing a parent category, fetch products from both the parent and all subcategories
+        const subcats = await base44.entities.Category.filter({ parent_id: categoryId });
+        if (subcats.length > 0) {
+          // Fetch products from parent category AND all subcategories
+          const parentProducts = await base44.entities.Product.filter({ ...query, category_id: categoryId });
+          const subcategoryProducts = await Promise.all(
+            subcats.map(subcat => base44.entities.Product.filter({ ...query, category_id: subcat.id }))
+          );
+          return [...parentProducts, ...subcategoryProducts.flat()];
+        } else {
+          query.category_id = categoryId;
+        }
       }
-      const results = await base44.entities.Product.filter(query);
-      return results.length > 0 ? results : MOCK_PRODUCTS;
+      
+      return base44.entities.Product.filter(query);
     },
-    initialData: MOCK_PRODUCTS,
   });
 
   const addToCartMutation = useMutation({

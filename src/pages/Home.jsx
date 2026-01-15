@@ -51,10 +51,9 @@ export default function Home() {
     initialData: MOCK_CATEGORIES,
   });
 
-  const { data: products = MOCK_PRODUCTS } = useQuery({
+  const { data: products = [] } = useQuery({
     queryKey: ['featuredProducts', vehicleType],
     queryFn: () => base44.entities.Product.filter({ is_featured: true, vehicle_type: vehicleType, is_active: true }),
-    initialData: MOCK_PRODUCTS,
   });
 
   const addToCartMutation = useMutation({
@@ -78,8 +77,8 @@ export default function Home() {
     }
   });
 
-  const displayCategories = categories.length > 0 ? categories.slice(0, 9) : MOCK_CATEGORIES;
-  const displayProducts = products.length > 0 ? products : MOCK_PRODUCTS;
+  const displayCategories = categories.slice(0, 9);
+  const displayProducts = products;
 
   return (
     <div className="min-h-screen bg-[#F4F4F4]">
