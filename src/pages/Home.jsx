@@ -44,7 +44,10 @@ export default function Home() {
 
   const { data: categories = MOCK_CATEGORIES } = useQuery({
     queryKey: ['categories', vehicleType],
-    queryFn: () => base44.entities.Category.filter({ vehicle_type: vehicleType }),
+    queryFn: async () => {
+      const cats = await base44.entities.Category.filter({ vehicle_type: vehicleType });
+      return cats.filter(c => !c.parent_id);
+    },
     initialData: MOCK_CATEGORIES,
   });
 
