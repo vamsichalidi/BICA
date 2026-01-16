@@ -1,24 +1,22 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { ChevronLeft, Heart, Menu, Car, Bike } from 'lucide-react';
+import { ChevronLeft, Heart, Menu, Car, Bike, ArrowLeftRight } from 'lucide-react';
 
 export default function TopHeader({ 
   title, 
   showBack = false, 
   showLogo = false,
   showWishlist = true,
-  showVehicleToggle = true,
+  showVehicleSwitch = true,
   onBack,
   rightAction
 }) {
-  const [vehicleType, setVehicleType] = useState(localStorage.getItem('vehicleType') || 'car');
+  const navigate = useNavigate();
+  const vehicleType = localStorage.getItem('vehicleType') || 'car';
 
-  const handleVehicleToggle = () => {
-    const newType = vehicleType === 'car' ? 'bike' : 'car';
-    setVehicleType(newType);
-    localStorage.setItem('vehicleType', newType);
-    window.location.reload();
+  const handleVehicleSwitch = () => {
+    navigate(createPageUrl('VehicleTypeLanding'));
   };
 
   return (
@@ -45,21 +43,21 @@ export default function TopHeader({
         
         <div className="flex items-center gap-1">
           {rightAction}
-          {showVehicleToggle && (
+          {showVehicleSwitch && (
             <button
-              onClick={handleVehicleToggle}
+              onClick={handleVehicleSwitch}
               className="flex items-center gap-1.5 bg-white/10 hover:bg-white/20 rounded-lg px-2.5 py-1.5 transition-colors"
-              title={`Switch to ${vehicleType === 'car' ? 'Bike' : 'Car'}`}
+              title="Switch Vehicle Type"
             >
               {vehicleType === 'car' ? (
                 <>
                   <Car className="w-4 h-4 text-white" />
-                  <span className="text-white text-xs font-medium">Car</span>
+                  <ArrowLeftRight className="w-3 h-3 text-white" />
                 </>
               ) : (
                 <>
                   <Bike className="w-4 h-4 text-white" />
-                  <span className="text-white text-xs font-medium">Bike</span>
+                  <ArrowLeftRight className="w-3 h-3 text-white" />
                 </>
               )}
             </button>
