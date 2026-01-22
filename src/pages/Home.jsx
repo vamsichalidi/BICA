@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
-import { Car, ChevronRight, Phone, Truck, Shield, RotateCcw } from 'lucide-react';
+import { Car, ChevronRight, Phone, Truck, Shield, RotateCcw, Wrench } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import TopHeader from '@/components/navigation/TopHeader';
 import SearchBar from '@/components/search/SearchBar';
@@ -46,9 +46,17 @@ export default function Home() {
     queryKey: ['categories', vehicleType],
     queryFn: async () => {
       const cats = await base44.entities.Category.filter({ vehicle_type: vehicleType });
-      return cats.filter(c => !c.parent_id);
+      return cats.filter(c => !c.parent_id && c.slug !== 'service-combo');
     },
     initialData: MOCK_CATEGORIES,
+  });
+
+  const { data: serviceComboCategory } = useQuery({
+    queryKey: ['serviceComboCategory', vehicleType],
+    queryFn: async () => {
+      const cats = await base44.entities.Category.filter({ vehicle_type: vehicleType, slug: 'service-combo' });
+      return cats.length > 0 ? cats[0] : null;
+    },
   });
 
   const { data: products = [] } = useQuery({
@@ -115,6 +123,25 @@ export default function Home() {
             </Button>
           </Link>
         </div>
+
+        {/* Service Combo Banner */}
+        {serviceComboCategory && (
+          <Link
+            to={createPageUrl('ProductListing') + `?category=${serviceComboCategory.id}`}
+            className="bg-gradient-to-r from-[#003A70] to-[#0052a3] rounded-xl p-5 flex items-center justify-between hover:shadow-lg transition-all"
+          >
+            <div className="flex items-center gap-4">
+              <div className="w-14 h-14 rounded-full bg-[#FFD100] flex items-center justify-center shrink-0">
+                <Wrench className="w-7 h-7 text-[#003A70]" />
+              </div>
+              <div>
+                <h3 className="text-lg font-bold text-white mb-0.5">Service Combo</h3>
+                <p className="text-sm text-white/90">Complete service packages</p>
+              </div>
+            </div>
+            <ChevronRight className="w-6 h-6 text-white shrink-0" />
+          </Link>
+        )}
 
         {/* Categories Grid */}
         <div>
