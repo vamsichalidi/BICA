@@ -113,7 +113,7 @@ export default function Checkout() {
     <div className="min-h-screen bg-[#F4F4F4]">
       {/* Header */}
       <header className="sticky top-0 bg-[#003A70] z-40">
-        <div className="max-w-lg mx-auto flex items-center h-14 px-4">
+        <div className="max-w-lg lg:max-w-4xl mx-auto flex items-center h-14 lg:h-16 px-4 lg:px-6">
           <button 
             onClick={() => currentStep > 0 ? setCurrentStep(currentStep - 1) : navigate(-1)}
             className="text-white p-1 -ml-1"
@@ -125,8 +125,8 @@ export default function Checkout() {
       </header>
 
       {/* Progress Steps */}
-      <div className="bg-white px-4 py-4 border-b">
-        <div className="max-w-lg mx-auto flex items-center justify-between">
+      <div className="bg-white px-4 lg:px-6 py-4 border-b">
+        <div className="max-w-lg lg:max-w-4xl mx-auto flex items-center justify-between">
           {STEPS.map((step, index) => (
             <div key={step} className="flex items-center">
               <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold ${
@@ -157,7 +157,7 @@ export default function Checkout() {
         </div>
       </div>
 
-      <div className="px-4 py-5 pb-32">
+      <div className="px-4 lg:px-6 py-5 pb-32 max-w-4xl mx-auto">
         {/* Step 1: Address */}
         {currentStep === 0 && (
           <div className="bg-white rounded-xl p-4 space-y-4">
@@ -448,8 +448,8 @@ export default function Checkout() {
       </div>
 
       {/* Fixed Bottom Bar */}
-      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 z-40">
-        <div className="max-w-lg mx-auto">
+      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 lg:p-6 z-40">
+        <div className="max-w-lg lg:max-w-4xl mx-auto">
           <Button
             onClick={handleNext}
             disabled={!canProceed() || createOrderMutation.isPending}

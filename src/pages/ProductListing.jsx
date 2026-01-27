@@ -127,11 +127,13 @@ export default function ProductListing() {
       <TopHeader title={pageTitle} showBack={true} />
 
       {/* Search */}
-      <div className="bg-[#003A70] px-4 pb-5 pt-2">
-        <SearchBar placeholder="Search products..." />
+      <div className="bg-[#003A70] px-4 lg:px-6 pb-5 pt-2">
+        <div className="max-w-2xl mx-auto">
+          <SearchBar placeholder="Search products..." />
+        </div>
       </div>
 
-      <div className="px-4">
+      <div className="px-4 lg:px-6 max-w-7xl mx-auto">
         <Breadcrumb 
           items={[
             { label: 'Categories', href: createPageUrl('Categories') },
@@ -177,7 +179,7 @@ export default function ProductListing() {
       </div>
 
       {/* Products Grid */}
-      <div className="px-4 pb-6">
+      <div className="pb-6">
         {isLoading ? (
           <div className="flex items-center justify-center py-12">
             <Loader2 className="w-8 h-8 animate-spin text-[#003A70]" />
@@ -187,7 +189,7 @@ export default function ProductListing() {
             <p className="text-[#6B6B6B]">No products found</p>
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
             {filteredProducts.map((product) => (
               <ProductCard 
                 key={product.id} 

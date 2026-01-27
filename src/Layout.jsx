@@ -38,10 +38,17 @@ export default function Layout({ children, currentPageName }) {
         input, textarea, select {
           font-size: 16px !important;
         }
+        
+        /* Desktop: Hide bottom nav on large screens */
+        @media (min-width: 1024px) {
+          .mobile-bottom-nav {
+            display: none;
+          }
+        }
       `}</style>
       
-      <div className="max-w-lg mx-auto bg-white min-h-screen shadow-xl relative">
-        <main className={showBottomNav ? 'pb-20' : ''}>
+      <div className="max-w-lg lg:max-w-7xl mx-auto bg-white min-h-screen lg:shadow-xl relative">
+        <main className={showBottomNav ? 'pb-20 lg:pb-0' : ''}>
           {children}
         </main>
         

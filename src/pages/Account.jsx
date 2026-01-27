@@ -64,7 +64,7 @@ export default function Account() {
     <div className="min-h-screen bg-[#F4F4F4]">
       <TopHeader title="My Account" showBack={false} />
 
-      <div className="px-4 py-5 space-y-4">
+      <div className="px-4 lg:px-6 py-5 space-y-4 max-w-4xl mx-auto">
         {/* User Profile Card */}
         <div className="bg-white rounded-xl p-4">
           <div className="flex items-center gap-4">

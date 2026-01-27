@@ -58,13 +58,15 @@ export default function Categories() {
   return (
     <div className="min-h-screen bg-[#F4F4F4]">
       <TopHeader title="Categories" showBack={false} />
-      
+
       {/* Search */}
-      <div className="bg-[#003A70] px-4 pb-5 pt-2">
-        <SearchBar placeholder="Search categories..." />
+      <div className="bg-[#003A70] px-4 lg:px-6 pb-5 pt-2">
+        <div className="max-w-2xl mx-auto">
+          <SearchBar placeholder="Search categories..." />
+        </div>
       </div>
 
-      <div className="px-4 py-5">
+      <div className="px-4 lg:px-6 py-5 max-w-7xl mx-auto">
         {/* Service Combo - Full Width Featured */}
         {displayCategories.find(c => c.slug === 'service-combo') && (
           <Link
@@ -84,8 +86,8 @@ export default function Categories() {
           </Link>
         )}
 
-        {/* Categories Grid - 3 columns */}
-        <div className="grid grid-cols-3 gap-3">
+        {/* Categories Grid - Responsive */}
+        <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
           {displayCategories.filter(c => c.slug !== 'service-combo').map((category) => {
             const Icon = iconMap[category.icon] || Cog;
             return (

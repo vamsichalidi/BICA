@@ -29,8 +29,8 @@ export default function BottomNav() {
   };
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-50 safe-area-bottom">
-      <div className="max-w-lg mx-auto flex items-center justify-around h-16">
+    <nav className="mobile-bottom-nav fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-50 safe-area-bottom">
+      <div className="max-w-lg lg:max-w-7xl mx-auto flex items-center justify-around h-16">
         {navItems.map((item) => {
           const Icon = item.icon;
           const active = isActive(item.path);

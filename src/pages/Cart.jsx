@@ -76,7 +76,7 @@ export default function Cart() {
     <div className="min-h-screen bg-[#F4F4F4]">
       <TopHeader title={`Cart (${cartItems.length})`} showBack={true} />
 
-      <div className="px-4 py-5 pb-48">
+      <div className="px-4 lg:px-6 py-5 pb-48 max-w-4xl mx-auto">
         {/* Cart Items */}
         <div className="space-y-3">
           {cartItems.map((item) => (
@@ -173,8 +173,8 @@ export default function Cart() {
       </div>
 
       {/* Fixed Bottom Summary */}
-      <div className="fixed bottom-16 left-0 right-0 bg-white border-t border-gray-200 p-4 z-40">
-        <div className="max-w-lg mx-auto">
+      <div className="fixed bottom-16 lg:bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 lg:p-6 z-40">
+        <div className="max-w-lg lg:max-w-4xl mx-auto">
           {/* Price Summary */}
           <div className="space-y-2 mb-4">
             <div className="flex justify-between text-sm">

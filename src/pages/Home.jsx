@@ -94,12 +94,14 @@ export default function Home() {
       <TopHeader showLogo={true} />
       
       {/* Search Section */}
-      <div className="bg-[#003A70] px-4 pb-6 pt-2">
-        <SearchBar placeholder="Search parts, brands..." />
+      <div className="bg-[#003A70] px-4 lg:px-6 pb-6 pt-2">
+        <div className="max-w-2xl mx-auto">
+          <SearchBar placeholder="Search parts, brands..." />
+        </div>
       </div>
 
       {/* Main Content */}
-      <div className="px-4 py-5 space-y-6">
+      <div className="px-4 lg:px-6 py-5 space-y-6 max-w-7xl mx-auto">
         {/* Vehicle Lookup Section */}
         <div className="bg-white rounded-xl p-4 shadow-sm">
           <h2 className="text-base font-bold text-[#1A1A1A] mb-3">
@@ -155,7 +157,7 @@ export default function Home() {
               <ChevronRight className="w-4 h-4" />
             </Link>
           </div>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
             {displayCategories.map((category) => (
               <CategoryCard key={category.id} category={category} />
             ))}
@@ -177,7 +179,7 @@ export default function Home() {
         />
 
         {/* Quick Links / Features */}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <div className="bg-white rounded-xl p-4 flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-[#003A70]/10 flex items-center justify-center shrink-0">
               <Truck className="w-5 h-5 text-[#003A70]" />
