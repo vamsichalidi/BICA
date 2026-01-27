@@ -6,6 +6,7 @@ import { base44 } from '@/api/base44Client';
 import { Plus, Pencil, Trash2, Search, Filter, Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import AdminLayout from '@/components/admin/AdminLayout';
 import {
   Select,
   SelectContent,
@@ -70,16 +71,13 @@ export default function AdminProducts() {
   );
 
   return (
-    <div className="min-h-screen bg-[#F4F4F4] pb-6">
-      {/* Header */}
-      <header className="bg-[#003A70] text-white p-6 mb-6">
-        <div className="max-w-7xl mx-auto">
-          <h1 className="text-2xl font-bold mb-2">Product Management</h1>
-          <p className="text-white/80">Manage your product catalog</p>
-        </div>
+    <AdminLayout currentPage="AdminProducts">
+      <header className="bg-white border-b border-gray-200 p-6 lg:p-8">
+        <h1 className="text-2xl lg:text-3xl font-bold text-[#1A1A1A]">Products</h1>
+        <p className="text-[#6B6B6B] text-sm mt-1">Manage your product catalog</p>
       </header>
 
-      <div className="max-w-7xl mx-auto px-4">
+      <div className="max-w-7xl mx-auto px-4 lg:px-8 py-6">
         {/* Actions Bar */}
         <div className="bg-white rounded-xl p-4 mb-6 shadow-sm">
           <div className="flex flex-col md:flex-row gap-4">
@@ -253,6 +251,6 @@ export default function AdminProducts() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </AdminLayout>
   );
 }

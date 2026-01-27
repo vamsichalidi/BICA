@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import AdminLayout from '@/components/admin/AdminLayout';
 
 export default function AdminDashboard() {
   const { data: products = [], isLoading: productsLoading } = useQuery({
@@ -42,27 +43,20 @@ export default function AdminDashboard() {
     cancelled: 'bg-red-100 text-red-800',
   };
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-[#F4F4F4]">
-        <header className="bg-[#003A70] text-white p-6">
-          <h1 className="text-2xl font-bold">Admin Dashboard</h1>
-        </header>
+  return (
+    <AdminLayout currentPage="AdminDashboard">
+      {isLoading ? (
         <div className="flex items-center justify-center py-20">
           <Loader2 className="w-8 h-8 animate-spin text-[#003A70]" />
         </div>
-      </div>
-    );
-  }
+      ) : (
+        <>
+          <header className="bg-white border-b border-gray-200 p-6 lg:p-8">
+            <h1 className="text-2xl lg:text-3xl font-bold text-[#1A1A1A]">Dashboard</h1>
+            <p className="text-[#6B6B6B] text-sm mt-1">Overview of your store</p>
+          </header>
 
-  return (
-    <div className="min-h-screen bg-[#F4F4F4] pb-6">
-      <header className="bg-[#003A70] text-white p-6 mb-6">
-        <h1 className="text-2xl font-bold">Admin Dashboard</h1>
-        <p className="text-white/80 text-sm mt-1">Overview of your store</p>
-      </header>
-
-      <div className="max-w-6xl mx-auto px-4 space-y-6">
+          <div className="max-w-7xl mx-auto px-4 lg:px-8 py-6 space-y-6">
         {/* Key Metrics Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <Card className="border-l-4 border-l-[#003A70]">
@@ -242,7 +236,9 @@ export default function AdminDashboard() {
             </Card>
           </Link>
         </div>
-      </div>
-    </div>
+          </div>
+        </>
+      )}
+    </AdminLayout>
   );
 }

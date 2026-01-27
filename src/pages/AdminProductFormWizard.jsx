@@ -19,6 +19,7 @@ import {
 } from '@/components/ui/select';
 import ProductFormSteps from '@/components/admin/ProductFormSteps';
 import { CAR_BRANDS_MODELS, ENGINE_SIZES_L, ENGINE_SIZES_CC, convertEngineSize } from '@/components/admin/CarFitmentData';
+import AdminLayout from '@/components/admin/AdminLayout';
 
 export default function AdminProductFormWizard() {
   const navigate = useNavigate();
@@ -277,22 +278,22 @@ export default function AdminProductFormWizard() {
   );
 
   return (
-    <div className="min-h-screen bg-[#F4F4F4] pb-6">
-      <header className="bg-[#003A70] text-white p-6 mb-6">
-        <div className="max-w-4xl mx-auto flex items-center gap-4">
-          <button onClick={() => navigate(-1)} className="p-2 -ml-2">
+    <AdminLayout currentPage="AdminProducts">
+      <header className="bg-white border-b border-gray-200 p-6 lg:p-8">
+        <div className="flex items-center gap-4">
+          <button onClick={() => navigate(createPageUrl('AdminProducts'))} className="p-2 -ml-2 hover:bg-gray-100 rounded-lg">
             <ChevronLeft className="w-6 h-6" />
           </button>
           <div>
-            <h1 className="text-2xl font-bold">
+            <h1 className="text-2xl lg:text-3xl font-bold text-[#1A1A1A]">
               {productId ? 'Edit Product' : 'Add New Product'}
             </h1>
-            <p className="text-white/80 text-sm mt-1">Step {currentStep} of 7</p>
+            <p className="text-[#6B6B6B] text-sm mt-1">Step {currentStep} of 7</p>
           </div>
         </div>
       </header>
 
-      <div className="max-w-4xl mx-auto px-4">
+      <div className="max-w-5xl mx-auto px-4 lg:px-8 py-6">
         <ProductFormSteps currentStep={currentStep} />
 
         {/* Step 1: Category Selection */}
@@ -936,6 +937,6 @@ export default function AdminProductFormWizard() {
           )}
         </div>
       </div>
-    </div>
+    </AdminLayout>
   );
 }

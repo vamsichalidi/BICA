@@ -1,0 +1,150 @@
+import React, { useState, useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
+import { base44 } from '@/api/base44Client';
+import { 
+  LayoutDashboard, Package, FolderTree, Wrench, MapPin, 
+  ShoppingBag, Users, Settings, Menu, X, LogOut, Home, Loader2
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+
+const navItems = [
+  { name: 'Dashboard', icon: LayoutDashboard, page: 'AdminDashboard' },
+  { name: 'Products', icon: Package, page: 'AdminProducts' },
+  { name: 'Categories', icon: FolderTree, page: 'AdminCategories' },
+  { name: 'Orders', icon: ShoppingBag, page: 'AdminOrders' },
+  { name: 'Users', icon: Users, page: 'AdminUsers' },
+  { name: 'Settings', icon: Settings, page: 'AdminSettings' },
+];
+
+export default function AdminLayout({ children, currentPage }) {
+  const navigate = useNavigate();
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        const currentUser = await base44.auth.me();
+        if (currentUser.role !== 'admin') {
+          navigate(createPageUrl('Home'));
+          return;
+        }
+        setUser(currentUser);
+      } catch (error) {
+        base44.auth.redirectToLogin(window.location.pathname);
+      } finally {
+        setLoading(false);
+      }
+    };
+    checkAuth();
+  }, [navigate]);
+
+  const handleLogout = () => {
+    base44.auth.logout(createPageUrl('Home'));
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#F4F4F4] flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-[#003A70]" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-[#F4F4F4]">
+      {/* Mobile Header */}
+      <div className="lg:hidden bg-[#003A70] text-white p-4 flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <span className="text-xl font-black">BICA</span>
+          <span className="text-xs bg-[#FFD100] text-[#003A70] px-2 py-0.5 rounded font-semibold">ADMIN</span>
+        </div>
+        <button onClick={() => setSidebarOpen(!sidebarOpen)} className="p-2">
+          {sidebarOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+        </button>
+      </div>
+
+      {/* Sidebar Overlay (Mobile) */}
+      {sidebarOpen && (
+        <div 
+          className="lg:hidden fixed inset-0 bg-black/50 z-40"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
+      {/* Sidebar */}
+      <aside className={`
+        fixed top-0 left-0 h-full w-64 bg-white border-r border-gray-200 z-50
+        transform transition-transform duration-300 ease-in-out
+        ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}
+        lg:translate-x-0
+      `}>
+        {/* Logo */}
+        <div className="p-6 border-b border-gray-200">
+          <div className="flex items-center gap-2">
+            <span className="text-2xl font-black text-[#003A70]">BICA</span>
+            <span className="text-[#FFD100] text-2xl font-black">.</span>
+          </div>
+          <p className="text-xs text-[#6B6B6B] mt-1 font-semibold">Admin Dashboard</p>
+        </div>
+
+        {/* Navigation */}
+        <nav className="p-4 space-y-1">
+          <Link 
+            to={createPageUrl('Home')}
+            className="flex items-center gap-3 px-4 py-2.5 rounded-lg text-[#6B6B6B] hover:bg-[#F4F4F4] transition-colors"
+            onClick={() => setSidebarOpen(false)}
+          >
+            <Home className="w-5 h-5" />
+            <span className="text-sm font-medium">Customer Site</span>
+          </Link>
+
+          <div className="h-px bg-gray-200 my-2" />
+
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = currentPage === item.page;
+            return (
+              <Link
+                key={item.page}
+                to={createPageUrl(item.page)}
+                className={`flex items-center gap-3 px-4 py-2.5 rounded-lg transition-colors ${
+                  isActive 
+                    ? 'bg-[#003A70] text-white' 
+                    : 'text-[#6B6B6B] hover:bg-[#F4F4F4]'
+                }`}
+                onClick={() => setSidebarOpen(false)}
+              >
+                <Icon className="w-5 h-5" />
+                <span className="text-sm font-medium">{item.name}</span>
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* User & Logout */}
+        <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-200">
+          <div className="mb-3 px-2">
+            <p className="text-xs text-[#6B6B6B]">Logged in as</p>
+            <p className="text-sm font-semibold text-[#1A1A1A] truncate">{user?.email}</p>
+          </div>
+          <Button
+            variant="outline"
+            onClick={handleLogout}
+            className="w-full justify-start text-red-600 border-red-200 hover:bg-red-50"
+          >
+            <LogOut className="w-4 h-4 mr-2" />
+            Sign Out
+          </Button>
+        </div>
+      </aside>
+
+      {/* Main Content */}
+      <main className="lg:ml-64 min-h-screen">
+        {children}
+      </main>
+    </div>
+  );
+}
