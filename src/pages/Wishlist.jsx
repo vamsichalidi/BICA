@@ -80,9 +80,10 @@ export default function Wishlist() {
     <div className="min-h-screen bg-[#F4F4F4]">
       <TopHeader title={`Wishlist (${wishlistItems.length})`} showBack={true} showWishlist={false} />
 
-      <div className="px-4 py-5 space-y-3">
-        {wishlistItems.map((item) => (
-          <div key={item.id} className="bg-white rounded-xl p-4">
+      <div className="px-4 lg:px-6 py-5 max-w-5xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          {wishlistItems.map((item) => (
+            <div key={item.id} className="bg-white rounded-xl p-4">
             <div className="flex gap-3">
               <Link
                 to={createPageUrl('ProductDetails') + `?id=${item.product_id}`}
@@ -128,9 +129,10 @@ export default function Wishlist() {
               >
                 <Trash2 className="w-4 h-4" />
               </Button>
+              </div>
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     </div>
   );
