@@ -79,7 +79,7 @@ export default function SubCategories() {
     <div className="min-h-screen bg-[#F4F4F4]">
       <TopHeader title={categoryName} showBack={true} />
 
-      <div className="px-4">
+      <div className="px-4 lg:px-6 max-w-7xl mx-auto">
         <Breadcrumb 
           items={[
             { label: 'Categories', href: createPageUrl('Categories') },
@@ -104,7 +104,7 @@ export default function SubCategories() {
             <h2 className="text-sm font-semibold text-[#6B6B6B] uppercase tracking-wide mt-4 mb-2">
               Browse by Type
             </h2>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
               {subCategories.map((subCategory) => {
                 const Icon = iconMap[subCategory.icon] || Cog;
                 return (
@@ -132,7 +132,7 @@ export default function SubCategories() {
             <h2 className="text-sm font-semibold text-[#6B6B6B] uppercase tracking-wide mt-6 mb-2">
               {hasSubcategories ? 'Products in this Category' : 'All Products'}
             </h2>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
               {directProducts.map((product) => (
                 <ProductCard 
                   key={product.id} 

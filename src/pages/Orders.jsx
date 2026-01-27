@@ -59,7 +59,7 @@ export default function Orders() {
     <div className="min-h-screen bg-[#F4F4F4]">
       <TopHeader title="My Orders" showBack={true} />
 
-      <div className="px-4 py-5 space-y-4">
+      <div className="px-4 lg:px-6 py-5 space-y-4 max-w-4xl mx-auto">
         {orders.map((order) => {
           const status = statusConfig[order.status] || statusConfig.pending;
           const StatusIcon = status.icon;

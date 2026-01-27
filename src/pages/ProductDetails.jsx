@@ -108,7 +108,7 @@ export default function ProductDetails() {
         }
       />
 
-      <div className="px-4 pb-32">
+      <div className="px-4 lg:px-6 pb-32 max-w-5xl mx-auto lg:grid lg:grid-cols-2 lg:gap-6">
         <Breadcrumb 
           items={[
             { label: 'Products', href: createPageUrl('ProductListing') },
@@ -283,8 +283,8 @@ export default function ProductDetails() {
       </div>
 
       {/* Fixed Bottom Bar */}
-      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 z-40">
-        <div className="max-w-lg mx-auto flex items-center gap-3">
+      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 lg:p-6 z-40">
+        <div className="max-w-lg lg:max-w-5xl mx-auto flex items-center gap-3">
           {/* Quantity Selector */}
           <div className="flex items-center bg-[#F4F4F4] rounded-lg">
             <button
