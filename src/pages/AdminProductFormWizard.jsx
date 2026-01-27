@@ -18,6 +18,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import ProductFormSteps from '@/components/admin/ProductFormSteps';
+import { CAR_BRANDS_MODELS, ENGINE_SIZES_L, ENGINE_SIZES_CC, convertEngineSize } from '@/components/admin/CarFitmentData';
 
 export default function AdminProductFormWizard() {
   const navigate = useNavigate();
@@ -48,6 +49,7 @@ export default function AdminProductFormWizard() {
 
   const [uploading, setUploading] = useState(false);
   const [errors, setErrors] = useState({});
+  const [engineUnit, setEngineUnit] = useState('L'); // 'L' or 'CC'
 
   const { data: categories = [] } = useQuery({
     queryKey: ['categories'],
@@ -460,7 +462,12 @@ export default function AdminProductFormWizard() {
         {currentStep === 3 && (
           <div className="bg-white rounded-xl p-6">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-[#1A1A1A]">Fitment Details *</h2>
+              <div>
+                <h2 className="text-lg font-semibold text-[#1A1A1A]">Fitment Details *</h2>
+                <p className="text-xs text-[#6B6B6B] mt-1">
+                  {formData.vehicle_type === 'car' ? 'Select compatible car models from dropdown' : 'Enter bike fitment details'}
+                </p>
+              </div>
               <Button type="button" onClick={addCompatibleVehicle} variant="outline" size="sm">
                 <Plus className="w-4 h-4 mr-2" />
                 Add Fitment
@@ -473,25 +480,65 @@ export default function AdminProductFormWizard() {
               {(formData.compatible_vehicles || []).map((vehicle, idx) => (
                 <div key={idx} className="p-4 bg-[#F4F4F4] rounded-lg space-y-3">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {/* Make Field - Dropdown for Cars, Text Input for Bikes */}
                     <div>
                       <Label className="text-xs">Make *</Label>
-                      <Input
-                        placeholder="e.g., Honda"
-                        value={vehicle.make}
-                        onChange={(e) => updateCompatibleVehicle(idx, 'make', e.target.value)}
-                        className="h-9 mt-1"
-                      />
+                      {formData.vehicle_type === 'car' ? (
+                        <Select
+                          value={vehicle.make}
+                          onValueChange={(v) => {
+                            updateCompatibleVehicle(idx, 'make', v);
+                            updateCompatibleVehicle(idx, 'model', ''); // Reset model when make changes
+                          }}
+                        >
+                          <SelectTrigger className="h-9 mt-1">
+                            <SelectValue placeholder="Select make" />
+                          </SelectTrigger>
+                          <SelectContent className="max-h-64">
+                            {Object.keys(CAR_BRANDS_MODELS).sort().map(brand => (
+                              <SelectItem key={brand} value={brand}>{brand}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      ) : (
+                        <Input
+                          placeholder="e.g., Honda"
+                          value={vehicle.make}
+                          onChange={(e) => updateCompatibleVehicle(idx, 'make', e.target.value)}
+                          className="h-9 mt-1"
+                        />
+                      )}
                     </div>
+
+                    {/* Model Field - Dynamic Dropdown for Cars, Text Input for Bikes */}
                     <div>
                       <Label className="text-xs">Model *</Label>
-                      <Input
-                        placeholder="e.g., Civic"
-                        value={vehicle.model}
-                        onChange={(e) => updateCompatibleVehicle(idx, 'model', e.target.value)}
-                        className="h-9 mt-1"
-                      />
+                      {formData.vehicle_type === 'car' && vehicle.make ? (
+                        <Select
+                          value={vehicle.model}
+                          onValueChange={(v) => updateCompatibleVehicle(idx, 'model', v)}
+                        >
+                          <SelectTrigger className="h-9 mt-1">
+                            <SelectValue placeholder="Select model" />
+                          </SelectTrigger>
+                          <SelectContent className="max-h-64">
+                            {(CAR_BRANDS_MODELS[vehicle.make] || []).sort().map(model => (
+                              <SelectItem key={model} value={model}>{model}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      ) : (
+                        <Input
+                          placeholder={formData.vehicle_type === 'car' ? 'Select make first' : 'e.g., Civic'}
+                          value={vehicle.model}
+                          onChange={(e) => updateCompatibleVehicle(idx, 'model', e.target.value)}
+                          className="h-9 mt-1"
+                          disabled={formData.vehicle_type === 'car' && !vehicle.make}
+                        />
+                      )}
                     </div>
                   </div>
+
                   <div className="grid grid-cols-3 gap-3">
                     <div>
                       <Label className="text-xs">Year From</Label>
@@ -514,13 +561,48 @@ export default function AdminProductFormWizard() {
                       />
                     </div>
                     <div>
-                      <Label className="text-xs">Engine</Label>
-                      <Input
-                        placeholder="1.5L"
-                        value={vehicle.engine}
-                        onChange={(e) => updateCompatibleVehicle(idx, 'engine', e.target.value)}
-                        className="h-9 mt-1"
-                      />
+                      <Label className="text-xs">Engine Size</Label>
+                      {formData.vehicle_type === 'car' ? (
+                        <div className="flex gap-1 mt-1">
+                          <Select
+                            value={vehicle.engine || ''}
+                            onValueChange={(v) => updateCompatibleVehicle(idx, 'engine', v)}
+                          >
+                            <SelectTrigger className="h-9">
+                              <SelectValue placeholder={engineUnit === 'L' ? '1.5L' : '1498cc'} />
+                            </SelectTrigger>
+                            <SelectContent className="max-h-64">
+                              {(engineUnit === 'L' ? ENGINE_SIZES_L : ENGINE_SIZES_CC).map(size => (
+                                <SelectItem key={size} value={size}>{size}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              const newUnit = engineUnit === 'L' ? 'CC' : 'L';
+                              setEngineUnit(newUnit);
+                              // Clear current engine value when switching units
+                              if (vehicle.engine) {
+                                updateCompatibleVehicle(idx, 'engine', '');
+                              }
+                            }}
+                            className="h-9 px-2 shrink-0"
+                            title={`Switch to ${engineUnit === 'L' ? 'CC' : 'Liters'}`}
+                          >
+                            {engineUnit}
+                          </Button>
+                        </div>
+                      ) : (
+                        <Input
+                          placeholder="1.5L"
+                          value={vehicle.engine}
+                          onChange={(e) => updateCompatibleVehicle(idx, 'engine', e.target.value)}
+                          className="h-9 mt-1"
+                        />
+                      )}
                     </div>
                   </div>
                   <Button
