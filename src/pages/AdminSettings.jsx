@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
-import { Store, Truck, CreditCard, Bell, Shield, Save, Loader2 } from 'lucide-react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Store, Truck, Bell, Shield, Save, Loader2, Plus, Edit, Trash2, MapPin } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -8,9 +9,11 @@ import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import AdminLayout from '@/components/admin/AdminLayout';
 
 export default function AdminSettings() {
+  const queryClient = useQueryClient();
   const [settings, setSettings] = useState({
     storeName: 'BICA Auto Parts',
     storeEmail: 'support@bica.com',
@@ -23,13 +26,183 @@ export default function AdminSettings() {
     lowStockThreshold: 5,
   });
   const [saving, setSaving] = useState(false);
+  
+  // Delivery Methods State
+  const [deliveryDialogOpen, setDeliveryDialogOpen] = useState(false);
+  const [editingMethod, setEditingMethod] = useState(null);
+  const [methodForm, setMethodForm] = useState({
+    name: '',
+    price: '',
+    description: '',
+    estimated_time: '',
+    is_active: true,
+    display_order: 0
+  });
 
+  // Pickup Locations State
+  const [pickupDialogOpen, setPickupDialogOpen] = useState(false);
+  const [editingPickup, setEditingPickup] = useState(null);
+  const [pickupForm, setPickupForm] = useState({
+    name: '',
+    address: '',
+    city: '',
+    pincode: '',
+    latitude: '',
+    longitude: '',
+    opening_hours: '',
+    phone: '',
+    is_active: true
+  });
+
+  // Queries
+  const { data: deliveryMethods = [], isLoading: loadingMethods } = useQuery({
+    queryKey: ['deliveryMethods'],
+    queryFn: () => base44.entities.DeliveryMethod.list('display_order')
+  });
+
+  const { data: pickupLocations = [], isLoading: loadingPickups } = useQuery({
+    queryKey: ['pickupLocations'],
+    queryFn: () => base44.entities.PickupLocation.list()
+  });
+
+  // Delivery Methods Mutations
+  const createMethodMutation = useMutation({
+    mutationFn: (data) => base44.entities.DeliveryMethod.create(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries(['deliveryMethods']);
+      setDeliveryDialogOpen(false);
+      resetMethodForm();
+    }
+  });
+
+  const updateMethodMutation = useMutation({
+    mutationFn: ({ id, data }) => base44.entities.DeliveryMethod.update(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries(['deliveryMethods']);
+      setDeliveryDialogOpen(false);
+      resetMethodForm();
+    }
+  });
+
+  const deleteMethodMutation = useMutation({
+    mutationFn: (id) => base44.entities.DeliveryMethod.delete(id),
+    onSuccess: () => queryClient.invalidateQueries(['deliveryMethods'])
+  });
+
+  // Pickup Locations Mutations
+  const createPickupMutation = useMutation({
+    mutationFn: (data) => base44.entities.PickupLocation.create(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries(['pickupLocations']);
+      setPickupDialogOpen(false);
+      resetPickupForm();
+    }
+  });
+
+  const updatePickupMutation = useMutation({
+    mutationFn: ({ id, data }) => base44.entities.PickupLocation.update(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries(['pickupLocations']);
+      setPickupDialogOpen(false);
+      resetPickupForm();
+    }
+  });
+
+  const deletePickupMutation = useMutation({
+    mutationFn: (id) => base44.entities.PickupLocation.delete(id),
+    onSuccess: () => queryClient.invalidateQueries(['pickupLocations'])
+  });
+
+  // Handler Functions
   const handleSave = async () => {
     setSaving(true);
     setTimeout(() => {
       setSaving(false);
       alert('Settings saved successfully!');
     }, 1000);
+  };
+
+  const resetMethodForm = () => {
+    setMethodForm({
+      name: '',
+      price: '',
+      description: '',
+      estimated_time: '',
+      is_active: true,
+      display_order: 0
+    });
+    setEditingMethod(null);
+  };
+
+  const handleEditMethod = (method) => {
+    setEditingMethod(method);
+    setMethodForm({
+      name: method.name,
+      price: method.price,
+      description: method.description,
+      estimated_time: method.estimated_time,
+      is_active: method.is_active,
+      display_order: method.display_order || 0
+    });
+    setDeliveryDialogOpen(true);
+  };
+
+  const handleSaveMethod = () => {
+    const data = {
+      ...methodForm,
+      price: parseFloat(methodForm.price) || 0
+    };
+    
+    if (editingMethod) {
+      updateMethodMutation.mutate({ id: editingMethod.id, data });
+    } else {
+      createMethodMutation.mutate(data);
+    }
+  };
+
+  const resetPickupForm = () => {
+    setPickupForm({
+      name: '',
+      address: '',
+      city: '',
+      pincode: '',
+      latitude: '',
+      longitude: '',
+      opening_hours: '',
+      phone: '',
+      is_active: true
+    });
+    setEditingPickup(null);
+  };
+
+  const handleEditPickup = (pickup) => {
+    setEditingPickup(pickup);
+    setPickupForm({
+      name: pickup.name,
+      address: pickup.address,
+      city: pickup.city,
+      pincode: pickup.pincode,
+      latitude: pickup.latitude || '',
+      longitude: pickup.longitude || '',
+      opening_hours: pickup.opening_hours || '',
+      phone: pickup.phone || '',
+      is_active: pickup.is_active
+    });
+    setPickupDialogOpen(true);
+  };
+
+  const handleSavePickup = () => {
+    const data = {
+      ...pickupForm,
+      latitude: pickupForm.latitude ? parseFloat(pickupForm.latitude) : null,
+      longitude: pickupForm.longitude ? parseFloat(pickupForm.longitude) : null
+    };
+    
+    if (editingPickup) {
+      updatePickupMutation.mutate({ id: editingPickup.id, data });
+    } else {
+      createPickupMutation.mutate(data);
+    }
   };
 
   return (
@@ -49,11 +222,13 @@ export default function AdminSettings() {
 
       <div className="max-w-5xl mx-auto px-4 lg:px-8 py-6">
         <Tabs defaultValue="general" className="space-y-6">
-          <TabsList className="grid grid-cols-2 md:grid-cols-4 w-full bg-white p-1 rounded-lg">
+          <TabsList className="grid grid-cols-2 md:grid-cols-6 w-full bg-white p-1 rounded-lg">
             <TabsTrigger value="general">General</TabsTrigger>
+            <TabsTrigger value="delivery">Delivery</TabsTrigger>
+            <TabsTrigger value="pickups">Pickups</TabsTrigger>
             <TabsTrigger value="shipping">Shipping</TabsTrigger>
-            <TabsTrigger value="notifications">Notifications</TabsTrigger>
-            <TabsTrigger value="inventory">Inventory</TabsTrigger>
+            <TabsTrigger value="notifications">Alerts</TabsTrigger>
+            <TabsTrigger value="inventory">Stock</TabsTrigger>
           </TabsList>
 
           {/* General Settings */}
@@ -102,6 +277,134 @@ export default function AdminSettings() {
                     rows={3}
                   />
                 </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Delivery Methods */}
+          <TabsContent value="delivery">
+            <Card>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <CardTitle className="flex items-center gap-2">
+                    <Truck className="w-5 h-5" />
+                    Delivery Methods
+                  </CardTitle>
+                  <Dialog open={deliveryDialogOpen} onOpenChange={setDeliveryDialogOpen}>
+                    <DialogTrigger asChild>
+                      <Button onClick={resetMethodForm} className="bg-[#003A70] hover:bg-[#002855]">
+                        <Plus className="w-4 h-4 mr-2" />
+                        Add Method
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                      <DialogHeader>
+                        <DialogTitle>{editingMethod ? 'Edit' : 'Add'} Delivery Method</DialogTitle>
+                      </DialogHeader>
+                      <div className="space-y-4 mt-4">
+                        <div>
+                          <Label>Name</Label>
+                          <Input
+                            value={methodForm.name}
+                            onChange={(e) => setMethodForm({...methodForm, name: e.target.value})}
+                            placeholder="Next Day Delivery"
+                            className="mt-1"
+                          />
+                        </div>
+                        <div>
+                          <Label>Price (₹)</Label>
+                          <Input
+                            type="number"
+                            value={methodForm.price}
+                            onChange={(e) => setMethodForm({...methodForm, price: e.target.value})}
+                            placeholder="149"
+                            className="mt-1"
+                          />
+                        </div>
+                        <div>
+                          <Label>Description</Label>
+                          <Textarea
+                            value={methodForm.description}
+                            onChange={(e) => setMethodForm({...methodForm, description: e.target.value})}
+                            placeholder="Order before 3pm for next-day arrival."
+                            className="mt-1"
+                            rows={2}
+                          />
+                        </div>
+                        <div>
+                          <Label>Estimated Time</Label>
+                          <Input
+                            value={methodForm.estimated_time}
+                            onChange={(e) => setMethodForm({...methodForm, estimated_time: e.target.value})}
+                            placeholder="1 day"
+                            className="mt-1"
+                          />
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <Label>Active</Label>
+                          <Switch
+                            checked={methodForm.is_active}
+                            onCheckedChange={(v) => setMethodForm({...methodForm, is_active: v})}
+                          />
+                        </div>
+                        <Button onClick={handleSaveMethod} className="w-full bg-[#003A70] hover:bg-[#002855]">
+                          {editingMethod ? 'Update' : 'Create'} Method
+                        </Button>
+                      </div>
+                    </DialogContent>
+                  </Dialog>
+                </div>
+              </CardHeader>
+              <CardContent>
+                {loadingMethods ? (
+                  <div className="flex justify-center py-8">
+                    <Loader2 className="w-6 h-6 animate-spin text-[#003A70]" />
+                  </div>
+                ) : deliveryMethods.length === 0 ? (
+                  <p className="text-center text-[#6B6B6B] py-8">No delivery methods configured</p>
+                ) : (
+                  <div className="space-y-3">
+                    {deliveryMethods.map((method) => (
+                      <div key={method.id} className="border border-gray-200 rounded-lg p-4">
+                        <div className="flex items-start justify-between">
+                          <div className="flex-1">
+                            <div className="flex items-center gap-2 mb-1">
+                              <h3 className="font-semibold text-[#1A1A1A]">{method.name}</h3>
+                              <span className="text-lg font-bold text-[#003A70]">
+                                {method.price === 0 ? 'FREE' : `₹${method.price}`}
+                              </span>
+                              {!method.is_active && (
+                                <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded">Inactive</span>
+                              )}
+                            </div>
+                            <p className="text-sm text-[#6B6B6B] mb-1">{method.description}</p>
+                            <p className="text-xs text-[#6B6B6B]">Estimated: {method.estimated_time}</p>
+                          </div>
+                          <div className="flex gap-2 ml-4">
+                            <Button
+                              variant="outline"
+                              size="icon"
+                              onClick={() => handleEditMethod(method)}
+                            >
+                              <Edit className="w-4 h-4" />
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="icon"
+                              onClick={() => {
+                                if (confirm('Delete this delivery method?')) {
+                                  deleteMethodMutation.mutate(method.id);
+                                }
+                              }}
+                            >
+                              <Trash2 className="w-4 h-4 text-red-600" />
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </CardContent>
             </Card>
           </TabsContent>
