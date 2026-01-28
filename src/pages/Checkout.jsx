@@ -8,8 +8,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import PickupLocationSelector from '@/components/checkout/PickupLocationSelector';
 
-const STEPS = ['Address', 'Delivery', 'Payment', 'Review'];
+const STEPS = ['Delivery', 'Payment', 'Review'];
 
 export default function Checkout() {
   const navigate = useNavigate();
@@ -22,7 +23,8 @@ export default function Checkout() {
     city: '',
     postcode: '',
     phone: '',
-    deliveryMethod: 'standard',
+    deliveryMethod: 'next_day',
+    pickupLocationId: null,
     paymentMethod: 'card',
   });
 
@@ -31,14 +33,24 @@ export default function Checkout() {
     queryFn: () => base44.entities.CartItem.list(),
   });
 
+  const { data: deliveryMethods = [] } = useQuery({
+    queryKey: ['deliveryMethods'],
+    queryFn: async () => {
+      const methods = await base44.entities.DeliveryMethod.filter({ is_active: true });
+      return methods.sort((a, b) => (a.display_order || 0) - (b.display_order || 0));
+    }
+  });
+
+  const { data: selectedPickupLocation } = useQuery({
+    queryKey: ['pickupLocation', formData.pickupLocationId],
+    queryFn: () => base44.entities.PickupLocation.filter({ id: formData.pickupLocationId }),
+    enabled: !!formData.pickupLocationId,
+    select: (data) => data[0]
+  });
+
   const subtotal = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-  const deliveryCosts = {
-    standard: subtotal >= 500 ? 0 : 49,
-    express: 99,
-    next_day: 149,
-    click_collect: 0,
-  };
-  const deliveryFee = deliveryCosts[formData.deliveryMethod];
+  const selectedDeliveryMethod = deliveryMethods.find(m => m.id === formData.deliveryMethod);
+  const deliveryFee = selectedDeliveryMethod?.price || 0;
   const total = subtotal + deliveryFee;
 
   const createOrderMutation = useMutation({
@@ -66,9 +78,10 @@ export default function Checkout() {
           postcode: formData.postcode,
           phone: formData.phone,
         },
-        delivery_method: formData.deliveryMethod,
+        delivery_method: selectedDeliveryMethod?.name || 'Standard',
         payment_method: formData.paymentMethod,
-        estimated_delivery: new Date(Date.now() + (formData.deliveryMethod === 'next_day' ? 1 : formData.deliveryMethod === 'express' ? 2 : 4) * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+        pickup_location_id: formData.pickupLocationId,
+        estimated_delivery: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
       });
 
       // Clear cart
@@ -89,9 +102,14 @@ export default function Checkout() {
   const canProceed = () => {
     switch (currentStep) {
       case 0:
+        if (formData.deliveryMethod === 'click_collect') {
+          return formData.fullName && formData.phone && formData.pickupLocationId;
+        }
         return formData.fullName && formData.addressLine1 && formData.city && formData.postcode && formData.phone;
       case 1:
-        return formData.deliveryMethod;
+        return formData.deliveryMethod && (
+          formData.deliveryMethod !== 'click_collect' || formData.pickupLocationId
+        );
       case 2:
         return formData.paymentMethod;
       case 3:
@@ -158,13 +176,90 @@ export default function Checkout() {
       </div>
 
       <div className="px-4 lg:px-6 py-5 pb-32 max-w-4xl mx-auto">
-        {/* Step 1: Address */}
+        {/* Step 1: Address / Pickup */}
         {currentStep === 0 && (
-          <div className="bg-white rounded-xl p-4 space-y-4">
-            <div className="flex items-center gap-2 mb-4">
-              <MapPin className="w-5 h-5 text-[#003A70]" />
-              <h2 className="font-semibold text-[#1A1A1A]">Delivery Address</h2>
+          <div className="space-y-4">
+            {/* Delivery Method Selection First */}
+            <div className="bg-white rounded-xl p-4">
+              <div className="flex items-center gap-2 mb-4">
+                <Truck className="w-5 h-5 text-[#003A70]" />
+                <h2 className="font-semibold text-[#1A1A1A]">Choose Delivery Method</h2>
+              </div>
+              
+              <RadioGroup 
+                value={formData.deliveryMethod} 
+                onValueChange={(v) => {
+                  handleInputChange('deliveryMethod', v);
+                  if (v !== 'click_collect') {
+                    handleInputChange('pickupLocationId', null);
+                  }
+                }}
+                className="space-y-3"
+              >
+                {deliveryMethods.map((method) => (
+                  <label 
+                    key={method.id}
+                    className={`flex items-center justify-between p-4 rounded-lg border-2 cursor-pointer ${
+                      formData.deliveryMethod === method.id ? 'border-[#003A70] bg-[#003A70]/5' : 'border-gray-200'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <RadioGroupItem value={method.id} />
+                      <div>
+                        <p className="font-medium text-[#1A1A1A]">{method.name}</p>
+                        <p className="text-sm text-[#6B6B6B]">{method.description}</p>
+                      </div>
+                    </div>
+                    <span className={`font-semibold ${method.price === 0 ? 'text-green-600' : 'text-[#1A1A1A]'}`}>
+                      {method.price === 0 ? 'FREE' : `₹${method.price}`}
+                    </span>
+                  </label>
+                ))}
+              </RadioGroup>
             </div>
+
+            {/* Address or Pickup Location */}
+            {formData.deliveryMethod === 'click_collect' ? (
+              <div className="bg-white rounded-xl p-4">
+                <div className="flex items-center gap-2 mb-4">
+                  <MapPin className="w-5 h-5 text-[#003A70]" />
+                  <h2 className="font-semibold text-[#1A1A1A]">Select Pickup Location</h2>
+                </div>
+
+                <div className="space-y-4 mb-4">
+                  <div>
+                    <Label htmlFor="fullName">Full Name *</Label>
+                    <Input
+                      id="fullName"
+                      value={formData.fullName}
+                      onChange={(e) => handleInputChange('fullName', e.target.value)}
+                      className="mt-1 h-11"
+                    />
+                  </div>
+                  
+                  <div>
+                    <Label htmlFor="phone">Phone Number *</Label>
+                    <Input
+                      id="phone"
+                      type="tel"
+                      value={formData.phone}
+                      onChange={(e) => handleInputChange('phone', e.target.value)}
+                      className="mt-1 h-11"
+                    />
+                  </div>
+                </div>
+
+                <PickupLocationSelector
+                  selectedLocationId={formData.pickupLocationId}
+                  onSelectLocation={(id) => handleInputChange('pickupLocationId', id)}
+                />
+              </div>
+            ) : (
+              <div className="bg-white rounded-xl p-4 space-y-4">
+                <div className="flex items-center gap-2 mb-4">
+                  <MapPin className="w-5 h-5 text-[#003A70]" />
+                  <h2 className="font-semibold text-[#1A1A1A]">Delivery Address</h2>
+                </div>
             
             <div>
               <Label htmlFor="fullName">Full Name *</Label>
@@ -266,81 +361,13 @@ export default function Checkout() {
               <MapPin className="w-4 h-4 mr-2" />
               Use Current Location
             </Button>
+              </div>
+            )}
           </div>
         )}
 
-        {/* Step 2: Delivery Method */}
+        {/* Step 2: Payment Method (moved from step 3) */}
         {currentStep === 1 && (
-          <div className="bg-white rounded-xl p-4">
-            <div className="flex items-center gap-2 mb-4">
-              <Truck className="w-5 h-5 text-[#003A70]" />
-              <h2 className="font-semibold text-[#1A1A1A]">Delivery Method</h2>
-            </div>
-            
-            <RadioGroup 
-              value={formData.deliveryMethod} 
-              onValueChange={(v) => handleInputChange('deliveryMethod', v)}
-              className="space-y-3"
-            >
-              <label className={`flex items-center justify-between p-4 rounded-lg border-2 cursor-pointer ${
-                formData.deliveryMethod === 'standard' ? 'border-[#003A70] bg-[#003A70]/5' : 'border-gray-200'
-              }`}>
-                <div className="flex items-center gap-3">
-                  <RadioGroupItem value="standard" />
-                  <div>
-                    <p className="font-medium text-[#1A1A1A]">Standard Delivery</p>
-                    <p className="text-sm text-[#6B6B6B]">3-5 business days</p>
-                  </div>
-                </div>
-                <span className={`font-semibold ${subtotal >= 50 ? 'text-green-600' : 'text-[#1A1A1A]'}`}>
-                  {subtotal >= 500 ? 'FREE' : '₹49'}
-                </span>
-              </label>
-              
-              <label className={`flex items-center justify-between p-4 rounded-lg border-2 cursor-pointer ${
-                formData.deliveryMethod === 'express' ? 'border-[#003A70] bg-[#003A70]/5' : 'border-gray-200'
-              }`}>
-                <div className="flex items-center gap-3">
-                  <RadioGroupItem value="express" />
-                  <div>
-                    <p className="font-medium text-[#1A1A1A]">Express Delivery</p>
-                    <p className="text-sm text-[#6B6B6B]">1-2 business days</p>
-                  </div>
-                </div>
-                <span className="font-semibold text-[#1A1A1A]">₹99</span>
-              </label>
-              
-              <label className={`flex items-center justify-between p-4 rounded-lg border-2 cursor-pointer ${
-                formData.deliveryMethod === 'next_day' ? 'border-[#003A70] bg-[#003A70]/5' : 'border-gray-200'
-              }`}>
-                <div className="flex items-center gap-3">
-                  <RadioGroupItem value="next_day" />
-                  <div>
-                    <p className="font-medium text-[#1A1A1A]">Next Day Delivery</p>
-                    <p className="text-sm text-[#6B6B6B]">Order before 3pm</p>
-                  </div>
-                </div>
-                <span className="font-semibold text-[#1A1A1A]">₹149</span>
-              </label>
-              
-              <label className={`flex items-center justify-between p-4 rounded-lg border-2 cursor-pointer ${
-                formData.deliveryMethod === 'click_collect' ? 'border-[#003A70] bg-[#003A70]/5' : 'border-gray-200'
-              }`}>
-                <div className="flex items-center gap-3">
-                  <RadioGroupItem value="click_collect" />
-                  <div>
-                    <p className="font-medium text-[#1A1A1A]">Click & Collect</p>
-                    <p className="text-sm text-[#6B6B6B]">Ready in 2 hours</p>
-                  </div>
-                </div>
-                <span className="font-semibold text-green-600">FREE</span>
-              </label>
-            </RadioGroup>
-          </div>
-        )}
-
-        {/* Step 3: Payment Method */}
-        {currentStep === 2 && (
           <div className="bg-white rounded-xl p-4">
             <div className="flex items-center gap-2 mb-4">
               <CreditCard className="w-5 h-5 text-[#003A70]" />
@@ -391,8 +418,8 @@ export default function Checkout() {
           </div>
         )}
 
-        {/* Step 4: Review Order */}
-        {currentStep === 3 && (
+        {/* Step 3: Review Order (moved from step 4) */}
+        {currentStep === 2 && (
           <div className="space-y-4">
             <div className="bg-white rounded-xl p-4">
               <h2 className="font-semibold text-[#1A1A1A] mb-3">Order Summary</h2>
@@ -417,14 +444,31 @@ export default function Checkout() {
             </div>
 
             <div className="bg-white rounded-xl p-4">
-              <h3 className="font-medium text-[#1A1A1A] mb-2">Delivery Address</h3>
-              <p className="text-sm text-[#6B6B6B]">
-                {formData.fullName}<br />
-                {formData.addressLine1}<br />
-                {formData.addressLine2 && <>{formData.addressLine2}<br /></>}
-                {formData.city}, {formData.postcode}<br />
-                {formData.phone}
-              </p>
+              <h3 className="font-medium text-[#1A1A1A] mb-2">
+                {formData.deliveryMethod === 'click_collect' ? 'Pickup Location' : 'Delivery Address'}
+              </h3>
+              {formData.deliveryMethod === 'click_collect' && selectedPickupLocation ? (
+                <div className="text-sm text-[#6B6B6B]">
+                  <p className="font-medium text-[#1A1A1A]">{selectedPickupLocation.name}</p>
+                  <p>{selectedPickupLocation.address}</p>
+                  <p>{selectedPickupLocation.city} - {selectedPickupLocation.pincode}</p>
+                  {selectedPickupLocation.phone && <p>Phone: {selectedPickupLocation.phone}</p>}
+                  {selectedPickupLocation.opening_hours && <p>Hours: {selectedPickupLocation.opening_hours}</p>}
+                  <p className="mt-2 font-medium text-green-600">Ready in 2 hours</p>
+                  <div className="mt-3 pt-3 border-t">
+                    <p>Contact: {formData.fullName}</p>
+                    <p>Phone: {formData.phone}</p>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-sm text-[#6B6B6B]">
+                  {formData.fullName}<br />
+                  {formData.addressLine1}<br />
+                  {formData.addressLine2 && <>{formData.addressLine2}<br /></>}
+                  {formData.city}, {formData.postcode}<br />
+                  {formData.phone}
+                </p>
+              )}
             </div>
 
             <div className="bg-white rounded-xl p-4 space-y-2">

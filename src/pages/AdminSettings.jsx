@@ -106,6 +106,181 @@ export default function AdminSettings() {
             </Card>
           </TabsContent>
 
+          {/* Pickup Locations */}
+          <TabsContent value="pickups">
+            <Card>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <CardTitle className="flex items-center gap-2">
+                    <MapPin className="w-5 h-5" />
+                    Click & Collect Locations
+                  </CardTitle>
+                  <Dialog open={pickupDialogOpen} onOpenChange={setPickupDialogOpen}>
+                    <DialogTrigger asChild>
+                      <Button onClick={resetPickupForm} className="bg-[#003A70] hover:bg-[#002855]">
+                        <Plus className="w-4 h-4 mr-2" />
+                        Add Location
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="max-h-[90vh] overflow-y-auto">
+                      <DialogHeader>
+                        <DialogTitle>{editingPickup ? 'Edit' : 'Add'} Pickup Location</DialogTitle>
+                      </DialogHeader>
+                      <div className="space-y-4 mt-4">
+                        <div>
+                          <Label>Location Name *</Label>
+                          <Input
+                            value={pickupForm.name}
+                            onChange={(e) => setPickupForm({...pickupForm, name: e.target.value})}
+                            placeholder="BICA Store - Mumbai Central"
+                            className="mt-1"
+                          />
+                        </div>
+                        <div>
+                          <Label>Address *</Label>
+                          <Textarea
+                            value={pickupForm.address}
+                            onChange={(e) => setPickupForm({...pickupForm, address: e.target.value})}
+                            placeholder="123 Main Street, Near Railway Station"
+                            className="mt-1"
+                            rows={2}
+                          />
+                        </div>
+                        <div className="grid grid-cols-2 gap-3">
+                          <div>
+                            <Label>City *</Label>
+                            <Input
+                              value={pickupForm.city}
+                              onChange={(e) => setPickupForm({...pickupForm, city: e.target.value})}
+                              placeholder="Mumbai"
+                              className="mt-1"
+                            />
+                          </div>
+                          <div>
+                            <Label>PIN Code *</Label>
+                            <Input
+                              value={pickupForm.pincode}
+                              onChange={(e) => setPickupForm({...pickupForm, pincode: e.target.value})}
+                              placeholder="400001"
+                              className="mt-1"
+                            />
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-2 gap-3">
+                          <div>
+                            <Label>Latitude (optional)</Label>
+                            <Input
+                              type="number"
+                              step="any"
+                              value={pickupForm.latitude}
+                              onChange={(e) => setPickupForm({...pickupForm, latitude: e.target.value})}
+                              placeholder="19.0760"
+                              className="mt-1"
+                            />
+                          </div>
+                          <div>
+                            <Label>Longitude (optional)</Label>
+                            <Input
+                              type="number"
+                              step="any"
+                              value={pickupForm.longitude}
+                              onChange={(e) => setPickupForm({...pickupForm, longitude: e.target.value})}
+                              placeholder="72.8777"
+                              className="mt-1"
+                            />
+                          </div>
+                        </div>
+                        <div>
+                          <Label>Opening Hours</Label>
+                          <Input
+                            value={pickupForm.opening_hours}
+                            onChange={(e) => setPickupForm({...pickupForm, opening_hours: e.target.value})}
+                            placeholder="Mon-Sat: 9 AM - 7 PM"
+                            className="mt-1"
+                          />
+                        </div>
+                        <div>
+                          <Label>Phone</Label>
+                          <Input
+                            value={pickupForm.phone}
+                            onChange={(e) => setPickupForm({...pickupForm, phone: e.target.value})}
+                            placeholder="+91 98765 43210"
+                            className="mt-1"
+                          />
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <Label>Active</Label>
+                          <Switch
+                            checked={pickupForm.is_active}
+                            onCheckedChange={(v) => setPickupForm({...pickupForm, is_active: v})}
+                          />
+                        </div>
+                        <Button onClick={handleSavePickup} className="w-full bg-[#003A70] hover:bg-[#002855]">
+                          {editingPickup ? 'Update' : 'Create'} Location
+                        </Button>
+                      </div>
+                    </DialogContent>
+                  </Dialog>
+                </div>
+              </CardHeader>
+              <CardContent>
+                {loadingPickups ? (
+                  <div className="flex justify-center py-8">
+                    <Loader2 className="w-6 h-6 animate-spin text-[#003A70]" />
+                  </div>
+                ) : pickupLocations.length === 0 ? (
+                  <p className="text-center text-[#6B6B6B] py-8">No pickup locations configured</p>
+                ) : (
+                  <div className="space-y-3">
+                    {pickupLocations.map((location) => (
+                      <div key={location.id} className="border border-gray-200 rounded-lg p-4">
+                        <div className="flex items-start justify-between">
+                          <div className="flex-1">
+                            <div className="flex items-center gap-2 mb-1">
+                              <h3 className="font-semibold text-[#1A1A1A]">{location.name}</h3>
+                              {!location.is_active && (
+                                <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded">Inactive</span>
+                              )}
+                            </div>
+                            <p className="text-sm text-[#6B6B6B] mb-1">
+                              {location.address}, {location.city} - {location.pincode}
+                            </p>
+                            {location.opening_hours && (
+                              <p className="text-xs text-[#6B6B6B]">Hours: {location.opening_hours}</p>
+                            )}
+                            {location.phone && (
+                              <p className="text-xs text-[#6B6B6B]">Phone: {location.phone}</p>
+                            )}
+                          </div>
+                          <div className="flex gap-2 ml-4">
+                            <Button
+                              variant="outline"
+                              size="icon"
+                              onClick={() => handleEditPickup(location)}
+                            >
+                              <Edit className="w-4 h-4" />
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="icon"
+                              onClick={() => {
+                                if (confirm('Delete this pickup location?')) {
+                                  deletePickupMutation.mutate(location.id);
+                                }
+                              }}
+                            >
+                              <Trash2 className="w-4 h-4 text-red-600" />
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
           {/* Shipping Settings */}
           <TabsContent value="shipping">
             <Card>
