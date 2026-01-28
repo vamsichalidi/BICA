@@ -103,17 +103,17 @@ export default function Checkout() {
     switch (currentStep) {
       case 0:
         if (formData.deliveryMethod === 'click_collect') {
-          return formData.fullName && formData.phone && formData.pickupLocationId;
+          return formData.fullName && formData.phone && formData.phone.length === 10 && formData.pickupLocationId;
         }
-        return formData.fullName && formData.addressLine1 && formData.city && formData.postcode && formData.phone;
+        return formData.fullName && formData.addressLine1 && formData.city && 
+               formData.postcode && formData.postcode.length === 6 && 
+               formData.phone && formData.phone.length === 10;
       case 1:
         return formData.deliveryMethod && (
           formData.deliveryMethod !== 'click_collect' || formData.pickupLocationId
         );
       case 2:
         return formData.paymentMethod;
-      case 3:
-        return true;
       default:
         return false;
     }
@@ -243,9 +243,16 @@ export default function Checkout() {
                       id="phone"
                       type="tel"
                       value={formData.phone}
-                      onChange={(e) => handleInputChange('phone', e.target.value)}
+                      onChange={(e) => {
+                        const value = e.target.value.replace(/[^0-9]/g, '');
+                        if (value.length <= 10) handleInputChange('phone', value);
+                      }}
+                      placeholder="10-digit mobile number"
                       className="mt-1 h-11"
                     />
+                    {formData.phone && formData.phone.length !== 10 && (
+                      <p className="text-xs text-red-600 mt-1">Mobile number must be 10 digits</p>
+                    )}
                   </div>
                 </div>
 
@@ -306,9 +313,16 @@ export default function Checkout() {
                 <Input
                   id="postcode"
                   value={formData.postcode}
-                  onChange={(e) => handleInputChange('postcode', e.target.value)}
+                  onChange={(e) => {
+                    const value = e.target.value.replace(/[^0-9]/g, '');
+                    if (value.length <= 6) handleInputChange('postcode', value);
+                  }}
+                  placeholder="6-digit PIN code"
                   className="mt-1 h-11"
                 />
+                {formData.postcode && formData.postcode.length !== 6 && (
+                  <p className="text-xs text-red-600 mt-1">PIN code must be 6 digits</p>
+                )}
               </div>
             </div>
             
@@ -318,9 +332,16 @@ export default function Checkout() {
                 id="phone"
                 type="tel"
                 value={formData.phone}
-                onChange={(e) => handleInputChange('phone', e.target.value)}
+                onChange={(e) => {
+                  const value = e.target.value.replace(/[^0-9]/g, '');
+                  if (value.length <= 10) handleInputChange('phone', value);
+                }}
+                placeholder="10-digit mobile number"
                 className="mt-1 h-11"
               />
+              {formData.phone && formData.phone.length !== 10 && (
+                <p className="text-xs text-red-600 mt-1">Mobile number must be 10 digits</p>
+              )}
             </div>
 
             <Button
