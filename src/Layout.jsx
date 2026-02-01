@@ -8,8 +8,13 @@ const pagesRequiringVehicle = ['Categories', 'SubCategories', 'ProductListing', 
 
 function LayoutContent({ children, currentPageName }) {
   const { selectedVehicleId } = useVehicle();
+  const [promptDismissed, setPromptDismissed] = React.useState(false);
   const showBottomNav = !pagesWithoutBottomNav.includes(currentPageName);
-  const shouldShowPrompt = pagesRequiringVehicle.includes(currentPageName) && !selectedVehicleId;
+  const shouldShowPrompt = pagesRequiringVehicle.includes(currentPageName) && !selectedVehicleId && !promptDismissed;
+  
+  React.useEffect(() => {
+    setPromptDismissed(false);
+  }, [currentPageName]);
 
   return (
     <div className="min-h-screen bg-[#F4F4F4]">
@@ -59,7 +64,7 @@ function LayoutContent({ children, currentPageName }) {
         
         {showBottomNav && <BottomNav />}
         
-        {shouldShowPrompt && <VehicleSelectionPrompt />}
+        {shouldShowPrompt && <VehicleSelectionPrompt onClose={() => setPromptDismissed(true)} />}
       </div>
     </div>
   );

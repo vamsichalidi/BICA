@@ -35,6 +35,12 @@ export default function VehicleSelectionPrompt({ onClose }) {
       <div className="bg-white rounded-2xl max-w-md w-full shadow-2xl animate-in fade-in zoom-in-95 duration-200">
         {/* Header */}
         <div className="bg-[#003A70] text-white p-6 rounded-t-2xl relative">
+          <button
+            onClick={onClose}
+            className="absolute top-4 right-4 p-1 hover:bg-white/10 rounded-full transition-colors"
+          >
+            <X className="w-5 h-5" />
+          </button>
           <h2 className="text-xl font-bold text-center">ENTER REG OR SELECT VEHICLE</h2>
           <p className="text-sm text-center mt-2 text-white/90">
             To find the right part, enter your vehicle registration or select a saved vehicle from My Garage.
