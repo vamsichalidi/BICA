@@ -1,20 +1,10 @@
 import React from 'react';
 import BottomNav from '@/components/navigation/BottomNav';
-import { VehicleProvider, useVehicle } from '@/components/VehicleContext';
-import VehicleSelectionPrompt from '@/components/VehicleSelectionPrompt';
 
 const pagesWithoutBottomNav = ['Checkout', 'OrderConfirmation'];
-const pagesRequiringVehicle = ['Categories', 'SubCategories', 'ProductListing', 'ProductDetails'];
 
-function LayoutContent({ children, currentPageName }) {
-  const { selectedVehicleId } = useVehicle();
-  const [promptDismissed, setPromptDismissed] = React.useState(false);
+export default function Layout({ children, currentPageName }) {
   const showBottomNav = !pagesWithoutBottomNav.includes(currentPageName);
-  const shouldShowPrompt = pagesRequiringVehicle.includes(currentPageName) && !selectedVehicleId && !promptDismissed;
-  
-  React.useEffect(() => {
-    setPromptDismissed(false);
-  }, [currentPageName]);
 
   return (
     <div className="min-h-screen bg-[#F4F4F4]">
@@ -63,17 +53,7 @@ function LayoutContent({ children, currentPageName }) {
         </main>
         
         {showBottomNav && <BottomNav />}
-        
-        {shouldShowPrompt && <VehicleSelectionPrompt onClose={() => setPromptDismissed(true)} />}
       </div>
     </div>
-  );
-}
-
-export default function Layout({ children, currentPageName }) {
-  return (
-    <VehicleProvider>
-      <LayoutContent children={children} currentPageName={currentPageName} />
-    </VehicleProvider>
   );
 }
