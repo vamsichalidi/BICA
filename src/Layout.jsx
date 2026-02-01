@@ -1,10 +1,15 @@
 import React from 'react';
 import BottomNav from '@/components/navigation/BottomNav';
+import { VehicleProvider, useVehicle } from '@/components/VehicleContext';
+import VehicleSelectionPrompt from '@/components/VehicleSelectionPrompt';
 
 const pagesWithoutBottomNav = ['Checkout', 'OrderConfirmation'];
+const pagesRequiringVehicle = ['Categories', 'SubCategories', 'ProductListing', 'ProductDetails'];
 
-export default function Layout({ children, currentPageName }) {
+function LayoutContent({ children, currentPageName }) {
+  const { selectedVehicleId } = useVehicle();
   const showBottomNav = !pagesWithoutBottomNav.includes(currentPageName);
+  const shouldShowPrompt = pagesRequiringVehicle.includes(currentPageName) && !selectedVehicleId;
 
   return (
     <div className="min-h-screen bg-[#F4F4F4]">
@@ -53,7 +58,17 @@ export default function Layout({ children, currentPageName }) {
         </main>
         
         {showBottomNav && <BottomNav />}
+        
+        {shouldShowPrompt && <VehicleSelectionPrompt />}
       </div>
     </div>
+  );
+}
+
+export default function Layout({ children, currentPageName }) {
+  return (
+    <VehicleProvider>
+      <LayoutContent children={children} currentPageName={currentPageName} />
+    </VehicleProvider>
   );
 }
