@@ -18,7 +18,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import ProductFormSteps from '@/components/admin/ProductFormSteps';
-import { CAR_BRANDS_MODELS, ENGINE_SIZES_L, ENGINE_SIZES_CC, convertEngineSize } from '@/components/admin/CarFitmentData';
+import { CAR_BRANDS_MODELS, ENGINE_SIZES_CC } from '@/components/admin/CarFitmentData';
 import AdminLayout from '@/components/admin/AdminLayout';
 
 export default function AdminProductFormWizard() {
@@ -31,6 +31,7 @@ export default function AdminProductFormWizard() {
   const [formData, setFormData] = useState({
     name: '',
     product_code: '',
+    sku: '',
     description: '',
     price: '',
     original_price: '',
@@ -50,7 +51,6 @@ export default function AdminProductFormWizard() {
 
   const [uploading, setUploading] = useState(false);
   const [errors, setErrors] = useState({});
-  const [engineUnit, setEngineUnit] = useState('L'); // 'L' or 'CC'
 
   const { data: categories = [] } = useQuery({
     queryKey: ['categories'],
@@ -182,6 +182,7 @@ export default function AdminProductFormWizard() {
     if (step === 2) {
       if (!formData.name) newErrors.name = 'Product name is required';
       if (!formData.product_code) newErrors.product_code = 'Product code is required';
+      if (!formData.sku) newErrors.sku = 'SKU is required';
     }
     
     if (step === 3) {
@@ -247,6 +248,7 @@ export default function AdminProductFormWizard() {
         setFormData({
           name: '',
           product_code: '',
+          sku: '',
           description: '',
           price: '',
           original_price: '',
@@ -385,25 +387,38 @@ export default function AdminProductFormWizard() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="product_code">Product Code / SKU *</Label>
+                  <Label htmlFor="product_code">Product Code *</Label>
                   <Input
                     id="product_code"
                     value={formData.product_code}
                     onChange={(e) => handleInputChange('product_code', e.target.value)}
                     className={`mt-1 h-11 ${errors.product_code ? 'border-red-500' : ''}`}
+                    placeholder="Unique internal identifier"
                   />
                   {errors.product_code && <p className="text-xs text-red-500 mt-1">{errors.product_code}</p>}
                 </div>
 
                 <div>
-                  <Label htmlFor="brand">Brand</Label>
+                  <Label htmlFor="sku">SKU *</Label>
                   <Input
-                    id="brand"
-                    value={formData.brand}
-                    onChange={(e) => handleInputChange('brand', e.target.value)}
-                    className="mt-1 h-11"
+                    id="sku"
+                    value={formData.sku}
+                    onChange={(e) => handleInputChange('sku', e.target.value)}
+                    className={`mt-1 h-11 ${errors.sku ? 'border-red-500' : ''}`}
+                    placeholder="Stock keeping unit"
                   />
+                  {errors.sku && <p className="text-xs text-red-500 mt-1">{errors.sku}</p>}
                 </div>
+              </div>
+
+              <div>
+                <Label htmlFor="brand">Brand</Label>
+                <Input
+                  id="brand"
+                  value={formData.brand}
+                  onChange={(e) => handleInputChange('brand', e.target.value)}
+                  className="mt-1 h-11"
+                />
               </div>
 
               <div>
@@ -562,43 +577,24 @@ export default function AdminProductFormWizard() {
                       />
                     </div>
                     <div>
-                      <Label className="text-xs">Engine Size</Label>
+                      <Label className="text-xs">Engine Size (cc)</Label>
                       {formData.vehicle_type === 'car' ? (
-                        <div className="flex gap-1 mt-1">
-                          <Select
-                            value={vehicle.engine || ''}
-                            onValueChange={(v) => updateCompatibleVehicle(idx, 'engine', v)}
-                          >
-                            <SelectTrigger className="h-9">
-                              <SelectValue placeholder={engineUnit === 'L' ? '1.5L' : '1498cc'} />
-                            </SelectTrigger>
-                            <SelectContent className="max-h-64">
-                              {(engineUnit === 'L' ? ENGINE_SIZES_L : ENGINE_SIZES_CC).map(size => (
-                                <SelectItem key={size} value={size}>{size}</SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => {
-                              const newUnit = engineUnit === 'L' ? 'CC' : 'L';
-                              setEngineUnit(newUnit);
-                              // Clear current engine value when switching units
-                              if (vehicle.engine) {
-                                updateCompatibleVehicle(idx, 'engine', '');
-                              }
-                            }}
-                            className="h-9 px-2 shrink-0"
-                            title={`Switch to ${engineUnit === 'L' ? 'CC' : 'Liters'}`}
-                          >
-                            {engineUnit}
-                          </Button>
-                        </div>
+                        <Select
+                          value={vehicle.engine || ''}
+                          onValueChange={(v) => updateCompatibleVehicle(idx, 'engine', v)}
+                        >
+                          <SelectTrigger className="h-9 mt-1">
+                            <SelectValue placeholder="e.g., 1498cc" />
+                          </SelectTrigger>
+                          <SelectContent className="max-h-64">
+                            {ENGINE_SIZES_CC.map(size => (
+                              <SelectItem key={size} value={size}>{size}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
                       ) : (
                         <Input
-                          placeholder="1.5L"
+                          placeholder="e.g., 110cc"
                           value={vehicle.engine}
                           onChange={(e) => updateCompatibleVehicle(idx, 'engine', e.target.value)}
                           className="h-9 mt-1"
@@ -818,6 +814,10 @@ export default function AdminProductFormWizard() {
                   <div>
                     <p className="text-[#6B6B6B]">Product Code</p>
                     <p className="font-semibold">{formData.product_code}</p>
+                  </div>
+                  <div>
+                    <p className="text-[#6B6B6B]">SKU</p>
+                    <p className="font-semibold">{formData.sku}</p>
                   </div>
                   <div>
                     <p className="text-[#6B6B6B]">Price</p>

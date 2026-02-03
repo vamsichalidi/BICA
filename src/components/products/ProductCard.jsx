@@ -64,7 +64,7 @@ export default function ProductCard({ product, onAddToCart, showFitment = true }
         </Link>
 
         {product.product_code && (
-          <p className="text-xs text-[#6B6B6B] mt-1">Code: {product.product_code}</p>
+          <p className="text-xs text-[#6B6B6B] mt-1">SKU: {product.sku || product.product_code}</p>
         )}
 
         {/* Rating */}
