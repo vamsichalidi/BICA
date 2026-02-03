@@ -1,3 +1,4 @@
+
 // Indian Car Market - Make and Model Data
 export const CAR_BRANDS_MODELS = {
   'Maruti Suzuki': [
@@ -83,28 +84,11 @@ export const CAR_BRANDS_MODELS = {
   ]
 };
 
-export const ENGINE_SIZES_L = [
-  '0.8L', '1.0L', '1.2L', '1.3L', '1.4L', '1.5L', '1.6L', '1.8L', '2.0L', 
-  '2.2L', '2.4L', '2.5L', '2.7L', '3.0L', '3.5L', '4.0L', '4.4L', '5.0L', '6.0L'
-];
-
+// Engine sizes in CC only
 export const ENGINE_SIZES_CC = [
+  '110cc', '125cc', '150cc', '200cc', '250cc', '350cc', '400cc', '500cc', '650cc',
   '800cc', '998cc', '1000cc', '1197cc', '1199cc', '1248cc', '1368cc', '1396cc', '1462cc', 
   '1498cc', '1497cc', '1598cc', '1799cc', '1968cc', '1956cc', '1997cc', '2179cc', 
   '2393cc', '2498cc', '2694cc', '2987cc', '2999cc', '3498cc', '3996cc', '4395cc', 
   '4999cc', '5998cc'
 ];
-
-// Helper function to convert between L and CC
-export const convertEngineSize = (value, fromUnit) => {
-  if (fromUnit === 'L') {
-    const liters = parseFloat(value);
-    const cc = Math.round(liters * 1000);
-    return { liters: `${liters}L`, cc: `${cc}cc` };
-  } else if (fromUnit === 'CC') {
-    const cc = parseFloat(value);
-    const liters = (cc / 1000).toFixed(1);
-    return { liters: `${liters}L`, cc: `${cc}cc` };
-  }
-  return { liters: '', cc: '' };
-};
