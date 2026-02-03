@@ -178,8 +178,8 @@ export default function ProductListing() {
         </p>
       </div>
 
-      {/* Products Grid */}
-      <div className="pb-6">
+      {/* Products List */}
+      <div className="pb-6 px-4 max-w-7xl mx-auto">
         {isLoading ? (
           <div className="flex items-center justify-center py-12">
             <Loader2 className="w-8 h-8 animate-spin text-[#003A70]" />
@@ -189,11 +189,12 @@ export default function ProductListing() {
             <p className="text-[#6B6B6B]">No products found</p>
           </div>
         ) : (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
+          <div className="space-y-3">
             {filteredProducts.map((product) => (
               <ProductCard 
                 key={product.id} 
                 product={product} 
+                variant="list"
                 onAddToCart={(p) => addToCartMutation.mutate(p)}
               />
             ))}

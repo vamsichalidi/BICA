@@ -132,11 +132,12 @@ export default function SubCategories() {
             <h2 className="text-sm font-semibold text-[#6B6B6B] uppercase tracking-wide mt-6 mb-2">
               {hasSubcategories ? 'Products in this Category' : 'All Products'}
             </h2>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+            <div className="space-y-3">
               {directProducts.map((product) => (
                 <ProductCard 
                   key={product.id} 
-                  product={product} 
+                  product={product}
+                  variant="list"
                   onAddToCart={(p) => addToCartMutation.mutate(p)}
                 />
               ))}
