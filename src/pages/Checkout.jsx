@@ -13,6 +13,71 @@ import ServiceMethodSelector from '@/components/checkout/ServiceMethodSelector';
 
 const STEPS = ['Delivery', 'Payment', 'Review'];
 
+const generateRecommendedParts = (vehicle, serviceType) => {
+  const baseParts = [];
+  
+  if (vehicle.engine) {
+    const engineCC = parseInt(vehicle.engine);
+    let oilSpec = '5W-30';
+    let oilQuantity = 3.5;
+    
+    if (engineCC <= 1200) {
+      oilSpec = '5W-30 or 10W-40';
+      oilQuantity = 3.0;
+    } else if (engineCC <= 1600) {
+      oilSpec = '5W-30 or 10W-40';
+      oilQuantity = 3.5;
+    } else if (engineCC <= 2000) {
+      oilSpec = '5W-40 or 10W-40';
+      oilQuantity = 4.0;
+    } else {
+      oilSpec = '5W-40';
+      oilQuantity = 5.0;
+    }
+    
+    baseParts.push({
+      part_name: 'Engine Oil',
+      part_code: `OIL-${vehicle.make?.substring(0, 3).toUpperCase()}-${engineCC}`,
+      specification: `${oilSpec} Synthetic/Semi-Synthetic - ${oilQuantity}L`,
+      quantity: 1
+    });
+  }
+  
+  baseParts.push({
+    part_name: 'Oil Filter',
+    part_code: `OF-${vehicle.make?.substring(0, 3).toUpperCase()}-${vehicle.model?.substring(0, 3).toUpperCase()}`,
+    specification: `OEM/Compatible for ${vehicle.make} ${vehicle.model}`,
+    quantity: 1
+  });
+  
+  if (serviceType?.toLowerCase().includes('basic') || serviceType?.toLowerCase().includes('full')) {
+    baseParts.push({
+      part_name: 'Air Filter',
+      part_code: `AF-${vehicle.make?.substring(0, 3).toUpperCase()}-${vehicle.model?.substring(0, 3).toUpperCase()}`,
+      specification: `OEM/Compatible for ${vehicle.make} ${vehicle.model}`,
+      quantity: 1
+    });
+  }
+  
+  if (serviceType?.toLowerCase().includes('full')) {
+    baseParts.push({
+      part_name: 'Fuel Filter',
+      part_code: `FF-${vehicle.make?.substring(0, 3).toUpperCase()}-${vehicle.model?.substring(0, 3).toUpperCase()}`,
+      specification: vehicle.fuel_type === 'diesel' ? 'Diesel Filter' : 'Petrol Filter',
+      quantity: 1
+    });
+  }
+  
+  baseParts.push({
+    part_name: 'Cabin Air Filter',
+    part_code: `CF-${vehicle.make?.substring(0, 3).toUpperCase()}-${vehicle.model?.substring(0, 3).toUpperCase()}`,
+    specification: `Cabin filter for ${vehicle.make} ${vehicle.model}`,
+    quantity: 1
+  });
+  
+  return baseParts;
+};
+
 export default function Checkout() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -57,6 +122,16 @@ export default function Checkout() {
     ? (vehicleType === 'bike' ? 199 : 299)
     : 0;
 
+  // Get selected vehicle from SavedVehicles
+  const { data: savedVehicles = [] } = useQuery({
+    queryKey: ['savedVehicles'],
+    queryFn: () => base44.entities.SavedVehicle.filter({ is_primary: true }),
+    enabled: hasServiceCombo,
+  });
+  
+  const selectedVehicle = savedVehicles.length > 0 ? savedVehicles[0] : null;
+  const serviceComboProduct = hasServiceCombo ? products.find(p => p.name?.toLowerCase().includes('service')) : null;
+
   const { data: deliveryMethods = [] } = useQuery({
     queryKey: ['deliveryMethods'],
     queryFn: async () => {
@@ -80,6 +155,11 @@ export default function Checkout() {
   const createOrderMutation = useMutation({
     mutationFn: async () => {
       const orderNumber = 'BICA-' + Date.now().toString(36).toUpperCase();
+      
+      // Generate recommended parts for service combo
+      const recommendedParts = hasServiceCombo && selectedVehicle 
+        ? generateRecommendedParts(selectedVehicle, serviceComboProduct?.name)
+        : [];
       
       const order = await base44.entities.Order.create({
         order_number: orderNumber,
@@ -106,6 +186,16 @@ export default function Checkout() {
         payment_method: formData.paymentMethod,
         pickup_location_id: formData.pickupLocationId,
         estimated_delivery: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+        is_service_combo: hasServiceCombo,
+        vehicle_details: hasServiceCombo && selectedVehicle ? {
+          make: selectedVehicle.make,
+          model: selectedVehicle.model,
+          year: selectedVehicle.year,
+          engine: selectedVehicle.engine,
+          fuel_type: selectedVehicle.fuel_type,
+          registration: selectedVehicle.registration
+        } : undefined,
+        recommended_parts: recommendedParts.length > 0 ? recommendedParts : undefined,
       });
 
       // Clear cart
@@ -226,6 +316,8 @@ export default function Checkout() {
                 onGarageSelect={(id) => handleInputChange('selectedGarageId', id)}
                 formData={formData}
                 onInputChange={handleInputChange}
+                vehicle={selectedVehicle}
+                serviceComboName={serviceComboProduct?.name}
               />
             ) : (
               <>

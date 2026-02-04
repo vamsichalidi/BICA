@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
+import VehiclePartsDisplay from './VehiclePartsDisplay';
 
 const calculateDistance = (lat1, lon1, lat2, lon2) => {
   const R = 6371;
@@ -25,7 +26,9 @@ export default function ServiceMethodSelector({
   selectedGarageId,
   onGarageSelect,
   formData,
-  onInputChange
+  onInputChange,
+  vehicle,
+  serviceComboName
 }) {
   const [userLocation, setUserLocation] = React.useState(null);
   const [locationLoading, setLocationLoading] = React.useState(false);
@@ -111,11 +114,17 @@ export default function ServiceMethodSelector({
     : filteredGarages;
 
   return (
-    <div className="bg-white rounded-xl p-4">
-      <div className="flex items-center gap-2 mb-4">
-        <Wrench className="w-5 h-5 text-[#003A70]" />
-        <h2 className="font-semibold text-[#1A1A1A]">Choose Service Method</h2>
-      </div>
+    <div className="space-y-4">
+      {/* Vehicle & Parts Display */}
+      {vehicle && (
+        <VehiclePartsDisplay vehicle={vehicle} serviceComboName={serviceComboName} />
+      )}
+      
+      <div className="bg-white rounded-xl p-4">
+        <div className="flex items-center gap-2 mb-4">
+          <Wrench className="w-5 h-5 text-[#003A70]" />
+          <h2 className="font-semibold text-[#1A1A1A]">Choose Service Method</h2>
+        </div>
 
       <RadioGroup 
         value={serviceMethod} 
@@ -341,6 +350,7 @@ export default function ServiceMethodSelector({
           </Button>
         </div>
       )}
+      </div>
     </div>
   );
 }
