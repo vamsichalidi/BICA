@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
-import { Package, Loader2, ChevronDown, Eye, MapPin, Phone, Mail } from 'lucide-react';
+import { Package, Loader2, ChevronDown, Eye, MapPin, Phone, Mail, Car, CheckCircle, Wrench } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -86,9 +86,15 @@ export default function AdminOrders() {
                 <div key={order.id} className="bg-white rounded-xl p-4 lg:p-6 shadow-sm hover:shadow-md transition-shadow">
                   <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     <div className="flex-1">
-                      <div className="flex items-center gap-3 mb-2">
+                      <div className="flex items-center gap-3 mb-2 flex-wrap">
                         <p className="font-mono font-bold text-[#003A70] text-lg">{order.order_number}</p>
                         <Badge className={status.color}>{status.label}</Badge>
+                        {order.is_service_combo && (
+                          <Badge className="bg-[#FFD100] text-[#003A70]">
+                            <Wrench className="w-3 h-3 mr-1" />
+                            Service Combo
+                          </Badge>
+                        )}
                       </div>
                       <p className="text-sm text-[#6B6B6B]">
                         {new Date(order.created_date).toLocaleDateString('en-GB', {
@@ -147,6 +153,76 @@ export default function AdminOrders() {
           </DialogHeader>
           {selectedOrder && (
             <div className="space-y-6 py-4">
+              {/* Vehicle Details (Service Combo) */}
+              {selectedOrder.is_service_combo && selectedOrder.vehicle_details && (
+                <div>
+                  <h3 className="font-semibold text-[#1A1A1A] mb-3 flex items-center gap-2">
+                    <Car className="w-5 h-5 text-[#003A70]" />
+                    Vehicle Details
+                  </h3>
+                  <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-4 border-2 border-[#003A70]">
+                    <div className="grid grid-cols-2 gap-3 text-sm">
+                      <div>
+                        <span className="text-[#6B6B6B] text-xs">Make & Model</span>
+                        <p className="font-semibold text-[#1A1A1A]">
+                          {selectedOrder.vehicle_details.make} {selectedOrder.vehicle_details.model}
+                        </p>
+                      </div>
+                      <div>
+                        <span className="text-[#6B6B6B] text-xs">Year</span>
+                        <p className="font-semibold text-[#1A1A1A]">{selectedOrder.vehicle_details.year}</p>
+                      </div>
+                      <div>
+                        <span className="text-[#6B6B6B] text-xs">Engine</span>
+                        <p className="font-semibold text-[#1A1A1A]">
+                          {selectedOrder.vehicle_details.engine} {selectedOrder.vehicle_details.fuel_type}
+                        </p>
+                      </div>
+                      {selectedOrder.vehicle_details.registration && (
+                        <div>
+                          <span className="text-[#6B6B6B] text-xs">Registration</span>
+                          <p className="font-semibold text-[#1A1A1A]">{selectedOrder.vehicle_details.registration}</p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Recommended Parts (Service Combo) */}
+              {selectedOrder.is_service_combo && selectedOrder.recommended_parts?.length > 0 && (
+                <div>
+                  <h3 className="font-semibold text-[#1A1A1A] mb-3 flex items-center gap-2">
+                    <Package className="w-5 h-5 text-green-600" />
+                    Required Parts for Service
+                  </h3>
+                  <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg p-4 border border-green-200">
+                    <div className="space-y-3">
+                      {selectedOrder.recommended_parts.map((part, idx) => (
+                        <div key={idx} className="bg-white rounded-lg p-3 border border-green-200">
+                          <div className="flex items-start gap-3">
+                            <CheckCircle className="w-5 h-5 text-green-600 mt-0.5 flex-shrink-0" />
+                            <div className="flex-1">
+                              <div className="flex items-center justify-between gap-2 mb-1">
+                                <h4 className="font-semibold text-sm text-[#1A1A1A]">{part.part_name}</h4>
+                                <Badge variant="outline" className="text-xs">Qty: {part.quantity}</Badge>
+                              </div>
+                              <p className="text-xs text-[#6B6B6B] mb-1">{part.specification}</p>
+                              <p className="text-xs text-[#003A70] font-medium">Code: {part.part_code}</p>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="mt-3 p-2 bg-green-100 rounded-lg">
+                      <p className="text-xs text-green-800 font-medium text-center">
+                        ✓ Prepare these parts before service appointment
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
               {/* Items */}
               <div>
                 <h3 className="font-semibold text-[#1A1A1A] mb-3">Order Items</h3>
