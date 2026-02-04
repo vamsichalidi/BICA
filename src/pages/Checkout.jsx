@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import PickupLocationSelector from '@/components/checkout/PickupLocationSelector';
+import ServiceMethodSelector from '@/components/checkout/ServiceMethodSelector';
 
 const STEPS = ['Delivery', 'Payment', 'Review'];
 
@@ -23,15 +24,38 @@ export default function Checkout() {
     city: '',
     postcode: '',
     phone: '',
+    landmark: '',
     deliveryMethod: 'next_day',
     pickupLocationId: null,
     paymentMethod: 'card',
+    serviceMethod: 'garage', // 'garage' or 'home'
+    selectedGarageId: null,
   });
 
   const { data: cartItems = [] } = useQuery({
     queryKey: ['cartItems'],
     queryFn: () => base44.entities.CartItem.list(),
   });
+
+  const { data: products = [] } = useQuery({
+    queryKey: ['cartProducts', cartItems],
+    queryFn: async () => {
+      if (cartItems.length === 0) return [];
+      const productIds = [...new Set(cartItems.map(item => item.product_id))];
+      const prods = await Promise.all(
+        productIds.map(id => base44.entities.Product.filter({ id }))
+      );
+      return prods.flat();
+    },
+    enabled: cartItems.length > 0,
+  });
+
+  // Check if cart contains Service Combo products
+  const hasServiceCombo = products.some(p => p.category_id && p.name?.toLowerCase().includes('service'));
+  const vehicleType = localStorage.getItem('vehicleType') || 'car';
+  const serviceFee = formData.serviceMethod === 'home' 
+    ? (vehicleType === 'bike' ? 199 : 299)
+    : 0;
 
   const { data: deliveryMethods = [] } = useQuery({
     queryKey: ['deliveryMethods'],
@@ -50,7 +74,7 @@ export default function Checkout() {
 
   const subtotal = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
   const selectedDeliveryMethod = deliveryMethods.find(m => m.id === formData.deliveryMethod);
-  const deliveryFee = selectedDeliveryMethod?.price || 0;
+  const deliveryFee = hasServiceCombo ? serviceFee : (selectedDeliveryMethod?.price || 0);
   const total = subtotal + deliveryFee;
 
   const createOrderMutation = useMutation({
@@ -102,6 +126,19 @@ export default function Checkout() {
   const canProceed = () => {
     switch (currentStep) {
       case 0:
+        if (hasServiceCombo) {
+          // Service Combo validation
+          if (formData.serviceMethod === 'garage') {
+            return formData.selectedGarageId;
+          } else if (formData.serviceMethod === 'home') {
+            return formData.fullName && formData.addressLine1 && formData.city && 
+                   formData.postcode && formData.postcode.length === 6 && 
+                   formData.phone && formData.phone.length === 10;
+          }
+          return false;
+        }
+        
+        // Regular product validation
         if (formData.deliveryMethod === 'click_collect') {
           return formData.fullName && formData.phone && formData.phone.length === 10 && formData.pickupLocationId;
         }
@@ -176,11 +213,24 @@ export default function Checkout() {
       </div>
 
       <div className="px-4 lg:px-6 py-5 pb-32 max-w-4xl mx-auto">
-        {/* Step 1: Address / Pickup */}
+        {/* Step 1: Service Method (for Service Combo) or Address / Pickup */}
         {currentStep === 0 && (
           <div className="space-y-4">
-            {/* Delivery Method Selection First */}
-            <div className="bg-white rounded-xl p-4">
+            {/* Service Combo: Service Method Selection */}
+            {hasServiceCombo ? (
+              <ServiceMethodSelector
+                vehicleType={vehicleType}
+                serviceMethod={formData.serviceMethod}
+                onServiceMethodChange={(method) => handleInputChange('serviceMethod', method)}
+                selectedGarageId={formData.selectedGarageId}
+                onGarageSelect={(id) => handleInputChange('selectedGarageId', id)}
+                formData={formData}
+                onInputChange={handleInputChange}
+              />
+            ) : (
+              <>
+                {/* Regular Products: Delivery Method Selection */}
+                <div className="bg-white rounded-xl p-4">
               <div className="flex items-center gap-2 mb-4">
                 <Truck className="w-5 h-5 text-[#003A70]" />
                 <h2 className="font-semibold text-[#1A1A1A]">Choose Delivery Method</h2>
@@ -384,6 +434,8 @@ export default function Checkout() {
             </Button>
               </div>
             )}
+              </>
+            )}
           </div>
         )}
 
@@ -466,9 +518,38 @@ export default function Checkout() {
 
             <div className="bg-white rounded-xl p-4">
               <h3 className="font-medium text-[#1A1A1A] mb-2">
-                {formData.deliveryMethod === 'click_collect' ? 'Pickup Location' : 'Delivery Address'}
+                {hasServiceCombo 
+                  ? (formData.serviceMethod === 'garage' ? 'Selected Garage' : 'Service Address')
+                  : (formData.deliveryMethod === 'click_collect' ? 'Pickup Location' : 'Delivery Address')
+                }
               </h3>
-              {formData.deliveryMethod === 'click_collect' && selectedPickupLocation ? (
+              {hasServiceCombo && formData.serviceMethod === 'garage' && formData.selectedGarageId ? (
+                <div className="text-sm text-[#6B6B6B]">
+                  {(() => {
+                    const garage = products.length > 0 
+                      ? null // Will fetch from query
+                      : null;
+                    return garage ? (
+                      <>
+                        <p className="font-medium text-[#1A1A1A]">{garage.name}</p>
+                        <p>{garage.address}</p>
+                        <p>{garage.city} - {garage.pincode}</p>
+                      </>
+                    ) : (
+                      <p>Garage selected</p>
+                    );
+                  })()}
+                </div>
+              ) : hasServiceCombo && formData.serviceMethod === 'home' ? (
+                <p className="text-sm text-[#6B6B6B]">
+                  {formData.fullName}<br />
+                  {formData.addressLine1}<br />
+                  {formData.addressLine2 && <>{formData.addressLine2}<br /></>}
+                  {formData.city}, {formData.postcode}<br />
+                  {formData.phone}
+                  {formData.landmark && <><br />Landmark: {formData.landmark}</>}
+                </p>
+              ) : formData.deliveryMethod === 'click_collect' && selectedPickupLocation ? (
                 <div className="text-sm text-[#6B6B6B]">
                   <p className="font-medium text-[#1A1A1A]">{selectedPickupLocation.name}</p>
                   <p>{selectedPickupLocation.address}</p>
@@ -498,7 +579,9 @@ export default function Checkout() {
                 <span className="text-[#1A1A1A]">₹{subtotal.toFixed(0)}</span>
               </div>
               <div className="flex justify-between text-sm">
-                <span className="text-[#6B6B6B]">Delivery</span>
+                <span className="text-[#6B6B6B]">
+                  {hasServiceCombo ? 'Service Fee' : 'Delivery'}
+                </span>
                 <span className={deliveryFee === 0 ? 'text-green-600' : 'text-[#1A1A1A]'}>
                   {deliveryFee === 0 ? 'FREE' : `₹${deliveryFee.toFixed(0)}`}
                 </span>
