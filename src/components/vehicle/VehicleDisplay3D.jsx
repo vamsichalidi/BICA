@@ -205,7 +205,7 @@ export default function VehicleDisplay3D({ vehicle }) {
   if (!vehicle) return null;
 
   return (
-    <div className="bg-white rounded-xl p-5 shadow-sm flex flex-col h-[280px]">
+    <div className="bg-white rounded-xl p-5 shadow-sm flex flex-col h-full">
       <div 
         ref={mountRef} 
         className="rounded-lg overflow-hidden mb-3"
