@@ -49,6 +49,8 @@ export default function SubCategories() {
       const subs = await base44.entities.Category.filter({ parent_id: categoryId });
       return subs.sort((a, b) => (a.display_order || 0) - (b.display_order || 0));
     },
+    staleTime: 0,
+    cacheTime: 0,
   });
 
   const { data: directProducts = [] } = useQuery({
