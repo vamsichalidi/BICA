@@ -130,22 +130,22 @@ export default function Home() {
             </Link>
           </div>
 
-          {/* Right: 3D Vehicle Display (Desktop/Tablet only) */}
+          {/* Right: Vehicle Image & Details (Desktop/Tablet only) */}
           <div className="hidden lg:flex lg:justify-end">
-            {foundVehicle ?
-            <VehicleDisplay3D vehicle={foundVehicle} /> :
-
-            <div className="bg-gradient-to-br rounded-xl p-6 from-[#003A70]/5 to-[#FFD100]/10 shadow-sm flex flex-col items-center justify-center h-full">
+            {foundVehicle ? (
+              <VehicleDisplay3D vehicle={foundVehicle} />
+            ) : (
+              <div className="bg-gradient-to-br rounded-xl p-6 from-[#003A70]/5 to-[#FFD100]/10 shadow-sm flex flex-col items-center justify-center w-[340px]">
                 {vehicleType === 'bike' ? (
                   <Bike className="w-16 h-16 text-[#003A70]/20 mb-3" />
                 ) : (
                   <Car className="w-16 h-16 text-[#003A70]/20 mb-3" />
                 )}
                 <p className="text-[#6B6B6B] text-center text-sm">
-                  Enter a registration number to view your vehicle in 3D
+                  Enter a registration number to view your vehicle details
                 </p>
               </div>
-            }
+            )}
           </div>
         </div>
 
