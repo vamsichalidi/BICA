@@ -33,14 +33,27 @@ const iconMap = {
 export default function SubCategories() {
   const queryClient = useQueryClient();
   const urlParams = new URLSearchParams(window.location.search);
-  const categoryId = urlParams.get('category') || '1';
+  const categoryId = urlParams.get('category');
+
+  if (!categoryId) {
+    return (
+      <div className="min-h-screen bg-[#F4F4F4] flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-[#6B6B6B]">Invalid category ID</p>
+        </div>
+      </div>
+    );
+  }
 
   const { data: category, refetch: refetchCategory } = useQuery({
     queryKey: ['category', categoryId],
     queryFn: async () => {
+      console.log('🔍 Fetching category with ID:', categoryId);
       const categories = await base44.entities.Category.filter({ id: categoryId });
+      console.log('✅ Found category:', categories[0]);
       return categories[0];
     },
+    enabled: !!categoryId,
     staleTime: 0,
     refetchOnMount: 'always',
   });
@@ -54,6 +67,7 @@ export default function SubCategories() {
       const sorted = subs.sort((a, b) => (a.display_order || 0) - (b.display_order || 0));
       return sorted;
     },
+    enabled: !!categoryId,
     staleTime: 0,
     refetchOnMount: 'always',
     refetchOnWindowFocus: true,
@@ -68,6 +82,7 @@ export default function SubCategories() {
   const { data: directProducts = [] } = useQuery({
     queryKey: ['directProducts', categoryId],
     queryFn: () => base44.entities.Product.filter({ category_id: categoryId, is_active: true }),
+    enabled: !!categoryId,
   });
 
   const addToCartMutation = useMutation({
