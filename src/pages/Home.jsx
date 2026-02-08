@@ -115,11 +115,11 @@ export default function Home() {
             
             <div className="flex items-center gap-2 my-3">
               <div className="flex-1 h-px bg-gray-200" />
-              <span className="text-xs text-[#6B6B6B] lg:hidden">or</span>
+              <span className="text-xs text-[#6B6B6B]">or</span>
               <div className="flex-1 h-px bg-gray-200" />
             </div>
             
-            <Link to={createPageUrl('VehicleSelection')} className="lg:hidden">
+            <Link to={createPageUrl('VehicleSelection')}>
               <Button 
                 variant="outline" 
                 className="w-full h-12 border-[#003A70] text-[#003A70] font-semibold rounded-lg hover:bg-[#003A70]/5"
