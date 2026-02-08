@@ -126,10 +126,11 @@ export default function SubCategories() {
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
               {subCategories.map((subCategory) => {
                 const Icon = iconMap[subCategory.icon] || Cog;
+                
                 return (
                   <Link
                     key={`${subCategory.id}-${subCategory.name}`}
-                    to={createPageUrl('ProductListing') + `?category=${categoryId}&subcategory=${subCategory.id}`}
+                    to={createPageUrl('SubCategories') + `?category=${subCategory.id}`}
                     className="bg-white rounded-xl p-4 flex flex-col items-center text-center hover:shadow-md transition-all border border-gray-100 hover:border-[#003A70]"
                   >
                     <div className="w-14 h-14 rounded-full bg-[#F4F4F4] hover:bg-[#003A70]/10 flex items-center justify-center mb-3 transition-colors">
