@@ -14,23 +14,23 @@ import OfferBanner from '@/components/home/OfferBanner';
 import PopularProducts from '@/components/home/PopularProducts';
 
 const MOCK_CATEGORIES = [
-  { id: '1', name: 'Brakes', icon: 'Disc', slug: 'brakes' },
-  { id: '2', name: 'Batteries', icon: 'Battery', slug: 'batteries' },
-  { id: '3', name: 'Engine', icon: 'Cog', slug: 'engine' },
-  { id: '4', name: 'Filters', icon: 'Wind', slug: 'filters' },
-  { id: '5', name: 'Lighting', icon: 'Lightbulb', slug: 'lighting' },
-  { id: '6', name: 'Oils & Fluids', icon: 'Droplet', slug: 'oils-fluids' },
-  { id: '7', name: 'Cooling', icon: 'ThermometerSun', slug: 'cooling' },
-  { id: '8', name: 'Suspension', icon: 'Car', slug: 'suspension' },
-  { id: '9', name: 'Electrical', icon: 'Radio', slug: 'electrical' },
-];
+{ id: '1', name: 'Brakes', icon: 'Disc', slug: 'brakes' },
+{ id: '2', name: 'Batteries', icon: 'Battery', slug: 'batteries' },
+{ id: '3', name: 'Engine', icon: 'Cog', slug: 'engine' },
+{ id: '4', name: 'Filters', icon: 'Wind', slug: 'filters' },
+{ id: '5', name: 'Lighting', icon: 'Lightbulb', slug: 'lighting' },
+{ id: '6', name: 'Oils & Fluids', icon: 'Droplet', slug: 'oils-fluids' },
+{ id: '7', name: 'Cooling', icon: 'ThermometerSun', slug: 'cooling' },
+{ id: '8', name: 'Suspension', icon: 'Car', slug: 'suspension' },
+{ id: '9', name: 'Electrical', icon: 'Radio', slug: 'electrical' }];
+
 
 const MOCK_PRODUCTS = [
-  { id: '1', name: 'Premium Brake Pads Set', brand: 'Brembo', price: 45.99, original_price: 59.99, image_url: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=300&h=300&fit=crop' },
-  { id: '2', name: 'Car Battery 12V 60Ah', brand: 'Bosch', price: 89.99, image_url: 'https://images.unsplash.com/photo-1620714223084-8fcacc6dfd8d?w=300&h=300&fit=crop' },
-  { id: '3', name: 'Oil Filter Premium', brand: 'Mann', price: 12.99, original_price: 16.99, image_url: 'https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?w=300&h=300&fit=crop' },
-  { id: '4', name: 'Air Filter Performance', brand: 'K&N', price: 34.99, image_url: 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=300&h=300&fit=crop' },
-];
+{ id: '1', name: 'Premium Brake Pads Set', brand: 'Brembo', price: 45.99, original_price: 59.99, image_url: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=300&h=300&fit=crop' },
+{ id: '2', name: 'Car Battery 12V 60Ah', brand: 'Bosch', price: 89.99, image_url: 'https://images.unsplash.com/photo-1620714223084-8fcacc6dfd8d?w=300&h=300&fit=crop' },
+{ id: '3', name: 'Oil Filter Premium', brand: 'Mann', price: 12.99, original_price: 16.99, image_url: 'https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?w=300&h=300&fit=crop' },
+{ id: '4', name: 'Air Filter Performance', brand: 'K&N', price: 34.99, image_url: 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=300&h=300&fit=crop' }];
+
 
 export default function Home() {
   const navigate = useNavigate();
@@ -48,9 +48,9 @@ export default function Home() {
     queryKey: ['categories', vehicleType],
     queryFn: async () => {
       const cats = await base44.entities.Category.filter({ vehicle_type: vehicleType });
-      return cats.filter(c => !c.parent_id && c.slug !== 'service-combo');
+      return cats.filter((c) => !c.parent_id && c.slug !== 'service-combo');
     },
-    initialData: MOCK_CATEGORIES,
+    initialData: MOCK_CATEGORIES
   });
 
   const { data: serviceComboCategory } = useQuery({
@@ -58,12 +58,12 @@ export default function Home() {
     queryFn: async () => {
       const cats = await base44.entities.Category.filter({ vehicle_type: vehicleType, slug: 'service-combo' });
       return cats.length > 0 ? cats[0] : null;
-    },
+    }
   });
 
   const { data: products = [] } = useQuery({
     queryKey: ['featuredProducts', vehicleType],
-    queryFn: () => base44.entities.Product.filter({ is_featured: true, vehicle_type: vehicleType, is_active: true }),
+    queryFn: () => base44.entities.Product.filter({ is_featured: true, vehicle_type: vehicleType, is_active: true })
   });
 
   const addToCartMutation = useMutation({
@@ -120,10 +120,10 @@ export default function Home() {
             </div>
             
             <Link to={createPageUrl('VehicleSelection')}>
-              <Button 
-                variant="outline" 
-                className="w-full h-12 border-[#003A70] text-[#003A70] font-semibold rounded-lg hover:bg-[#003A70]/5"
-              >
+              <Button
+                variant="outline"
+                className="w-full h-12 border-[#003A70] text-[#003A70] font-semibold rounded-lg hover:bg-[#003A70]/5">
+
                 <Car className="w-5 h-5 mr-2" />
                 Select Your Vehicle Manually
               </Button>
@@ -132,25 +132,25 @@ export default function Home() {
 
           {/* Right: 3D Vehicle Display (Desktop/Tablet only) */}
           <div className="hidden lg:block">
-            {foundVehicle ? (
-              <VehicleDisplay3D vehicle={foundVehicle} />
-            ) : (
-              <div className="bg-gradient-to-br from-[#003A70]/5 to-[#FFD100]/10 rounded-xl p-6 shadow-sm flex flex-col items-center justify-center h-full min-h-[400px]">
+            {foundVehicle ?
+            <VehicleDisplay3D vehicle={foundVehicle} /> :
+
+            <div className="bg-gradient-to-br mx-24 px-32 py-10 rounded-xl from-[#003A70]/5 to-[#FFD100]/10 shadow-sm flex flex-col items-center justify-center h-full">
                 <Car className="w-16 h-16 text-[#003A70]/20 mb-3" />
                 <p className="text-[#6B6B6B] text-center text-sm">
                   Enter a registration number to view your vehicle in 3D
                 </p>
               </div>
-            )}
+            }
           </div>
         </div>
 
         {/* Service Combo Banner */}
-        {serviceComboCategory && (
-          <Link
-            to={createPageUrl('ProductListing') + `?category=${serviceComboCategory.id}`}
-            className="bg-gradient-to-r from-[#003A70] to-[#0052a3] rounded-xl p-5 flex items-center justify-between hover:shadow-lg transition-all"
-          >
+        {serviceComboCategory &&
+        <Link
+          to={createPageUrl('ProductListing') + `?category=${serviceComboCategory.id}`}
+          className="bg-gradient-to-r from-[#003A70] to-[#0052a3] rounded-xl p-5 flex items-center justify-between hover:shadow-lg transition-all">
+
             <div className="flex items-center gap-4">
               <div className="w-14 h-14 rounded-full bg-[#FFD100] flex items-center justify-center shrink-0">
                 <Wrench className="w-7 h-7 text-[#003A70]" />
@@ -162,40 +162,40 @@ export default function Home() {
             </div>
             <ChevronRight className="w-6 h-6 text-white shrink-0" />
           </Link>
-        )}
+        }
 
         {/* Categories Grid */}
         <div>
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-bold text-[#1A1A1A]">Shop by Category</h2>
-            <Link 
+            <Link
               to={createPageUrl('Categories')}
-              className="flex items-center text-sm text-[#003A70] font-medium"
-            >
+              className="flex items-center text-sm text-[#003A70] font-medium">
+
               View All
               <ChevronRight className="w-4 h-4" />
             </Link>
           </div>
           <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
-            {displayCategories.map((category) => (
-              <CategoryCard key={category.id} category={category} />
-            ))}
+            {displayCategories.map((category) =>
+            <CategoryCard key={category.id} category={category} />
+            )}
           </div>
         </div>
 
         {/* Offer Banner */}
-        <OfferBanner 
+        <OfferBanner
           title="Summer Sale"
           subtitle="Up to 40% off brake parts"
-          ctaText="Shop Now"
-        />
+          ctaText="Shop Now" />
+
 
         {/* Popular Products */}
-        <PopularProducts 
+        <PopularProducts
           products={displayProducts}
           title="Popular Products"
-          onAddToCart={(product) => addToCartMutation.mutate(product)}
-        />
+          onAddToCart={(product) => addToCartMutation.mutate(product)} />
+
 
         {/* Quick Links / Features */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -267,6 +267,6 @@ export default function Home() {
           </p>
         </div>
       </div>
-    </div>
-  );
+    </div>);
+
 }
