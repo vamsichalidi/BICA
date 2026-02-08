@@ -68,12 +68,12 @@ import Privacy from './pages/Privacy';
 import ProductDetails from './pages/ProductDetails';
 import ProductListing from './pages/ProductListing';
 import SavedVehicles from './pages/SavedVehicles';
-import SubCategories from './pages/SubCategories';
 import Support from './pages/Support';
 import Terms from './pages/Terms';
 import VehicleSelection from './pages/VehicleSelection';
 import VehicleTypeLanding from './pages/VehicleTypeLanding';
 import Wishlist from './pages/Wishlist';
+import SubCategories from './pages/SubCategories';
 import __Layout from './Layout.jsx';
 
 
@@ -99,12 +99,12 @@ export const PAGES = {
     "ProductDetails": ProductDetails,
     "ProductListing": ProductListing,
     "SavedVehicles": SavedVehicles,
-    "SubCategories": SubCategories,
     "Support": Support,
     "Terms": Terms,
     "VehicleSelection": VehicleSelection,
     "VehicleTypeLanding": VehicleTypeLanding,
     "Wishlist": Wishlist,
+    "SubCategories": SubCategories,
 }
 
 export const pagesConfig = {

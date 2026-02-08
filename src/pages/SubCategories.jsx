@@ -48,9 +48,10 @@ export default function SubCategories() {
   const { data: subCategories = [], refetch: refetchSubCategories } = useQuery({
     queryKey: ['subCategories', categoryId],
     queryFn: async () => {
+      console.log('🔍 Fetching subcategories for parent_id:', categoryId);
       const subs = await base44.entities.Category.filter({ parent_id: categoryId });
+      console.log('✅ Fetched subcategories:', subs.length, 'items', subs);
       const sorted = subs.sort((a, b) => (a.display_order || 0) - (b.display_order || 0));
-      console.log('Fetched subcategories:', sorted);
       return sorted;
     },
     staleTime: 0,
@@ -93,6 +94,15 @@ export default function SubCategories() {
   const categoryName = category?.name || 'Category';
   const hasSubcategories = subCategories.length > 0;
   const hasDirectProducts = directProducts.length > 0;
+
+  console.log('📊 SubCategories Page State:', {
+    categoryId,
+    categoryName,
+    hasSubcategories,
+    subCategoriesCount: subCategories.length,
+    hasDirectProducts,
+    directProductsCount: directProducts.length
+  });
 
   return (
     <div className="min-h-screen bg-[#F4F4F4]">
