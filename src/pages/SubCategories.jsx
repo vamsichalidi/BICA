@@ -133,6 +133,14 @@ export default function SubCategories() {
       </div>
 
       <div className="px-4 pb-5 space-y-3">
+        {/* Debug Info */}
+        {process.env.NODE_ENV === 'development' && (
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-2 text-xs text-blue-700">
+            <p>Category ID: {categoryId}</p>
+            <p>Found {subCategories.length} subcategories</p>
+          </div>
+        )}
+
         {/* View All Products in Category */}
         <Link
           to={createPageUrl('ProductListing') + `?category=${categoryId}`}
