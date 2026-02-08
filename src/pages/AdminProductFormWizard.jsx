@@ -345,23 +345,19 @@ export default function AdminProductFormWizard() {
 
               {formData.category_id && categories.filter(c => c.parent_id === formData.category_id).length > 0 && (
                 <div>
-                  <Label htmlFor="subcategory_id">Subcategory</Label>
+                  <Label htmlFor="subcategory_id">Subcategory (Optional)</Label>
                   <Select 
-                    value={formData.subcategory_id || ''} 
-                    onValueChange={(v) => handleInputChange('subcategory_id', v === 'none' ? '' : v)}
+                    value={formData.subcategory_id} 
+                    onValueChange={(v) => handleInputChange('subcategory_id', v)}
                   >
                     <SelectTrigger className="mt-1 h-11">
-                      <SelectValue placeholder="Select subcategory" />
+                      <SelectValue placeholder="Select subcategory (or leave empty for main category)" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="none">None - Add to main category</SelectItem>
-                      {categories
-                        .filter(c => c.parent_id === formData.category_id)
-                        .sort((a, b) => (a.display_order || 0) - (b.display_order || 0))
-                        .map(subcat => (
-                          <SelectItem key={subcat.id} value={subcat.id}>{subcat.name}</SelectItem>
-                        ))
-                      }
+                      <SelectItem value={null}>None - Add to main category</SelectItem>
+                      {categories.filter(c => c.parent_id === formData.category_id).map(subcat => (
+                        <SelectItem key={subcat.id} value={subcat.id}>{subcat.name}</SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
