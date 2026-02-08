@@ -35,23 +35,34 @@ export default function SubCategories() {
   const urlParams = new URLSearchParams(window.location.search);
   const categoryId = urlParams.get('category') || '1';
 
-  const { data: category } = useQuery({
+  const { data: category, refetch: refetchCategory } = useQuery({
     queryKey: ['category', categoryId],
     queryFn: async () => {
       const categories = await base44.entities.Category.filter({ id: categoryId });
       return categories[0];
     },
+    staleTime: 0,
+    refetchOnMount: 'always',
   });
 
-  const { data: subCategories = [] } = useQuery({
+  const { data: subCategories = [], refetch: refetchSubCategories } = useQuery({
     queryKey: ['subCategories', categoryId],
     queryFn: async () => {
       const subs = await base44.entities.Category.filter({ parent_id: categoryId });
-      return subs.sort((a, b) => (a.display_order || 0) - (b.display_order || 0));
+      const sorted = subs.sort((a, b) => (a.display_order || 0) - (b.display_order || 0));
+      console.log('Fetched subcategories:', sorted);
+      return sorted;
     },
     staleTime: 0,
-    cacheTime: 0,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: true,
   });
+
+  // Force refetch on mount
+  React.useEffect(() => {
+    refetchCategory();
+    refetchSubCategories();
+  }, [categoryId]);
 
   const { data: directProducts = [] } = useQuery({
     queryKey: ['directProducts', categoryId],
@@ -107,17 +118,17 @@ export default function SubCategories() {
         </Link>
 
         {/* Subcategories List */}
-        {hasSubcategories && (
+        {hasSubcategories ? (
           <>
             <h2 className="text-sm font-semibold text-[#6B6B6B] uppercase tracking-wide mt-4 mb-2">
-              Browse by Type
+              Browse by Type ({subCategories.length} subcategories)
             </h2>
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
               {subCategories.map((subCategory) => {
                 const Icon = iconMap[subCategory.icon] || Cog;
                 return (
                   <Link
-                    key={subCategory.id}
+                    key={`${subCategory.id}-${subCategory.name}`}
                     to={createPageUrl('ProductListing') + `?category=${categoryId}&subcategory=${subCategory.id}`}
                     className="bg-white rounded-xl p-4 flex flex-col items-center text-center hover:shadow-md transition-all border border-gray-100 hover:border-[#003A70]"
                   >
@@ -132,6 +143,12 @@ export default function SubCategories() {
               })}
             </div>
           </>
+        ) : (
+          <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-4 mt-4">
+            <p className="text-sm text-yellow-800">
+              No subcategories found for category ID: {categoryId}
+            </p>
+          </div>
         )}
 
         {/* Direct Products in Main Category */}
