@@ -130,7 +130,7 @@ export default function Home() {
             </Link>
 
             <Button
-              className="w-full h-12 bg-[#003A70] text-white font-semibold rounded-lg hover:bg-[#003A70]/90 mt-8">
+              className="w-full h-12 bg-[#003A70] text-white font-semibold rounded-lg hover:bg-[#003A70]/90 mt-12">
               Proceed
             </Button>
             </div>
