@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
-import { Car, ChevronRight, Phone, Truck, Shield, RotateCcw, Wrench } from 'lucide-react';
+import { Car, Bike, ChevronRight, Phone, Truck, Shield, RotateCcw, Wrench } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import TopHeader from '@/components/navigation/TopHeader';
 import SearchBar from '@/components/search/SearchBar';
@@ -136,7 +136,11 @@ export default function Home() {
             <VehicleDisplay3D vehicle={foundVehicle} /> :
 
             <div className="bg-gradient-to-br rounded-xl p-6 from-[#003A70]/5 to-[#FFD100]/10 shadow-sm flex flex-col items-center justify-center h-full">
-                <Car className="w-16 h-16 text-[#003A70]/20 mb-3" />
+                {vehicleType === 'bike' ? (
+                  <Bike className="w-16 h-16 text-[#003A70]/20 mb-3" />
+                ) : (
+                  <Car className="w-16 h-16 text-[#003A70]/20 mb-3" />
+                )}
                 <p className="text-[#6B6B6B] text-center text-sm">
                   Enter a registration number to view your vehicle in 3D
                 </p>
