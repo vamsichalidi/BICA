@@ -62,15 +62,15 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
       const cleanedReg = trimmedReg.toUpperCase().replace(/\s/g, '');
       const vehicleType = detectVehicleType(cleanedReg);
       
-      // Mock vehicle data
+      // Mock vehicle data - placeholder until Car Registration API is linked
       const mockVehicle = {
         registration: cleanedReg,
         vehicle_type: vehicleType,
-        make: vehicleType === 'car' ? 'Maruti Suzuki' : 'Honda',
-        model: vehicleType === 'car' ? 'Swift' : 'Activa',
-        year: 2020,
-        engine: vehicleType === 'car' ? '1197' : '110',
-        fuel_type: 'petrol'
+        make: vehicleType === 'car' ? 'Nissan' : 'Honda',
+        model: vehicleType === 'car' ? 'Micra' : 'Activa',
+        year: vehicleType === 'car' ? 2016 : 2020,
+        engine: vehicleType === 'car' ? '999' : '110',
+        fuel_type: vehicleType === 'car' ? 'Petrol' : 'petrol'
       };
       
       if (onVehicleFound) {

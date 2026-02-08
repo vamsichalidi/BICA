@@ -209,7 +209,7 @@ export default function VehicleDisplay3D({ vehicle }) {
       <div 
         ref={mountRef} 
         className="rounded-lg overflow-hidden mb-3"
-        style={{ height: '140px' }}
+        style={{ height: '180px' }}
       />
       
       <div className="space-y-2 border-t pt-3 flex-1">
