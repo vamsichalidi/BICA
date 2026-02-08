@@ -45,7 +45,10 @@ export default function SubCategories() {
 
   const { data: subCategories = [] } = useQuery({
     queryKey: ['subCategories', categoryId],
-    queryFn: () => base44.entities.Category.filter({ parent_id: categoryId }),
+    queryFn: async () => {
+      const subs = await base44.entities.Category.filter({ parent_id: categoryId });
+      return subs.sort((a, b) => (a.display_order || 0) - (b.display_order || 0));
+    },
   });
 
   const { data: directProducts = [] } = useQuery({
