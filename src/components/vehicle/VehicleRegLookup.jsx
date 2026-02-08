@@ -69,7 +69,7 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
         make: vehicleType === 'car' ? 'Maruti Suzuki' : 'Honda',
         model: vehicleType === 'car' ? 'Swift' : 'Activa',
         year: 2020,
-        engine: vehicleType === 'car' ? '1.2L Petrol' : '110cc',
+        engine: vehicleType === 'car' ? '1197' : '110',
         fuel_type: 'petrol'
       };
       
