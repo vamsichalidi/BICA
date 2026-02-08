@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import VehiclePartsDisplay from './VehiclePartsDisplay';
+import DateTimeSlotPicker from './DateTimeSlotPicker';
 
 const calculateDistance = (lat1, lon1, lat2, lon2) => {
   const R = 6371;
@@ -28,7 +29,11 @@ export default function ServiceMethodSelector({
   formData,
   onInputChange,
   vehicle,
-  serviceComboName
+  serviceComboName,
+  bookingDate,
+  bookingTime,
+  onBookingDateChange,
+  onBookingTimeChange
 }) {
   const [userLocation, setUserLocation] = React.useState(null);
   const [locationLoading, setLocationLoading] = React.useState(false);
@@ -348,6 +353,19 @@ export default function ServiceMethodSelector({
             )}
             Use Current Location
           </Button>
+        </div>
+      )}
+
+      {/* Date & Time Booking - Show after method and location/address selection */}
+      {((serviceMethod === 'garage' && selectedGarageId) || 
+        (serviceMethod === 'home' && formData.fullName && formData.addressLine1 && formData.city && formData.postcode)) && (
+        <div className="mt-4">
+          <DateTimeSlotPicker
+            selectedDate={bookingDate}
+            selectedTime={bookingTime}
+            onDateChange={onBookingDateChange}
+            onTimeChange={onBookingTimeChange}
+          />
         </div>
       )}
       </div>

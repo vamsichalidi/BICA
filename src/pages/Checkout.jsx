@@ -96,6 +96,8 @@ export default function Checkout() {
     serviceMethod: 'garage', // 'garage' or 'home'
     selectedGarageId: null,
   });
+  const [bookingDate, setBookingDate] = useState(null);
+  const [bookingTime, setBookingTime] = useState(null);
 
   const { data: cartItems = [] } = useQuery({
     queryKey: ['cartItems'],
@@ -187,6 +189,10 @@ export default function Checkout() {
         pickup_location_id: formData.pickupLocationId,
         estimated_delivery: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
         is_service_combo: hasServiceCombo,
+        service_method: hasServiceCombo ? formData.serviceMethod : undefined,
+        selected_garage_id: hasServiceCombo && formData.serviceMethod === 'garage' ? formData.selectedGarageId : undefined,
+        booking_date: hasServiceCombo && bookingDate ? bookingDate.toISOString().split('T')[0] : undefined,
+        booking_time_slot: hasServiceCombo && bookingTime ? bookingTime : undefined,
         vehicle_details: hasServiceCombo && selectedVehicle ? {
           make: selectedVehicle.make,
           model: selectedVehicle.model,
@@ -219,11 +225,12 @@ export default function Checkout() {
         if (hasServiceCombo) {
           // Service Combo validation
           if (formData.serviceMethod === 'garage') {
-            return formData.selectedGarageId;
+            return formData.selectedGarageId && bookingDate && bookingTime;
           } else if (formData.serviceMethod === 'home') {
             return formData.fullName && formData.addressLine1 && formData.city && 
                    formData.postcode && formData.postcode.length === 6 && 
-                   formData.phone && formData.phone.length === 10;
+                   formData.phone && formData.phone.length === 10 &&
+                   bookingDate && bookingTime;
           }
           return false;
         }
@@ -318,6 +325,10 @@ export default function Checkout() {
                 onInputChange={handleInputChange}
                 vehicle={selectedVehicle}
                 serviceComboName={serviceComboProduct?.name}
+                bookingDate={bookingDate}
+                bookingTime={bookingTime}
+                onBookingDateChange={setBookingDate}
+                onBookingTimeChange={setBookingTime}
               />
             ) : (
               <>

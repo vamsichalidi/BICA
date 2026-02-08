@@ -153,6 +153,56 @@ export default function AdminOrders() {
           </DialogHeader>
           {selectedOrder && (
             <div className="space-y-6 py-4">
+              {/* Service Booking Details (Service Combo) */}
+              {selectedOrder.is_service_combo && (
+                <div>
+                  <h3 className="font-semibold text-[#1A1A1A] mb-3 flex items-center gap-2">
+                    <Wrench className="w-5 h-5 text-[#003A70]" />
+                    Service Booking Details
+                  </h3>
+                  <div className="bg-gradient-to-r from-amber-50 to-yellow-50 rounded-lg p-4 border-2 border-[#FFD100]">
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm text-[#6B6B6B]">Service Method</span>
+                        <Badge className={selectedOrder.service_method === 'garage' ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800'}>
+                          {selectedOrder.service_method === 'garage' ? 'Nearby Garage' : 'Home Service'}
+                        </Badge>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm text-[#6B6B6B]">Service Fee</span>
+                        <span className="font-semibold text-[#1A1A1A]">
+                          {selectedOrder.service_method === 'garage' ? 'FREE' : `₹${selectedOrder.shipping_cost?.toFixed(0)}`}
+                        </span>
+                      </div>
+                      {selectedOrder.booking_date && (
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm text-[#6B6B6B]">Booked Date</span>
+                          <span className="font-semibold text-[#1A1A1A]">
+                            {new Date(selectedOrder.booking_date).toLocaleDateString('en-GB', {
+                              day: 'numeric',
+                              month: 'long',
+                              year: 'numeric'
+                            })}
+                          </span>
+                        </div>
+                      )}
+                      {selectedOrder.booking_time_slot && (
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm text-[#6B6B6B]">Time Slot</span>
+                          <span className="font-semibold text-[#1A1A1A]">{selectedOrder.booking_time_slot}</span>
+                        </div>
+                      )}
+                      {selectedOrder.service_method === 'garage' && selectedOrder.selected_garage_id && (
+                        <div className="pt-2 border-t border-yellow-200">
+                          <span className="text-xs text-[#6B6B6B]">Selected Garage ID</span>
+                          <p className="font-medium text-sm text-[#1A1A1A]">{selectedOrder.selected_garage_id}</p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+
               {/* Vehicle Details (Service Combo) */}
               {selectedOrder.is_service_combo && selectedOrder.vehicle_details && (
                 <div>
@@ -240,12 +290,12 @@ export default function AdminOrders() {
                 </div>
               </div>
 
-              {/* Shipping Address */}
+              {/* Shipping Address / Service Location */}
               {selectedOrder.shipping_address && (
                 <div>
                   <h3 className="font-semibold text-[#1A1A1A] mb-3 flex items-center gap-2">
                     <MapPin className="w-4 h-4" />
-                    Shipping Address
+                    {selectedOrder.is_service_combo && selectedOrder.service_method === 'home' ? 'Service Location' : 'Shipping Address'}
                   </h3>
                   <div className="bg-[#F4F4F4] rounded-lg p-4 text-sm">
                     <p className="font-medium">{selectedOrder.shipping_address.full_name}</p>
@@ -271,8 +321,12 @@ export default function AdminOrders() {
                     <span>₹{selectedOrder.subtotal?.toFixed(0)}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[#6B6B6B]">Shipping</span>
-                    <span>₹{selectedOrder.shipping_cost?.toFixed(0)}</span>
+                    <span className="text-[#6B6B6B]">
+                      {selectedOrder.is_service_combo ? 'Service Fee' : 'Shipping'}
+                    </span>
+                    <span className={selectedOrder.shipping_cost === 0 ? 'text-green-600 font-semibold' : ''}>
+                      {selectedOrder.shipping_cost === 0 ? 'FREE' : `₹${selectedOrder.shipping_cost?.toFixed(0)}`}
+                    </span>
                   </div>
                   <div className="flex justify-between font-bold text-lg pt-2 border-t">
                     <span>Total</span>
