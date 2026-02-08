@@ -105,7 +105,7 @@ export default function Home() {
       {/* Main Content */}
       <div className="px-4 lg:px-6 py-5 space-y-6 max-w-7xl mx-auto">
         {/* Vehicle Lookup Section - Split Layout for Desktop */}
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-6 lg:items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-6 lg:items-stretch">
           {/* Left: Vehicle Lookup */}
           <div className="bg-white rounded-xl p-4 lg:p-5 shadow-sm">
             <h2 className="text-base font-bold text-[#1A1A1A] mb-3">
@@ -135,7 +135,7 @@ export default function Home() {
             {foundVehicle ?
             <VehicleDisplay3D vehicle={foundVehicle} /> :
 
-            <div className="bg-gradient-to-br rounded-xl p-6 from-[#003A70]/5 to-[#FFD100]/10 shadow-sm flex flex-col items-center justify-center h-full min-h-[400px]">
+            <div className="bg-gradient-to-br rounded-xl p-6 from-[#003A70]/5 to-[#FFD100]/10 shadow-sm flex flex-col items-center justify-center h-full">
                 <Car className="w-16 h-16 text-[#003A70]/20 mb-3" />
                 <p className="text-[#6B6B6B] text-center text-sm">
                   Enter a registration number to view your vehicle in 3D
