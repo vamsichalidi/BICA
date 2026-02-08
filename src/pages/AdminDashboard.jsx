@@ -10,7 +10,6 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import AdminLayout from '@/components/admin/AdminLayout';
-import CategoryProductManager from '@/components/admin/CategoryProductManager';
 
 export default function AdminDashboard() {
   const { data: products = [], isLoading: productsLoading } = useQuery({
@@ -206,9 +205,6 @@ export default function AdminDashboard() {
             )}
           </CardContent>
         </Card>
-
-        {/* Category Products */}
-        <CategoryProductManager />
 
         {/* Quick Actions */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

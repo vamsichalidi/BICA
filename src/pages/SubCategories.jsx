@@ -1,9 +1,9 @@
 import React from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
-import { ChevronRight, Disc, Battery, Cog, Wind, Lightbulb, Droplet, ThermometerSun, Car, Radio, Wrench, Shield, Gauge, Snowflake, Sparkles, Luggage, Tag, Fuel, Zap, Flame } from 'lucide-react';
+import { ChevronRight, Disc, Battery, Cog, Wind, Lightbulb, Droplet, ThermometerSun, Car, Radio, Wrench, Shield, Gauge, Snowflake, Sparkles, Luggage, Tag } from 'lucide-react';
 import TopHeader from '@/components/navigation/TopHeader';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import ProductCard from '@/components/products/ProductCard';
@@ -25,25 +25,12 @@ const iconMap = {
   'Sparkles': Sparkles,
   'Luggage': Luggage,
   'Tag': Tag,
-  'Fuel': Fuel,
-  'Zap': Zap,
-  'Flame': Flame,
 };
 
 export default function SubCategories() {
   const queryClient = useQueryClient();
-  const [searchParams] = useSearchParams();
-  const categoryId = searchParams.get('category');
-
-  if (!categoryId) {
-    return (
-      <div className="min-h-screen bg-[#F4F4F4] flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-[#6B6B6B]">Invalid category ID</p>
-        </div>
-      </div>
-    );
-  }
+  const urlParams = new URLSearchParams(window.location.search);
+  const categoryId = urlParams.get('category') || '1';
 
   const { data: category } = useQuery({
     queryKey: ['category', categoryId],
@@ -51,23 +38,16 @@ export default function SubCategories() {
       const categories = await base44.entities.Category.filter({ id: categoryId });
       return categories[0];
     },
-    enabled: !!categoryId,
   });
 
   const { data: subCategories = [] } = useQuery({
     queryKey: ['subCategories', categoryId],
-    queryFn: async () => {
-      const subs = await base44.entities.Category.filter({ parent_id: categoryId });
-      const sorted = subs.sort((a, b) => (a.display_order || 0) - (b.display_order || 0));
-      return sorted;
-    },
-    enabled: !!categoryId,
+    queryFn: () => base44.entities.Category.filter({ parent_id: categoryId }),
   });
 
   const { data: directProducts = [] } = useQuery({
     queryKey: ['directProducts', categoryId],
     queryFn: () => base44.entities.Product.filter({ category_id: categoryId, is_active: true }),
-    enabled: !!categoryId,
   });
 
   const addToCartMutation = useMutation({
@@ -95,15 +75,6 @@ export default function SubCategories() {
   const hasSubcategories = subCategories.length > 0;
   const hasDirectProducts = directProducts.length > 0;
 
-  console.log('📊 SubCategories Page State:', {
-    categoryId,
-    categoryName,
-    hasSubcategories,
-    subCategoriesCount: subCategories.length,
-    hasDirectProducts,
-    directProductsCount: directProducts.length
-  });
-
   return (
     <div className="min-h-screen bg-[#F4F4F4]">
       <TopHeader title={categoryName} showBack={true} />
@@ -118,7 +89,7 @@ export default function SubCategories() {
       </div>
 
       <div className="px-4 pb-5 space-y-3">
-       {/* View All Products in Category */}
+        {/* View All Products in Category */}
         <Link
           to={createPageUrl('ProductListing') + `?category=${categoryId}`}
           className="flex items-center justify-between bg-[#003A70] rounded-xl p-4 text-white"
@@ -128,18 +99,18 @@ export default function SubCategories() {
         </Link>
 
         {/* Subcategories List */}
-        {hasSubcategories ? (
+        {hasSubcategories && (
           <>
             <h2 className="text-sm font-semibold text-[#6B6B6B] uppercase tracking-wide mt-4 mb-2">
-              Browse by Type ({subCategories.length} subcategories)
+              Browse by Type
             </h2>
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
               {subCategories.map((subCategory) => {
                 const Icon = iconMap[subCategory.icon] || Cog;
                 return (
                   <Link
-                    key={`${subCategory.id}-${subCategory.name}`}
-                    to={createPageUrl('SubCategories') + `?category=${subCategory.id}`}
+                    key={subCategory.id}
+                    to={createPageUrl('ProductListing') + `?category=${categoryId}&subcategory=${subCategory.id}`}
                     className="bg-white rounded-xl p-4 flex flex-col items-center text-center hover:shadow-md transition-all border border-gray-100 hover:border-[#003A70]"
                   >
                     <div className="w-14 h-14 rounded-full bg-[#F4F4F4] hover:bg-[#003A70]/10 flex items-center justify-center mb-3 transition-colors">
@@ -153,12 +124,6 @@ export default function SubCategories() {
               })}
             </div>
           </>
-        ) : (
-          <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-4 mt-4">
-            <p className="text-sm text-yellow-800">
-              No subcategories found for category ID: {categoryId}
-            </p>
-          </div>
         )}
 
         {/* Direct Products in Main Category */}
