@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import TopHeader from '@/components/navigation/TopHeader';
 import SearchBar from '@/components/search/SearchBar';
 import VehicleRegLookup from '@/components/vehicle/VehicleRegLookup';
-import VehicleDisplay3D from '@/components/vehicle/VehicleDisplay3D';
+import VehicleDisplay2D from '@/components/vehicle/VehicleDisplay2D';
 import CategoryCard from '@/components/products/CategoryCard';
 import OfferBanner from '@/components/home/OfferBanner';
 import PopularProducts from '@/components/home/PopularProducts';
@@ -130,10 +130,10 @@ export default function Home() {
             </Link>
           </div>
 
-          {/* Right: 3D Vehicle Display (Desktop/Tablet only) */}
+          {/* Right: 2D Vehicle Display (Desktop/Tablet only) */}
           <div className="hidden lg:flex lg:justify-end">
             {foundVehicle ?
-            <VehicleDisplay3D vehicle={foundVehicle} /> :
+            <VehicleDisplay2D vehicle={foundVehicle} /> :
 
             <div className="bg-gradient-to-br rounded-xl p-6 from-[#003A70]/5 to-[#FFD100]/10 shadow-sm flex flex-col items-center justify-center h-full">
                 {vehicleType === 'bike' ? (
