@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import TopHeader from '@/components/navigation/TopHeader';
 import SearchBar from '@/components/search/SearchBar';
 import VehicleRegLookup from '@/components/vehicle/VehicleRegLookup';
-import VehicleDisplay2D from '@/components/vehicle/VehicleDisplay2D';
+import VehicleDisplay3D from '@/components/vehicle/VehicleDisplay3D';
 import CategoryCard from '@/components/products/CategoryCard';
 import OfferBanner from '@/components/home/OfferBanner';
 import PopularProducts from '@/components/home/PopularProducts';
@@ -36,17 +36,6 @@ export default function Home() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const vehicleType = localStorage.getItem('vehicleType') || 'car';
-  
-  // Demo vehicle data - will be replaced when Car Registration API is linked
-  const demoVehicle = {
-    make: 'Nissan',
-    model: 'Micra',
-    year: 2016,
-    fuel_type: 'Diesel',
-    engine: '1200',
-    vehicle_type: 'car'
-  };
-  
   const [foundVehicle, setFoundVehicle] = useState(null);
 
   React.useEffect(() => {
@@ -141,9 +130,22 @@ export default function Home() {
             </Link>
           </div>
 
-          {/* Right: 2D Vehicle Display (Desktop/Tablet only) */}
+          {/* Right: 3D Vehicle Display (Desktop/Tablet only) */}
           <div className="hidden lg:flex lg:justify-end">
-            <VehicleDisplay2D vehicle={foundVehicle || demoVehicle} />
+            {foundVehicle ?
+            <VehicleDisplay3D vehicle={foundVehicle} /> :
+
+            <div className="bg-gradient-to-br rounded-xl p-6 from-[#003A70]/5 to-[#FFD100]/10 shadow-sm flex flex-col items-center justify-center h-full">
+                {vehicleType === 'bike' ? (
+                  <Bike className="w-16 h-16 text-[#003A70]/20 mb-3" />
+                ) : (
+                  <Car className="w-16 h-16 text-[#003A70]/20 mb-3" />
+                )}
+                <p className="text-[#6B6B6B] text-center text-sm">
+                  Enter a registration number to view your vehicle in 3D
+                </p>
+              </div>
+            }
           </div>
         </div>
 
