@@ -45,39 +45,24 @@ export default function SubCategories() {
     );
   }
 
-  const { data: category, refetch: refetchCategory } = useQuery({
+  const { data: category } = useQuery({
     queryKey: ['category', categoryId],
     queryFn: async () => {
-      console.log('🔍 Fetching category with ID:', categoryId);
       const categories = await base44.entities.Category.filter({ id: categoryId });
-      console.log('✅ Found category:', categories[0]);
       return categories[0];
     },
     enabled: !!categoryId,
-    staleTime: 0,
-    refetchOnMount: 'always',
   });
 
-  const { data: subCategories = [], refetch: refetchSubCategories } = useQuery({
+  const { data: subCategories = [] } = useQuery({
     queryKey: ['subCategories', categoryId],
     queryFn: async () => {
-      console.log('🔍 Fetching subcategories for parent_id:', categoryId);
       const subs = await base44.entities.Category.filter({ parent_id: categoryId });
-      console.log('✅ Fetched subcategories:', subs.length, 'items', subs);
       const sorted = subs.sort((a, b) => (a.display_order || 0) - (b.display_order || 0));
       return sorted;
     },
     enabled: !!categoryId,
-    staleTime: 0,
-    refetchOnMount: 'always',
-    refetchOnWindowFocus: true,
   });
-
-  // Force refetch on mount
-  React.useEffect(() => {
-    refetchCategory();
-    refetchSubCategories();
-  }, [categoryId]);
 
   const { data: directProducts = [] } = useQuery({
     queryKey: ['directProducts', categoryId],
@@ -133,15 +118,7 @@ export default function SubCategories() {
       </div>
 
       <div className="px-4 pb-5 space-y-3">
-        {/* Debug Info */}
-        {process.env.NODE_ENV === 'development' && (
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-2 text-xs text-blue-700">
-            <p>Category ID: {categoryId}</p>
-            <p>Found {subCategories.length} subcategories</p>
-          </div>
-        )}
-
-        {/* View All Products in Category */}
+       {/* View All Products in Category */}
         <Link
           to={createPageUrl('ProductListing') + `?category=${categoryId}`}
           className="flex items-center justify-between bg-[#003A70] rounded-xl p-4 text-white"
