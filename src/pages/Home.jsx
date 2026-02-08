@@ -128,7 +128,12 @@ export default function Home() {
                 Select Your Vehicle Manually
               </Button>
             </Link>
-          </div>
+
+            <Button
+              className="w-full h-12 bg-[#003A70] text-white font-semibold rounded-lg hover:bg-[#003A70]/90 mt-3">
+              Proceed
+            </Button>
+            </div>
 
           {/* Right: Vehicle Image & Details (Desktop/Tablet only) */}
           <div className="hidden lg:flex lg:justify-end">
