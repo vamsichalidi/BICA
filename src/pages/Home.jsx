@@ -15,16 +15,7 @@ import CategoryCard from '@/components/products/CategoryCard';
 import OfferBanner from '@/components/home/OfferBanner';
 import PopularProducts from '@/components/home/PopularProducts';
 
-const MOCK_CATEGORIES = [
-{ id: '1', name: 'Brakes', icon: 'Disc', slug: 'brakes' },
-{ id: '2', name: 'Batteries', icon: 'Battery', slug: 'batteries' },
-{ id: '3', name: 'Engine', icon: 'Cog', slug: 'engine' },
-{ id: '4', name: 'Filters', icon: 'Wind', slug: 'filters' },
-{ id: '5', name: 'Lighting', icon: 'Lightbulb', slug: 'lighting' },
-{ id: '6', name: 'Oils & Fluids', icon: 'Droplet', slug: 'oils-fluids' },
-{ id: '7', name: 'Cooling', icon: 'ThermometerSun', slug: 'cooling' },
-{ id: '8', name: 'Suspension', icon: 'Car', slug: 'suspension' },
-{ id: '9', name: 'Electrical', icon: 'Radio', slug: 'electrical' }];
+const MOCK_CATEGORIES = [];
 
 
 const MOCK_PRODUCTS = [
