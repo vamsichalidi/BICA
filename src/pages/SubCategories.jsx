@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
@@ -32,8 +32,8 @@ const iconMap = {
 
 export default function SubCategories() {
   const queryClient = useQueryClient();
-  const urlParams = new URLSearchParams(window.location.search);
-  const categoryId = urlParams.get('category');
+  const [searchParams] = useSearchParams();
+  const categoryId = searchParams.get('category');
 
   if (!categoryId) {
     return (
