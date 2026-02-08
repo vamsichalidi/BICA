@@ -31,7 +31,6 @@ export default function AdminProductFormWizard() {
   const [formData, setFormData] = useState({
     name: '',
     product_code: '',
-    sku: '',
     description: '',
     price: '',
     original_price: '',
@@ -181,8 +180,7 @@ export default function AdminProductFormWizard() {
     
     if (step === 2) {
       if (!formData.name) newErrors.name = 'Product name is required';
-      if (!formData.product_code) newErrors.product_code = 'Product code is required';
-      if (!formData.sku) newErrors.sku = 'SKU is required';
+      if (!formData.product_code) newErrors.product_code = 'Product code/SKU is required';
     }
     
     if (step === 3) {
@@ -248,7 +246,6 @@ export default function AdminProductFormWizard() {
         setFormData({
           name: '',
           product_code: '',
-          sku: '',
           description: '',
           price: '',
           original_price: '',
@@ -385,30 +382,16 @@ export default function AdminProductFormWizard() {
                 {errors.name && <p className="text-xs text-red-500 mt-1">{errors.name}</p>}
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="product_code">Product Code *</Label>
-                  <Input
-                    id="product_code"
-                    value={formData.product_code}
-                    onChange={(e) => handleInputChange('product_code', e.target.value)}
-                    className={`mt-1 h-11 ${errors.product_code ? 'border-red-500' : ''}`}
-                    placeholder="Unique internal identifier"
-                  />
-                  {errors.product_code && <p className="text-xs text-red-500 mt-1">{errors.product_code}</p>}
-                </div>
-
-                <div>
-                  <Label htmlFor="sku">SKU *</Label>
-                  <Input
-                    id="sku"
-                    value={formData.sku}
-                    onChange={(e) => handleInputChange('sku', e.target.value)}
-                    className={`mt-1 h-11 ${errors.sku ? 'border-red-500' : ''}`}
-                    placeholder="Stock keeping unit"
-                  />
-                  {errors.sku && <p className="text-xs text-red-500 mt-1">{errors.sku}</p>}
-                </div>
+              <div>
+                <Label htmlFor="product_code">Product Code/SKU *</Label>
+                <Input
+                  id="product_code"
+                  value={formData.product_code}
+                  onChange={(e) => handleInputChange('product_code', e.target.value)}
+                  className={`mt-1 h-11 ${errors.product_code ? 'border-red-500' : ''}`}
+                  placeholder="Unique identifier for internal use and inventory tracking"
+                />
+                {errors.product_code && <p className="text-xs text-red-500 mt-1">{errors.product_code}</p>}
               </div>
 
               <div>
@@ -812,12 +795,8 @@ export default function AdminProductFormWizard() {
                     <p className="font-semibold">{formData.name}</p>
                   </div>
                   <div>
-                    <p className="text-[#6B6B6B]">Product Code</p>
+                    <p className="text-[#6B6B6B]">Product Code/SKU</p>
                     <p className="font-semibold">{formData.product_code}</p>
-                  </div>
-                  <div>
-                    <p className="text-[#6B6B6B]">SKU</p>
-                    <p className="font-semibold">{formData.sku}</p>
                   </div>
                   <div>
                     <p className="text-[#6B6B6B]">Price</p>
