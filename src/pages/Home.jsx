@@ -135,7 +135,7 @@ export default function Home() {
             {foundVehicle ? (
               <VehicleDisplay3D vehicle={foundVehicle} />
             ) : (
-              <div className="bg-gradient-to-br rounded-xl p-6 from-[#003A70]/5 to-[#FFD100]/10 shadow-sm flex flex-col items-center justify-center w-[340px]">
+              <div className="bg-gradient-to-br rounded-xl p-6 from-[#003A70]/5 to-[#FFD100]/10 shadow-sm flex flex-col items-center justify-center w-[380px]">
                 {vehicleType === 'bike' ? (
                   <Bike className="w-16 h-16 text-[#003A70]/20 mb-3" />
                 ) : (
