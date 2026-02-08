@@ -105,7 +105,7 @@ export default function Home() {
       {/* Main Content */}
       <div className="px-4 lg:px-6 py-5 space-y-6 max-w-7xl mx-auto">
         {/* Vehicle Lookup Section - Split Layout for Desktop */}
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-6 lg:items-stretch lg:min-h-[320px]">
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-6 lg:items-stretch lg:min-h-[260px]">
           {/* Left: Vehicle Lookup */}
           <div className="bg-white rounded-xl p-4 lg:p-5 shadow-sm">
             <h2 className="text-base font-bold text-[#1A1A1A] mb-3">
