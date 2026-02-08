@@ -10,11 +10,19 @@ export default function VehicleDisplay2D({ vehicle }) {
   return (
     <div className="bg-white rounded-xl p-5 shadow-sm flex flex-col h-full">
       {/* 2D Vehicle Render */}
-      <div className="bg-gradient-to-br from-[#003A70]/5 to-[#FFD100]/10 rounded-lg p-6 mb-4 flex items-center justify-center min-h-[180px]">
+      <div className="bg-gradient-to-br from-[#003A70]/5 to-[#FFD100]/10 rounded-lg mb-4 flex items-center justify-center overflow-hidden min-h-[180px]">
         {isBike ? (
-          <Bike className="w-32 h-32 text-[#003A70]" strokeWidth={1.5} />
+          <img 
+            src="https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=400&h=250&fit=crop&q=80" 
+            alt={`${vehicle.make} ${vehicle.model}`}
+            className="w-full h-full object-contain"
+          />
         ) : (
-          <Car className="w-32 h-32 text-[#003A70]" strokeWidth={1.5} />
+          <img 
+            src="https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=400&h=250&fit=crop&q=80" 
+            alt={`${vehicle.make} ${vehicle.model}`}
+            className="w-full h-full object-contain"
+          />
         )}
       </div>
       
