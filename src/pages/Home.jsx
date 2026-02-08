@@ -135,7 +135,7 @@ export default function Home() {
             {foundVehicle ? (
               <VehicleDisplay3D vehicle={foundVehicle} />
             ) : (
-              <div className="bg-gradient-to-br from-[#003A70]/5 to-[#FFD100]/10 rounded-xl p-6 shadow-sm flex flex-col items-center justify-center h-[280px]">
+              <div className="bg-gradient-to-br from-[#003A70]/5 to-[#FFD100]/10 rounded-xl p-6 shadow-sm flex flex-col items-center justify-center h-full">
                 <Car className="w-16 h-16 text-[#003A70]/20 mb-3" />
                 <p className="text-[#6B6B6B] text-center text-sm">
                   Enter a registration number to view your vehicle in 3D
