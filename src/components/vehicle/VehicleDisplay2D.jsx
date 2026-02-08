@@ -8,20 +8,20 @@ export default function VehicleDisplay2D({ vehicle }) {
   const isBike = vehicle.vehicle_type === 'bike';
 
   return (
-    <div className="bg-white rounded-xl p-5 shadow-sm flex flex-col h-full">
+    <div className="bg-white rounded-xl p-5 shadow-sm flex flex-col w-[320px] h-[400px]">
       {/* 2D Vehicle Render */}
-      <div className="bg-white rounded-lg mb-4 flex items-center justify-center overflow-hidden min-h-[200px] p-4">
+      <div className="bg-white rounded-lg mb-4 flex items-center justify-center overflow-hidden h-[220px] p-4">
         {isBike ? (
           <img 
             src="https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?w=500&h=300&fit=crop&q=80" 
             alt={`${vehicle.make} ${vehicle.model}`}
-            className="w-full h-full object-contain max-h-[200px]"
+            className="w-full h-full object-contain"
           />
         ) : (
           <img 
             src="https://images.unsplash.com/photo-1583267746897-c815f6e27c6f?w=500&h=300&fit=crop&q=80" 
             alt={`${vehicle.make} ${vehicle.model}`}
-            className="w-full h-full object-contain max-h-[200px]"
+            className="w-full h-full object-contain"
           />
         )}
       </div>
