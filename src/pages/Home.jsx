@@ -105,9 +105,9 @@ export default function Home() {
       {/* Main Content */}
       <div className="px-4 lg:px-6 py-5 space-y-6 max-w-7xl mx-auto">
         {/* Vehicle Lookup Section - Split Layout for Desktop */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:items-start">
           {/* Left: Vehicle Lookup */}
-          <div className="bg-white rounded-xl p-4 shadow-sm">
+          <div className="bg-white rounded-xl p-4 lg:p-5 shadow-sm">
             <h2 className="text-base font-bold text-[#1A1A1A] mb-3">
               Find Parts for Your Vehicle
             </h2>
@@ -115,11 +115,11 @@ export default function Home() {
             
             <div className="flex items-center gap-2 my-3">
               <div className="flex-1 h-px bg-gray-200" />
-              <span className="text-xs text-[#6B6B6B]">or</span>
+              <span className="text-xs text-[#6B6B6B] lg:hidden">or</span>
               <div className="flex-1 h-px bg-gray-200" />
             </div>
             
-            <Link to={createPageUrl('VehicleSelection')}>
+            <Link to={createPageUrl('VehicleSelection')} className="lg:hidden">
               <Button 
                 variant="outline" 
                 className="w-full h-12 border-[#003A70] text-[#003A70] font-semibold rounded-lg hover:bg-[#003A70]/5"
@@ -135,8 +135,8 @@ export default function Home() {
             {foundVehicle ? (
               <VehicleDisplay3D vehicle={foundVehicle} />
             ) : (
-              <div className="bg-gradient-to-br from-[#003A70]/5 to-[#FFD100]/10 rounded-xl p-8 shadow-sm h-full flex flex-col items-center justify-center min-h-[400px]">
-                <Car className="w-20 h-20 text-[#003A70]/20 mb-4" />
+              <div className="bg-gradient-to-br from-[#003A70]/5 to-[#FFD100]/10 rounded-xl p-6 shadow-sm flex flex-col items-center justify-center h-[280px]">
+                <Car className="w-16 h-16 text-[#003A70]/20 mb-3" />
                 <p className="text-[#6B6B6B] text-center text-sm">
                   Enter a registration number to view your vehicle in 3D
                 </p>

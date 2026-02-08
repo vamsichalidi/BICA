@@ -205,37 +205,39 @@ export default function VehicleDisplay3D({ vehicle }) {
   if (!vehicle) return null;
 
   return (
-    <div className="bg-white rounded-xl p-6 shadow-sm h-full flex flex-col">
+    <div className="bg-white rounded-xl p-5 shadow-sm flex flex-col h-[280px]">
       <div 
         ref={mountRef} 
-        className="flex-1 rounded-lg overflow-hidden mb-4"
-        style={{ minHeight: '350px' }}
+        className="rounded-lg overflow-hidden mb-3"
+        style={{ height: '140px' }}
       />
       
-      <div className="space-y-3 border-t pt-4">
-        <div className="grid grid-cols-2 gap-3">
+      <div className="space-y-2 border-t pt-3 flex-1">
+        <div className="grid grid-cols-3 gap-2 text-xs">
           <div>
-            <p className="text-xs text-[#6B6B6B] mb-1">Make</p>
-            <p className="font-bold text-[#003A70] text-lg">{vehicle.make}</p>
+            <p className="text-[#6B6B6B] mb-0.5">Make</p>
+            <p className="font-bold text-[#003A70]">{vehicle.make}</p>
           </div>
           <div>
-            <p className="text-xs text-[#6B6B6B] mb-1">Model</p>
-            <p className="font-bold text-[#003A70] text-lg">{vehicle.model}</p>
+            <p className="text-[#6B6B6B] mb-0.5">Model</p>
+            <p className="font-bold text-[#003A70]">{vehicle.model}</p>
           </div>
           <div>
-            <p className="text-xs text-[#6B6B6B] mb-1">Year</p>
+            <p className="text-[#6B6B6B] mb-0.5">Year</p>
             <p className="font-semibold text-[#1A1A1A]">{vehicle.year}</p>
           </div>
+        </div>
+        <div className="grid grid-cols-2 gap-2 text-xs">
           <div>
-            <p className="text-xs text-[#6B6B6B] mb-1">Fuel Type</p>
+            <p className="text-[#6B6B6B] mb-0.5">Fuel Type</p>
             <p className="font-semibold text-[#1A1A1A] capitalize">{vehicle.fuel_type}</p>
           </div>
-        </div>
-        <div>
-          <p className="text-xs text-[#6B6B6B] mb-1">Engine Size</p>
-          <Badge className="bg-[#FFD100] text-[#003A70] text-base font-bold px-3 py-1">
-            {vehicle.engine} CC
-          </Badge>
+          <div>
+            <p className="text-[#6B6B6B] mb-0.5">Engine Size</p>
+            <Badge className="bg-[#FFD100] text-[#003A70] text-sm font-bold px-2 py-0.5">
+              {vehicle.engine} CC
+            </Badge>
+          </div>
         </div>
       </div>
     </div>
