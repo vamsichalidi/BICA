@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
-import { ChevronRight, Disc, Battery, Cog, Wind, Lightbulb, Droplet, ThermometerSun, Car, Radio, Wrench, Shield, Gauge, Snowflake, Sparkles, Luggage, Tag } from 'lucide-react';
+import { ChevronRight, Disc, Battery, Cog, Wind, Lightbulb, Droplet, ThermometerSun, Car, Radio, Wrench, Shield, Gauge, Snowflake, Sparkles, Luggage, Tag, Fuel, Zap, Flame } from 'lucide-react';
 import TopHeader from '@/components/navigation/TopHeader';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import ProductCard from '@/components/products/ProductCard';
@@ -25,6 +25,9 @@ const iconMap = {
   'Sparkles': Sparkles,
   'Luggage': Luggage,
   'Tag': Tag,
+  'Fuel': Fuel,
+  'Zap': Zap,
+  'Flame': Flame,
 };
 
 export default function SubCategories() {
