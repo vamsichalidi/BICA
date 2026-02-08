@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import TopHeader from '@/components/navigation/TopHeader';
 import SearchBar from '@/components/search/SearchBar';
 import VehicleRegLookup from '@/components/vehicle/VehicleRegLookup';
+import VehicleDisplay3D from '@/components/vehicle/VehicleDisplay3D';
 import CategoryCard from '@/components/products/CategoryCard';
 import OfferBanner from '@/components/home/OfferBanner';
 import PopularProducts from '@/components/home/PopularProducts';
@@ -35,6 +36,7 @@ export default function Home() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const vehicleType = localStorage.getItem('vehicleType') || 'car';
+  const [foundVehicle, setFoundVehicle] = useState(null);
 
   React.useEffect(() => {
     if (!localStorage.getItem('vehicleType')) {
@@ -102,28 +104,45 @@ export default function Home() {
 
       {/* Main Content */}
       <div className="px-4 lg:px-6 py-5 space-y-6 max-w-7xl mx-auto">
-        {/* Vehicle Lookup Section */}
-        <div className="bg-white rounded-xl p-4 shadow-sm">
-          <h2 className="text-base font-bold text-[#1A1A1A] mb-3">
-            Find Parts for Your Vehicle
-          </h2>
-          <VehicleRegLookup />
-          
-          <div className="flex items-center gap-2 my-3">
-            <div className="flex-1 h-px bg-gray-200" />
-            <span className="text-xs text-[#6B6B6B]">or</span>
-            <div className="flex-1 h-px bg-gray-200" />
+        {/* Vehicle Lookup Section - Split Layout for Desktop */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Left: Vehicle Lookup */}
+          <div className="bg-white rounded-xl p-4 shadow-sm">
+            <h2 className="text-base font-bold text-[#1A1A1A] mb-3">
+              Find Parts for Your Vehicle
+            </h2>
+            <VehicleRegLookup onVehicleFound={setFoundVehicle} />
+            
+            <div className="flex items-center gap-2 my-3">
+              <div className="flex-1 h-px bg-gray-200" />
+              <span className="text-xs text-[#6B6B6B]">or</span>
+              <div className="flex-1 h-px bg-gray-200" />
+            </div>
+            
+            <Link to={createPageUrl('VehicleSelection')}>
+              <Button 
+                variant="outline" 
+                className="w-full h-12 border-[#003A70] text-[#003A70] font-semibold rounded-lg hover:bg-[#003A70]/5"
+              >
+                <Car className="w-5 h-5 mr-2" />
+                Select Your Vehicle Manually
+              </Button>
+            </Link>
           </div>
-          
-          <Link to={createPageUrl('VehicleSelection')}>
-            <Button 
-              variant="outline" 
-              className="w-full h-12 border-[#003A70] text-[#003A70] font-semibold rounded-lg hover:bg-[#003A70]/5"
-            >
-              <Car className="w-5 h-5 mr-2" />
-              Select Your Vehicle Manually
-            </Button>
-          </Link>
+
+          {/* Right: 3D Vehicle Display (Desktop/Tablet only) */}
+          <div className="hidden lg:block">
+            {foundVehicle ? (
+              <VehicleDisplay3D vehicle={foundVehicle} />
+            ) : (
+              <div className="bg-gradient-to-br from-[#003A70]/5 to-[#FFD100]/10 rounded-xl p-8 shadow-sm h-full flex flex-col items-center justify-center min-h-[400px]">
+                <Car className="w-20 h-20 text-[#003A70]/20 mb-4" />
+                <p className="text-[#6B6B6B] text-center text-sm">
+                  Enter a registration number to view your vehicle in 3D
+                </p>
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Service Combo Banner */}
