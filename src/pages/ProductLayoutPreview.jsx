@@ -46,12 +46,12 @@ export default function ProductLayoutPreview() {
       {/* 1. Product Info Row */}
       <div className="flex gap-4">
         {/* Left: Product Image */}
-        <div className="w-32 h-32 flex-shrink-0 bg-gray-50 rounded-lg overflow-hidden">
+        <div className="w-64 h-64 flex-shrink-0 bg-white border-2 border-gray-300 rounded overflow-hidden">
           {product.image_url ? (
             <img 
               src={product.image_url} 
               alt={product.name}
-              className="w-full h-full object-cover"
+              className="w-full h-full object-contain"
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center text-gray-300">
@@ -61,35 +61,33 @@ export default function ProductLayoutPreview() {
         </div>
 
         {/* Right: Product Details */}
-        <div className="flex-1 flex flex-col justify-between">
-          <div>
-            <Badge className="bg-[#FFD100] text-[#003A70] font-semibold mb-2 hover:bg-[#FFD100]">
-              Performance
-            </Badge>
-            <h1 className="text-lg font-bold text-[#1A1A1A] mb-1">
-              {product.name}
-            </h1>
-            <p className="text-sm text-[#6B6B6B] mb-2">
-              Product Code: {product.product_code}
-            </p>
-            <div className="flex items-center gap-2 mb-2">
-              <div className="flex items-center">
-                {[...Array(5)].map((_, i) => (
-                  <Star
-                    key={i}
-                    className={`w-4 h-4 ${
-                      i < Math.floor(rating)
-                        ? 'fill-[#FFD100] text-[#FFD100]'
-                        : 'text-gray-300'
-                    }`}
-                  />
-                ))}
-              </div>
-              <span className="text-sm text-[#6B6B6B]">({reviewCount})</span>
+        <div className="flex-1 space-y-2">
+          <Badge className="bg-[#FFD100] text-black font-semibold hover:bg-[#FFD100] px-3 py-1">
+            Performance
+          </Badge>
+          <h1 className="text-xl font-bold text-[#1A1A1A]">
+            {product.name}
+          </h1>
+          <p className="text-base text-[#6B6B6B]">
+            Code: {product.product_code || 'N/A'}
+          </p>
+          <div className="flex items-center gap-2">
+            <div className="flex items-center">
+              {[...Array(5)].map((_, i) => (
+                <Star
+                  key={i}
+                  className={`w-5 h-5 ${
+                    i < Math.floor(rating)
+                      ? 'fill-[#FFD100] text-[#FFD100]'
+                      : 'text-gray-300'
+                  }`}
+                />
+              ))}
             </div>
+            <span className="text-base text-[#6B6B6B]">({reviewCount})</span>
           </div>
-          <div className="text-right">
-            <p className="text-2xl font-bold text-[#003A70]">
+          <div className="pt-4">
+            <p className="text-4xl font-bold text-[#1A1A1A]">
               £{product.price.toFixed(2)}
             </p>
           </div>
@@ -97,32 +95,33 @@ export default function ProductLayoutPreview() {
       </div>
 
       {/* 2. Product Link */}
-      <button className="flex items-center gap-2 text-[#003A70] font-semibold text-sm hover:underline">
+      <button className="flex items-center gap-2 text-[#003A70] font-bold text-base hover:underline">
         View Product Details
-        <ChevronRight className="w-4 h-4" />
+        <ChevronRight className="w-5 h-5" />
       </button>
 
       {/* 3. Delivery Information */}
-      <div className="space-y-3 border-t border-b border-gray-200 py-4">
+      <div className="space-y-4">
         {/* Click & Collect */}
         <div className="flex items-start gap-3">
-          <Store className="w-5 h-5 text-[#003A70] flex-shrink-0 mt-0.5" />
+          <Store className="w-6 h-6 text-[#003A70] flex-shrink-0 mt-0.5" />
           <div className="flex-1">
-            <p className="font-semibold text-[#1A1A1A]">Free Click & Collect</p>
+            <p className="font-bold text-[#1A1A1A] text-base">Free Click & Collect</p>
             <p className="text-sm text-[#6B6B6B]">
-              Free Same Day Collection from Halfords Autocentres
+              Free Same Day Collection from Stockton
             </p>
           </div>
-          <button className="text-sm text-[#003A70] font-semibold hover:underline whitespace-nowrap">
+          <button className="text-base text-[#003A70] font-bold hover:underline whitespace-nowrap flex items-center gap-1">
             Change Store
+            <ChevronRight className="w-4 h-4" />
           </button>
         </div>
 
         {/* Express Delivery */}
         <div className="flex items-start gap-3">
-          <Truck className="w-5 h-5 text-[#003A70] flex-shrink-0 mt-0.5" />
+          <Truck className="w-6 h-6 text-[#003A70] flex-shrink-0 mt-0.5" />
           <div className="flex-1">
-            <p className="font-semibold text-[#1A1A1A]">Express Delivery Available</p>
+            <p className="font-bold text-[#1A1A1A] text-base">Express Delivery Available</p>
             <p className="text-sm text-[#6B6B6B]">
               Free delivery for orders above £25*
             </p>
@@ -131,37 +130,42 @@ export default function ProductLayoutPreview() {
       </div>
 
       {/* 4. Variant Selector */}
-      <div className="space-y-2">
-        <p className="font-semibold text-[#1A1A1A]">Select Size</p>
+      <div className="space-y-3">
         {variants.map((variant, index) => (
           <button
             key={variant.id}
             onClick={() => setSelectedVariant(index)}
-            className={`w-full flex items-center gap-3 p-3 rounded-lg border-2 transition-all ${
+            className={`w-full flex items-center gap-4 p-4 rounded border-2 transition-all ${
               selectedVariant === index
-                ? 'border-[#003A70] bg-[#003A70]/5'
-                : 'border-gray-200 hover:border-gray-300'
+                ? 'border-[#003A70] bg-white'
+                : 'border-gray-300 bg-white hover:border-gray-400'
             }`}
           >
-            <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
+            <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${
               selectedVariant === index
                 ? 'border-[#003A70]'
-                : 'border-gray-300'
+                : 'border-gray-400'
             }`}>
               {selectedVariant === index && (
-                <div className="w-3 h-3 rounded-full bg-[#003A70]" />
+                <div className="w-3.5 h-3.5 rounded-full bg-[#003A70]" />
               )}
             </div>
             
-            <div className="flex-1 flex items-center gap-3">
-              <span className="font-semibold text-[#1A1A1A]">{variant.brand}</span>
-              <span className="text-[#6B6B6B]">{variant.size}</span>
-              <Badge className="bg-[#FFD100] text-[#003A70] font-semibold hover:bg-[#FFD100] ml-auto">
-                {variant.badge}
-              </Badge>
+            <div className="w-12 h-12 flex-shrink-0">
+              <img 
+                src="https://upload.wikimedia.org/wikipedia/en/thumb/e/e8/Shell_logo.svg/200px-Shell_logo.svg.png" 
+                alt="Shell"
+                className="w-full h-full object-contain"
+              />
             </div>
 
-            <span className="font-bold text-[#003A70]">
+            <span className="text-2xl font-bold text-[#1A1A1A]">{variant.size}</span>
+
+            <Badge className="bg-[#FFD100] text-black font-semibold hover:bg-[#FFD100] ml-auto px-3 py-1">
+              {variant.badge}
+            </Badge>
+
+            <span className="text-xl font-bold text-[#003A70] ml-2">
               £{variant.price.toFixed(2)}
             </span>
           </button>
@@ -169,24 +173,24 @@ export default function ProductLayoutPreview() {
       </div>
 
       {/* 5. Stock Status */}
-      <div className="border-2 border-green-500 rounded-lg p-3 flex items-center gap-2">
-        <Check className="w-5 h-5 text-green-600" />
-        <span className="font-semibold text-green-700">In Stock</span>
+      <div className="border-2 border-green-600 rounded p-4 flex items-center gap-3">
+        <Check className="w-6 h-6 text-green-700 font-bold" />
+        <span className="text-base font-bold text-green-700">In Stock</span>
       </div>
 
       {/* 6. Actions */}
       <div className="flex gap-3">
         <Button
           variant="outline"
-          className="h-12 px-6 border-[#003A70] text-[#003A70] hover:bg-[#003A70]/5"
+          className="h-14 px-8 border-2 border-gray-400 text-[#1A1A1A] hover:bg-gray-50 text-lg font-bold"
         >
-          <Heart className="w-5 h-5 mr-2" />
+          <Heart className="w-6 h-6 mr-2" />
           Save
         </Button>
         <Button
-          className="flex-1 h-12 bg-[#003A70] text-white hover:bg-[#002855] font-semibold"
+          className="flex-1 h-14 bg-[#003A70] text-white hover:bg-[#002855] font-bold text-lg"
         >
-          Add to Basket
+          🛒 Add to Basket
         </Button>
       </div>
     </div>
