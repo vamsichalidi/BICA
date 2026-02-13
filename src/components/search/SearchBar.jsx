@@ -27,8 +27,8 @@ export default function SearchBar({
   };
 
   return (
-    <div className={`flex items-center justify-between gap-4 ${className}`}>
-      <form onSubmit={handleSubmit} className="relative flex-1 max-w-2xl">
+    <div className={`flex items-center gap-3 ${className}`}>
+      <form onSubmit={handleSubmit} className="relative flex-1">
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-[#6B6B6B]" />
           <Input
