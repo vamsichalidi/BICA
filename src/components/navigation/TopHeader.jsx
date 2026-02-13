@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { ChevronLeft, Heart, Menu, Car, Bike, ArrowLeftRight } from 'lucide-react';
+import { ChevronLeft, Heart, Menu, Car, Bike, ArrowLeftRight, ShoppingCart } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 export default function TopHeader({ 
   title, 
@@ -9,6 +10,7 @@ export default function TopHeader({
   showLogo = false,
   showWishlist = true,
   showVehicleSwitch = true,
+  showViewBasket = false,
   onBack,
   rightAction
 }) {
@@ -65,6 +67,14 @@ export default function TopHeader({
           {showWishlist && (
             <Link to={createPageUrl('Wishlist')} className="text-white p-2">
               <Heart className="w-5 h-5" />
+            </Link>
+          )}
+          {showViewBasket && (
+            <Link to={createPageUrl('Cart')} className="hidden lg:block ml-2">
+              <Button className="h-10 px-5 bg-[#FFD100] hover:bg-[#FFD100]/90 text-[#003A70] font-bold rounded-lg">
+                <ShoppingCart className="w-4 h-4 mr-2" />
+                View Basket
+              </Button>
             </Link>
           )}
         </div>
