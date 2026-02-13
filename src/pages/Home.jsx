@@ -110,8 +110,19 @@ export default function Home() {
       
       {/* Search Section */}
       <div className="bg-[#003A70] px-4 lg:px-6 pb-6 pt-2">
-        <div className="max-w-2xl mx-auto">
-          <SearchBar placeholder="Search parts, brands..." />
+        <div className="max-w-5xl mx-auto flex items-center gap-4">
+          <div className="flex-1 max-w-2xl">
+            <SearchBar placeholder="Search parts, brands..." />
+          </div>
+          <Link 
+            to={createPageUrl('Cart')}
+            className="hidden lg:flex items-center gap-2 bg-[#FFD100] hover:bg-[#FFD100]/90 text-[#003A70] font-bold px-6 h-12 rounded-xl transition-all shadow-sm hover:shadow-md"
+          >
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+            </svg>
+            View Basket
+          </Link>
         </div>
       </div>
 
