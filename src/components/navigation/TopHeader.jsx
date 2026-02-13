@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { ChevronLeft, Heart, Menu, Car, Bike, ArrowLeftRight } from 'lucide-react';
+import { ChevronLeft, Heart, Menu, Car, Bike, ArrowLeftRight, ShoppingCart } from 'lucide-react';
 
 export default function TopHeader({ 
   title, 
@@ -67,6 +67,13 @@ export default function TopHeader({
               <Heart className="w-5 h-5" />
             </Link>
           )}
+          <Link 
+            to={createPageUrl('Cart')} 
+            className="hidden lg:flex items-center gap-2 bg-[#FFD100] hover:bg-[#FFD100]/90 text-[#003A70] font-bold px-4 py-2 rounded-lg transition-colors"
+          >
+            <ShoppingCart className="w-5 h-5" />
+            <span>View Basket</span>
+          </Link>
         </div>
       </div>
     </header>
