@@ -1,19 +1,25 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { ChevronLeft, Heart, Menu, Car, Bike, ArrowLeftRight } from 'lucide-react';
+import { ChevronLeft, Menu, Car, Bike, ArrowLeftRight, ShoppingCart } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { base44 } from '@/api/base44Client';
 
 export default function TopHeader({ 
   title, 
   showBack = false, 
   showLogo = false,
-  showWishlist = true,
   showVehicleSwitch = true,
   onBack,
   rightAction
 }) {
   const navigate = useNavigate();
   const vehicleType = localStorage.getItem('vehicleType') || 'car';
+
+  const { data: cartItems = [] } = useQuery({
+    queryKey: ['cartItems'],
+    queryFn: () => base44.entities.CartItem.list()
+  });
 
   const handleVehicleSwitch = () => {
     navigate(createPageUrl('VehicleTypeLanding'));
@@ -41,7 +47,7 @@ export default function TopHeader({
           )}
         </div>
         
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-2">
           {rightAction}
           {showVehicleSwitch && (
             <button
@@ -62,11 +68,18 @@ export default function TopHeader({
               )}
             </button>
           )}
-          {showWishlist && (
-            <Link to={createPageUrl('Wishlist')} className="text-white p-2">
-              <Heart className="w-5 h-5" />
-            </Link>
-          )}
+          <button
+            onClick={() => navigate(createPageUrl('Cart'))}
+            className="relative h-9 bg-[#FFD100] text-[#003A70] font-semibold rounded-lg px-3 flex items-center gap-2 hover:bg-[#FFD100]/90 transition-colors"
+          >
+            <ShoppingCart className="w-4 h-4" />
+            <span className="hidden sm:inline text-sm">View Cart</span>
+            {cartItems.length > 0 && (
+              <span className="absolute -top-1.5 -right-1.5 bg-[#003A70] text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">
+                {cartItems.reduce((sum, item) => sum + item.quantity, 0)}
+              </span>
+            )}
+          </button>
         </div>
       </div>
     </header>

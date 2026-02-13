@@ -114,22 +114,10 @@ export default function Home() {
       <TopHeader showLogo={true} />
       
       {/* Search Section */}
-      <div className="bg-[#003A70] px-4 lg:px-6 pb-6 pt-2 relative">
+      <div className="bg-[#003A70] px-4 lg:px-6 pb-6 pt-2">
         <div className="max-w-2xl mx-auto">
           <SearchBar placeholder="Search parts, brands..." />
         </div>
-        <button
-          onClick={() => navigate(createPageUrl('Cart'))}
-          className="absolute right-4 lg:right-6 top-2 h-11 bg-[#FFD100] text-[#003A70] font-semibold rounded-lg px-4 flex items-center gap-2 hover:bg-[#FFD100]/90 transition-colors whitespace-nowrap"
-        >
-          <ShoppingCart className="w-5 h-5" />
-          <span className="hidden sm:inline">View Basket</span>
-          {cartItems.length > 0 && (
-            <span className="absolute -top-2 -right-2 bg-[#003A70] text-white text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center">
-              {cartItems.reduce((sum, item) => sum + item.quantity, 0)}
-            </span>
-          )}
-        </button>
       </div>
 
       {/* Main Content */}
