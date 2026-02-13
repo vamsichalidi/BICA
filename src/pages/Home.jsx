@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
-import { Car, Bike, ChevronRight, Phone, Truck, Shield, RotateCcw, Wrench } from 'lucide-react';
+import { Car, Bike, ChevronRight, Phone, Truck, Shield, RotateCcw, Wrench, ShoppingBasket } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
@@ -60,6 +60,13 @@ export default function Home() {
     queryFn: () => base44.entities.Product.filter({ is_featured: true, vehicle_type: vehicleType, is_active: true })
   });
 
+  const { data: cartItems = [] } = useQuery({
+    queryKey: ['cartItems'],
+    queryFn: () => base44.entities.CartItem.list()
+  });
+
+  const cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+
   const addToCartMutation = useMutation({
     mutationFn: async (product) => {
       const existingItems = await base44.entities.CartItem.filter({ product_id: product.id });
@@ -110,8 +117,21 @@ export default function Home() {
       
       {/* Search Section */}
       <div className="bg-[#003A70] px-4 lg:px-6 pb-6 pt-2">
-        <div className="max-w-2xl mx-auto">
-          <SearchBar placeholder="Search parts, brands..." />
+        <div className="max-w-2xl mx-auto flex gap-3 items-center">
+          <div className="flex-1">
+            <SearchBar placeholder="Search parts, brands..." />
+          </div>
+          <Link to={createPageUrl('Cart')}>
+            <button className="relative h-12 px-4 bg-[#FFD100] hover:bg-[#FFD100]/90 text-[#003A70] font-semibold rounded-xl flex items-center gap-2 transition-colors whitespace-nowrap">
+              <ShoppingBasket className="w-5 h-5" />
+              <span className="hidden sm:inline">View Basket</span>
+              {cartCount > 0 && (
+                <div className="absolute -top-1 -right-1 bg-[#003A70] text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
+                  {cartCount}
+                </div>
+              )}
+            </button>
+          </Link>
         </div>
       </div>
 
