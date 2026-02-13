@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
-import { Car, Bike, ChevronRight, Phone, Truck, Shield, RotateCcw, Wrench } from 'lucide-react';
+import { Car, Bike, ChevronRight, Phone, Truck, Shield, RotateCcw, Wrench, ShoppingCart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
@@ -60,6 +60,11 @@ export default function Home() {
     queryFn: () => base44.entities.Product.filter({ is_featured: true, vehicle_type: vehicleType, is_active: true })
   });
 
+  const { data: cartItems = [] } = useQuery({
+    queryKey: ['cartItems'],
+    queryFn: () => base44.entities.CartItem.list()
+  });
+
   const addToCartMutation = useMutation({
     mutationFn: async (product) => {
       const existingItems = await base44.entities.CartItem.filter({ product_id: product.id });
@@ -110,8 +115,22 @@ export default function Home() {
       
       {/* Search Section */}
       <div className="bg-[#003A70] px-4 lg:px-6 pb-6 pt-2">
-        <div className="max-w-2xl mx-auto">
-          <SearchBar placeholder="Search parts, brands..." />
+        <div className="max-w-7xl mx-auto flex items-center gap-3">
+          <div className="flex-1 max-w-2xl">
+            <SearchBar placeholder="Search parts, brands..." />
+          </div>
+          <button
+            onClick={() => navigate(createPageUrl('Cart'))}
+            className="relative h-11 bg-[#FFD100] text-[#003A70] font-semibold rounded-lg px-4 flex items-center gap-2 hover:bg-[#FFD100]/90 transition-colors whitespace-nowrap"
+          >
+            <ShoppingCart className="w-5 h-5" />
+            <span className="hidden sm:inline">View Basket</span>
+            {cartItems.length > 0 && (
+              <span className="absolute -top-2 -right-2 bg-[#003A70] text-white text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center">
+                {cartItems.reduce((sum, item) => sum + item.quantity, 0)}
+              </span>
+            )}
+          </button>
         </div>
       </div>
 
