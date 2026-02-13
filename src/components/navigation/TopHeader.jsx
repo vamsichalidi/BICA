@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { ChevronLeft, Heart, Menu, Car, Bike, ArrowLeftRight, ShoppingCart } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { ChevronLeft, Heart, Menu, Car, Bike, ArrowLeftRight } from 'lucide-react';
 
 export default function TopHeader({ 
   title, 
