@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
-import { Car, Bike, ChevronRight, Phone, Truck, Shield, RotateCcw, Wrench, ShoppingCart } from 'lucide-react';
+import { Car, Bike, ChevronRight, Phone, Truck, Shield, RotateCcw, Wrench } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
@@ -110,18 +110,8 @@ export default function Home() {
       
       {/* Search Section */}
       <div className="bg-[#003A70] px-4 lg:px-6 pb-6 pt-2">
-        <div className="max-w-7xl mx-auto flex items-center gap-4">
-          <div className="flex-1 max-w-2xl">
-            <SearchBar placeholder="Search parts, brands..." />
-          </div>
-          
-          {/* View Basket Button - PC & Tablet Only */}
-          <Link to={createPageUrl('Cart')} className="hidden lg:block">
-            <Button className="h-11 px-6 bg-[#FFD100] text-[#003A70] font-bold hover:bg-[#FFD100]/90 shadow-lg">
-              <ShoppingCart className="w-5 h-5 mr-2" />
-              View Basket
-            </Button>
-          </Link>
+        <div className="max-w-2xl mx-auto">
+          <SearchBar placeholder="Search parts, brands..." />
         </div>
       </div>
 
