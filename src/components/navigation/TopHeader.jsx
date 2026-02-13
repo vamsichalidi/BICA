@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { ChevronLeft, Heart, Menu, Car, Bike, ArrowLeftRight } from 'lucide-react';
+import { ChevronLeft, Heart, Menu, Car, Bike, ArrowLeftRight, ShoppingCart } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { base44 } from '@/api/base44Client';
 
 export default function TopHeader({ 
   title, 
@@ -9,11 +11,19 @@ export default function TopHeader({
   showLogo = false,
   showWishlist = true,
   showVehicleSwitch = true,
+  showCart = true,
   onBack,
   rightAction
 }) {
   const navigate = useNavigate();
   const vehicleType = localStorage.getItem('vehicleType') || 'car';
+
+  const { data: cartItems = [] } = useQuery({
+    queryKey: ['cartItems'],
+    queryFn: () => base44.entities.CartItem.list()
+  });
+
+  const totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
   const handleVehicleSwitch = () => {
     navigate(createPageUrl('VehicleTypeLanding'));
@@ -65,6 +75,19 @@ export default function TopHeader({
           {showWishlist && (
             <Link to={createPageUrl('Wishlist')} className="text-white p-2">
               <Heart className="w-5 h-5" />
+            </Link>
+          )}
+          {showCart && (
+            <Link 
+              to={createPageUrl('Cart')} 
+              className="relative p-2 bg-[#FFD100] hover:bg-[#FFD100]/90 rounded-lg transition-colors ml-1"
+            >
+              <ShoppingCart className="w-5 h-5 text-[#003A70]" />
+              {totalItems > 0 && (
+                <span className="absolute -top-1 -right-1 bg-red-600 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
+                  {totalItems > 9 ? '9+' : totalItems}
+                </span>
+              )}
             </Link>
           )}
         </div>
