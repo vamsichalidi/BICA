@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
-import { Car, Bike, ChevronRight, Phone, Truck, Shield, RotateCcw, Wrench, ShoppingCart } from 'lucide-react';
+import { Car, Bike, ChevronRight, Phone, Truck, Shield, RotateCcw, Wrench } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
@@ -58,11 +58,6 @@ export default function Home() {
   const { data: products = [] } = useQuery({
     queryKey: ['featuredProducts', vehicleType],
     queryFn: () => base44.entities.Product.filter({ is_featured: true, vehicle_type: vehicleType, is_active: true })
-  });
-
-  const { data: cartItems = [] } = useQuery({
-    queryKey: ['cartItems'],
-    queryFn: () => base44.entities.CartItem.list()
   });
 
   const addToCartMutation = useMutation({
@@ -122,23 +117,6 @@ export default function Home() {
 
       {/* Main Content */}
       <div className="px-4 lg:px-6 py-5 space-y-6 max-w-7xl mx-auto">
-        {/* Floating Cart Button */}
-        <div className="flex justify-end -mb-4">
-          <Link to={createPageUrl('Cart')}>
-            <Button
-              className="bg-[#FFD100] hover:bg-[#FFD100]/90 text-[#003A70] font-bold h-12 px-6 rounded-full shadow-lg relative"
-            >
-              <ShoppingCart className="w-5 h-5 mr-2" />
-              View Basket
-              {cartItems.length > 0 && (
-                <span className="absolute -top-2 -right-2 bg-[#003A70] text-white text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center">
-                  {cartItems.length}
-                </span>
-              )}
-            </Button>
-          </Link>
-        </div>
-
         {/* Vehicle Lookup Section - Split Layout for Desktop */}
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-6 lg:items-stretch lg:min-h-[340px]">
           {/* Left: Vehicle Lookup */}
