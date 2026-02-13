@@ -110,8 +110,8 @@ export default function Home() {
       
       {/* Search Section */}
       <div className="bg-[#003A70] px-4 lg:px-6 pb-6 pt-2">
-        <div className="max-w-2xl mx-auto">
-          <SearchBar placeholder="Search parts, brands..." />
+        <div className="max-w-5xl mx-auto">
+          <SearchBar placeholder="Search parts, brands..." showViewBasket={true} />
         </div>
       </div>
 
