@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { ArrowRight, Loader2 } from 'lucide-react';
+import { Search, Loader2 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 
@@ -13,23 +13,23 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
 
   const validateRegistration = (reg) => {
     const cleaned = reg.replace(/\s/g, '');
-    
+
     // Check length (6-10 characters)
     if (cleaned.length < 6 || cleaned.length > 10) {
       return 'Please enter a valid registration number (6–10 characters, letters and numbers only).';
     }
-    
+
     // Check only letters and numbers
     if (!/^[A-Z0-9]+$/.test(cleaned)) {
       return 'Please enter a valid registration number (6–10 characters, letters and numbers only).';
     }
-    
+
     return null;
   };
 
   const detectVehicleType = (reg) => {
     const cleaned = reg.replace(/\s/g, '');
-    
+
     // Simple heuristic: Bikes typically have shorter registration numbers in India
     // or specific patterns. This is a mock - production would use an API
     if (cleaned.length <= 8) {
@@ -40,7 +40,7 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
 
   const handleLookup = async (e) => {
     e.preventDefault();
-    
+
     const trimmedReg = registration.trim();
     if (!trimmedReg) {
       setError('Registration number is required.');
@@ -61,7 +61,7 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
       setLoading(false);
       const cleanedReg = trimmedReg.toUpperCase().replace(/\s/g, '');
       const vehicleType = detectVehicleType(cleanedReg);
-      
+
       // Mock vehicle data - placeholder until Car Registration API is linked
       const mockVehicle = {
         registration: cleanedReg,
@@ -72,7 +72,7 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
         engine: vehicleType === 'car' ? '999' : '110',
         fuel_type: vehicleType === 'car' ? 'Petrol' : 'petrol'
       };
-      
+
       if (onVehicleFound) {
         onVehicleFound(mockVehicle);
       } else {
@@ -99,24 +99,27 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
             placeholder="MH01AB1234"
             className="h-12 pl-12 pr-4 rounded-lg bg-[#FFD100] border-2 border-[#1A1A1A] text-[#1A1A1A] font-bold text-lg tracking-wider placeholder:text-[#1A1A1A]/50 uppercase text-center"
             maxLength={10}
-            required
-          />
+            required />
+
         </div>
         <Button
           type="submit"
-          disabled={loading || !registration.trim()}
-          className="h-12 px-5 bg-[#003A70] hover:bg-[#002855] text-white font-semibold rounded-lg"
-        >
-          {loading ? (
-            <Loader2 className="w-6 h-6 animate-spin" />
-          ) : (
-            <ArrowRight className="w-6 h-6" />
-          )}
+          disabled={loading || !registration.trim()} className="bg-[#003A70] text-white ml-4 px-10 py-2 text-sm font-semibold rounded-lg inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 shadow h-12 hover:bg-[#002855]">
+
+
+          {loading ?
+          <Loader2 className="w-5 h-5 animate-spin" /> :
+
+          <>
+              <Search className="w-5 h-5 mr-2" />
+              {compact ? 'Go' : 'Find Parts'}
+            </>
+          }
         </Button>
       </div>
-      {error && (
-        <p className="text-red-500 text-sm">{error}</p>
-      )}
-    </form>
-  );
+      {error &&
+      <p className="text-red-500 text-sm">{error}</p>
+      }
+    </form>);
+
 }
