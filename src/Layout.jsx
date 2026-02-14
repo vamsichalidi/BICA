@@ -1,10 +1,6 @@
 import React from 'react';
-import BottomNav from '@/components/navigation/BottomNav';
-
-const pagesWithoutBottomNav = ['Checkout', 'OrderConfirmation'];
 
 export default function Layout({ children, currentPageName }) {
-  const showBottomNav = !pagesWithoutBottomNav.includes(currentPageName);
 
   return (
     <div className="min-h-screen bg-[#F4F4F4]">
@@ -48,11 +44,9 @@ export default function Layout({ children, currentPageName }) {
       `}</style>
       
       <div className="max-w-lg lg:max-w-7xl mx-auto bg-white min-h-screen lg:shadow-xl relative">
-        <main className={showBottomNav ? 'pb-20 lg:pb-0' : ''}>
+        <main>
           {children}
         </main>
-        
-        {showBottomNav && <BottomNav />}
       </div>
     </div>
   );
