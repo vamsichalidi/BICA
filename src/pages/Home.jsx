@@ -154,7 +154,7 @@ export default function Home() {
       {/* Main Content */}
       <div className="px-4 lg:px-6 py-4 space-y-4 max-w-7xl mx-auto">
         {/* Vehicle Lookup Section - Split Layout for Desktop */}
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-4 lg:items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-4 lg:items-stretch">
           {/* Left: Vehicle Lookup */}
           <div className="bg-white rounded-xl p-4 shadow-sm">
             <h2 className="text-base font-bold text-[#1A1A1A] mb-2.5">
@@ -181,7 +181,7 @@ export default function Home() {
           {/* Right: Vehicle Details (Desktop/Tablet only) */}
           <div className="hidden lg:flex lg:justify-end">
             {foundVehicle ? (
-              <div className="bg-white rounded-xl p-4 shadow-sm w-[300px]">
+              <div className="bg-white rounded-xl p-4 shadow-sm w-[300px] h-full flex flex-col justify-center">
                 <div className="space-y-3">
                   <div className="grid grid-cols-2 gap-3">
                     <div>
