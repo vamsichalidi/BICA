@@ -126,7 +126,7 @@ export default function Home() {
         <TopHeader showLogo={true} />
 
         {/* Search Section - Moved to Top */}
-        <div className="bg-[#003A70] px-4 lg:px-6 pb-4 pt-4">
+        <div className="bg-[#003A70] px-4 lg:px-6 pb-4 pt-2">
           <div className="max-w-2xl mx-auto">
             <SearchBar placeholder="Search parts, brands..." />
           </div>
