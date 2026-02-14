@@ -151,6 +151,23 @@ export default function Home() {
 
       {/* Main Content */}
       <div className="px-4 lg:px-6 py-5 space-y-6 max-w-7xl mx-auto">
+        {/* Active Vehicle Indicator */}
+        {foundVehicle && (
+          <div className="bg-white border border-[#003A70]/20 rounded-lg px-4 py-3 flex items-center gap-3 shadow-sm">
+            <div className="w-8 h-8 rounded-full bg-[#003A70]/10 flex items-center justify-center shrink-0">
+              <Car className="w-4 h-4 text-[#003A70]" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-semibold text-[#003A70] truncate">
+                {foundVehicle.make} {foundVehicle.model} {foundVehicle.year}
+              </p>
+              {foundVehicle.registration && (
+                <p className="text-xs text-[#6B6B6B]">{foundVehicle.registration}</p>
+              )}
+            </div>
+          </div>
+        )}
+
         {/* Vehicle Lookup Section - Split Layout for Desktop */}
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-6 lg:items-stretch lg:min-h-[340px]">
           {/* Left: Vehicle Lookup */}
