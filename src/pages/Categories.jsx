@@ -57,7 +57,7 @@ export default function Categories() {
 
   return (
     <div className="min-h-screen bg-[#F4F4F4]">
-      <TopHeader title="Categories" showBack={false} />
+      <TopHeader title="Categories" showBack={true} />
 
       {/* Search */}
       <div className="bg-[#003A70] px-4 lg:px-6 pb-5 pt-2">
