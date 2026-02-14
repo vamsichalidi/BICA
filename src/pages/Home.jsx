@@ -157,12 +157,12 @@ export default function Home() {
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-6 lg:items-stretch lg:min-h-[340px]">
           {/* Left: Vehicle Lookup */}
           <div className="bg-white rounded-xl p-4 lg:p-5 shadow-sm">
-            <h2 className="text-base font-bold text-[#1A1A1A] mb-3">
+            <h2 className="text-base font-bold text-[#1A1A1A] mb-2.5">
               Find Parts for Your Vehicle
             </h2>
             <VehicleRegLookup onVehicleFound={handleVehicleFound} />
 
-            <div className="flex items-center gap-2 my-2.5">
+            <div className="flex items-center gap-2 my-2">
               <div className="flex-1 h-px bg-gray-200" />
               <span className="text-xs text-[#6B6B6B]">or</span>
               <div className="flex-1 h-px bg-gray-200" />
@@ -185,11 +185,11 @@ export default function Home() {
             ) : (
               <div className="bg-gradient-to-br rounded-xl p-6 from-[#003A70]/5 to-[#FFD100]/10 shadow-sm flex flex-col items-center justify-center w-[380px]">
                 {vehicleType === 'bike' ? (
-                  <Bike className="w-16 h-16 text-[#003A70]/20 mb-3" />
+                  <Bike className="w-16 h-16 text-[#003A70]/20 mb-2" />
                 ) : (
-                  <Car className="w-16 h-16 text-[#003A70]/20 mb-3" />
+                  <Car className="w-16 h-16 text-[#003A70]/20 mb-2" />
                 )}
-                <p className="text-[#6B6B6B] text-center text-sm">
+                <p className="text-[#6B6B6B] text-center text-sm leading-snug">
                   Enter a registration number to view your vehicle details
                 </p>
               </div>
