@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { Search, Loader2 } from 'lucide-react';
+import { ArrowRight, Loader2 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 
@@ -105,15 +105,12 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
         <Button
           type="submit"
           disabled={loading || !registration.trim()}
-          className={`${compact ? 'h-12 px-4' : 'h-12 px-6'} bg-[#003A70] hover:bg-[#002855] text-white font-semibold rounded-lg`}
+          className="h-12 px-5 bg-[#003A70] hover:bg-[#002855] text-white font-semibold rounded-lg"
         >
           {loading ? (
-            <Loader2 className="w-5 h-5 animate-spin" />
+            <Loader2 className="w-6 h-6 animate-spin" />
           ) : (
-            <>
-              <Search className="w-5 h-5 mr-2" />
-              {compact ? 'Go' : 'Find Vehicle'}
-            </>
+            <ArrowRight className="w-6 h-6" />
           )}
         </Button>
       </div>
