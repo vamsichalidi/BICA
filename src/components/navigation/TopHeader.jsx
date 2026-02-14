@@ -118,13 +118,10 @@ export default function TopHeader({
                       <div className="py-2 px-6 border-b border-gray-100">
                         <button
                           onClick={handleLogin}
-                          className="w-full flex flex-col items-center gap-1 py-3 bg-[#003A70] text-white font-semibold rounded-lg hover:bg-[#002855] transition-colors"
+                          className="w-full flex items-center justify-center gap-2 py-3 bg-[#003A70] text-white font-semibold rounded-lg hover:bg-[#002855] transition-colors"
                         >
-                          <div className="flex items-center gap-2">
-                            <User className="w-5 h-5" />
-                            <span>Sign In</span>
-                          </div>
-                          <span className="text-xs text-white/80 font-normal">Sign in to access your account</span>
+                          <User className="w-5 h-5" />
+                          <span>Sign In</span>
                         </button>
                       </div>
                     )}
@@ -186,13 +183,10 @@ export default function TopHeader({
                         <div className="py-2 px-6">
                           <button
                             onClick={handleLogout}
-                            className="w-full flex flex-col items-center gap-1 py-3 bg-red-50 text-red-500 font-medium rounded-lg hover:bg-red-100 transition-colors"
+                            className="w-full flex items-center justify-center gap-2 py-3 bg-red-50 text-red-500 font-medium rounded-lg hover:bg-red-100 transition-colors"
                           >
-                            <div className="flex items-center gap-2">
-                              <LogOut className="w-5 h-5" />
-                              <span>Sign Out</span>
-                            </div>
-                            <span className="text-xs text-red-400 font-normal">Sign out of your account</span>
+                            <LogOut className="w-5 h-5" />
+                            <span>Sign Out</span>
                           </button>
                         </div>
                       </>
