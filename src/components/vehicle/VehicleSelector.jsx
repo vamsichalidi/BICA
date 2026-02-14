@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronDown, Check } from 'lucide-react';
+import { ChevronDown, Check, Car, Bike } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Select,
@@ -8,6 +8,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from '@/components/ui/dialog';
 
 const VEHICLE_DATA = {
   makes: ['Audi', 'BMW', 'Ford', 'Honda', 'Mercedes-Benz', 'Nissan', 'Toyota', 'Volkswagen', 'Volvo'],
@@ -36,13 +43,15 @@ export default function VehicleSelector({ onVehicleSelect, initialData = {} }) {
   const [model, setModel] = useState(initialData.model || '');
   const [year, setYear] = useState(initialData.year || '');
   const [engine, setEngine] = useState(initialData.engine || '');
+  const [showMobileConfirm, setShowMobileConfirm] = useState(false);
+  const [pendingVehicle, setPendingVehicle] = useState(null);
 
   const availableModels = make ? VEHICLE_DATA.models[make] || [] : [];
   const allEngines = [...VEHICLE_DATA.engines.petrol, ...VEHICLE_DATA.engines.diesel, ...VEHICLE_DATA.engines.electric, ...VEHICLE_DATA.engines.hybrid];
 
   const handleSubmit = () => {
     if (make && model && year && engine) {
-      onVehicleSelect({
+      const vehicleData = {
         make,
         model,
         year: parseInt(year),
@@ -50,8 +59,30 @@ export default function VehicleSelector({ onVehicleSelect, initialData = {} }) {
         fuel_type: engine.toLowerCase().includes('diesel') ? 'diesel' : 
                    engine.toLowerCase().includes('electric') ? 'electric' :
                    engine.toLowerCase().includes('hybrid') ? 'hybrid' : 'petrol'
-      });
+      };
+      
+      // Check if mobile (screen width < 1024px)
+      const isMobile = window.innerWidth < 1024;
+      
+      if (isMobile) {
+        // Show confirmation popup on mobile
+        setPendingVehicle(vehicleData);
+        setShowMobileConfirm(true);
+      } else {
+        // Desktop: proceed directly
+        onVehicleSelect(vehicleData);
+      }
     }
+  };
+
+  const handleProceed = () => {
+    setShowMobileConfirm(false);
+    onVehicleSelect(pendingVehicle);
+  };
+
+  const handleDecline = () => {
+    setShowMobileConfirm(false);
+    setPendingVehicle(null);
   };
 
   const isComplete = make && model && year && engine;
@@ -112,6 +143,60 @@ export default function VehicleSelector({ onVehicleSelect, initialData = {} }) {
         <Check className="w-5 h-5 mr-2" />
         Confirm Vehicle
       </Button>
+
+      {/* Mobile Confirmation Dialog */}
+      <Dialog open={showMobileConfirm} onOpenChange={setShowMobileConfirm}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-center">Confirm Vehicle</DialogTitle>
+            <DialogDescription className="text-center">
+              Please verify your vehicle details
+            </DialogDescription>
+          </DialogHeader>
+          
+          {pendingVehicle && (
+            <div className="py-4">
+              <div className="flex justify-center mb-6">
+                <div className="w-16 h-16 rounded-full bg-[#003A70]/10 flex items-center justify-center">
+                  <Car className="w-8 h-8 text-[#003A70]" />
+                </div>
+              </div>
+              
+              <div className="space-y-4 text-center">
+                <div>
+                  <p className="text-xs text-[#6B6B6B] mb-1">Vehicle</p>
+                  <p className="text-lg font-bold text-[#1A1A1A]">
+                    {pendingVehicle.make} {pendingVehicle.model}
+                  </p>
+                </div>
+                
+                <div>
+                  <p className="text-xs text-[#6B6B6B] mb-1">Year</p>
+                  <p className="text-base font-semibold text-[#1A1A1A]">
+                    {pendingVehicle.year}
+                  </p>
+                </div>
+              </div>
+              
+              <div className="flex flex-col gap-3 mt-6">
+                <Button
+                  onClick={handleProceed}
+                  className="h-12 bg-[#003A70] hover:bg-[#002855] text-white font-semibold text-base"
+                >
+                  Proceed
+                </Button>
+                <Button
+                  onClick={handleDecline}
+                  variant="outline"
+                  className="h-12 border-[#003A70] text-[#003A70] font-semibold text-base"
+                >
+                  Decline
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
