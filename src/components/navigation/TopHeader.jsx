@@ -59,10 +59,10 @@ export default function TopHeader({
   };
 
   const menuItems = [
-    { icon: Package, label: 'My Orders', path: 'Orders' },
-    { icon: Car, label: 'Saved Vehicles', path: 'SavedVehicles' },
-    { icon: Heart, label: 'Wishlist', path: 'Wishlist' },
-    { icon: MapPin, label: 'Addresses', path: 'Addresses' },
+    { icon: Package, label: 'My Orders', path: 'Orders', description: 'Track and view orders' },
+    { icon: Car, label: 'Saved Vehicles', path: 'SavedVehicles', description: 'Manage your vehicles' },
+    { icon: Heart, label: 'Wishlist', path: 'Wishlist', description: 'Your saved items' },
+    { icon: MapPin, label: 'Addresses', path: 'Addresses', description: 'Delivery addresses' },
   ];
 
   const supportItems = [
@@ -118,10 +118,13 @@ export default function TopHeader({
                       <div className="py-2 px-6 border-b border-gray-100">
                         <button
                           onClick={handleLogin}
-                          className="w-full flex items-center justify-center gap-2 py-3 bg-[#003A70] text-white font-semibold rounded-lg hover:bg-[#002855] transition-colors"
+                          className="w-full flex flex-col items-center gap-1 py-3 bg-[#003A70] text-white font-semibold rounded-lg hover:bg-[#002855] transition-colors"
                         >
-                          <User className="w-5 h-5" />
-                          <span>Sign In</span>
+                          <div className="flex items-center gap-2">
+                            <User className="w-5 h-5" />
+                            <span>Sign In</span>
+                          </div>
+                          <span className="text-xs text-white/80 font-normal">Sign in to access your account</span>
                         </button>
                       </div>
                     )}
@@ -139,10 +142,13 @@ export default function TopHeader({
                             }}
                             className="w-full flex items-center gap-4 px-6 py-4 hover:bg-[#F4F4F4] transition-colors"
                           >
-                            <div className="w-10 h-10 rounded-full bg-[#F4F4F4] flex items-center justify-center">
+                            <div className="w-10 h-10 rounded-full bg-[#F4F4F4] flex items-center justify-center shrink-0">
                               <Icon className="w-5 h-5 text-[#003A70]" />
                             </div>
-                            <span className="font-medium text-[#1A1A1A]">{item.label}</span>
+                            <div className="flex-1 text-left">
+                              <p className="font-medium text-[#1A1A1A]">{item.label}</p>
+                              <p className="text-xs text-[#6B6B6B]">{item.description}</p>
+                            </div>
                           </button>
                         );
                       })}
@@ -180,10 +186,13 @@ export default function TopHeader({
                         <div className="py-2 px-6">
                           <button
                             onClick={handleLogout}
-                            className="w-full flex items-center justify-center gap-2 py-3 bg-red-50 text-red-500 font-medium rounded-lg hover:bg-red-100 transition-colors"
+                            className="w-full flex flex-col items-center gap-1 py-3 bg-red-50 text-red-500 font-medium rounded-lg hover:bg-red-100 transition-colors"
                           >
-                            <LogOut className="w-5 h-5" />
-                            <span>Sign Out</span>
+                            <div className="flex items-center gap-2">
+                              <LogOut className="w-5 h-5" />
+                              <span>Sign Out</span>
+                            </div>
+                            <span className="text-xs text-red-400 font-normal">Sign out of your account</span>
                           </button>
                         </div>
                       </>
