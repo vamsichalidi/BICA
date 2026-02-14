@@ -1,9 +1,18 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { ChevronLeft, Menu, Car, Bike, ArrowLeftRight, ShoppingCart } from 'lucide-react';
+import { ChevronLeft, Menu, Car, Bike, ArrowLeftRight, ShoppingCart, LayoutGrid, Package, Heart, MapPin, HelpCircle, FileText, Shield, ChevronRight, LogOut, User } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
+import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuLabel,
+} from '@/components/ui/dropdown-menu';
 
 export default function TopHeader({ 
   title, 
@@ -15,6 +24,21 @@ export default function TopHeader({
 }) {
   const navigate = useNavigate();
   const vehicleType = localStorage.getItem('vehicleType') || 'car';
+  const [user, setUser] = useState(null);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const checkAuth = async () => {
+      const authenticated = await base44.auth.isAuthenticated();
+      setIsAuthenticated(authenticated);
+      if (authenticated) {
+        const userData = await base44.auth.me();
+        setUser(userData);
+      }
+    };
+    checkAuth();
+  }, []);
 
   const { data: cartItems = [] } = useQuery({
     queryKey: ['cartItems'],
@@ -24,6 +48,29 @@ export default function TopHeader({
   const handleVehicleSwitch = () => {
     navigate(createPageUrl('VehicleTypeLanding'));
   };
+
+  const handleLogout = () => {
+    base44.auth.logout(createPageUrl('Home'));
+    setMenuOpen(false);
+  };
+
+  const handleLogin = () => {
+    base44.auth.redirectToLogin(createPageUrl('Account'));
+    setMenuOpen(false);
+  };
+
+  const menuItems = [
+    { icon: Package, label: 'My Orders', path: 'Orders' },
+    { icon: Car, label: 'Saved Vehicles', path: 'SavedVehicles' },
+    { icon: Heart, label: 'Wishlist', path: 'Wishlist' },
+    { icon: MapPin, label: 'Addresses', path: 'Addresses' },
+  ];
+
+  const supportItems = [
+    { icon: HelpCircle, label: 'Help & Support', path: 'Support' },
+    { icon: FileText, label: 'Terms & Conditions', path: 'Terms' },
+    { icon: Shield, label: 'Privacy Policy', path: 'Privacy' },
+  ];
 
   return (
     <header className="sticky top-0 left-0 right-0 bg-[#003A70] z-40">
@@ -36,6 +83,98 @@ export default function TopHeader({
             >
               <ChevronLeft className="w-6 h-6" />
             </button>
+          )}
+          {showLogo && (
+            <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
+              <DropdownMenuTrigger asChild>
+                <button className="text-white hover:bg-white/10 rounded-lg p-2 transition-colors">
+                  <LayoutGrid className="w-6 h-6" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="w-64 mt-2">
+                {/* User Info */}
+                <div className="px-3 py-2 border-b">
+                  {isAuthenticated ? (
+                    <div className="flex items-center gap-2">
+                      <div className="w-8 h-8 rounded-full bg-[#003A70] flex items-center justify-center">
+                        <User className="w-4 h-4 text-white" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-semibold text-sm truncate">{user?.full_name || 'Welcome!'}</p>
+                        <p className="text-xs text-[#6B6B6B] truncate">{user?.email}</p>
+                      </div>
+                    </div>
+                  ) : (
+                    <div>
+                      <p className="font-semibold text-sm">Welcome to BICA</p>
+                      <p className="text-xs text-[#6B6B6B]">Sign in to continue</p>
+                    </div>
+                  )}
+                </div>
+
+                {/* Menu Items */}
+                {menuItems.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <DropdownMenuItem
+                      key={item.path}
+                      onClick={() => {
+                        navigate(createPageUrl(item.path));
+                        setMenuOpen(false);
+                      }}
+                      className="cursor-pointer px-3 py-2"
+                    >
+                      <Icon className="w-4 h-4 mr-3 text-[#003A70]" />
+                      <span>{item.label}</span>
+                    </DropdownMenuItem>
+                  );
+                })}
+
+                <DropdownMenuSeparator />
+                <DropdownMenuLabel className="text-xs text-[#6B6B6B] font-semibold">
+                  Support & Legal
+                </DropdownMenuLabel>
+
+                {/* Support Items */}
+                {supportItems.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <DropdownMenuItem
+                      key={item.path}
+                      onClick={() => {
+                        navigate(createPageUrl(item.path));
+                        setMenuOpen(false);
+                      }}
+                      className="cursor-pointer px-3 py-2"
+                    >
+                      <Icon className="w-4 h-4 mr-3 text-[#6B6B6B]" />
+                      <span>{item.label}</span>
+                    </DropdownMenuItem>
+                  );
+                })}
+
+                <DropdownMenuSeparator />
+
+                {/* Auth Actions */}
+                {isAuthenticated ? (
+                  <DropdownMenuItem
+                    onClick={handleLogout}
+                    className="cursor-pointer px-3 py-2 text-red-500 focus:text-red-500"
+                  >
+                    <LogOut className="w-4 h-4 mr-3" />
+                    <span>Sign Out</span>
+                  </DropdownMenuItem>
+                ) : (
+                  <DropdownMenuItem
+                    onClick={handleLogin}
+                    className="cursor-pointer px-3 py-2 text-[#003A70] font-semibold"
+                  >
+                    <User className="w-4 h-4 mr-3" />
+                    <span>Sign In</span>
+                  </DropdownMenuItem>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
           )}
           {showLogo ? (
             <Link to={createPageUrl('Home')} className="flex items-center">
