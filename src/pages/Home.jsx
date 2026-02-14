@@ -139,15 +139,34 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-[#F4F4F4]">
-      {/* Header with Logo */}
-      <TopHeader showLogo={true} />
-      
-      {/* Search Section */}
-      <div className="bg-[#003A70] px-4 lg:px-6 pb-6 pt-2">
-        <div className="max-w-2xl mx-auto">
-          <SearchBar placeholder="Search parts, brands..." />
+        {/* Header with Logo */}
+        <TopHeader showLogo={true} />
+
+        {/* Search Section - Moved to Top */}
+        <div className="bg-[#003A70] px-4 lg:px-6 pb-4 pt-4">
+          <div className="max-w-2xl mx-auto">
+            <SearchBar placeholder="Search parts, brands..." />
+          </div>
         </div>
-      </div>
+
+        {/* Active Vehicle Indicator */}
+        {foundVehicle && (
+          <div className="bg-white border-b border-gray-200 px-4 lg:px-6 py-2.5">
+            <div className="max-w-7xl mx-auto flex items-center gap-2">
+              <Car className="w-4 h-4 text-[#003A70] shrink-0" />
+              <div className="flex items-center gap-2 text-sm flex-wrap">
+                {foundVehicle.registration && (
+                  <span className="px-2 py-0.5 bg-[#FFD100] text-[#003A70] text-xs font-bold rounded">
+                    {foundVehicle.registration}
+                  </span>
+                )}
+                <span className="text-[#1A1A1A] font-medium">
+                  {foundVehicle.make} {foundVehicle.model} {foundVehicle.year}
+                </span>
+              </div>
+            </div>
+          </div>
+        )}
 
       {/* Main Content */}
       <div className="px-4 lg:px-6 py-5 space-y-6 max-w-7xl mx-auto">
