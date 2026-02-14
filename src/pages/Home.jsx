@@ -149,7 +149,7 @@ export default function Home() {
 
             <Button
               className="hidden lg:flex w-full h-12 bg-[#003A70] text-white font-semibold rounded-lg hover:bg-[#003A70]/90 mt-12">
-              Proceed
+              Click to Proceed
             </Button>
             </div>
 
