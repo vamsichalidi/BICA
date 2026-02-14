@@ -112,7 +112,7 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
           ) : (
             <>
               <Search className="w-5 h-5 mr-2" />
-              {compact ? 'Go' : 'Find Parts'}
+              {compact ? 'Go' : 'Find Vehicle'}
             </>
           )}
         </Button>
