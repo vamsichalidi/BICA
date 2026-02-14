@@ -183,7 +183,7 @@ export default function Home() {
                 <Wrench className="w-7 h-7 text-[#003A70]" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-white mb-0.5">BICA Service Packages</h3>
+                <h3 className="text-lg font-bold text-white mb-0.5">Service Combo</h3>
                 <p className="text-sm text-white/90">Complete service packages</p>
               </div>
             </div>
