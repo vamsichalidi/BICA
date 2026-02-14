@@ -54,7 +54,7 @@ export default function TopHeader({
   };
 
   const handleLogin = () => {
-    base44.auth.redirectToLogin(createPageUrl('Account'));
+    base44.auth.redirectToLogin(createPageUrl('Home'));
     setMenuOpen(false);
   };
 

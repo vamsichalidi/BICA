@@ -33,7 +33,7 @@ export default function Account() {
   };
 
   const handleLogin = () => {
-    base44.auth.redirectToLogin(createPageUrl('Account'));
+    base44.auth.redirectToLogin(createPageUrl('Home'));
   };
 
   if (loading) {
