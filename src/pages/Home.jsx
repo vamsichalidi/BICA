@@ -5,6 +5,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Car, Bike, ChevronRight, Phone, Truck, Shield, RotateCcw, Wrench, ShoppingCart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Badge } from '@/components/ui/badge';
 import TopHeader from '@/components/navigation/TopHeader';
 import SearchBar from '@/components/search/SearchBar';
 import VehicleRegLookup from '@/components/vehicle/VehicleRegLookup';
@@ -28,6 +30,7 @@ export default function Home() {
   const queryClient = useQueryClient();
   const vehicleType = localStorage.getItem('vehicleType') || 'car';
   const [foundVehicle, setFoundVehicle] = useState(null);
+  const [showMobileConfirmation, setShowMobileConfirmation] = useState(false);
 
   React.useEffect(() => {
     if (!localStorage.getItem('vehicleType')) {
@@ -91,33 +94,47 @@ export default function Home() {
   const displayCategories = categories.slice(0, 9);
   const displayProducts = products;
 
-  const handleVehicleFound = async (vehicle) => {
+  const handleVehicleFound = (vehicle) => {
     setFoundVehicle(vehicle);
     // Store vehicle in session storage for consistency
     sessionStorage.setItem('confirmedVehicle', JSON.stringify(vehicle));
-    
-    // Auto-confirm: Save vehicle to database
-    try {
-      const existingVehicles = await base44.entities.SavedVehicle.list();
-      const alreadySaved = existingVehicles.some(v => 
-        v.make === vehicle.make && 
-        v.model === vehicle.model && 
-        v.year === vehicle.year &&
-        v.engine === vehicle.engine
-      );
-      
-      if (!alreadySaved) {
-        await base44.entities.SavedVehicle.create({
-          ...vehicle,
-          is_primary: existingVehicles.length === 0
-        });
-      }
-      
-      // Refresh featured products for confirmed vehicle
-      queryClient.invalidateQueries({ queryKey: ['featuredProducts'] });
-    } catch (error) {
-      console.error('Error saving vehicle:', error);
+    // Show confirmation popup on mobile only
+    if (window.innerWidth < 1024) {
+      setShowMobileConfirmation(true);
     }
+  };
+
+  const handleProceed = async () => {
+    if (foundVehicle) {
+      // Save vehicle to database
+      try {
+        const existingVehicles = await base44.entities.SavedVehicle.list();
+        const alreadySaved = existingVehicles.some(v => 
+          v.make === foundVehicle.make && 
+          v.model === foundVehicle.model && 
+          v.year === foundVehicle.year &&
+          v.engine === foundVehicle.engine
+        );
+        
+        if (!alreadySaved) {
+          await base44.entities.SavedVehicle.create({
+            ...foundVehicle,
+            is_primary: existingVehicles.length === 0
+          });
+        }
+      } catch (error) {
+        console.error('Error saving vehicle:', error);
+      }
+    }
+    setShowMobileConfirmation(false);
+    // Stay on Home page - content will update based on confirmed vehicle
+    queryClient.invalidateQueries({ queryKey: ['featuredProducts'] });
+  };
+
+  const handleDecline = () => {
+    setShowMobileConfirmation(false);
+    setFoundVehicle(null);
+    sessionStorage.removeItem('confirmedVehicle');
   };
 
   return (
@@ -161,13 +178,13 @@ export default function Home() {
               Find Parts for Your Vehicle
             </h2>
             <VehicleRegLookup onVehicleFound={handleVehicleFound} />
-
-            <div className="flex items-center gap-2 my-2.5">
+            
+            <div className="flex items-center gap-2 my-3">
               <div className="flex-1 h-px bg-gray-200" />
               <span className="text-xs text-[#6B6B6B]">or</span>
               <div className="flex-1 h-px bg-gray-200" />
             </div>
-
+            
             <Link to={createPageUrl('VehicleSelection')}>
               <Button
                 variant="outline"
@@ -176,7 +193,15 @@ export default function Home() {
                 Select Your Vehicle Manually
               </Button>
             </Link>
-          </div>
+
+            {foundVehicle && (
+              <Button
+                onClick={handleProceed}
+                className="hidden lg:flex w-full h-12 bg-[#003A70] text-white font-semibold rounded-lg hover:bg-[#003A70]/90 mt-12">
+                Confirm Vehicle
+              </Button>
+            )}
+            </div>
 
           {/* Right: Vehicle Image & Details (Desktop/Tablet only) */}
           <div className="hidden lg:flex lg:justify-end">
@@ -320,7 +345,65 @@ export default function Home() {
         </div>
       </div>
 
-      </div>
-      );
+      {/* Mobile Vehicle Confirmation Dialog */}
+      <Dialog open={showMobileConfirmation} onOpenChange={setShowMobileConfirmation}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-lg font-bold text-[#003A70]">
+              Confirm Vehicle Details
+            </DialogTitle>
+          </DialogHeader>
+
+          {foundVehicle && (
+            <div className="space-y-4 py-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <p className="text-xs text-[#6B6B6B] mb-1">Make</p>
+                  <p className="font-bold text-[#003A70]">{foundVehicle.make}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-[#6B6B6B] mb-1">Model</p>
+                  <p className="font-bold text-[#003A70]">{foundVehicle.model}</p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <p className="text-xs text-[#6B6B6B] mb-1">Year</p>
+                  <p className="font-semibold text-[#1A1A1A]">{foundVehicle.year}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-[#6B6B6B] mb-1">Fuel Type</p>
+                  <p className="font-semibold text-[#1A1A1A] capitalize">{foundVehicle.fuel_type}</p>
+                </div>
+              </div>
+
+              <div>
+                <p className="text-xs text-[#6B6B6B] mb-2">Engine Size</p>
+                <Badge className="bg-[#FFD100] text-[#003A70] font-bold">
+                  {foundVehicle.engine} cc
+                </Badge>
+              </div>
+
+              <div className="flex gap-3 pt-4">
+                <Button
+                  variant="outline"
+                  onClick={handleDecline}
+                  className="flex-1 h-12 border-[#003A70] text-[#003A70] font-semibold"
+                >
+                  Decline
+                </Button>
+                <Button
+                  onClick={handleProceed}
+                  className="flex-1 h-12 bg-[#003A70] text-white font-semibold hover:bg-[#003A70]/90"
+                >
+                  Proceed
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+      </div>);
 
       }
