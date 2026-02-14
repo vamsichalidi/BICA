@@ -131,7 +131,7 @@ export default function TopHeader({
                           </button>
                           <button
                             onClick={handleRegister}
-                            className="flex-1 flex items-center justify-center gap-2 py-3 bg-[#10B981] text-white font-semibold rounded-lg hover:bg-[#059669] transition-colors"
+                            className="flex-1 flex items-center justify-center gap-2 py-3 bg-white border-2 border-[#003A70] text-[#003A70] font-semibold rounded-lg hover:bg-[#003A70]/5 transition-colors"
                           >
                             <User className="w-5 h-5" />
                             <span>Register</span>
