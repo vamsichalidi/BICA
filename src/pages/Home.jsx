@@ -36,6 +36,11 @@ export default function Home() {
     if (!localStorage.getItem('vehicleType')) {
       navigate(createPageUrl('VehicleTypeLanding'));
     }
+    // Load confirmed vehicle from session if exists
+    const savedVehicle = sessionStorage.getItem('confirmedVehicle');
+    if (savedVehicle) {
+      setFoundVehicle(JSON.parse(savedVehicle));
+    }
   }, [navigate]);
 
   const { data: categories = MOCK_CATEGORIES } = useQuery({
@@ -91,21 +96,45 @@ export default function Home() {
 
   const handleVehicleFound = (vehicle) => {
     setFoundVehicle(vehicle);
+    // Store vehicle in session storage for consistency
+    sessionStorage.setItem('confirmedVehicle', JSON.stringify(vehicle));
     // Show confirmation popup on mobile only
     if (window.innerWidth < 1024) {
       setShowMobileConfirmation(true);
     }
   };
 
-  const handleProceed = () => {
+  const handleProceed = async () => {
+    if (foundVehicle) {
+      // Save vehicle to database
+      try {
+        const existingVehicles = await base44.entities.SavedVehicle.list();
+        const alreadySaved = existingVehicles.some(v => 
+          v.make === foundVehicle.make && 
+          v.model === foundVehicle.model && 
+          v.year === foundVehicle.year &&
+          v.engine === foundVehicle.engine
+        );
+        
+        if (!alreadySaved) {
+          await base44.entities.SavedVehicle.create({
+            ...foundVehicle,
+            is_primary: existingVehicles.length === 0
+          });
+        }
+      } catch (error) {
+        console.error('Error saving vehicle:', error);
+      }
+    }
     setShowMobileConfirmation(false);
-    // Navigate to product listing with vehicle context
-    navigate(createPageUrl('ProductListing'));
+    // Stay on Home page - content will update based on confirmed vehicle
+    queryClient.invalidateQueries({ queryKey: ['featuredProducts'] });
   };
 
   const handleDecline = () => {
     setShowMobileConfirmation(false);
     setFoundVehicle(null);
+    sessionStorage.removeItem('confirmedVehicle');
   };
 
   return (
@@ -141,16 +170,18 @@ export default function Home() {
               <Button
                 variant="outline"
                 className="w-full h-12 border-[#003A70] text-[#003A70] font-semibold rounded-lg hover:bg-[#003A70]/5">
-
                 <Car className="w-5 h-5 mr-2" />
                 Select Your Vehicle Manually
               </Button>
             </Link>
 
-            <Button
-              className="hidden lg:flex w-full h-12 bg-[#003A70] text-white font-semibold rounded-lg hover:bg-[#003A70]/90 mt-12">
-              Click to Proceed
-            </Button>
+            {foundVehicle && (
+              <Button
+                onClick={handleProceed}
+                className="hidden lg:flex w-full h-12 bg-[#003A70] text-white font-semibold rounded-lg hover:bg-[#003A70]/90 mt-12">
+                Confirm Vehicle
+              </Button>
+            )}
             </div>
 
           {/* Right: Vehicle Image & Details (Desktop/Tablet only) */}

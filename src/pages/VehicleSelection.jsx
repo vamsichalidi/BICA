@@ -77,13 +77,15 @@ export default function VehicleSelection() {
   const handleSaveAndContinue = () => {
     if (foundVehicle) {
       saveVehicleMutation.mutate(foundVehicle);
-      navigate(createPageUrl('Categories'));
+      sessionStorage.setItem('confirmedVehicle', JSON.stringify(foundVehicle));
+      navigate(createPageUrl('Home'));
     }
   };
 
   const handleSelectVehicle = (vehicle) => {
     setPrimaryMutation.mutate(vehicle.id);
-    navigate(createPageUrl('Categories'));
+    sessionStorage.setItem('confirmedVehicle', JSON.stringify(vehicle));
+    navigate(createPageUrl('Home'));
   };
 
   return (
@@ -191,7 +193,8 @@ export default function VehicleSelection() {
                 onVehicleSelect={(vehicle) => {
                   setFoundVehicle(vehicle);
                   saveVehicleMutation.mutate(vehicle);
-                  navigate(createPageUrl('Categories'));
+                  sessionStorage.setItem('confirmedVehicle', JSON.stringify(vehicle));
+                  navigate(createPageUrl('Home'));
                 }}
               />
             </TabsContent>
