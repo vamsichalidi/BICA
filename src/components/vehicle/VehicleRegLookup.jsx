@@ -83,44 +83,30 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
 
   return (
     <form onSubmit={handleLookup} className={compact ? "" : "space-y-3"}>
-      <div className={compact ? "flex gap-2" : ""}>
-        <div className={`flex gap-2 ${compact ? "flex-1" : ""}`}>
-          <div className="relative flex-1">
-            <div className="absolute left-0 top-0 bottom-0 w-10 bg-[#003A70] rounded-l-lg flex items-center justify-center">
-              <span className="text-[#FFD100] font-bold text-xs">IND</span>
-            </div>
-            <Input
-              type="text"
-              value={registration}
-              onChange={(e) => {
-                const value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
-                setRegistration(value);
-                setError('');
-              }}
-              placeholder="MH01AB1234"
-              className="h-12 pl-12 pr-4 rounded-lg bg-[#FFD100] border-2 border-[#1A1A1A] text-[#1A1A1A] font-bold text-lg tracking-wider placeholder:text-[#1A1A1A]/50 uppercase text-center"
-              maxLength={10}
-              required
-            />
+      {/* Mobile Layout - Input + Arrow Button side by side */}
+      <div className="flex gap-2 sm:hidden">
+        <div className="relative flex-1">
+          <div className="absolute left-0 top-0 bottom-0 w-10 bg-[#003A70] rounded-l-lg flex items-center justify-center">
+            <span className="text-[#FFD100] font-bold text-xs">IND</span>
           </div>
-          {/* Mobile Arrow Button - visible only on mobile */}
-          <Button
-            type="submit"
-            disabled={loading || !registration.trim()}
-            className="sm:hidden h-12 w-12 bg-[#003A70] hover:bg-[#002855] text-white rounded-lg flex items-center justify-center shrink-0"
-          >
-            {loading ? (
-              <Loader2 className="w-6 h-6 animate-spin" />
-            ) : (
-              <ArrowRight className="w-6 h-6" />
-            )}
-          </Button>
+          <Input
+            type="text"
+            value={registration}
+            onChange={(e) => {
+              const value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+              setRegistration(value);
+              setError('');
+            }}
+            placeholder="MH01AB1234"
+            className="h-12 pl-12 pr-4 rounded-lg bg-[#FFD100] border-2 border-[#1A1A1A] text-[#1A1A1A] font-bold text-lg tracking-wider placeholder:text-[#1A1A1A]/50 uppercase text-center"
+            maxLength={10}
+            required
+          />
         </div>
-        {/* Desktop/Tablet Button - hidden on mobile */}
         <Button
           type="submit"
           disabled={loading || !registration.trim()}
-          className="hidden sm:flex h-12 px-5 bg-[#003A70] hover:bg-[#002855] text-white font-semibold rounded-lg items-center justify-center"
+          className="h-12 w-12 bg-[#003A70] hover:bg-[#002855] text-white rounded-lg flex items-center justify-center shrink-0"
         >
           {loading ? (
             <Loader2 className="w-6 h-6 animate-spin" />
@@ -129,6 +115,40 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
           )}
         </Button>
       </div>
+
+      {/* Tablet/Desktop Layout - Standard button below or beside */}
+      <div className={`hidden sm:flex gap-2 ${compact ? "" : "flex-col sm:flex-row"}`}>
+        <div className="relative flex-1">
+          <div className="absolute left-0 top-0 bottom-0 w-10 bg-[#003A70] rounded-l-lg flex items-center justify-center">
+            <span className="text-[#FFD100] font-bold text-xs">IND</span>
+          </div>
+          <Input
+            type="text"
+            value={registration}
+            onChange={(e) => {
+              const value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+              setRegistration(value);
+              setError('');
+            }}
+            placeholder="MH01AB1234"
+            className="h-12 pl-12 pr-4 rounded-lg bg-[#FFD100] border-2 border-[#1A1A1A] text-[#1A1A1A] font-bold text-lg tracking-wider placeholder:text-[#1A1A1A]/50 uppercase text-center"
+            maxLength={10}
+            required
+          />
+        </div>
+        <Button
+          type="submit"
+          disabled={loading || !registration.trim()}
+          className="h-12 px-5 bg-[#003A70] hover:bg-[#002855] text-white font-semibold rounded-lg"
+        >
+          {loading ? (
+            <Loader2 className="w-6 h-6 animate-spin" />
+          ) : (
+            <ArrowRight className="w-6 h-6" />
+          )}
+        </Button>
+      </div>
+
       {error && (
         <p className="text-red-500 text-sm">{error}</p>
       )}
