@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import TopHeader from '@/components/navigation/TopHeader';
 import SearchBar from '@/components/search/SearchBar';
 import VehicleRegLookup from '@/components/vehicle/VehicleRegLookup';
-import VehicleDisplay3D from '@/components/vehicle/VehicleDisplay3D';
+
 import CategoryCard from '@/components/products/CategoryCard';
 import OfferBanner from '@/components/home/OfferBanner';
 import PopularProducts from '@/components/home/PopularProducts';
@@ -178,10 +178,55 @@ export default function Home() {
             </Link>
           </div>
 
-          {/* Right: Vehicle Image & Details (Desktop/Tablet only) */}
+          {/* Right: Vehicle Details (Desktop/Tablet only) */}
           <div className="hidden lg:flex lg:justify-end">
             {foundVehicle ? (
-              <VehicleDisplay3D vehicle={foundVehicle} />
+              <div className="bg-white rounded-xl p-5 shadow-sm w-[360px]">
+                <div className="flex items-start gap-4 mb-4">
+                  <div className="w-12 h-12 rounded-lg bg-[#003A70]/10 flex items-center justify-center shrink-0">
+                    {vehicleType === 'bike' ? (
+                      <Bike className="w-6 h-6 text-[#003A70]" />
+                    ) : (
+                      <Car className="w-6 h-6 text-[#003A70]" />
+                    )}
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="font-bold text-[#003A70] text-sm mb-1">Vehicle Details</h3>
+                    <p className="text-xs text-[#6B6B6B]">Registration confirmed</p>
+                  </div>
+                </div>
+                
+                <div className="space-y-3">
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <p className="text-xs text-[#6B6B6B] mb-0.5">Make</p>
+                      <p className="font-bold text-[#003A70] text-sm">{foundVehicle.make}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-[#6B6B6B] mb-0.5">Model</p>
+                      <p className="font-bold text-[#003A70] text-sm">{foundVehicle.model}</p>
+                    </div>
+                  </div>
+                  
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <p className="text-xs text-[#6B6B6B] mb-0.5">Year</p>
+                      <p className="font-semibold text-[#1A1A1A] text-sm">{foundVehicle.year}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-[#6B6B6B] mb-0.5">Fuel Type</p>
+                      <p className="font-semibold text-[#1A1A1A] text-sm capitalize">{foundVehicle.fuel_type}</p>
+                    </div>
+                  </div>
+                  
+                  <div>
+                    <p className="text-xs text-[#6B6B6B] mb-1">Engine Size</p>
+                    <div className="inline-block px-3 py-1 bg-[#FFD100] text-[#003A70] font-bold text-sm rounded">
+                      {foundVehicle.engine} cc
+                    </div>
+                  </div>
+                </div>
+              </div>
             ) : (
               <div className="bg-gradient-to-br rounded-xl p-5 from-[#003A70]/5 to-[#FFD100]/10 shadow-sm flex flex-col items-center justify-center w-[360px] h-full min-h-[200px]">
                 {vehicleType === 'bike' ? (
