@@ -88,7 +88,7 @@ export default function TopHeader({
             <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
               <DropdownMenuTrigger asChild>
                 <button className="text-white hover:bg-white/10 rounded-lg p-2 transition-colors">
-                  <LayoutGrid className="w-6 h-6" />
+                  <Menu className="w-6 h-6" />
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" className="w-64 mt-2">
