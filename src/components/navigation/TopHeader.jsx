@@ -1,18 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { ChevronLeft, Menu, Car, Bike, ArrowLeftRight, ShoppingCart, LayoutGrid, Package, Heart, MapPin, HelpCircle, FileText, Shield, ChevronRight, LogOut, User } from 'lucide-react';
+import { ChevronLeft, Menu, Car, Bike, ArrowLeftRight, ShoppingCart, Package, Heart, MapPin, HelpCircle, FileText, Shield, LogOut, User, X } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuLabel,
-} from '@/components/ui/dropdown-menu';
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetClose,
+} from '@/components/ui/sheet';
 
 export default function TopHeader({ 
   title, 
@@ -85,96 +84,108 @@ export default function TopHeader({
             </button>
           )}
           {showLogo && (
-            <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
-              <DropdownMenuTrigger asChild>
-                <button className="text-white hover:bg-white/10 rounded-lg p-2 transition-colors">
-                  <Menu className="w-6 h-6" />
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-64 mt-2">
-                {/* User Info */}
-                <div className="px-3 py-2 border-b">
-                  {isAuthenticated ? (
-                    <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 rounded-full bg-[#003A70] flex items-center justify-center">
-                        <User className="w-4 h-4 text-white" />
+            <>
+              <button 
+                onClick={() => setMenuOpen(true)}
+                className="text-white hover:bg-white/10 rounded-lg p-2 transition-colors"
+              >
+                <Menu className="w-6 h-6" />
+              </button>
+              <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+                <SheetContent side="left" className="w-80 p-0">
+                  <SheetHeader className="bg-[#003A70] text-white p-4 border-b">
+                    {isAuthenticated ? (
+                      <div className="flex items-center gap-3">
+                        <div className="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center">
+                          <User className="w-6 h-6 text-white" />
+                        </div>
+                        <div className="flex-1 min-w-0 text-left">
+                          <p className="font-semibold truncate">{user?.full_name || 'Welcome!'}</p>
+                          <p className="text-xs text-white/80 truncate">{user?.email}</p>
+                        </div>
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="font-semibold text-sm truncate">{user?.full_name || 'Welcome!'}</p>
-                        <p className="text-xs text-[#6B6B6B] truncate">{user?.email}</p>
+                    ) : (
+                      <div className="text-left">
+                        <p className="font-semibold text-lg">Welcome to BICA</p>
+                        <p className="text-sm text-white/80">Sign in to continue</p>
                       </div>
+                    )}
+                  </SheetHeader>
+
+                  <div className="overflow-y-auto h-[calc(100vh-120px)]">
+                    {/* Menu Items */}
+                    <div className="py-2">
+                      {menuItems.map((item) => {
+                        const Icon = item.icon;
+                        return (
+                          <button
+                            key={item.path}
+                            onClick={() => {
+                              navigate(createPageUrl(item.path));
+                              setMenuOpen(false);
+                            }}
+                            className="w-full flex items-center gap-4 px-6 py-4 hover:bg-[#F4F4F4] transition-colors"
+                          >
+                            <div className="w-10 h-10 rounded-full bg-[#F4F4F4] flex items-center justify-center">
+                              <Icon className="w-5 h-5 text-[#003A70]" />
+                            </div>
+                            <span className="font-medium text-[#1A1A1A]">{item.label}</span>
+                          </button>
+                        );
+                      })}
                     </div>
-                  ) : (
-                    <div>
-                      <p className="font-semibold text-sm">Welcome to BICA</p>
-                      <p className="text-xs text-[#6B6B6B]">Sign in to continue</p>
+
+                    <div className="h-2 bg-[#F4F4F4]" />
+
+                    {/* Support Items */}
+                    <div className="py-2">
+                      <p className="px-6 py-3 text-xs font-semibold text-[#6B6B6B] uppercase tracking-wide">
+                        Support & Legal
+                      </p>
+                      {supportItems.map((item) => {
+                        const Icon = item.icon;
+                        return (
+                          <button
+                            key={item.path}
+                            onClick={() => {
+                              navigate(createPageUrl(item.path));
+                              setMenuOpen(false);
+                            }}
+                            className="w-full flex items-center gap-4 px-6 py-4 hover:bg-[#F4F4F4] transition-colors"
+                          >
+                            <Icon className="w-5 h-5 text-[#6B6B6B]" />
+                            <span className="text-[#1A1A1A]">{item.label}</span>
+                          </button>
+                        );
+                      })}
                     </div>
-                  )}
-                </div>
 
-                {/* Menu Items */}
-                {menuItems.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <DropdownMenuItem
-                      key={item.path}
-                      onClick={() => {
-                        navigate(createPageUrl(item.path));
-                        setMenuOpen(false);
-                      }}
-                      className="cursor-pointer px-3 py-2"
-                    >
-                      <Icon className="w-4 h-4 mr-3 text-[#003A70]" />
-                      <span>{item.label}</span>
-                    </DropdownMenuItem>
-                  );
-                })}
+                    <div className="h-2 bg-[#F4F4F4]" />
 
-                <DropdownMenuSeparator />
-                <DropdownMenuLabel className="text-xs text-[#6B6B6B] font-semibold">
-                  Support & Legal
-                </DropdownMenuLabel>
-
-                {/* Support Items */}
-                {supportItems.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <DropdownMenuItem
-                      key={item.path}
-                      onClick={() => {
-                        navigate(createPageUrl(item.path));
-                        setMenuOpen(false);
-                      }}
-                      className="cursor-pointer px-3 py-2"
-                    >
-                      <Icon className="w-4 h-4 mr-3 text-[#6B6B6B]" />
-                      <span>{item.label}</span>
-                    </DropdownMenuItem>
-                  );
-                })}
-
-                <DropdownMenuSeparator />
-
-                {/* Auth Actions */}
-                {isAuthenticated ? (
-                  <DropdownMenuItem
-                    onClick={handleLogout}
-                    className="cursor-pointer px-3 py-2 text-red-500 focus:text-red-500"
-                  >
-                    <LogOut className="w-4 h-4 mr-3" />
-                    <span>Sign Out</span>
-                  </DropdownMenuItem>
-                ) : (
-                  <DropdownMenuItem
-                    onClick={handleLogin}
-                    className="cursor-pointer px-3 py-2 text-[#003A70] font-semibold"
-                  >
-                    <User className="w-4 h-4 mr-3" />
-                    <span>Sign In</span>
-                  </DropdownMenuItem>
-                )}
-              </DropdownMenuContent>
-            </DropdownMenu>
+                    {/* Auth Actions */}
+                    <div className="py-2 px-6">
+                      {isAuthenticated ? (
+                        <button
+                          onClick={handleLogout}
+                          className="w-full flex items-center justify-center gap-2 py-3 bg-red-50 text-red-500 font-medium rounded-lg hover:bg-red-100 transition-colors"
+                        >
+                          <LogOut className="w-5 h-5" />
+                          <span>Sign Out</span>
+                        </button>
+                      ) : (
+                        <button
+                          onClick={handleLogin}
+                          className="w-full flex items-center justify-center gap-2 py-3 bg-[#003A70] text-white font-semibold rounded-lg hover:bg-[#002855] transition-colors"
+                        >
+                          <User className="w-5 h-5" />
+                          <span>Sign In</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </SheetContent>
+              </Sheet>
+            </>
           )}
           {showLogo ? (
             <Link to={createPageUrl('Home')} className="flex items-center">
