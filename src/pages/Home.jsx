@@ -182,7 +182,7 @@ export default function Home() {
           <div className="hidden lg:flex lg:justify-end">
             {foundVehicle ? (
               <div className="bg-white rounded-xl p-4 shadow-sm w-[300px] h-full flex flex-col justify-center">
-                <div className="space-y-3">
+                <div className="space-y-4">
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <p className="text-xs text-[#6B6B6B] mb-0.5">Make</p>
