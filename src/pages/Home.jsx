@@ -161,13 +161,13 @@ export default function Home() {
               Find Parts for Your Vehicle
             </h2>
             <VehicleRegLookup onVehicleFound={handleVehicleFound} />
-            
-            <div className="flex items-center gap-2 my-3">
+
+            <div className="flex items-center gap-2 my-2.5">
               <div className="flex-1 h-px bg-gray-200" />
               <span className="text-xs text-[#6B6B6B]">or</span>
               <div className="flex-1 h-px bg-gray-200" />
             </div>
-            
+
             <Link to={createPageUrl('VehicleSelection')}>
               <Button
                 variant="outline"
@@ -176,7 +176,7 @@ export default function Home() {
                 Select Your Vehicle Manually
               </Button>
             </Link>
-            </div>
+          </div>
 
           {/* Right: Vehicle Image & Details (Desktop/Tablet only) */}
           <div className="hidden lg:flex lg:justify-end">
