@@ -152,11 +152,11 @@ export default function Home() {
         )}
 
       {/* Main Content */}
-      <div className="px-4 lg:px-6 py-5 space-y-6 max-w-7xl mx-auto">
+      <div className="px-4 lg:px-6 py-4 space-y-4 max-w-7xl mx-auto">
         {/* Vehicle Lookup Section - Split Layout for Desktop */}
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-6 lg:items-stretch lg:min-h-[340px]">
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-4 lg:items-start">
           {/* Left: Vehicle Lookup */}
-          <div className="bg-white rounded-xl p-4 lg:p-5 shadow-sm">
+          <div className="bg-white rounded-xl p-4 shadow-sm">
             <h2 className="text-base font-bold text-[#1A1A1A] mb-2.5">
               Find Parts for Your Vehicle
             </h2>
@@ -183,13 +183,13 @@ export default function Home() {
             {foundVehicle ? (
               <VehicleDisplay3D vehicle={foundVehicle} />
             ) : (
-              <div className="bg-gradient-to-br rounded-xl p-6 from-[#003A70]/5 to-[#FFD100]/10 shadow-sm flex flex-col items-center justify-center w-[380px]">
+              <div className="bg-gradient-to-br rounded-xl p-5 from-[#003A70]/5 to-[#FFD100]/10 shadow-sm flex flex-col items-center justify-center w-[360px] h-full min-h-[200px]">
                 {vehicleType === 'bike' ? (
-                  <Bike className="w-16 h-16 text-[#003A70]/20 mb-2" />
+                  <Bike className="w-12 h-12 text-[#003A70]/20 mb-2" />
                 ) : (
-                  <Car className="w-16 h-16 text-[#003A70]/20 mb-2" />
+                  <Car className="w-12 h-12 text-[#003A70]/20 mb-2" />
                 )}
-                <p className="text-[#6B6B6B] text-center text-sm leading-snug">
+                <p className="text-[#6B6B6B] text-center text-xs leading-relaxed px-2">
                   Enter a registration number to view your vehicle details
                 </p>
               </div>
@@ -201,7 +201,7 @@ export default function Home() {
         {serviceComboCategory &&
         <Link
           to={createPageUrl('ProductListing') + `?category=${serviceComboCategory.id}`}
-          className="bg-gradient-to-r from-[#003A70] to-[#0052a3] rounded-xl p-5 flex items-center justify-between hover:shadow-lg transition-all">
+          className="bg-gradient-to-r from-[#003A70] to-[#0052a3] rounded-xl p-4 flex items-center justify-between hover:shadow-lg transition-all">
 
             <div className="flex items-center gap-4">
               <div className="w-14 h-14 rounded-full bg-[#FFD100] flex items-center justify-center shrink-0">
