@@ -181,21 +181,7 @@ export default function Home() {
           {/* Right: Vehicle Details (Desktop/Tablet only) */}
           <div className="hidden lg:flex lg:justify-end">
             {foundVehicle ? (
-              <div className="bg-white rounded-xl p-5 shadow-sm w-[360px]">
-                <div className="flex items-start gap-4 mb-4">
-                  <div className="w-12 h-12 rounded-lg bg-[#003A70]/10 flex items-center justify-center shrink-0">
-                    {vehicleType === 'bike' ? (
-                      <Bike className="w-6 h-6 text-[#003A70]" />
-                    ) : (
-                      <Car className="w-6 h-6 text-[#003A70]" />
-                    )}
-                  </div>
-                  <div className="flex-1">
-                    <h3 className="font-bold text-[#003A70] text-sm mb-1">Vehicle Details</h3>
-                    <p className="text-xs text-[#6B6B6B]">Registration confirmed</p>
-                  </div>
-                </div>
-                
+              <div className="bg-white rounded-xl p-4 shadow-sm w-[300px]">
                 <div className="space-y-3">
                   <div className="grid grid-cols-2 gap-3">
                     <div>
@@ -228,7 +214,7 @@ export default function Home() {
                 </div>
               </div>
             ) : (
-              <div className="bg-gradient-to-br rounded-xl p-5 from-[#003A70]/5 to-[#FFD100]/10 shadow-sm flex flex-col items-center justify-center w-[360px] h-full min-h-[200px]">
+              <div className="bg-gradient-to-br rounded-xl p-5 from-[#003A70]/5 to-[#FFD100]/10 shadow-sm flex flex-col items-center justify-center w-[300px] h-full min-h-[200px]">
                 {vehicleType === 'bike' ? (
                   <Bike className="w-12 h-12 text-[#003A70]/20 mb-2" />
                 ) : (
