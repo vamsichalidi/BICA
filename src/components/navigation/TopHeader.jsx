@@ -58,6 +58,11 @@ export default function TopHeader({
     setMenuOpen(false);
   };
 
+  const handleRegister = () => {
+    base44.auth.redirectToLogin(createPageUrl('Home'));
+    setMenuOpen(false);
+  };
+
   const menuItems = [
     { icon: Package, label: 'My Orders', path: 'Orders', description: 'Track and view orders' },
     { icon: Car, label: 'Saved Vehicles', path: 'SavedVehicles', description: 'Manage your vehicles' },
@@ -113,16 +118,25 @@ export default function TopHeader({
                   </SheetHeader>
 
                   <div className="overflow-y-auto h-[calc(100vh-120px)]">
-                    {/* Sign In (Top) */}
+                    {/* Sign In & Register (Top) */}
                     {!isAuthenticated && (
                       <div className="py-2 px-6 border-b border-gray-100">
-                        <button
-                          onClick={handleLogin}
-                          className="w-full flex items-center justify-center gap-2 py-3 bg-[#003A70] text-white font-semibold rounded-lg hover:bg-[#002855] transition-colors"
-                        >
-                          <User className="w-5 h-5" />
-                          <span>Sign In</span>
-                        </button>
+                        <div className="flex flex-col lg:flex-row gap-2">
+                          <button
+                            onClick={handleLogin}
+                            className="flex-1 flex items-center justify-center gap-2 py-3 bg-[#003A70] text-white font-semibold rounded-lg hover:bg-[#002855] transition-colors"
+                          >
+                            <User className="w-5 h-5" />
+                            <span>Sign In</span>
+                          </button>
+                          <button
+                            onClick={handleRegister}
+                            className="flex-1 flex items-center justify-center gap-2 py-3 bg-[#10B981] text-white font-semibold rounded-lg hover:bg-[#059669] transition-colors"
+                          >
+                            <User className="w-5 h-5" />
+                            <span>Register</span>
+                          </button>
+                        </div>
                       </div>
                     )}
 
