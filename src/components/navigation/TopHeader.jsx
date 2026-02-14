@@ -113,6 +113,19 @@ export default function TopHeader({
                   </SheetHeader>
 
                   <div className="overflow-y-auto h-[calc(100vh-120px)]">
+                    {/* Sign In (Top) */}
+                    {!isAuthenticated && (
+                      <div className="py-2 px-6 border-b border-gray-100">
+                        <button
+                          onClick={handleLogin}
+                          className="w-full flex items-center justify-center gap-2 py-3 bg-[#003A70] text-white font-semibold rounded-lg hover:bg-[#002855] transition-colors"
+                        >
+                          <User className="w-5 h-5" />
+                          <span>Sign In</span>
+                        </button>
+                      </div>
+                    )}
+
                     {/* Menu Items */}
                     <div className="py-2">
                       {menuItems.map((item) => {
@@ -160,28 +173,21 @@ export default function TopHeader({
                       })}
                     </div>
 
-                    <div className="h-2 bg-[#F4F4F4]" />
-
-                    {/* Auth Actions */}
-                    <div className="py-2 px-6">
-                      {isAuthenticated ? (
-                        <button
-                          onClick={handleLogout}
-                          className="w-full flex items-center justify-center gap-2 py-3 bg-red-50 text-red-500 font-medium rounded-lg hover:bg-red-100 transition-colors"
-                        >
-                          <LogOut className="w-5 h-5" />
-                          <span>Sign Out</span>
-                        </button>
-                      ) : (
-                        <button
-                          onClick={handleLogin}
-                          className="w-full flex items-center justify-center gap-2 py-3 bg-[#003A70] text-white font-semibold rounded-lg hover:bg-[#002855] transition-colors"
-                        >
-                          <User className="w-5 h-5" />
-                          <span>Sign In</span>
-                        </button>
-                      )}
-                    </div>
+                    {/* Sign Out (Bottom) */}
+                    {isAuthenticated && (
+                      <>
+                        <div className="h-2 bg-[#F4F4F4]" />
+                        <div className="py-2 px-6">
+                          <button
+                            onClick={handleLogout}
+                            className="w-full flex items-center justify-center gap-2 py-3 bg-red-50 text-red-500 font-medium rounded-lg hover:bg-red-100 transition-colors"
+                          >
+                            <LogOut className="w-5 h-5" />
+                            <span>Sign Out</span>
+                          </button>
+                        </div>
+                      </>
+                    )}
                   </div>
                 </SheetContent>
               </Sheet>
