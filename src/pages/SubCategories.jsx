@@ -160,15 +160,33 @@ export default function SubCategories() {
   const isSubcategoryPage = category?.parent_id;
   const needsVehicle = isSubcategoryPage && !selectedVehicle;
   const isInvalidCategory = !categoryLoading && !category;
+  const isMissingParams = !categoryLoading && !categoryId && !categorySlug;
 
-  if (isInvalidCategory) {
+  if (isMissingParams || isInvalidCategory) {
     return (
       <div className="min-h-screen bg-[#F4F4F4]">
         <TopHeader title="Category Not Found" showBack={true} />
         <div className="px-4 lg:px-6 py-8 max-w-7xl mx-auto">
           <div className="bg-white rounded-xl p-8 text-center">
             <p className="text-red-600 font-semibold">Invalid category</p>
-            <p className="text-[#6B6B6B] mt-2">The category you're looking for doesn't exist.</p>
+            <p className="text-[#6B6B6B] mt-2">The category you're looking for doesn't exist or is missing required parameters.</p>
+            <Button onClick={() => navigate(createPageUrl('Categories'))} className="mt-4 bg-[#003A70] hover:bg-[#002855]">
+              Browse Categories
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (categoryLoading) {
+    return (
+      <div className="min-h-screen bg-[#F4F4F4]">
+        <TopHeader title="Loading..." showBack={true} />
+        <div className="px-4 lg:px-6 py-8 max-w-7xl mx-auto">
+          <div className="bg-white rounded-xl p-8 text-center">
+            <div className="w-8 h-8 border-4 border-[#003A70] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+            <p className="text-[#6B6B6B]">Loading category...</p>
           </div>
         </div>
       </div>
