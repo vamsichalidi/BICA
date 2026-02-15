@@ -76,9 +76,25 @@ export default function AdminBulkUpload() {
       const text = await csvFile.text();
       const rows = parseCSV(text);
       
+      // Check for duplicate SKUs
+      const skuCount = {};
+      rows.forEach(row => {
+        if (row.SKU) {
+          skuCount[row.SKU] = (skuCount[row.SKU] || 0) + 1;
+        }
+      });
+      
       const validated = rows.map((row, index) => {
         const errors = [];
         const warnings = [];
+        
+        // Auto-generate SKU if missing
+        if (!row.SKU && row.Category && row.Model && row.YearFrom) {
+          const categoryCode = row.Category.substring(0, 3).toUpperCase();
+          const modelCode = row.Model.replace(/\s+/g, '').substring(0, 4).toUpperCase();
+          const uniqueId = Math.random().toString(36).substring(2, 6).toUpperCase();
+          row.SKU = `${categoryCode}-${modelCode}-${row.YearFrom}-${uniqueId}`;
+        }
         
         // Required fields
         if (!row.PartName) errors.push('Part Name required');
@@ -88,6 +104,11 @@ export default function AdminBulkUpload() {
         if (!row.Model) errors.push('Model required');
         if (!row.YearFrom) errors.push('Year From required');
         if (!row.YearTo) errors.push('Year To required');
+        
+        // Duplicate SKU check
+        if (row.SKU && skuCount[row.SKU] > 1) {
+          errors.push('Duplicate SKU found');
+        }
         
         // Validation rules
         if (row.YearFrom && row.YearTo && parseInt(row.YearFrom) > parseInt(row.YearTo)) {
@@ -109,6 +130,7 @@ export default function AdminBulkUpload() {
         // Warnings
         if (!row.Brand) warnings.push('Brand missing');
         if (!row.Description) warnings.push('Description missing');
+        if (!row.SubCategory) warnings.push('SubCategory missing');
         
         const status = errors.length > 0 ? 'error' : warnings.length > 0 ? 'warning' : 'ok';
         
@@ -244,7 +266,7 @@ export default function AdminBulkUpload() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <Button onClick={downloadTemplate} className="bg-[#003A70] hover:bg-[#002855]">
+                <Button onClick={downloadTemplate} className="bg-[#E60023] hover:bg-[#C00020]">
                   <Download className="w-4 h-4 mr-2" />
                   Download CSV Template
                 </Button>
@@ -295,7 +317,7 @@ export default function AdminBulkUpload() {
                 <Button 
                   onClick={validateData} 
                   disabled={loading || !csvFile}
-                  className="w-full bg-[#003A70] hover:bg-[#002855]"
+                  className="w-full bg-[#E60023] hover:bg-[#C00020]"
                 >
                   {loading ? (
                     <>
@@ -388,7 +410,7 @@ export default function AdminBulkUpload() {
                 <Button
                   onClick={generatePreview}
                   disabled={validationData.every(row => row.status === 'error')}
-                  className="bg-[#003A70] hover:bg-[#002855]"
+                  className="bg-[#E60023] hover:bg-[#C00020]"
                 >
                   Continue to Preview
                 </Button>
@@ -452,7 +474,7 @@ export default function AdminBulkUpload() {
                 <Button
                   onClick={importData}
                   disabled={loading}
-                  className="bg-[#003A70] hover:bg-[#002855]"
+                  className="bg-[#E60023] hover:bg-[#C00020]"
                 >
                   {loading ? (
                     <>
@@ -516,7 +538,7 @@ export default function AdminBulkUpload() {
                 setPreviewData(null);
                 setImportSummary(null);
               }}
-              className="bg-[#003A70] hover:bg-[#002855]"
+              className="bg-[#E60023] hover:bg-[#C00020]"
             >
               Upload Another Batch
             </Button>
