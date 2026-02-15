@@ -15,11 +15,12 @@ const navItems = [
     icon: Package, 
     page: 'AdminProducts',
     subItems: [
-      { name: 'Add Product', page: 'AdminProductFormWizard' },
-      { name: 'Manage Products', page: 'AdminProducts' },
-      { name: 'Bulk Upload', page: 'AdminBulkUpload' },
-      { name: 'Data Migration', page: 'AdminDataMigration' },
-      { name: 'Fix Category Links', page: 'AdminProductCategoryFix' }
+    { name: 'Add Product', page: 'AdminProductFormWizard' },
+    { name: 'Manage Products', page: 'AdminProducts' },
+    { name: 'Bulk Upload', page: 'AdminBulkUpload' },
+    { name: 'Data Migration', page: 'AdminDataMigration' },
+    { name: 'Fix Category Links', page: 'AdminProductCategoryFix' },
+    { name: 'Fix Service Parts', page: 'AdminFixServiceParts' }
     ]
   },
   { 
