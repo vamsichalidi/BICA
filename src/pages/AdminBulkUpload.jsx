@@ -430,18 +430,44 @@ export default function AdminBulkUpload() {
       // Track processed fitments in this import session (to avoid CSV duplicates)
       const processedFitments = new Set();
       
+      // Find or create "Car Parts" parent category and "Service Parts" subcategory
+      const categories = await base44.entities.Category.list();
+
+      let carPartsCategory = categories.find(c => 
+        c.name === 'Car Parts' && 
+        c.vehicle_type === 'car' && 
+        !c.parent_id
+      );
+
+      if (!carPartsCategory) {
+        carPartsCategory = await base44.entities.Category.create({
+          name: 'Car Parts',
+          slug: 'car-parts',
+          vehicle_type: 'car',
+          display_order: 1
+        });
+      }
+
+      let servicePartsSubcategory = categories.find(c => 
+        c.name === 'Service Parts' && 
+        c.parent_id === carPartsCategory.id
+      );
+
+      if (!servicePartsSubcategory) {
+        servicePartsSubcategory = await base44.entities.Category.create({
+          name: 'Service Parts',
+          slug: 'service-parts',
+          vehicle_type: 'car',
+          parent_id: carPartsCategory.id,
+          display_order: 1
+        });
+      }
+
       // Process each SKU group
       for (const [sku, rows] of Object.entries(groupedBySKU)) {
         try {
           const firstRow = rows[0];
-          const vehicleType = firstRow.Category.toLowerCase().includes('bike') ? 'bike' : 'car';
-          
-          // Find matching category
-          const categories = await base44.entities.Category.list();
-          const matchingCategory = categories.find(c => 
-            c.name.toLowerCase() === firstRow.Category.toLowerCase() && 
-            c.vehicle_type === vehicleType
-          );
+          const vehicleType = firstRow.Category?.toLowerCase().includes('bike') ? 'bike' : 'car';
           
           // Prepare product data (from first row)
           const productData = {
@@ -453,7 +479,7 @@ export default function AdminBulkUpload() {
             original_price: parseFloat(firstRow.MRP) || 0,
             stock_quantity: firstRow.Stock ? parseInt(firstRow.Stock) : 10,
             vehicle_type: vehicleType,
-            category_id: matchingCategory?.id || '',
+            category_id: servicePartsSubcategory.id,
             is_active: true,
             slug: firstRow.SKU.toLowerCase().replace(/[^a-z0-9]+/g, '-')
           };
