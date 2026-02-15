@@ -333,18 +333,13 @@ export default function AdminBulkUpload() {
             fit.index !== index
           );
           if (duplicates.length > 0) {
-            warnings.push('Duplicate fitment - will be skipped');
+            errors.push('Exact duplicate fitment');
           }
         }
         
-        // SKU exists check (will update product and add fitment)
+        // SKU exists check (will update part and add fitment)
         if (row.SKU && existingSKUs.has(row.SKU)) {
-          warnings.push('SKU exists - will update part and add fitment');
-        }
-        
-        // Multiple fitments for same SKU (informational)
-        if (row.SKU && skuFitments[row.SKU] && skuFitments[row.SKU].length > 1) {
-          warnings.push(`${skuFitments[row.SKU].length} fitments for this SKU`);
+          warnings.push('SKU exists - will update part');
         }
         
         // Validation rules
@@ -463,26 +458,41 @@ export default function AdminBulkUpload() {
             partsCreated++;
           }
           
-          // Create fitment for EVERY row (even if SKU repeats)
+          // Fetch existing fitments for this SKU to avoid exact duplicates
+          const existingFitments = await base44.entities.Fitment.filter({ SKU: sku });
+          
+          // Create fitment for EVERY row (skip only if exact duplicate exists in DB)
           for (const row of rows) {
             const yearFrom = parseInt(row.YearFrom);
             const yearTo = parseInt(row.YearTo);
             
-            const fitmentData = {
-              SKU: row.SKU,
-              Make: row.Make,
-              Model: row.Model,
-              Variant: row.Variant || '',
-              Engine: row.Engine || '',
-              FuelType: row.FuelType || '',
-              BodyType: row.BodyType || '',
-              YearFrom: yearFrom,
-              YearTo: yearTo,
-              FitmentNotes: row.FitmentNotes || ''
-            };
+            // Check if exact fitment already exists in database
+            const isDuplicate = existingFitments.some(fit => 
+              fit.Make === row.Make &&
+              fit.Model === row.Model &&
+              fit.YearFrom === yearFrom &&
+              fit.YearTo === yearTo &&
+              (fit.Engine || '') === (row.Engine || '') &&
+              (fit.FuelType || '') === (row.FuelType || '')
+            );
             
-            await base44.entities.Fitment.create(fitmentData);
-            fitmentCount++;
+            if (!isDuplicate) {
+              const fitmentData = {
+                SKU: row.SKU,
+                Make: row.Make,
+                Model: row.Model,
+                Variant: row.Variant || '',
+                Engine: row.Engine || '',
+                FuelType: row.FuelType || '',
+                BodyType: row.BodyType || '',
+                YearFrom: yearFrom,
+                YearTo: yearTo,
+                FitmentNotes: row.FitmentNotes || ''
+              };
+              
+              await base44.entities.Fitment.create(fitmentData);
+              fitmentCount++;
+            }
           }
           
           // Handle images from first row only
@@ -709,6 +719,12 @@ export default function AdminBulkUpload() {
               </CardDescription>
             </CardHeader>
             <CardContent>
+              <Alert className="mb-4 border-blue-200 bg-blue-50">
+                <AlertDescription className="text-blue-800 text-sm">
+                  <strong>SKU repeats allowed:</strong> Multiple CSV rows can share the same SKU if they represent different fitments (Make/Model/Year/Engine/Fuel). Each row creates a separate fitment entry.
+                </AlertDescription>
+              </Alert>
+
               {validationData.some(row => row.status === 'error') && (
                 <Alert className="mb-4 border-red-200 bg-red-50">
                   <AlertCircle className="h-4 w-4 text-red-600" />
