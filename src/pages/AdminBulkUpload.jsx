@@ -273,11 +273,20 @@ export default function AdminBulkUpload() {
       const existingParts = await base44.entities.Parts.list();
       const existingSKUs = new Set(existingParts.map(p => p.SKU));
       
-      // Check for duplicate SKUs within CSV
-      const skuCount = {};
-      rows.forEach(row => {
+      // Track SKU occurrences with fitment details
+      const skuFitments = {};
+      rows.forEach((row, idx) => {
         if (row.SKU) {
-          skuCount[row.SKU] = (skuCount[row.SKU] || 0) + 1;
+          if (!skuFitments[row.SKU]) {
+            skuFitments[row.SKU] = [];
+          }
+          skuFitments[row.SKU].push({
+            index: idx,
+            make: row.Make,
+            model: row.Model,
+            yearFrom: row.YearFrom,
+            yearTo: row.YearTo
+          });
         }
       });
       
@@ -310,14 +319,28 @@ export default function AdminBulkUpload() {
         if (!row.YearFrom) errors.push('Year From required');
         if (!row.YearTo) errors.push('Year To required');
         
-        // Duplicate SKU check (within CSV)
-        if (row.SKU && skuCount[row.SKU] > 1) {
-          errors.push('Duplicate SKU in CSV');
+        // Check for exact duplicate fitment (same SKU + same Make + Model + YearFrom + YearTo)
+        if (row.SKU && skuFitments[row.SKU]) {
+          const duplicates = skuFitments[row.SKU].filter((fit, fitIdx) => 
+            fit.make === row.Make && 
+            fit.model === row.Model && 
+            fit.yearFrom === row.YearFrom && 
+            fit.yearTo === row.YearTo &&
+            fit.index !== index
+          );
+          if (duplicates.length > 0) {
+            errors.push('Exact duplicate fitment found');
+          }
         }
         
         // SKU exists check (will update product and add fitment)
         if (row.SKU && existingSKUs.has(row.SKU)) {
-          warnings.push('SKU exists - will update product and add fitment');
+          warnings.push('SKU exists - will update part and add fitment');
+        }
+        
+        // Multiple fitments for same SKU (informational)
+        if (row.SKU && skuFitments[row.SKU] && skuFitments[row.SKU].length > 1) {
+          warnings.push(`${skuFitments[row.SKU].length} fitments for this SKU`);
         }
         
         // Validation rules
