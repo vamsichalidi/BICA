@@ -725,11 +725,19 @@ export default function AdminBulkUpload() {
                 </AlertDescription>
               </Alert>
 
+              {validationData.some(row => row.status === 'warning') && !validationData.some(row => row.status === 'error') && (
+                <Alert className="mb-4 border-yellow-200 bg-yellow-50">
+                  <AlertDescription className="text-yellow-800 text-sm">
+                    <strong>Warnings detected:</strong> These won't block import. Rows with warnings will be imported successfully.
+                  </AlertDescription>
+                </Alert>
+              )}
+
               {validationData.some(row => row.status === 'error') && (
                 <Alert className="mb-4 border-red-200 bg-red-50">
                   <AlertCircle className="h-4 w-4 text-red-600" />
                   <AlertDescription className="text-red-800">
-                    Some rows need attention. Fix errors before proceeding.
+                    <strong>Errors found:</strong> Rows with errors must be fixed before import. Rows with warnings can proceed.
                   </AlertDescription>
                 </Alert>
               )}
