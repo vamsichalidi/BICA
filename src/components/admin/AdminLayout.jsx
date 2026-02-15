@@ -18,7 +18,8 @@ const navItems = [
       { name: 'Add Product', page: 'AdminProductFormWizard' },
       { name: 'Manage Products', page: 'AdminProducts' },
       { name: 'Bulk Upload', page: 'AdminBulkUpload' },
-      { name: 'Data Migration', page: 'AdminDataMigration' }
+      { name: 'Data Migration', page: 'AdminDataMigration' },
+      { name: 'Fix Category Links', page: 'AdminProductCategoryFix' }
     ]
   },
   { 

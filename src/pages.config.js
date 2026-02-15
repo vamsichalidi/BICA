@@ -78,6 +78,7 @@ import VehicleTypeLanding from './pages/VehicleTypeLanding';
 import Wishlist from './pages/Wishlist';
 import AdminDataMigration from './pages/AdminDataMigration';
 import AdminCategorySetup from './pages/AdminCategorySetup';
+import AdminProductCategoryFix from './pages/AdminProductCategoryFix';
 import __Layout from './Layout.jsx';
 
 
@@ -113,6 +114,7 @@ export const PAGES = {
     "Wishlist": Wishlist,
     "AdminDataMigration": AdminDataMigration,
     "AdminCategorySetup": AdminCategorySetup,
+    "AdminProductCategoryFix": AdminProductCategoryFix,
 }
 
 export const pagesConfig = {
