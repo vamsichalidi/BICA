@@ -576,6 +576,7 @@ export default function AdminProductFormWizard() {
                         }}
                         className="h-9 mt-1"
                       />
+                      <p className="text-xs text-[#6B6B6B] mt-0.5">Numbers only</p>
                     </div>
                   </div>
                   <Button
