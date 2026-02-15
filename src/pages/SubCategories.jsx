@@ -91,11 +91,12 @@ export default function SubCategories() {
           categorySlug: category.slug,
           categoryId: category.id,
           totalProducts: allProducts.length,
-          filteredByFitment: 0,
+          filteredByFitment: allProducts.length,
           selectedVehicle,
           vehicleFilterApplied: false,
           debugMode: true
         });
+        setFilteredByFitment(allProducts.length);
         return allProducts;
       }
       
