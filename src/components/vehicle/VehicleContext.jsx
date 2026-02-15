@@ -8,7 +8,6 @@ export function VehicleProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Load vehicle from session storage on mount
     const loadVehicle = async () => {
       try {
         // Check session storage first
@@ -19,14 +18,26 @@ export function VehicleProvider({ children }) {
           return;
         }
 
-        // Try to get user's primary vehicle
+        // Try to get user's primary vehicle if authenticated
         const isAuth = await base44.auth.isAuthenticated();
         if (isAuth) {
           const vehicles = await base44.entities.SavedVehicle.filter({ is_primary: true });
           if (vehicles.length > 0) {
             const vehicle = vehicles[0];
-            setSelectedVehicle(vehicle);
-            sessionStorage.setItem('selectedVehicle', JSON.stringify(vehicle));
+            const vehicleData = {
+              vehicle_type: 'car',
+              registration: vehicle.registration,
+              make: vehicle.make,
+              model: vehicle.model,
+              year: vehicle.year,
+              engine_cc: vehicle.engine_cc || 0,
+              fuel_type: vehicle.fuel_type,
+              variant: vehicle.variant || ''
+            };
+            setSelectedVehicle(vehicleData);
+            sessionStorage.setItem('selectedVehicle', JSON.stringify(vehicleData));
+            setLoading(false);
+            return;
           }
         }
       } catch (error) {
@@ -40,26 +51,38 @@ export function VehicleProvider({ children }) {
   }, []);
 
   const selectVehicle = async (vehicle) => {
-    setSelectedVehicle(vehicle);
-    sessionStorage.setItem('selectedVehicle', JSON.stringify(vehicle));
+    // Normalize vehicle data
+    const normalizedVehicle = {
+      vehicle_type: vehicle.vehicle_type || 'car',
+      registration: vehicle.registration || '',
+      make: vehicle.make || '',
+      model: vehicle.model || '',
+      year: vehicle.year || 0,
+      engine_cc: vehicle.engine_cc || vehicle.engine || 0,
+      fuel_type: vehicle.fuel_type || '',
+      variant: vehicle.variant || ''
+    };
+
+    setSelectedVehicle(normalizedVehicle);
+    sessionStorage.setItem('selectedVehicle', JSON.stringify(normalizedVehicle));
 
     // Save to database if authenticated
     try {
       const isAuth = await base44.auth.isAuthenticated();
       if (isAuth) {
-        // Check if vehicle already exists
         const existing = await base44.entities.SavedVehicle.filter({
-          registration: vehicle.registration
+          registration: normalizedVehicle.registration
         });
 
         if (existing.length === 0) {
           await base44.entities.SavedVehicle.create({
-            registration: vehicle.registration,
-            make: vehicle.make,
-            model: vehicle.model,
-            year: vehicle.year,
-            engine: vehicle.engine,
-            fuel_type: vehicle.fuel_type,
+            registration: normalizedVehicle.registration,
+            make: normalizedVehicle.make,
+            model: normalizedVehicle.model,
+            year: normalizedVehicle.year,
+            engine_cc: normalizedVehicle.engine_cc,
+            fuel_type: normalizedVehicle.fuel_type,
+            variant: normalizedVehicle.variant,
             is_primary: true
           });
         }

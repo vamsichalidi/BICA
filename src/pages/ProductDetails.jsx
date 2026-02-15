@@ -3,7 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
-import { Heart, Share2, Check, Truck, RotateCcw, Minus, Plus, ShoppingCart, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
+import { Heart, Share2, Check, X, Truck, RotateCcw, Minus, Plus, ShoppingCart, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
+import { useVehicle } from '@/components/vehicle/VehicleContext';
+import VehicleRequiredDialog from '@/components/vehicle/VehicleRequiredDialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -45,6 +47,10 @@ const MOCK_PRODUCT = {
 export default function ProductDetails() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { selectedVehicle } = useVehicle();
+  const [showVehicleDialog, setShowVehicleDialog] = useState(false);
+  const [isCompatible, setIsCompatible] = useState(true);
+  
   const urlParams = new URLSearchParams(window.location.search);
   const productId = urlParams.get('id') || '1';
 
@@ -52,10 +58,27 @@ export default function ProductDetails() {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
   const { data: product = MOCK_PRODUCT, isLoading } = useQuery({
-    queryKey: ['product', productId],
+    queryKey: ['product', productId, selectedVehicle?.id],
     queryFn: async () => {
       const products = await base44.entities.Product.filter({ id: productId });
-      return products[0] || MOCK_PRODUCT;
+      const prod = products[0] || MOCK_PRODUCT;
+
+      // Check compatibility with selected vehicle
+      if (selectedVehicle && prod.product_code) {
+        const fitments = await base44.entities.Fitment.filter({ SKU: prod.product_code });
+        const compatible = fitments.some(fitment => {
+          const makeMatch = fitment.Make?.toLowerCase() === selectedVehicle.make?.toLowerCase();
+          const modelMatch = fitment.Model?.toLowerCase() === selectedVehicle.model?.toLowerCase();
+          const yearMatch = selectedVehicle.year >= fitment.YearFrom && 
+                           selectedVehicle.year <= fitment.YearTo;
+          const engineMatch = !fitment.Engine || fitment.Engine === selectedVehicle.engine_cc.toString();
+          const fuelMatch = !fitment.FuelType || fitment.FuelType?.toLowerCase() === selectedVehicle.fuel_type?.toLowerCase();
+          return makeMatch && modelMatch && yearMatch && engineMatch && fuelMatch;
+        });
+        setIsCompatible(compatible);
+      }
+
+      return prod;
     },
     initialData: MOCK_PRODUCT,
   });
@@ -182,9 +205,27 @@ export default function ProductDetails() {
             {product.name}
           </h1>
           
-          <div className="flex items-center gap-2 mt-2">
-            <Check className="w-4 h-4 text-green-600" />
-            <span className="text-sm text-green-600 font-medium">Fits your vehicle</span>
+          <div className={`flex items-center gap-2 mt-2 ${selectedVehicle ? '' : 'opacity-50'}`}>
+            {selectedVehicle ? (
+              <>
+                {isCompatible ? (
+                  <>
+                    <Check className="w-4 h-4 text-green-600" />
+                    <span className="text-sm text-green-600 font-medium">Compatible with your {selectedVehicle.make} {selectedVehicle.model}</span>
+                  </>
+                ) : (
+                  <>
+                    <X className="w-4 h-4 text-red-600" />
+                    <span className="text-sm text-red-600 font-medium">Not compatible with your {selectedVehicle.make} {selectedVehicle.model}</span>
+                  </>
+                )}
+              </>
+            ) : (
+              <>
+                <Check className="w-4 h-4 text-gray-400" />
+                <span className="text-sm text-gray-400 font-medium">Select vehicle to verify fit</span>
+              </>
+            )}
           </div>
 
           <p className="text-sm text-[#6B6B6B] mt-2">
@@ -306,9 +347,19 @@ export default function ProductDetails() {
 
           {/* Add to Cart Button */}
           <Button
-            onClick={() => addToCartMutation.mutate()}
-            disabled={addToCartMutation.isPending}
-            className="flex-1 h-12 bg-[#FFD100] hover:bg-[#E6BC00] text-[#003A70] font-bold rounded-lg"
+            onClick={() => {
+              if (!selectedVehicle) {
+                setShowVehicleDialog(true);
+                return;
+              }
+              if (!isCompatible) {
+                alert('This product is not compatible with your vehicle');
+                return;
+              }
+              addToCartMutation.mutate();
+            }}
+            disabled={addToCartMutation.isPending || (selectedVehicle && !isCompatible)}
+            className="flex-1 h-12 bg-[#FFD100] hover:bg-[#E6BC00] text-[#003A70] font-bold rounded-lg disabled:opacity-50"
           >
             {addToCartMutation.isPending ? (
               <Loader2 className="w-5 h-5 animate-spin" />

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient, useNavigate } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { SlidersHorizontal, ChevronDown, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -15,6 +15,8 @@ import SearchBar from '@/components/search/SearchBar';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import ProductCard from '@/components/products/ProductCard';
 import FilterDrawer from '@/components/products/FilterDrawer';
+import VehicleRequiredDialog from '@/components/vehicle/VehicleRequiredDialog';
+import { useVehicle } from '@/components/vehicle/VehicleContext';
 import { createPageUrl } from '@/utils';
 
 const MOCK_PRODUCTS = [
@@ -28,6 +30,10 @@ const MOCK_PRODUCTS = [
 
 export default function ProductListing() {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const { selectedVehicle } = useVehicle();
+  const [showVehicleDialog, setShowVehicleDialog] = useState(false);
+  
   const urlParams = new URLSearchParams(window.location.search);
   const categoryId = urlParams.get('category');
   const subcategoryId = urlParams.get('subcategory');
@@ -44,30 +50,71 @@ export default function ProductListing() {
 
   const vehicleType = localStorage.getItem('vehicleType') || 'car';
 
+  // Check if parts page requires vehicle selection
+  React.useEffect(() => {
+    const isParts = categoryId || subcategoryId;
+    if (isParts && !selectedVehicle) {
+      setShowVehicleDialog(true);
+    }
+  }, [categoryId, subcategoryId, selectedVehicle]);
+
   const { data: products = [], isLoading } = useQuery({
-    queryKey: ['products', categoryId, subcategoryId, searchQuery, vehicleType],
+    queryKey: ['products', categoryId, subcategoryId, searchQuery, vehicleType, selectedVehicle?.id],
     queryFn: async () => {
       let query = { vehicle_type: vehicleType, is_active: true };
       
       if (subcategoryId) {
-        // View subcategory - filter by subcategory ID
         query.category_id = subcategoryId;
       } else if (categoryId) {
-        // View parent category - fetch products from all subcategories
         const subcats = await base44.entities.Category.filter({ parent_id: categoryId });
         if (subcats.length > 0) {
-          // Fetch products from all subcategories
           const subcategoryProducts = await Promise.all(
             subcats.map(subcat => base44.entities.Product.filter({ ...query, category_id: subcat.id }))
           );
-          return subcategoryProducts.flat();
+          let allProducts = subcategoryProducts.flat();
+          
+          // Filter by fitment if vehicle selected
+          if (selectedVehicle) {
+            const fitments = await base44.entities.Fitment.list();
+            allProducts = allProducts.filter(product => {
+              const productFitments = fitments.filter(f => f.SKU === product.product_code);
+              return productFitments.some(fitment => {
+                const makeMatch = fitment.Make?.toLowerCase() === selectedVehicle.make?.toLowerCase();
+                const modelMatch = fitment.Model?.toLowerCase() === selectedVehicle.model?.toLowerCase();
+                const yearMatch = selectedVehicle.year >= fitment.YearFrom && 
+                                 selectedVehicle.year <= fitment.YearTo;
+                const engineMatch = !fitment.Engine || fitment.Engine === selectedVehicle.engine_cc.toString();
+                const fuelMatch = !fitment.FuelType || fitment.FuelType?.toLowerCase() === selectedVehicle.fuel_type?.toLowerCase();
+                return makeMatch && modelMatch && yearMatch && engineMatch && fuelMatch;
+              });
+            });
+          }
+          return allProducts;
         } else {
-          // No subcategories - fetch products directly
           query.category_id = categoryId;
         }
       }
       
-      return base44.entities.Product.filter(query);
+      let allProducts = await base44.entities.Product.filter(query);
+      
+      // Filter by fitment if vehicle selected and parts page
+      if (selectedVehicle && (categoryId || subcategoryId)) {
+        const fitments = await base44.entities.Fitment.list();
+        allProducts = allProducts.filter(product => {
+          const productFitments = fitments.filter(f => f.SKU === product.product_code);
+          return productFitments.some(fitment => {
+            const makeMatch = fitment.Make?.toLowerCase() === selectedVehicle.make?.toLowerCase();
+            const modelMatch = fitment.Model?.toLowerCase() === selectedVehicle.model?.toLowerCase();
+            const yearMatch = selectedVehicle.year >= fitment.YearFrom && 
+                             selectedVehicle.year <= fitment.YearTo;
+            const engineMatch = !fitment.Engine || fitment.Engine === selectedVehicle.engine_cc.toString();
+            const fuelMatch = !fitment.FuelType || fitment.FuelType?.toLowerCase() === selectedVehicle.fuel_type?.toLowerCase();
+            return makeMatch && modelMatch && yearMatch && engineMatch && fuelMatch;
+          });
+        });
+      }
+      
+      return allProducts;
     },
   });
 
@@ -209,6 +256,12 @@ export default function ProductListing() {
         onClose={() => setShowFilters(false)}
         filters={filters}
         onApplyFilters={setFilters}
+      />
+
+      {/* Vehicle Required Dialog */}
+      <VehicleRequiredDialog 
+        open={showVehicleDialog} 
+        onOpenChange={setShowVehicleDialog}
       />
     </div>
   );
