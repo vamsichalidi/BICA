@@ -31,21 +31,23 @@ const iconMap = {
   'Tag': Tag,
 };
 
+const STRICT_FITMENT_MODE = false; // Temporary: set to true to show only fitment-matched products
+
 export default function SubCategories() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { selectedVehicle } = useVehicle();
+  const [showVehicleModal, setShowVehicleModal] = useState(false);
   const [showFitmentModal, setShowFitmentModal] = useState(false);
   const [fitmentModalProduct, setFitmentModalProduct] = useState(null);
   const [lastError, setLastError] = useState(null);
-  const [debugInfo, setDebugInfo] = useState(null);
   
   const urlParams = new URLSearchParams(window.location.search);
   const categorySlug = urlParams.get('slug') || '';
   const debug = urlParams.get('debug') === '1';
   const [totalProductsInDb, setTotalProductsInDb] = useState(0);
-  const [totalAfterFitment, setTotalAfterFitment] = useState(0);
-  const [totalAfterDedup, setTotalAfterDedup] = useState(0);
+  const [totalFitmentMatched, setTotalFitmentMatched] = useState(0);
+  const [totalShown, setTotalShown] = useState(0);
 
   const { data: category, isLoading: categoryLoading } = useQuery({
     queryKey: ['category', categorySlug],
@@ -77,7 +79,7 @@ export default function SubCategories() {
     enabled: !!category?.id
   });
 
-  // Fetch and filter products based on vehicle selection (with error handling)
+  // Fetch and filter products based on vehicle selection
   const { data: directProducts = [] } = useQuery({
     queryKey: ['directProducts', category?.id, selectedVehicle],
     queryFn: async () => {
@@ -95,31 +97,33 @@ export default function SubCategories() {
         setTotalProductsInDb(allProducts.length || 0);
         setLastError(null);
 
-        // If no vehicle selected, return all products as-is
+        // If no vehicle selected, return all products
         if (!selectedVehicle) {
-          setTotalAfterFitment(allProducts.length || 0);
-          setTotalAfterDedup(allProducts.length || 0);
+          setTotalFitmentMatched(0);
+          setTotalShown(allProducts.length || 0);
           return allProducts;
         }
 
-        // Vehicle is selected: try to filter by fitment
+        // Vehicle is selected: filter by fitment if available
         let fitments = [];
+        let fitmentUnavailable = false;
+        
         try {
           fitments = await base44.entities.Fitment.list() || [];
         } catch (err) {
-          console.warn('Fitment lookup failed, showing all products:', err);
-          setLastError('Fitment unavailable, showing all products');
-          setTotalAfterFitment(allProducts.length || 0);
-          setTotalAfterDedup(allProducts.length || 0);
-          return allProducts;
+          console.warn('Fitment lookup failed:', err);
+          fitmentUnavailable = true;
         }
-        
+
+        // Filter products based on fitment match
         const fitmentMatchedProducts = (allProducts || []).filter(product => {
           if (!product || !product.product_code) return true;
           const productFitments = (fitments || []).filter(f => f?.SKU === product.product_code);
 
+          // If no fitment data, include the product (it will show "Fitment not verified")
           if (!productFitments || productFitments.length === 0) return true;
 
+          // Check if any fitment matches the selected vehicle
           return productFitments.some(fitment => {
             if (!fitment || !selectedVehicle) return false;
             const makeMatch = fitment.Make?.toLowerCase() === selectedVehicle.make?.toLowerCase();
@@ -130,46 +134,17 @@ export default function SubCategories() {
           });
         });
 
-        setTotalAfterFitment(fitmentMatchedProducts?.length || 0);
+        setTotalFitmentMatched(fitmentMatchedProducts?.length || 0);
 
-        // Deduplicate by part type
-        const partTypeMap = new Map();
-        (fitmentMatchedProducts || []).forEach(product => {
-          if (!product) return;
-          let partType = product.name || 'Other';
-          if (product.name?.includes('Oil Filter')) partType = 'Oil Filter';
-          else if (product.name?.includes('Air Filter')) partType = 'Air Filter';
-          else if (product.name?.includes('Cabin Filter')) partType = 'Cabin Filter';
+        // In non-strict mode, always show all category products when vehicle selected
+        let productsToShow = STRICT_FITMENT_MODE ? fitmentMatchedProducts : allProducts;
+        setTotalShown(productsToShow?.length || 0);
 
-          if (!partTypeMap.has(partType)) {
-            partTypeMap.set(partType, []);
-          }
-          partTypeMap.get(partType).push(product);
-        });
+        if (fitmentUnavailable) {
+          setLastError('Fitment data unavailable, showing all products');
+        }
 
-        const dedupedProducts = [];
-        partTypeMap.forEach((products) => {
-          if (!products || products.length === 0) return;
-          if (products.length === 1) {
-            dedupedProducts.push(products[0]);
-          } else {
-            const scoredProducts = (products || []).map(prod => {
-              if (!prod) return { product: null, score: 0 };
-              const prodFitments = (fitments || []).filter(f => f?.SKU === prod.product_code);
-              const engineMatch = prodFitments?.some(f => f?.Engine?.toLowerCase() === selectedVehicle.engine_cc?.toString()) ? 1 : 0;
-              const yearRangeScore = prodFitments?.length > 0 ? Math.max(...(prodFitments.map(f => (f.YearTo - f.YearFrom) * -1) || [0])) : 0;
-              return { product: prod, score: (engineMatch * 1000) + yearRangeScore };
-            }).filter(item => item.product);
-
-            if (scoredProducts.length > 0) {
-              scoredProducts.sort((a, b) => b.score - a.score);
-              dedupedProducts.push(scoredProducts[0].product);
-            }
-          }
-        });
-
-        setTotalAfterDedup(dedupedProducts?.length || 0);
-        return dedupedProducts;
+        return productsToShow;
       } catch (err) {
         console.error('Product fetch error:', err);
         setLastError('Failed to load products');
@@ -180,10 +155,9 @@ export default function SubCategories() {
   });
 
   const handleAddToCart = (product) => {
-    // If no vehicle selected and this is a fitment-based category, show modal
-    if (!selectedVehicle && category?.slug === 'service-parts-car') {
-      setFitmentModalProduct(product);
-      setShowFitmentModal(true);
+    // If no vehicle selected and this is a service parts category, show vehicle selection modal
+    if (!selectedVehicle && isServiceParts) {
+      setShowVehicleModal(true);
       return;
     }
     
@@ -290,8 +264,9 @@ export default function SubCategories() {
             <div><span className="text-yellow-700">Category ID:</span> <strong>{category?.id || 'not found'}</strong></div>
             <div><span className="text-yellow-700">Category Name:</span> <strong>{category?.name || 'none'}</strong></div>
             <div><span className="text-yellow-700">Total in DB:</span> <strong>{totalProductsInDb}</strong></div>
-            <div><span className="text-yellow-700">Compatible Products:</span> <strong>{totalAfterFitment}</strong></div>
-            <div><span className="text-yellow-700">Shown After Dedup:</span> <strong>{totalAfterDedup}</strong></div>
+            <div><span className="text-yellow-700">Fitment Matched:</span> <strong>{totalFitmentMatched}</strong></div>
+            <div><span className="text-yellow-700">Shown:</span> <strong>{totalShown}</strong></div>
+            <div><span className="text-yellow-700">Strict Mode:</span> <strong>{STRICT_FITMENT_MODE ? 'ON' : 'OFF'}</strong></div>
             <div className="md:col-span-4"><span className="text-yellow-700">Selected Vehicle:</span> <strong>{selectedVehicle ? `${selectedVehicle.make} ${selectedVehicle.model} (${selectedVehicle.year})` : 'none'}</strong></div>
             {lastError && <div className="md:col-span-4 text-red-600"><span className="text-yellow-700">Error:</span> <strong>{lastError}</strong></div>}
           </div>
@@ -397,20 +372,20 @@ export default function SubCategories() {
           <div className="space-y-3">
             {(directProducts || []).map((product) => {
               if (!product || !product.id) return null;
-              const isFitmentChecked = selectedVehicle && isServiceParts;
+              const hasFitmentData = totalFitmentMatched > 0;
               return (
                 <div key={product.id}>
-                  {!isFitmentChecked && isServiceParts && (
+                  {selectedVehicle && !hasFitmentData && (
                     <div className="flex items-center gap-2 mb-2 text-xs text-amber-600 bg-amber-50 px-3 py-2 rounded-lg">
                       <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />
-                      <span>Fitment not checked</span>
+                      <span>Fitment not verified</span>
                     </div>
                   )}
                   <ProductCard 
                     product={product}
                     variant="list"
                     onAddToCart={(p) => handleAddToCart(p)}
-                    showFitment={isFitmentChecked}
+                    showFitment={selectedVehicle && hasFitmentData}
                   />
                 </div>
               );
@@ -419,11 +394,31 @@ export default function SubCategories() {
         )}
       </div>
 
-      {/* Vehicle Required Dialog */}
-      <VehicleRequiredDialog 
-        open={showVehicleDialog} 
-        onOpenChange={setShowVehicleDialog}
-      />
+      {/* Vehicle Selection Modal */}
+      {showVehicleModal && (
+        <div className="fixed inset-0 bg-black/50 flex items-end lg:items-center justify-center z-50">
+          <div className="bg-white rounded-t-3xl lg:rounded-3xl w-full lg:max-w-md p-6 space-y-4">
+            <h2 className="text-xl font-bold text-[#1A1A1A]">Select Your Vehicle</h2>
+            <p className="text-sm text-[#6B6B6B]">Enter your vehicle registration number to view compatible parts.</p>
+            <Button 
+              onClick={() => {
+                navigate(createPageUrl('VehicleSelection'));
+                setShowVehicleModal(false);
+              }}
+              className="w-full bg-[#003A70] hover:bg-[#002855] text-white"
+            >
+              Enter Registration Number
+            </Button>
+            <Button 
+              onClick={() => setShowVehicleModal(false)}
+              variant="outline"
+              className="w-full"
+            >
+              Continue Without Vehicle
+            </Button>
+          </div>
+        </div>
+      )}
 
       {/* Fitment Required Modal */}
       <FitmentRequiredModal
