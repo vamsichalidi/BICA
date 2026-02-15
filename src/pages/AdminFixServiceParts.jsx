@@ -13,55 +13,56 @@ export default function AdminFixServiceParts() {
   const fixServiceParts = async () => {
     setFixing(true);
     try {
-      // Step A: Find Service Parts subcategory by slug or name
+      // Step 1: Find Service Parts category (slug = "service-parts-car")
       const categories = await base44.entities.Category.list();
-      let serviceParts = categories.find(c => c.slug === 'service-parts-car');
+      const serviceParts = categories.find(c => c.slug === 'service-parts-car');
       
       if (!serviceParts) {
-        serviceParts = categories.find(c => c.name === 'Service Parts' && c.vehicle_type === 'car' && c.parent_id);
-      }
-      
-      if (!serviceParts) {
-        throw new Error('Service Parts subcategory not found (tried slug=service-parts-car and name=Service Parts)');
+        throw new Error('Service Parts subcategory not found (slug: service-parts-car)');
       }
 
-      // Step B: Get all products and force-assign oil filters to Service Parts
+      // Step 2: Get all products
       const allProducts = await base44.entities.Product.list();
 
-      // Find products to update (Oil Filters or specific product codes)
-      const productsToUpdate = allProducts.filter(p => 
-        (p.product_code && p.product_code.startsWith('BICA-OF-')) ||
-        (p.name && p.name.toLowerCase().includes('oil filter'))
-      );
+      // Step 3: Find products to update by name OR description containing "oil filter" OR "engine oil"
+      const productsToUpdate = allProducts.filter(p => {
+        const nameMatch = p.name && p.name.toLowerCase().includes('engine oil filter');
+        const descMatch = p.description && p.description.toLowerCase().includes('oil filter');
+        const codeMatch = p.product_code && p.product_code.startsWith('BICA-OF-');
+        return nameMatch || descMatch || codeMatch;
+      });
 
       let updated = 0;
       let skipped = 0;
+      const updateDetails = [];
 
-      // Force-update ALL oil filter products to Service Parts
+      // Step 4: Force-set category_id to Service Parts ID
       for (const product of productsToUpdate) {
         if (product.category_id !== serviceParts.id) {
           await base44.entities.Product.update(product.id, {
             category_id: serviceParts.id
           });
           updated++;
+          updateDetails.push(`✓ ${product.name} (${product.product_code})`);
         } else {
           skipped++;
         }
       }
 
-      // Step C: Verify the data by querying Service Parts products
+      // Step 6: Verify by querying all products linked to Service Parts
       const verifyProducts = await base44.entities.Product.filter({ 
-        category_id: serviceParts.id,
-        is_active: true
+        category_id: serviceParts.id
       });
 
       setResult({
         success: true,
         servicePartsId: serviceParts.id,
+        servicePartsName: serviceParts.name,
         oilFiltersFound: productsToUpdate.length,
         totalUpdated: updated,
         alreadyAssigned: skipped,
-        totalInServiceParts: verifyProducts.length
+        totalLinkedToServiceParts: verifyProducts.length,
+        updateDetails
       });
 
     } catch (error) {
@@ -90,11 +91,12 @@ export default function AdminFixServiceParts() {
             Move Products to Service Parts Subcategory
           </CardTitle>
           <CardDescription>
-            Reassign oil filter products to Service Parts (service-parts-car).
+            Force-link all oil filter products to Service Parts category.
             <ul className="list-disc ml-5 mt-2 space-y-1">
+              <li>Find Service Parts category (slug: service-parts-car)</li>
+              <li>Find products with "Engine Oil Filter" in name OR "oil filter" in description</li>
               <li>Find products with code starting with "BICA-OF-"</li>
-              <li>Find products with "Oil Filter" in name</li>
-              <li>Assign all to "Service Parts" subcategory</li>
+              <li>Set product.category_id = Service Parts ID</li>
             </ul>
           </CardDescription>
           </CardHeader>
@@ -129,13 +131,24 @@ export default function AdminFixServiceParts() {
                 <Alert className="bg-green-50 border-green-200">
                   <CheckCircle className="h-4 w-4 text-green-600" />
                   <AlertDescription className="text-green-800">
-                    <strong>Service Parts fixed successfully!</strong>
+                    <strong>Service Parts category linkage fixed!</strong>
                     <div className="mt-2 space-y-1 font-mono text-sm">
-                      <p>✓ Service Parts ID: <strong>{result.servicePartsId}</strong></p>
+                      <p>✓ Category: <strong>{result.servicePartsName}</strong> (ID: {result.servicePartsId})</p>
                       <p>✓ Oil filter products found: <strong>{result.oilFiltersFound}</strong></p>
-                      <p>✓ Products updated: <strong>{result.totalUpdated}</strong></p>
-                      <p>✓ Already assigned: <strong>{result.alreadyAssigned}</strong></p>
-                      <p>✓ Total in Service Parts: <strong>{result.totalInServiceParts}</strong></p>
+                      <p>✓ Products linked: <strong>{result.totalUpdated}</strong></p>
+                      <p>✓ Already linked: <strong>{result.alreadyAssigned}</strong></p>
+                      <p>✓ Total in Service Parts: <strong>{result.totalLinkedToServiceParts}</strong></p>
+                      {result.updateDetails && result.updateDetails.length > 0 && (
+                        <div className="mt-2 pt-2 border-t border-green-300">
+                          <p className="text-green-700 font-semibold text-xs mb-1">Updated products:</p>
+                          {result.updateDetails.slice(0, 5).map((detail, i) => (
+                            <p key={i} className="text-xs text-green-700">{detail}</p>
+                          ))}
+                          {result.updateDetails.length > 5 && (
+                            <p className="text-xs text-green-600 italic">+{result.updateDetails.length - 5} more...</p>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </AlertDescription>
                 </Alert>
