@@ -562,21 +562,41 @@ export default function AdminProductFormWizard() {
                     <div>
                       <Label className="text-xs">Engine Size (cc)</Label>
                       <Input
-                        placeholder="e.g., 1498"
-                        value={vehicle.engine ? vehicle.engine.replace('cc', '') : ''}
+                        placeholder="e.g., 1498 or Hybrid"
+                        value={vehicle.engine || ''}
                         onChange={(e) => {
-                          const value = e.target.value.replace(/\D/g, '');
-                          updateCompatibleVehicle(idx, 'engine', value);
+                          updateCompatibleVehicle(idx, 'engine', e.target.value);
                         }}
                         onBlur={(e) => {
-                          const value = e.target.value.replace(/\D/g, '');
-                          if (value) {
+                          const value = e.target.value.trim();
+                          if (!value) return;
+                          
+                          // Already has 'cc', don't double-append
+                          if (value.includes('cc')) {
+                            updateCompatibleVehicle(idx, 'engine', value);
+                            return;
+                          }
+                          
+                          // Purely numeric - append 'cc'
+                          if (/^\d+$/.test(value)) {
                             updateCompatibleVehicle(idx, 'engine', value + 'cc');
+                          }
+                          // Contains numbers - append 'cc' after first number
+                          else if (/\d/.test(value)) {
+                            const match = value.match(/^(\d+)\s*(.*)$/);
+                            if (match) {
+                              const rest = match[2] ? ' ' + match[2] : '';
+                              updateCompatibleVehicle(idx, 'engine', match[1] + 'cc' + rest);
+                            }
+                          }
+                          // Purely alphabetic - leave as is
+                          else {
+                            updateCompatibleVehicle(idx, 'engine', value);
                           }
                         }}
                         className="h-9 mt-1"
                       />
-                      <p className="text-xs text-[#6B6B6B] mt-0.5">Numbers only</p>
+                      <p className="text-xs text-[#6B6B6B] mt-0.5">e.g., 1498, 785 Turbo, or Hybrid</p>
                     </div>
                   </div>
                   <Button
