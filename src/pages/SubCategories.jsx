@@ -35,9 +35,11 @@ export default function SubCategories() {
   const navigate = useNavigate();
   const { selectedVehicle } = useVehicle();
   const [showVehicleDialog, setShowVehicleDialog] = useState(false);
+  const [debugInfo, setDebugInfo] = useState(null);
   
   const urlParams = new URLSearchParams(window.location.search);
   const categoryId = urlParams.get('category') || '1';
+  const debug = urlParams.get('debug') === '1';
 
   const { data: category } = useQuery({
     queryKey: ['category', categoryId],
@@ -54,7 +56,7 @@ export default function SubCategories() {
 
   // Fetch direct products with fitment filtering
   const { data: directProducts = [] } = useQuery({
-    queryKey: ['directProducts', categoryId, selectedVehicle?.id],
+    queryKey: ['directProducts', categoryId, selectedVehicle?.id, debug],
     queryFn: async () => {
       // For parent categories with subcategories, don't show any products
       const subcats = await base44.entities.Category.filter({ parent_id: categoryId });
@@ -66,19 +68,37 @@ export default function SubCategories() {
       const currentCat = await base44.entities.Category.filter({ id: categoryId });
       const isSubcategory = currentCat[0]?.parent_id;
       
-      if (isSubcategory && !selectedVehicle) {
-        // Subcategory without vehicle selection - show no products
-        return [];
-      }
-      
       // Get all products for this category
       const allProducts = await base44.entities.Product.filter({ 
         category_id: categoryId, 
         is_active: true 
       });
+
+      // DEBUG MODE: Skip vehicle/fitment filtering
+      if (debug) {
+        const oilFilters = allProducts.filter(p => 
+          (p.product_code && p.product_code.startsWith('BICA-OF-')) ||
+          (p.name && p.name.toLowerCase().includes('oil filter'))
+        );
+        setDebugInfo({
+          categoryId,
+          isSubcategory,
+          totalProducts: allProducts.length,
+          oilFilterCount: oilFilters.length,
+          selectedVehicle,
+          debugMode: true
+        });
+        return allProducts;
+      }
+      
+      // Normal mode: require vehicle for subcategories
+      if (isSubcategory && !selectedVehicle) {
+        return [];
+      }
       
       // If not a subcategory or no vehicle, return all products
       if (!isSubcategory || !selectedVehicle) {
+        setDebugInfo(null);
         return allProducts;
       }
       
@@ -89,7 +109,6 @@ export default function SubCategories() {
         const productFitments = fitments.filter(f => f.SKU === product.product_code);
         
         if (productFitments.length === 0) {
-          // No fitment data - don't show
           return false;
         }
         
@@ -146,6 +165,20 @@ export default function SubCategories() {
           ]}
         />
       </div>
+
+      {/* Debug Counter */}
+      {debugInfo && debugInfo.debugMode && (
+        <div className="mx-4 my-3 bg-yellow-50 border border-yellow-300 rounded-lg p-4">
+          <p className="text-xs font-semibold text-yellow-900 mb-2">🐛 DEBUG MODE (?debug=1)</p>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs font-mono">
+            <div><span className="text-yellow-700">Category ID:</span> <strong>{debugInfo.categoryId}</strong></div>
+            <div><span className="text-yellow-700">Is Subcategory:</span> <strong>{debugInfo.isSubcategory ? 'Yes' : 'No'}</strong></div>
+            <div><span className="text-yellow-700">Total Products:</span> <strong>{debugInfo.totalProducts}</strong></div>
+            <div><span className="text-yellow-700">Oil Filters:</span> <strong>{debugInfo.oilFilterCount}</strong></div>
+            <div className="md:col-span-4"><span className="text-yellow-700">Vehicle Selected:</span> <strong>{debugInfo.selectedVehicle ? `${debugInfo.selectedVehicle.make} ${debugInfo.selectedVehicle.model} (${debugInfo.selectedVehicle.year})` : 'None'}</strong></div>
+          </div>
+        </div>
+      )}
 
       <div className="px-4 pb-5 space-y-3">
         {/* View All Products in Category */}
