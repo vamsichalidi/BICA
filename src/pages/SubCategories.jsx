@@ -159,6 +159,21 @@ export default function SubCategories() {
   const hasDirectProducts = directProducts.length > 0;
   const isSubcategoryPage = category?.parent_id;
   const needsVehicle = isSubcategoryPage && !selectedVehicle;
+  const isInvalidCategory = !categoryLoading && !category;
+
+  if (isInvalidCategory) {
+    return (
+      <div className="min-h-screen bg-[#F4F4F4]">
+        <TopHeader title="Category Not Found" showBack={true} />
+        <div className="px-4 lg:px-6 py-8 max-w-7xl mx-auto">
+          <div className="bg-white rounded-xl p-8 text-center">
+            <p className="text-red-600 font-semibold">Invalid category</p>
+            <p className="text-[#6B6B6B] mt-2">The category you're looking for doesn't exist.</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#F4F4F4]">
@@ -178,10 +193,10 @@ export default function SubCategories() {
         <div className="mx-4 my-3 bg-yellow-50 border border-yellow-300 rounded-lg p-4">
           <p className="text-xs font-semibold text-yellow-900 mb-2">🐛 DEBUG MODE (?debug=1)</p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs font-mono">
+            <div><span className="text-yellow-700">Category Slug:</span> <strong>{debugInfo.categorySlug}</strong></div>
             <div><span className="text-yellow-700">Category ID:</span> <strong>{debugInfo.categoryId}</strong></div>
-            <div><span className="text-yellow-700">Is Subcategory:</span> <strong>{debugInfo.isSubcategory ? 'Yes' : 'No'}</strong></div>
             <div><span className="text-yellow-700">Total Products:</span> <strong>{debugInfo.totalProducts}</strong></div>
-            <div><span className="text-yellow-700">Oil Filters:</span> <strong>{debugInfo.oilFilterCount}</strong></div>
+            <div><span className="text-yellow-700">Vehicle Filter:</span> <strong>{debugInfo.vehicleFilterApplied ? 'Applied' : 'Bypassed'}</strong></div>
             <div className="md:col-span-4"><span className="text-yellow-700">Vehicle Selected:</span> <strong>{debugInfo.selectedVehicle ? `${debugInfo.selectedVehicle.make} ${debugInfo.selectedVehicle.model} (${debugInfo.selectedVehicle.year})` : 'None'}</strong></div>
           </div>
         </div>
@@ -190,7 +205,7 @@ export default function SubCategories() {
       <div className="px-4 pb-5 space-y-3">
         {/* View All Products in Category */}
         <Link
-          to={createPageUrl('ProductListing') + `?category=${categoryId}`}
+          to={createPageUrl('ProductListing') + `?category=${category.id}`}
           className="flex items-center justify-between bg-[#003A70] rounded-xl p-4 text-white"
         >
           <span className="font-semibold">View All {categoryName}</span>
