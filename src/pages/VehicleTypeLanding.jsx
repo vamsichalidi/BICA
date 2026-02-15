@@ -12,19 +12,19 @@ export default function VehicleTypeLanding() {
   };
 
   return (
-    <div className="min-h-screen bg-[#003A70] flex flex-col items-center justify-center lg:justify-start p-4 sm:p-6 lg:pt-12">
-      <div className="w-full max-w-6xl">
+    <div className="min-h-screen bg-[#003A70] flex flex-col items-center justify-center p-4 sm:p-6">
+      <div className="w-full max-w-5xl">
         {/* Logo */}
-        <div className="text-center mb-12 sm:mb-16 lg:mb-20">
+        <div className="text-center mb-16 sm:mb-20 lg:mb-24">
           <div className="inline-flex items-baseline">
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white">BICA</h1>
             <span className="text-4xl sm:text-5xl lg:text-6xl font-bold text-[#FFD100]">.</span>
           </div>
-          <p className="text-white/80 text-base sm:text-lg lg:text-xl mt-2">Choose Your Vehicle Type</p>
+          <p className="text-white/80 text-base sm:text-lg lg:text-xl mt-3">Choose Your Vehicle Type</p>
         </div>
 
         {/* Vehicle Type Options */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 lg:gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 lg:gap-8 max-w-4xl mx-auto">
           {/* Car Option */}
           <button
             onClick={() => selectVehicleType('car')}
