@@ -17,6 +17,16 @@ export default function ProductCard({ product, onAddToCart, showFitment = true, 
     garage_service: { icon: Wrench, label: 'Garage Service' },
   };
 
+  // Default logo for products missing images
+  const DEFAULT_LOGO_URL = 'https://via.placeholder.com/300x300?text=BICA+Oil+Filter';
+  
+  // Get image or fallback to default
+  const getImageUrl = (product) => {
+    if (product.image_url) return product.image_url;
+    if (product.images?.length > 0) return product.images[0];
+    return DEFAULT_LOGO_URL;
+  };
+
   // Vertical list variant
   if (variant === 'list') {
     return (
@@ -25,18 +35,11 @@ export default function ProductCard({ product, onAddToCart, showFitment = true, 
           to={createPageUrl('ProductDetails') + `?id=${product.id}`}
           className="relative w-full md:w-48 aspect-square md:aspect-auto bg-[#F4F4F4] p-4 flex items-center justify-center flex-shrink-0"
         >
-          {product.image_url ? (
-            <img
-              src={product.image_url}
-              alt={product.name}
-              className="max-w-full max-h-full object-contain"
-            />
-          ) : (
-            <div className="w-full h-full flex flex-col items-center justify-center bg-gray-200 rounded-lg">
-              <Package className="w-12 h-12 text-gray-400 mb-2" />
-              <span className="text-xs text-gray-500 font-medium">No Image</span>
-            </div>
-          )}
+          <img
+            src={getImageUrl(product)}
+            alt={product.name}
+            className="max-w-full max-h-full object-contain"
+          />
           
           {hasDiscount && (
             <Badge className="absolute top-2 left-2 bg-[#FFD100] text-[#003A70] font-bold px-2 py-0.5 text-xs">
@@ -173,18 +176,11 @@ export default function ProductCard({ product, onAddToCart, showFitment = true, 
         to={createPageUrl('ProductDetails') + `?id=${product.id}`}
         className="relative aspect-square bg-[#F4F4F4] p-4 flex items-center justify-center"
       >
-        {product.image_url ? (
-          <img
-            src={product.image_url}
-            alt={product.name}
-            className="max-w-full max-h-full object-contain"
-          />
-        ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center bg-gray-200 rounded-lg">
-            <div className="w-12 h-12 bg-gray-300 rounded-lg mb-2" />
-            <span className="text-xs text-gray-500 font-medium">No Image</span>
-          </div>
-        )}
+        <img
+          src={getImageUrl(product)}
+          alt={product.name}
+          className="max-w-full max-h-full object-contain"
+        />
         
         {hasDiscount && (
           <Badge className="absolute top-2 left-2 bg-[#FFD100] text-[#003A70] font-bold px-2 py-0.5 text-xs">
