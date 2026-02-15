@@ -170,6 +170,24 @@ export default function ProductListing() {
   }
 
   const pageTitle = searchQuery ? `Results for "${searchQuery}"` : 'Products';
+  const isMissingParams = !categoryId && !subcategoryId && !searchQuery;
+
+  if (isMissingParams) {
+    return (
+      <div className="min-h-screen bg-[#F4F4F4]">
+        <TopHeader title="Invalid Request" showBack={true} />
+        <div className="px-4 lg:px-6 py-8 max-w-7xl mx-auto">
+          <div className="bg-white rounded-xl p-8 text-center">
+            <p className="text-red-600 font-semibold">No category or search query provided</p>
+            <p className="text-[#6B6B6B] mt-2">Please select a category or use the search bar.</p>
+            <Button onClick={() => navigate(createPageUrl('Categories'))} className="mt-4 bg-[#003A70] hover:bg-[#002855]">
+              Browse Categories
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#F4F4F4]">

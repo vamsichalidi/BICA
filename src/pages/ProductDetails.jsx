@@ -52,16 +52,37 @@ export default function ProductDetails() {
   const [isCompatible, setIsCompatible] = useState(true);
   
   const urlParams = new URLSearchParams(window.location.search);
-  const productId = urlParams.get('id') || '1';
+  const productId = urlParams.get('id');
+  
+  // Show error if no product ID provided
+  if (!productId) {
+    return (
+      <div className="min-h-screen bg-[#F4F4F4]">
+        <TopHeader title="Product Not Found" showBack={true} />
+        <div className="px-4 lg:px-6 py-8 max-w-7xl mx-auto">
+          <div className="bg-white rounded-xl p-8 text-center">
+            <p className="text-red-600 font-semibold">Product not found</p>
+            <p className="text-[#6B6B6B] mt-2">The product you're looking for doesn't exist or is missing required parameters.</p>
+            <Button onClick={() => navigate(createPageUrl('ProductListing'))} className="mt-4 bg-[#003A70] hover:bg-[#002855]">
+              Back to Products
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const [quantity, setQuantity] = useState(1);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
-  const { data: product = MOCK_PRODUCT, isLoading } = useQuery({
+  const { data: product, isLoading } = useQuery({
     queryKey: ['product', productId, selectedVehicle?.id],
     queryFn: async () => {
       const products = await base44.entities.Product.filter({ id: productId });
-      const prod = products[0] || MOCK_PRODUCT;
+      if (!products[0]) {
+        throw new Error('Product not found');
+      }
+      const prod = products[0];
 
       // Check compatibility with selected vehicle
       if (selectedVehicle && prod.product_code) {
@@ -79,9 +100,30 @@ export default function ProductDetails() {
       }
 
       return prod;
-    },
-    initialData: MOCK_PRODUCT,
-  });
+      },
+      });
+
+      // Handle error or missing product
+      const { isError: isProductError } = useQuery({
+      queryKey: ['product', productId, selectedVehicle?.id],
+      });
+
+      if (isProductError || (product === undefined && !isLoading)) {
+      return (
+      <div className="min-h-screen bg-[#F4F4F4]">
+        <TopHeader title="Product Not Found" showBack={true} />
+        <div className="px-4 lg:px-6 py-8 max-w-7xl mx-auto">
+          <div className="bg-white rounded-xl p-8 text-center">
+            <p className="text-red-600 font-semibold">Product not found</p>
+            <p className="text-[#6B6B6B] mt-2">This product is no longer available.</p>
+            <Button onClick={() => navigate(createPageUrl('ProductListing'))} className="mt-4 bg-[#003A70] hover:bg-[#002855]">
+              Back to Products
+            </Button>
+          </div>
+        </div>
+      </div>
+      );
+      }
 
   const addToCartMutation = useMutation({
     mutationFn: async () => {
@@ -111,7 +153,7 @@ export default function ProductDetails() {
     ? Math.round((1 - product.price / product.original_price) * 100) 
     : 0;
 
-  if (isLoading) {
+  if (isLoading || !product) {
     return (
       <div className="min-h-screen bg-[#F4F4F4] flex items-center justify-center">
         <Loader2 className="w-8 h-8 animate-spin text-[#003A70]" />
