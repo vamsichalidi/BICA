@@ -21,7 +21,15 @@ const navItems = [
       { name: 'Data Migration', page: 'AdminDataMigration' }
     ]
   },
-  { name: 'Categories', icon: FolderTree, page: 'AdminCategories' },
+  { 
+    name: 'Categories', 
+    icon: FolderTree, 
+    page: 'AdminCategories',
+    subItems: [
+      { name: 'Manage Categories', page: 'AdminCategories' },
+      { name: 'Category Setup', page: 'AdminCategorySetup' }
+    ]
+  },
   { name: 'Orders', icon: ShoppingBag, page: 'AdminOrders' },
   { name: 'Users', icon: Users, page: 'AdminUsers' },
   { name: 'Settings', icon: Settings, page: 'AdminSettings' },

@@ -48,9 +48,13 @@ export default function SubCategories() {
   const { data: directProducts = [] } = useQuery({
     queryKey: ['directProducts', categoryId],
     queryFn: async () => {
-      // Only show products that belong directly to this category WITHOUT a subcategory
-      const allProducts = await base44.entities.Product.filter({ category_id: categoryId, is_active: true });
-      return allProducts.filter(p => !p.subcategory_id);
+      // For parent categories with subcategories, don't show any products
+      const subcats = await base44.entities.Category.filter({ parent_id: categoryId });
+      if (subcats.length > 0) {
+        return []; // Parent category with subcategories - show no products
+      }
+      // For categories without subcategories, show all products
+      return base44.entities.Product.filter({ category_id: categoryId, is_active: true });
     },
   });
 

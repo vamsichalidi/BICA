@@ -479,8 +479,7 @@ export default function AdminBulkUpload() {
             original_price: parseFloat(firstRow.MRP) || 0,
             stock_quantity: firstRow.Stock ? parseInt(firstRow.Stock) : 10,
             vehicle_type: vehicleType,
-            category_id: carPartsCategory.id,
-            subcategory_id: servicePartsSubcategory.id,
+            category_id: servicePartsSubcategory.id,
             is_active: true,
             slug: firstRow.SKU.toLowerCase().replace(/[^a-z0-9]+/g, '-')
           };

@@ -80,8 +80,7 @@ export default function AdminDataMigration() {
             original_price: part.MRP || 0,
             stock_quantity: part.Stock || 0,
             vehicle_type: part.VehicleType || 'car',
-            category_id: parentCategory.id,
-            subcategory_id: subcategory?.id || null,
+            category_id: subcategory?.id || parentCategory.id,
             is_active: true,
             slug: part.SKU.toLowerCase().replace(/[^a-z0-9]+/g, '-')
           };
