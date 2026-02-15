@@ -212,8 +212,8 @@ export default function TopHeader({
           )}
           {showLogo ? (
             <Link to={createPageUrl('Home')} className="flex items-center">
-              <span className="text-2xl font-black text-white tracking-tight">BICA</span>
-              <span className="text-[#FFD100] text-2xl font-black">.</span>
+              <span className="text-2xl font-bold text-white">BICA</span>
+              <span className="text-[#FFD100] text-2xl font-bold">.</span>
             </Link>
           ) : (
             <h1 className="text-white font-semibold text-lg truncate">{title}</h1>

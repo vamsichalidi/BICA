@@ -12,8 +12,10 @@ export default function About() {
       <div className="px-4 py-5 space-y-5">
         {/* Hero Section */}
         <div className="bg-[#003A70] rounded-xl p-6 text-center">
-          <span className="text-3xl font-black text-white tracking-tight">BICA</span>
-          <span className="text-[#FFD100] text-3xl font-black">.</span>
+          <div className="inline-flex items-baseline justify-center">
+            <span className="text-3xl font-bold text-white">BICA</span>
+            <span className="text-[#FFD100] text-3xl font-bold">.</span>
+          </div>
           <p className="text-white/80 mt-3">
             Your trusted partner for quality automotive parts
           </p>

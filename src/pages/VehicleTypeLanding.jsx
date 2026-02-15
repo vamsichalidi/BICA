@@ -16,8 +16,11 @@ export default function VehicleTypeLanding() {
       <div className="max-w-lg w-full">
         {/* Logo */}
         <div className="text-center mb-12">
-          <h1 className="text-5xl font-black text-white tracking-tight">BICA</h1>
-          <p className="text-[#FFD100] text-lg mt-2">Choose Your Vehicle Type</p>
+          <div className="inline-flex items-baseline">
+            <h1 className="text-5xl font-bold text-white">BICA</h1>
+            <span className="text-5xl font-bold text-[#FFD100]">.</span>
+          </div>
+          <p className="text-white/80 text-lg mt-2">Choose Your Vehicle Type</p>
         </div>
 
         {/* Vehicle Type Options */}
