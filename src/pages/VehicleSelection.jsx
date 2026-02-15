@@ -3,19 +3,23 @@ import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
-import { Car, Check, Trash2, Plus, Star } from 'lucide-react';
+import { Car, Bike, Check, Trash2, Plus, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import TopHeader from '@/components/navigation/TopHeader';
 import VehicleRegLookup from '@/components/vehicle/VehicleRegLookup';
 import VehicleSelector from '@/components/vehicle/VehicleSelector';
+import BikeSelector from '@/components/vehicle/BikeSelector';
+import { useVehicle } from '@/components/vehicle/VehicleContext';
 
 export default function VehicleSelection() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { selectVehicle } = useVehicle();
   const [foundVehicle, setFoundVehicle] = useState(null);
   const [activeTab, setActiveTab] = useState('registration');
+  const vehicleType = localStorage.getItem('vehicleType') || 'car';
 
   const urlParams = new URLSearchParams(window.location.search);
   const regFromUrl = urlParams.get('reg');
@@ -74,17 +78,25 @@ export default function VehicleSelection() {
     setFoundVehicle(vehicle);
   };
 
-  const handleSaveAndContinue = () => {
+  const handleSaveAndContinue = async () => {
     if (foundVehicle) {
-      saveVehicleMutation.mutate(foundVehicle);
-      sessionStorage.setItem('confirmedVehicle', JSON.stringify(foundVehicle));
+      const vehicleData = {
+        vehicle_type: vehicleType,
+        ...foundVehicle
+      };
+      await selectVehicle(vehicleData);
+      saveVehicleMutation.mutate(vehicleData);
       navigate(createPageUrl('Home'));
     }
   };
 
-  const handleSelectVehicle = (vehicle) => {
+  const handleSelectVehicle = async (vehicle) => {
+    const vehicleData = {
+      vehicle_type: vehicleType,
+      ...vehicle
+    };
+    await selectVehicle(vehicleData);
     setPrimaryMutation.mutate(vehicle.id);
-    sessionStorage.setItem('confirmedVehicle', JSON.stringify(vehicle));
     navigate(createPageUrl('Home'));
   };
 
@@ -156,9 +168,12 @@ export default function VehicleSelection() {
           </h2>
 
           <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="grid w-full grid-cols-2 mb-4">
+            <TabsList className={`grid w-full gap-1 mb-4 ${vehicleType === 'bike' ? 'grid-cols-3' : 'grid-cols-2'}`}>
               <TabsTrigger value="registration">Registration</TabsTrigger>
               <TabsTrigger value="manual">Manual Select</TabsTrigger>
+              {vehicleType === 'bike' && (
+                <TabsTrigger value="bike">Bike Details</TabsTrigger>
+              )}
             </TabsList>
 
             <TabsContent value="registration" className="space-y-4">
@@ -190,14 +205,28 @@ export default function VehicleSelection() {
 
             <TabsContent value="manual">
               <VehicleSelector 
-                onVehicleSelect={(vehicle) => {
-                  setFoundVehicle(vehicle);
-                  saveVehicleMutation.mutate(vehicle);
-                  sessionStorage.setItem('confirmedVehicle', JSON.stringify(vehicle));
+                onVehicleSelect={async (vehicle) => {
+                  const vehicleData = {
+                    vehicle_type: vehicleType,
+                    ...vehicle
+                  };
+                  await selectVehicle(vehicleData);
+                  setFoundVehicle(vehicleData);
+                  saveVehicleMutation.mutate(vehicleData);
                   navigate(createPageUrl('Home'));
                 }}
               />
             </TabsContent>
+
+            {vehicleType === 'bike' && (
+              <TabsContent value="bike">
+                <BikeSelector 
+                  onSelect={() => {
+                    navigate(createPageUrl('Home'));
+                  }}
+                />
+              </TabsContent>
+            )}
           </Tabs>
         </div>
 
