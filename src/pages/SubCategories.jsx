@@ -64,7 +64,7 @@ export default function SubCategories() {
     enabled: !!category?.id
   });
 
-  // Fetch direct products with fitment filtering
+  // Fetch direct products 
   const { data: directProducts = [] } = useQuery({
     queryKey: ['directProducts', category?.id, selectedVehicle?.id, debug],
     queryFn: async () => {
@@ -78,26 +78,16 @@ export default function SubCategories() {
       
       const isSubcategory = category?.parent_id;
       
-      // LOGGING: Category being used
-      console.log('🔍 Service Parts Page Diagnostic');
-      console.log('Category Slug:', category?.slug);
-      console.log('Category ID:', category?.id);
-      
-      // Get all products for this category by category_id
+      // Get all products for this category by category_id (simple filter only)
       const allProducts = await base44.entities.Product.filter({ 
         category_id: category.id
       });
 
-      console.log('Query: SELECT * FROM Product WHERE category_id =', category?.id);
-      console.log('Products found for this category:', allProducts.length);
       setTotalProductsInDb(allProducts.length);
-
-      // TEMPORARY: Disable vehicle filtering - just return category products
-      console.log('⏭️ Vehicle filtering DISABLED (temporary diagnostic)');
-      console.log('Returning all', allProducts.length, 'products for category');
-      
       setFilteredByFitment(allProducts.length);
-      setDebugInfo({
+      
+      // Debug info
+      const debugInfo = {
         categorySlug: category.slug,
         categoryId: category.id,
         totalProducts: allProducts.length,
@@ -105,7 +95,10 @@ export default function SubCategories() {
         selectedVehicle,
         vehicleFilterApplied: false,
         debugMode: false
-      });
+      };
+      setDebugInfo(debugInfo);
+      console.log('Service Parts Query:', { categorySlug: category.slug, categoryId: category.id, count: allProducts.length });
+      
       return allProducts;
     },
     enabled: !!category?.id
@@ -185,16 +178,13 @@ export default function SubCategories() {
       </div>
 
       {/* Debug Counter */}
-      {debug && (
+      {(debug || category?.slug === 'service-parts-car') && (
         <div className="mx-4 my-3 bg-yellow-50 border border-yellow-300 rounded-lg p-4">
-          <p className="text-xs font-semibold text-yellow-900 mb-2">🐛 DEBUG MODE (?debug=1)</p>
+          <p className="text-xs font-semibold text-yellow-900 mb-2">🔍 DEBUG INFO</p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs font-mono">
-            <div><span className="text-yellow-700">Category ID:</span> <strong>{category?.id}</strong></div>
-            <div><span className="text-yellow-700">Category Slug:</span> <strong>{category?.slug}</strong></div>
-            <div><span className="text-yellow-700">Total in DB:</span> <strong>{totalProductsInDb}</strong></div>
-            <div><span className="text-yellow-700">After Fitment:</span> <strong>{filteredByFitment}</strong></div>
-            <div><span className="text-yellow-700">Vehicle Filter:</span> <strong>{selectedVehicle ? 'Applied' : 'Bypassed'}</strong></div>
-            <div className="md:col-span-4"><span className="text-yellow-700">Vehicle:</span> <strong>{selectedVehicle ? `${selectedVehicle.make} ${selectedVehicle.model} (${selectedVehicle.year})` : 'None'}</strong></div>
+            <div><span className="text-yellow-700">ServicePartsId:</span> <strong>{category?.id}</strong></div>
+            <div><span className="text-yellow-700">Products in Service Parts:</span> <strong>{totalProductsInDb}</strong></div>
+            <div><span className="text-yellow-700">Slug:</span> <strong>{category?.slug}</strong></div>
           </div>
         </div>
       )}
