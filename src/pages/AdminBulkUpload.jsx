@@ -483,6 +483,19 @@ export default function AdminBulkUpload() {
             is_active: true,
             slug: firstRow.SKU.toLowerCase().replace(/[^a-z0-9]+/g, '-')
           };
+
+          // Auto-apply defaults for imported products with SKU starting with BICA-OF-
+          if (firstRow.SKU?.startsWith('BICA-OF-')) {
+            if (!productData.price || productData.price === 0) {
+              productData.price = 100;
+            }
+            // If no image provided, set a default placeholder
+            if (!firstRow.Image1) {
+              productData.image_url = 'https://via.placeholder.com/300x300?text=BICA+Logo';
+            } else {
+              productData.image_url = firstRow.Image1;
+            }
+          }
           
           // Create or update product ONCE per SKU
           if (existingSKUMap.has(sku)) {
