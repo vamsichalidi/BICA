@@ -10,7 +10,13 @@ export default function AllProducts() {
 
   const { data: products = [], isLoading } = useQuery({
     queryKey: ['allProducts'],
-    queryFn: () => base44.entities.Product.list('-updated_date')
+    queryFn: async () => {
+      console.log('🔍 DIAGNOSTIC: AllProducts Page');
+      const result = await base44.entities.Product.list('-updated_date');
+      console.log('Query: SELECT * FROM Product (with all filters removed)');
+      console.log('Total results:', result.length);
+      return result;
+    }
   });
 
   const { data: categories = [] } = useQuery({

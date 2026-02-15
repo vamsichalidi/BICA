@@ -62,7 +62,13 @@ export default function ProductListing() {
   const { data: products = [], isLoading } = useQuery({
     queryKey: ['products', categoryId, subcategoryId, searchQuery, vehicleType, selectedVehicle?.id],
     queryFn: async () => {
+      // DIAGNOSTIC: Total product count
+      const allProductsInDb = await base44.entities.Product.list();
+      console.log('🔍 DIAGNOSTIC: ProductListing Page');
+      console.log('Total products in Product table:', allProductsInDb.length);
+      
       let query = { vehicle_type: vehicleType };
+      console.log('Query filters:', query);
       
       if (subcategoryId) {
         query.category_id = subcategoryId;
@@ -97,25 +103,28 @@ export default function ProductListing() {
       }
       
       let allProducts = await base44.entities.Product.filter(query);
-      
-      // Filter by fitment if vehicle selected and parts page
-      if (selectedVehicle && (categoryId || subcategoryId)) {
-        const fitments = await base44.entities.Fitment.list();
-        allProducts = allProducts.filter(product => {
-          const productFitments = fitments.filter(f => f.SKU === product.product_code);
-          return productFitments.some(fitment => {
-            const makeMatch = fitment.Make?.toLowerCase() === selectedVehicle.make?.toLowerCase();
-            const modelMatch = fitment.Model?.toLowerCase() === selectedVehicle.model?.toLowerCase();
-            const yearMatch = selectedVehicle.year >= fitment.YearFrom && 
-                             selectedVehicle.year <= fitment.YearTo;
-            const engineMatch = !fitment.Engine || fitment.Engine === selectedVehicle.engine_cc.toString();
-            const fuelMatch = !fitment.FuelType || fitment.FuelType?.toLowerCase() === selectedVehicle.fuel_type?.toLowerCase();
-            return makeMatch && modelMatch && yearMatch && engineMatch && fuelMatch;
-          });
-        });
-      }
-      
-      return allProducts;
+       console.log('Products from query:', allProducts.length);
+
+       // Filter by fitment if vehicle selected and parts page
+       if (selectedVehicle && (categoryId || subcategoryId)) {
+         const fitments = await base44.entities.Fitment.list();
+         allProducts = allProducts.filter(product => {
+           const productFitments = fitments.filter(f => f.SKU === product.product_code);
+           return productFitments.some(fitment => {
+             const makeMatch = fitment.Make?.toLowerCase() === selectedVehicle.make?.toLowerCase();
+             const modelMatch = fitment.Model?.toLowerCase() === selectedVehicle.model?.toLowerCase();
+             const yearMatch = selectedVehicle.year >= fitment.YearFrom && 
+                              selectedVehicle.year <= fitment.YearTo;
+             const engineMatch = !fitment.Engine || fitment.Engine === selectedVehicle.engine_cc.toString();
+             const fuelMatch = !fitment.FuelType || fitment.FuelType?.toLowerCase() === selectedVehicle.fuel_type?.toLowerCase();
+             return makeMatch && modelMatch && yearMatch && engineMatch && fuelMatch;
+           });
+         });
+         console.log('After fitment filter:', allProducts.length);
+       }
+
+       console.log('Final products returned:', allProducts.length);
+       return allProducts;
     },
   });
 
