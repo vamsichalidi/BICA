@@ -134,28 +134,10 @@ export default function SubCategories() {
           </>
         )}
 
-        {/* Direct Products in Main Category */}
-        {hasDirectProducts && (
-          <>
-            <h2 className="text-sm font-semibold text-[#6B6B6B] uppercase tracking-wide mt-6 mb-2">
-              {hasSubcategories ? 'Products in this Category' : 'All Products'}
-            </h2>
-            <div className="space-y-3">
-              {directProducts.map((product) => (
-                <ProductCard 
-                  key={product.id} 
-                  product={product}
-                  variant="list"
-                  onAddToCart={(p) => addToCartMutation.mutate(p)}
-                />
-              ))}
-            </div>
-          </>
-        )}
-
-        {!hasSubcategories && !hasDirectProducts && (
+        {/* Show message only if no subcategories exist */}
+        {!hasSubcategories && (
           <div className="bg-white rounded-xl p-6 text-center">
-            <p className="text-[#6B6B6B]">No products or subcategories available</p>
+            <p className="text-[#6B6B6B]">No subcategories available</p>
           </div>
         )}
       </div>
