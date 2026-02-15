@@ -285,7 +285,9 @@ export default function AdminBulkUpload() {
             make: row.Make,
             model: row.Model,
             yearFrom: row.YearFrom,
-            yearTo: row.YearTo
+            yearTo: row.YearTo,
+            engine: row.Engine,
+            fuelType: row.FuelType
           });
         }
       });
@@ -319,13 +321,15 @@ export default function AdminBulkUpload() {
         if (!row.YearFrom) errors.push('Year From required');
         if (!row.YearTo) errors.push('Year To required');
         
-        // Check for exact duplicate fitment (same SKU + same Make + Model + YearFrom + YearTo)
+        // Check for exact duplicate fitment (same SKU + Make + Model + YearFrom + YearTo + Engine + FuelType)
         if (row.SKU && skuFitments[row.SKU]) {
           const duplicates = skuFitments[row.SKU].filter((fit, fitIdx) => 
             fit.make === row.Make && 
             fit.model === row.Model && 
             fit.yearFrom === row.YearFrom && 
             fit.yearTo === row.YearTo &&
+            fit.engine === row.Engine &&
+            fit.fuelType === row.FuelType &&
             fit.index !== index
           );
           if (duplicates.length > 0) {
