@@ -144,10 +144,7 @@ export default function SubCategories() {
         if (products.length === 1) {
           dedupedProducts.push(products[0]);
         } else {
-          // Sort by: engine_cc match > year range specificity > updated_date
-          const fitments = fitmentMatchedProducts.length > 0 ? 
-            (await base44.entities.Fitment.list()) : [];
-
+          // Score and pick the best product per part type
           const scoredProducts = products.map(prod => {
             const prodFitments = fitments.filter(f => f.SKU === prod.product_code);
             const engineMatch = prodFitments.some(f => 
