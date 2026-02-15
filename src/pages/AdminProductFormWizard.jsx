@@ -561,28 +561,21 @@ export default function AdminProductFormWizard() {
                     </div>
                     <div>
                       <Label className="text-xs">Engine Size (cc)</Label>
-                      {formData.vehicle_type === 'car' ? (
-                        <Select
-                          value={vehicle.engine || ''}
-                          onValueChange={(v) => updateCompatibleVehicle(idx, 'engine', v)}
-                        >
-                          <SelectTrigger className="h-9 mt-1">
-                            <SelectValue placeholder="e.g., 1498cc" />
-                          </SelectTrigger>
-                          <SelectContent className="max-h-64">
-                            {ENGINE_SIZES_CC.map(size => (
-                              <SelectItem key={size} value={size}>{size}</SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      ) : (
-                        <Input
-                          placeholder="e.g., 110cc"
-                          value={vehicle.engine}
-                          onChange={(e) => updateCompatibleVehicle(idx, 'engine', e.target.value)}
-                          className="h-9 mt-1"
-                        />
-                      )}
+                      <Input
+                        placeholder="e.g., 1498"
+                        value={vehicle.engine ? vehicle.engine.replace('cc', '') : ''}
+                        onChange={(e) => {
+                          const value = e.target.value.replace(/\D/g, '');
+                          updateCompatibleVehicle(idx, 'engine', value);
+                        }}
+                        onBlur={(e) => {
+                          const value = e.target.value.replace(/\D/g, '');
+                          if (value) {
+                            updateCompatibleVehicle(idx, 'engine', value + 'cc');
+                          }
+                        }}
+                        className="h-9 mt-1"
+                      />
                     </div>
                   </div>
                   <Button
