@@ -49,7 +49,7 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
 
   const handleLookup = async (e) => {
     e.preventDefault();
-    
+
     const trimmedReg = registration.trim();
     if (!trimmedReg) {
       setError('Registration number is required.');
@@ -69,22 +69,38 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
     setTimeout(() => {
       setLoading(false);
       const cleanedReg = trimmedReg.toUpperCase().replace(/\s/g, '');
-      const vehicleType = detectVehicleType(cleanedReg);
-      
-      // Mock vehicle data - placeholder until Car Registration API is linked
-      const mockVehicle = {
-        registration: cleanedReg,
-        vehicle_type: vehicleType,
-        make: vehicleType === 'car' ? 'Nissan' : 'Honda',
-        model: vehicleType === 'car' ? 'Micra' : 'Activa',
-        year: vehicleType === 'car' ? 2016 : 2020,
-        engine: vehicleType === 'car' ? '999' : '110',
-        fuel_type: vehicleType === 'car' ? 'Petrol' : 'petrol'
-      };
-      
+
+      // Demo vehicle: AP07VS7777 returns Mahindra Thar 2025 Diesel
+      const demoReg = 'AP07VS7777';
+      let mockVehicle;
+
+      if (cleanedReg === demoReg) {
+        mockVehicle = {
+          registration: cleanedReg,
+          vehicle_type: 'car',
+          make: 'Mahindra',
+          model: 'Thar',
+          year: 2025,
+          engine_cc: null,
+          fuel_type: 'Diesel'
+        };
+      } else {
+        // Default mock data for other registrations
+        const vehicleType = detectVehicleType(cleanedReg);
+        mockVehicle = {
+          registration: cleanedReg,
+          vehicle_type: vehicleType,
+          make: vehicleType === 'car' ? 'Nissan' : 'Honda',
+          model: vehicleType === 'car' ? 'Micra' : 'Activa',
+          year: vehicleType === 'car' ? 2016 : 2020,
+          engine_cc: vehicleType === 'car' ? 999 : 110,
+          fuel_type: vehicleType === 'car' ? 'Diesel' : 'Petrol'
+        };
+      }
+
       // Check if mobile (screen width < 1024px)
       const isMobile = window.innerWidth < 1024;
-      
+
       if (isMobile) {
         // Show confirmation popup on mobile
         setPendingVehicle(mockVehicle);
@@ -94,7 +110,7 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
         if (onVehicleFound) {
           onVehicleFound(mockVehicle);
         } else {
-          navigate(createPageUrl('ProductListing') + `?reg=${mockVehicle.registration}&vehicle_type=${vehicleType}`);
+          navigate(createPageUrl('ProductListing') + `?reg=${mockVehicle.registration}&vehicle_type=${mockVehicle.vehicle_type}`);
         }
       }
     }, 1500);

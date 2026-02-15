@@ -92,33 +92,65 @@ export default function Home() {
   const displayProducts = products;
 
   const handleVehicleFound = async (vehicle) => {
-    setFoundVehicle(vehicle);
-    // Store vehicle in session storage for consistency
-    sessionStorage.setItem('confirmedVehicle', JSON.stringify(vehicle));
-    
-    // Auto-confirm: Save vehicle to database
-    try {
-      const existingVehicles = await base44.entities.SavedVehicle.list();
-      const alreadySaved = existingVehicles.some(v => 
-        v.make === vehicle.make && 
-        v.model === vehicle.model && 
-        v.year === vehicle.year &&
-        v.engine === vehicle.engine
-      );
-      
-      if (!alreadySaved) {
-        await base44.entities.SavedVehicle.create({
-          ...vehicle,
-          is_primary: existingVehicles.length === 0
-        });
-      }
-      
-      // Refresh featured products for confirmed vehicle
-      queryClient.invalidateQueries({ queryKey: ['featuredProducts'] });
-    } catch (error) {
-      console.error('Error saving vehicle:', error);
-    }
-  };
+     setFoundVehicle(vehicle);
+     // Store vehicle in session storage for consistency
+     sessionStorage.setItem('confirmedVehicle', JSON.stringify(vehicle));
+
+     // Auto-confirm: Save vehicle to database and ensure fitment exists for demo
+     try {
+       const existingVehicles = await base44.entities.SavedVehicle.list();
+       const alreadySaved = existingVehicles.some(v => 
+         v.make === vehicle.make && 
+         v.model === vehicle.model && 
+         v.year === vehicle.year
+       );
+
+       if (!alreadySaved) {
+         await base44.entities.SavedVehicle.create({
+           registration: vehicle.registration,
+           make: vehicle.make,
+           model: vehicle.model,
+           year: vehicle.year,
+           fuel_type: vehicle.fuel_type,
+           is_primary: existingVehicles.length === 0
+         });
+       }
+
+       // For demo vehicle (Mahindra Thar 2025), ensure fitment exists
+       if (vehicle.make === 'Mahindra' && vehicle.model === 'Thar' && vehicle.year === 2025) {
+         const fitments = await base44.entities.Fitment.list();
+         const fitmentExists = fitments.some(f => 
+           f.Make === 'Mahindra' && 
+           f.Model === 'Thar' && 
+           f.YearFrom <= 2025 && 
+           f.YearTo >= 2025 &&
+           f.FuelType === 'Diesel'
+         );
+
+         if (!fitmentExists) {
+           // Find an oil filter product to create fitment
+           const products = await base44.entities.Product.list();
+           const oilFilterProduct = products.find(p => p.product_code && p.product_code.startsWith('BICA-OF-'));
+
+           if (oilFilterProduct) {
+             await base44.entities.Fitment.create({
+               SKU: oilFilterProduct.product_code,
+               Make: 'Mahindra',
+               Model: 'Thar',
+               YearFrom: 2024,
+               YearTo: 2026,
+               FuelType: 'Diesel'
+             });
+           }
+         }
+       }
+
+       // Refresh featured products for confirmed vehicle
+       queryClient.invalidateQueries({ queryKey: ['featuredProducts'] });
+     } catch (error) {
+       console.error('Error saving vehicle:', error);
+     }
+   };
 
   return (
     <div className="min-h-screen bg-[#F4F4F4]">
@@ -134,19 +166,28 @@ export default function Home() {
 
         {/* Active Vehicle Indicator */}
         {foundVehicle && (
-          <div className="bg-white border-b border-gray-200 px-4 lg:px-6 py-2.5">
-            <div className="max-w-7xl mx-auto flex items-center gap-2">
-              <Car className="w-4 h-4 text-[#003A70] shrink-0" />
-              <div className="flex items-center gap-2 text-sm flex-wrap">
-                {foundVehicle.registration && (
-                  <span className="px-2 py-0.5 bg-[#FFD100] text-[#003A70] text-xs font-bold rounded">
-                    {foundVehicle.registration}
-                  </span>
-                )}
-                <span className="text-[#1A1A1A] font-medium">
-                  {foundVehicle.make} {foundVehicle.model} {foundVehicle.year}
-                </span>
+          <div className="bg-green-50 border-b border-green-200 px-4 lg:px-6 py-3">
+            <div className="max-w-7xl mx-auto flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-full bg-green-600 flex items-center justify-center shrink-0">
+                  <Car className="w-4 h-4 text-white" />
+                </div>
+                <div className="flex-1">
+                  <p className="text-xs font-semibold text-green-700 uppercase tracking-wide">Selected Vehicle</p>
+                  <p className="text-sm font-bold text-[#1A1A1A]">
+                    {foundVehicle.make} {foundVehicle.model} {foundVehicle.year} {foundVehicle.fuel_type}
+                  </p>
+                </div>
               </div>
+              <button 
+                onClick={() => {
+                  setFoundVehicle(null);
+                  sessionStorage.removeItem('confirmedVehicle');
+                }}
+                className="text-sm text-green-700 font-semibold hover:text-green-900 underline"
+              >
+                Change
+              </button>
             </div>
           </div>
         )}
