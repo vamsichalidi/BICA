@@ -47,7 +47,11 @@ export default function SubCategories() {
 
   const { data: directProducts = [] } = useQuery({
     queryKey: ['directProducts', categoryId],
-    queryFn: () => base44.entities.Product.filter({ category_id: categoryId, is_active: true }),
+    queryFn: async () => {
+      // Only show products that belong directly to this category WITHOUT a subcategory
+      const allProducts = await base44.entities.Product.filter({ category_id: categoryId, is_active: true });
+      return allProducts.filter(p => !p.subcategory_id);
+    },
   });
 
   const addToCartMutation = useMutation({

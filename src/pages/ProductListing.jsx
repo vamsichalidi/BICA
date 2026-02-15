@@ -50,17 +50,22 @@ export default function ProductListing() {
       let query = { vehicle_type: vehicleType, is_active: true };
       
       if (subcategoryId) {
-        query.category_id = subcategoryId;
+        // When viewing a subcategory, filter by BOTH category_id AND subcategory_id
+        query.subcategory_id = subcategoryId;
+        if (categoryId) {
+          query.category_id = categoryId;
+        }
       } else if (categoryId) {
         // When browsing a parent category, fetch products from both the parent and all subcategories
         const subcats = await base44.entities.Category.filter({ parent_id: categoryId });
         if (subcats.length > 0) {
-          // Fetch products from parent category AND all subcategories
+          // Fetch products from parent category (without subcategory) AND all subcategories
           const parentProducts = await base44.entities.Product.filter({ ...query, category_id: categoryId });
+          const parentOnlyProducts = parentProducts.filter(p => !p.subcategory_id);
           const subcategoryProducts = await Promise.all(
-            subcats.map(subcat => base44.entities.Product.filter({ ...query, category_id: subcat.id }))
+            subcats.map(subcat => base44.entities.Product.filter({ ...query, category_id: categoryId, subcategory_id: subcat.id }))
           );
-          return [...parentProducts, ...subcategoryProducts.flat()];
+          return [...parentOnlyProducts, ...subcategoryProducts.flat()];
         } else {
           query.category_id = categoryId;
         }
