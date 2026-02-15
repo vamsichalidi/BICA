@@ -1,5 +1,5 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
@@ -7,6 +7,9 @@ import { ChevronRight, Disc, Battery, Cog, Wind, Lightbulb, Droplet, Thermometer
 import TopHeader from '@/components/navigation/TopHeader';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import ProductCard from '@/components/products/ProductCard';
+import VehicleRequiredDialog from '@/components/vehicle/VehicleRequiredDialog';
+import { useVehicle } from '@/components/vehicle/VehicleContext';
+import { Button } from '@/components/ui/button';
 
 const iconMap = {
   'Disc': Disc,
@@ -29,6 +32,10 @@ const iconMap = {
 
 export default function SubCategories() {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const { selectedVehicle } = useVehicle();
+  const [showVehicleDialog, setShowVehicleDialog] = useState(false);
+  
   const urlParams = new URLSearchParams(window.location.search);
   const categoryId = urlParams.get('category') || '1';
 
@@ -45,16 +52,58 @@ export default function SubCategories() {
     queryFn: () => base44.entities.Category.filter({ parent_id: categoryId }),
   });
 
+  // Fetch direct products with fitment filtering
   const { data: directProducts = [] } = useQuery({
-    queryKey: ['directProducts', categoryId],
+    queryKey: ['directProducts', categoryId, selectedVehicle?.id],
     queryFn: async () => {
       // For parent categories with subcategories, don't show any products
       const subcats = await base44.entities.Category.filter({ parent_id: categoryId });
       if (subcats.length > 0) {
         return []; // Parent category with subcategories - show no products
       }
-      // For categories without subcategories, show all products
-      return base44.entities.Product.filter({ category_id: categoryId, is_active: true });
+      
+      // Check if this is a subcategory (has parent)
+      const currentCat = await base44.entities.Category.filter({ id: categoryId });
+      const isSubcategory = currentCat[0]?.parent_id;
+      
+      if (isSubcategory && !selectedVehicle) {
+        // Subcategory without vehicle selection - show no products
+        return [];
+      }
+      
+      // Get all products for this category
+      const allProducts = await base44.entities.Product.filter({ 
+        category_id: categoryId, 
+        is_active: true 
+      });
+      
+      // If not a subcategory or no vehicle, return all products
+      if (!isSubcategory || !selectedVehicle) {
+        return allProducts;
+      }
+      
+      // Filter by fitment for subcategories with vehicle selected
+      const fitments = await base44.entities.Fitment.list();
+      
+      const compatibleProducts = allProducts.filter(product => {
+        const productFitments = fitments.filter(f => f.SKU === product.product_code);
+        
+        if (productFitments.length === 0) {
+          // No fitment data - don't show
+          return false;
+        }
+        
+        return productFitments.some(fitment => {
+          const makeMatch = fitment.Make?.toLowerCase() === selectedVehicle.make?.toLowerCase();
+          const modelMatch = fitment.Model?.toLowerCase() === selectedVehicle.model?.toLowerCase();
+          const yearMatch = selectedVehicle.year >= fitment.YearFrom && 
+                           selectedVehicle.year <= fitment.YearTo;
+          
+          return makeMatch && modelMatch && yearMatch;
+        });
+      });
+      
+      return compatibleProducts;
     },
   });
 
@@ -82,6 +131,8 @@ export default function SubCategories() {
   const categoryName = category?.name || 'Category';
   const hasSubcategories = subCategories.length > 0;
   const hasDirectProducts = directProducts.length > 0;
+  const isSubcategoryPage = category?.parent_id;
+  const needsVehicle = isSubcategoryPage && !selectedVehicle;
 
   return (
     <div className="min-h-screen bg-[#F4F4F4]">
@@ -118,7 +169,7 @@ export default function SubCategories() {
                 return (
                   <Link
                     key={subCategory.id}
-                    to={createPageUrl('ProductListing') + `?category=${categoryId}&subcategory=${subCategory.id}`}
+                    to={createPageUrl('SubCategories') + `?category=${subCategory.id}`}
                     className="bg-white rounded-xl p-4 flex flex-col items-center text-center hover:shadow-md transition-all border border-gray-100 hover:border-[#003A70]"
                   >
                     <div className="w-14 h-14 rounded-full bg-[#F4F4F4] hover:bg-[#003A70]/10 flex items-center justify-center mb-3 transition-colors">
@@ -134,7 +185,7 @@ export default function SubCategories() {
           </>
         )}
 
-        {/* Vehicle Required Message for Service Parts */}
+        {/* Vehicle Required Message for Subcategory Pages */}
         {!hasSubcategories && needsVehicle && (
           <div className="bg-white rounded-xl p-8 text-center space-y-4">
             <div className="mx-auto w-16 h-16 rounded-full bg-[#003A70]/10 flex items-center justify-center">

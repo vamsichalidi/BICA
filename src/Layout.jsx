@@ -1,8 +1,10 @@
 import React from 'react';
+import { VehicleProvider } from './components/vehicle/VehicleContext';
 
 export default function Layout({ children, currentPageName }) {
 
   return (
+    <VehicleProvider>
     <div className="min-h-screen bg-[#F4F4F4]">
       <style>{`
         :root {
@@ -49,5 +51,6 @@ export default function Layout({ children, currentPageName }) {
         </main>
       </div>
     </div>
+    </VehicleProvider>
   );
 }
