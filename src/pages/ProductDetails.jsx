@@ -372,6 +372,12 @@ export default function ProductDetails() {
           </Button>
         </div>
       </div>
+
+      {/* Vehicle Required Dialog */}
+      <VehicleRequiredDialog 
+        open={showVehicleDialog} 
+        onOpenChange={setShowVehicleDialog}
+      />
     </div>
   );
 }
