@@ -13,46 +13,26 @@ export default function AdminFixServiceParts() {
   const fixServiceParts = async () => {
     setFixing(true);
     try {
-      // Step 1: Find Car Parts parent category
+      // Step 1: Find Service Parts subcategory by slug
       const categories = await base44.entities.Category.list();
-      const carParts = categories.find(c => c.name === 'Car Parts' && !c.parent_id && c.vehicle_type === 'car');
-      
-      if (!carParts) {
-        throw new Error('Car Parts parent category not found');
-      }
-
-      // Step 2: Find Service Parts subcategory
-      const serviceParts = categories.find(c => 
-        c.name === 'Service Parts' && 
-        c.parent_id === carParts.id
-      );
+      const serviceParts = categories.find(c => c.slug === 'service-parts-car');
       
       if (!serviceParts) {
-        throw new Error('Service Parts subcategory not found');
+        throw new Error('Service Parts (service-parts-car) subcategory not found');
       }
 
-      // Step 3: Get all products
+      // Step 2: Get all products
       const allProducts = await base44.entities.Product.list();
 
-      // Step 4: Find products to update (Oil Filters or specific product codes)
+      // Step 3: Find products to update (Oil Filters or specific product codes)
       const productsToUpdate = allProducts.filter(p => 
         (p.product_code && p.product_code.startsWith('BICA-OF-')) ||
         (p.name && p.name.toLowerCase().includes('oil filter'))
       );
 
-      // Step 5: Also find products incorrectly assigned to parent
-      const productsInParent = allProducts.filter(p => 
-        p.category_id === carParts.id
-      );
-
-      const totalToUpdate = new Set([
-        ...productsToUpdate.map(p => p.id),
-        ...productsInParent.map(p => p.id)
-      ]).size;
-
       let updated = 0;
 
-      // Update oil filter products
+      // Update oil filter products to Service Parts
       for (const product of productsToUpdate) {
         if (product.category_id !== serviceParts.id) {
           await base44.entities.Product.update(product.id, {
@@ -62,22 +42,10 @@ export default function AdminFixServiceParts() {
         }
       }
 
-      // Update products in parent category
-      for (const product of productsInParent) {
-        if (product.id !== productsToUpdate.find(p => p.id === product.id)?.id) {
-          await base44.entities.Product.update(product.id, {
-            category_id: serviceParts.id
-          });
-          updated++;
-        }
-      }
-
       setResult({
         success: true,
-        carPartsId: carParts.id,
         servicePartsId: serviceParts.id,
         oilFiltersFound: productsToUpdate.length,
-        productsInParent: productsInParent.length,
         totalUpdated: updated
       });
 
@@ -102,19 +70,18 @@ export default function AdminFixServiceParts() {
 
         <Card className="mb-6">
           <CardHeader>
-            <CardTitle className="text-lg flex items-center gap-2">
-              <Wrench className="w-5 h-5" />
-              Move Products to Service Parts Subcategory
-            </CardTitle>
-            <CardDescription>
-              Reassign oil filter products and any products in parent category to Service Parts.
-              <ul className="list-disc ml-5 mt-2 space-y-1">
-                <li>Find products with code starting with "BICA-OF-"</li>
-                <li>Find products with "Oil Filter" in name</li>
-                <li>Move any products in parent "Car Parts" category</li>
-                <li>Assign all to "Service Parts" subcategory</li>
-              </ul>
-            </CardDescription>
+          <CardTitle className="text-lg flex items-center gap-2">
+            <Wrench className="w-5 h-5" />
+            Move Products to Service Parts Subcategory
+          </CardTitle>
+          <CardDescription>
+            Reassign oil filter products to Service Parts (service-parts-car).
+            <ul className="list-disc ml-5 mt-2 space-y-1">
+              <li>Find products with code starting with "BICA-OF-"</li>
+              <li>Find products with "Oil Filter" in name</li>
+              <li>Assign all to "Service Parts" subcategory</li>
+            </ul>
+          </CardDescription>
           </CardHeader>
           <CardContent>
             {!result && (
@@ -151,7 +118,6 @@ export default function AdminFixServiceParts() {
                     <div className="mt-2 space-y-1">
                       <p>✓ Service Parts ID: {result.servicePartsId}</p>
                       <p>✓ Oil filter products found: {result.oilFiltersFound}</p>
-                      <p>✓ Products in parent category: {result.productsInParent}</p>
                       <p>✓ Total products moved: {result.totalUpdated}</p>
                     </div>
                   </AlertDescription>
