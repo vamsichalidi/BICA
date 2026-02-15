@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import AutoCapitalizeInput from '@/components/admin/AutoCapitalizeInput';
+import AutoCapitalizeTextarea from '@/components/admin/AutoCapitalizeTextarea';
 import { Switch } from '@/components/ui/switch';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -373,7 +375,7 @@ export default function AdminProductFormWizard() {
             <div className="space-y-4">
               <div>
                 <Label htmlFor="name">Product Name *</Label>
-                <Input
+                <AutoCapitalizeInput
                   id="name"
                   value={formData.name}
                   onChange={(e) => handleInputChange('name', e.target.value)}
@@ -396,7 +398,7 @@ export default function AdminProductFormWizard() {
 
               <div>
                 <Label htmlFor="brand">Brand</Label>
-                <Input
+                <AutoCapitalizeInput
                   id="brand"
                   value={formData.brand}
                   onChange={(e) => handleInputChange('brand', e.target.value)}
@@ -406,7 +408,7 @@ export default function AdminProductFormWizard() {
 
               <div>
                 <Label htmlFor="description">Description</Label>
-                <Textarea
+                <AutoCapitalizeTextarea
                   id="description"
                   value={formData.description}
                   onChange={(e) => handleInputChange('description', e.target.value)}
@@ -427,14 +429,14 @@ export default function AdminProductFormWizard() {
                 <div className="space-y-2">
                   {(formData.specifications || []).map((spec, idx) => (
                     <div key={idx} className="grid grid-cols-2 gap-2">
-                      <Input
+                      <AutoCapitalizeInput
                         placeholder="Label (e.g., Size)"
                         value={spec.label}
                         onChange={(e) => updateSpecification(idx, 'label', e.target.value)}
                         className="h-9"
                       />
                       <div className="flex gap-2">
-                        <Input
+                        <AutoCapitalizeInput
                           placeholder="Value (e.g., 15mm)"
                           value={spec.value}
                           onChange={(e) => updateSpecification(idx, 'value', e.target.value)}
@@ -500,7 +502,7 @@ export default function AdminProductFormWizard() {
                           </SelectContent>
                         </Select>
                       ) : (
-                        <Input
+                        <AutoCapitalizeInput
                           placeholder="e.g., Honda"
                           value={vehicle.make}
                           onChange={(e) => updateCompatibleVehicle(idx, 'make', e.target.value)}
@@ -527,7 +529,7 @@ export default function AdminProductFormWizard() {
                           </SelectContent>
                         </Select>
                       ) : (
-                        <Input
+                        <AutoCapitalizeInput
                           placeholder={formData.vehicle_type === 'car' ? 'Select make first' : 'e.g., Civic'}
                           value={vehicle.model}
                           onChange={(e) => updateCompatibleVehicle(idx, 'model', e.target.value)}

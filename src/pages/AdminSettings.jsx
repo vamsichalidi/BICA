@@ -6,6 +6,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import AutoCapitalizeInput from '@/components/admin/AutoCapitalizeInput';
+import AutoCapitalizeTextarea from '@/components/admin/AutoCapitalizeTextarea';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -243,7 +245,7 @@ export default function AdminSettings() {
               <CardContent className="space-y-4">
                 <div>
                   <Label>Store Name</Label>
-                  <Input
+                  <AutoCapitalizeInput
                     value={settings.storeName}
                     onChange={(e) => setSettings({...settings, storeName: e.target.value})}
                     className="mt-1"
@@ -270,7 +272,7 @@ export default function AdminSettings() {
                 </div>
                 <div>
                   <Label>Address</Label>
-                  <Textarea
+                  <AutoCapitalizeTextarea
                     value={settings.storeAddress}
                     onChange={(e) => setSettings({...settings, storeAddress: e.target.value})}
                     className="mt-1"
@@ -304,7 +306,7 @@ export default function AdminSettings() {
                       <div className="space-y-4 mt-4">
                         <div>
                           <Label>Name</Label>
-                          <Input
+                          <AutoCapitalizeInput
                             value={methodForm.name}
                             onChange={(e) => setMethodForm({...methodForm, name: e.target.value})}
                             placeholder="Next Day Delivery"
@@ -323,7 +325,7 @@ export default function AdminSettings() {
                         </div>
                         <div>
                           <Label>Description</Label>
-                          <Textarea
+                          <AutoCapitalizeTextarea
                             value={methodForm.description}
                             onChange={(e) => setMethodForm({...methodForm, description: e.target.value})}
                             placeholder="Order before 3pm for next-day arrival."
@@ -333,7 +335,7 @@ export default function AdminSettings() {
                         </div>
                         <div>
                           <Label>Estimated Time</Label>
-                          <Input
+                          <AutoCapitalizeInput
                             value={methodForm.estimated_time}
                             onChange={(e) => setMethodForm({...methodForm, estimated_time: e.target.value})}
                             placeholder="1 day"
@@ -432,7 +434,7 @@ export default function AdminSettings() {
                       <div className="space-y-4 mt-4">
                         <div>
                           <Label>Location Name *</Label>
-                          <Input
+                          <AutoCapitalizeInput
                             value={pickupForm.name}
                             onChange={(e) => setPickupForm({...pickupForm, name: e.target.value})}
                             placeholder="BICA Store - Mumbai Central"
@@ -441,7 +443,7 @@ export default function AdminSettings() {
                         </div>
                         <div>
                           <Label>Address *</Label>
-                          <Textarea
+                          <AutoCapitalizeTextarea
                             value={pickupForm.address}
                             onChange={(e) => setPickupForm({...pickupForm, address: e.target.value})}
                             placeholder="123 Main Street, Near Railway Station"
@@ -452,7 +454,7 @@ export default function AdminSettings() {
                         <div className="grid grid-cols-2 gap-3">
                           <div>
                             <Label>City *</Label>
-                            <Input
+                            <AutoCapitalizeInput
                               value={pickupForm.city}
                               onChange={(e) => setPickupForm({...pickupForm, city: e.target.value})}
                               placeholder="Mumbai"
@@ -495,7 +497,7 @@ export default function AdminSettings() {
                         </div>
                         <div>
                           <Label>Opening Hours</Label>
-                          <Input
+                          <AutoCapitalizeInput
                             value={pickupForm.opening_hours}
                             onChange={(e) => setPickupForm({...pickupForm, opening_hours: e.target.value})}
                             placeholder="Mon-Sat: 9 AM - 7 PM"

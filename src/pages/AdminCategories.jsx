@@ -5,6 +5,7 @@ import { Plus, Pencil, Trash2, Car, Bike, Loader2, FolderTree, Folder } from 'lu
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import AutoCapitalizeInput from '@/components/admin/AutoCapitalizeInput';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
@@ -228,7 +229,7 @@ export default function AdminCategories() {
           <div className="space-y-4 py-4">
             <div>
               <Label>Name *</Label>
-              <Input
+              <AutoCapitalizeInput
                 value={formData.name}
                 onChange={(e) => setFormData({...formData, name: e.target.value})}
                 className="mt-1"
