@@ -17,7 +17,8 @@ const navItems = [
     subItems: [
       { name: 'Add Product', page: 'AdminProductFormWizard' },
       { name: 'Manage Products', page: 'AdminProducts' },
-      { name: 'Bulk Upload', page: 'AdminBulkUpload' }
+      { name: 'Bulk Upload', page: 'AdminBulkUpload' },
+      { name: 'Data Migration', page: 'AdminDataMigration' }
     ]
   },
   { name: 'Categories', icon: FolderTree, page: 'AdminCategories' },
