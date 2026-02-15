@@ -269,9 +269,9 @@ export default function AdminBulkUpload() {
       const text = await csvFile.text();
       const rows = parseCSV(text);
       
-      // Fetch existing parts to check for SKU conflicts
-      const existingParts = await base44.entities.Parts.list();
-      const existingSKUs = new Set(existingParts.map(p => p.SKU));
+      // Fetch existing products to check for SKU conflicts
+      const existingProducts = await base44.entities.Product.list();
+      const existingSKUs = new Set(existingProducts.map(p => p.product_code));
       
       // Track SKU occurrences with fitment details
       const skuFitments = {};
