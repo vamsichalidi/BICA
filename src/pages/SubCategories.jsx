@@ -38,54 +38,58 @@ export default function SubCategories() {
   const [debugInfo, setDebugInfo] = useState(null);
   
   const urlParams = new URLSearchParams(window.location.search);
-  const categoryId = urlParams.get('category') || '1';
+  const categoryId = urlParams.get('category');
+  const categorySlug = urlParams.get('slug');
   const debug = urlParams.get('debug') === '1';
 
-  const { data: category } = useQuery({
-    queryKey: ['category', categoryId],
+  const { data: category, isLoading: categoryLoading } = useQuery({
+    queryKey: ['category', categoryId, categorySlug],
     queryFn: async () => {
-      const categories = await base44.entities.Category.filter({ id: categoryId });
-      return categories[0];
+      if (categorySlug) {
+        const categories = await base44.entities.Category.filter({ slug: categorySlug });
+        return categories[0] || null;
+      } else if (categoryId) {
+        const categories = await base44.entities.Category.filter({ id: categoryId });
+        return categories[0] || null;
+      }
+      return null;
     },
   });
 
   const { data: subCategories = [] } = useQuery({
-    queryKey: ['subCategories', categoryId],
-    queryFn: () => base44.entities.Category.filter({ parent_id: categoryId }),
+    queryKey: ['subCategories', category?.id],
+    queryFn: () => category?.id ? base44.entities.Category.filter({ parent_id: category.id }) : Promise.resolve([]),
+    enabled: !!category?.id
   });
 
   // Fetch direct products with fitment filtering
   const { data: directProducts = [] } = useQuery({
-    queryKey: ['directProducts', categoryId, selectedVehicle?.id, debug],
+    queryKey: ['directProducts', category?.id, selectedVehicle?.id, debug],
     queryFn: async () => {
+      if (!category?.id) return [];
+
       // For parent categories with subcategories, don't show any products
-      const subcats = await base44.entities.Category.filter({ parent_id: categoryId });
+      const subcats = await base44.entities.Category.filter({ parent_id: category.id });
       if (subcats.length > 0) {
-        return []; // Parent category with subcategories - show no products
+        return [];
       }
       
-      // Check if this is a subcategory (has parent)
-      const currentCat = await base44.entities.Category.filter({ id: categoryId });
-      const isSubcategory = currentCat[0]?.parent_id;
+      const isSubcategory = category?.parent_id;
       
-      // Get all products for this category
+      // Get all products for this category by category_id
       const allProducts = await base44.entities.Product.filter({ 
-        category_id: categoryId, 
+        category_id: category.id, 
         is_active: true 
       });
 
       // DEBUG MODE: Skip vehicle/fitment filtering
       if (debug) {
-        const oilFilters = allProducts.filter(p => 
-          (p.product_code && p.product_code.startsWith('BICA-OF-')) ||
-          (p.name && p.name.toLowerCase().includes('oil filter'))
-        );
         setDebugInfo({
-          categoryId,
-          isSubcategory,
+          categorySlug: category.slug,
+          categoryId: category.id,
           totalProducts: allProducts.length,
-          oilFilterCount: oilFilters.length,
           selectedVehicle,
+          vehicleFilterApplied: false,
           debugMode: true
         });
         return allProducts;
@@ -93,6 +97,7 @@ export default function SubCategories() {
       
       // Normal mode: require vehicle for subcategories
       if (isSubcategory && !selectedVehicle) {
+        setDebugInfo(null);
         return [];
       }
       
@@ -122,8 +127,10 @@ export default function SubCategories() {
         });
       });
       
+      setDebugInfo(null);
       return compatibleProducts;
     },
+    enabled: !!category?.id
   });
 
   const addToCartMutation = useMutation({
