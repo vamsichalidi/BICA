@@ -34,136 +34,147 @@ const iconMap = {
 export default function SubCategories() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const { selectedVehicle, selectVehicle } = useVehicle();
-  const [showVehicleDialog, setShowVehicleDialog] = useState(false);
+  const { selectedVehicle } = useVehicle();
   const [showFitmentModal, setShowFitmentModal] = useState(false);
   const [fitmentModalProduct, setFitmentModalProduct] = useState(null);
+  const [lastError, setLastError] = useState(null);
   const [debugInfo, setDebugInfo] = useState(null);
   
   const urlParams = new URLSearchParams(window.location.search);
-  const categoryId = urlParams.get('category');
-  const categorySlug = urlParams.get('slug');
+  const categorySlug = urlParams.get('slug') || '';
   const debug = urlParams.get('debug') === '1';
   const [totalProductsInDb, setTotalProductsInDb] = useState(0);
   const [totalAfterFitment, setTotalAfterFitment] = useState(0);
   const [totalAfterDedup, setTotalAfterDedup] = useState(0);
 
   const { data: category, isLoading: categoryLoading } = useQuery({
-    queryKey: ['category', categoryId, categorySlug],
+    queryKey: ['category', categorySlug],
     queryFn: async () => {
-      if (categorySlug) {
+      try {
+        if (!categorySlug) return null;
         const categories = await base44.entities.Category.filter({ slug: categorySlug });
-        return categories[0] || null;
-      } else if (categoryId) {
-        const categories = await base44.entities.Category.filter({ id: categoryId });
-        return categories[0] || null;
+        return categories?.[0] || null;
+      } catch (err) {
+        console.error('Category lookup error:', err);
+        setLastError('Failed to load category');
+        return null;
       }
-      return null;
     },
   });
 
   const { data: subCategories = [] } = useQuery({
     queryKey: ['subCategories', category?.id],
-    queryFn: () => category?.id ? base44.entities.Category.filter({ parent_id: category.id }) : Promise.resolve([]),
+    queryFn: async () => {
+      try {
+        if (!category?.id) return [];
+        const subs = await base44.entities.Category.filter({ parent_id: category.id });
+        return subs || [];
+      } catch (err) {
+        console.error('Subcategories lookup error:', err);
+        return [];
+      }
+    },
     enabled: !!category?.id
   });
 
-  // Fetch and filter products based on vehicle selection
+  // Fetch and filter products based on vehicle selection (with error handling)
   const { data: directProducts = [] } = useQuery({
-    queryKey: ['directProducts', category?.id, selectedVehicle, debug],
+    queryKey: ['directProducts', category?.id, selectedVehicle],
     queryFn: async () => {
-      if (!category?.id) return [];
+      try {
+        if (!category?.id) return [];
 
-      // For parent categories with subcategories, don't show any products
-      const subcats = await base44.entities.Category.filter({ parent_id: category.id });
-      if (subcats.length > 0) {
+        // Check if this is a parent category with subcategories
+        const subcats = await base44.entities.Category.filter({ parent_id: category.id }) || [];
+        if (subcats.length > 0) {
+          return [];
+        }
+        
+        // Get all products for this category
+        const allProducts = await base44.entities.Product.filter({ category_id: category.id }) || [];
+        setTotalProductsInDb(allProducts.length || 0);
+        setLastError(null);
+
+        // If no vehicle selected, return all products as-is
+        if (!selectedVehicle) {
+          setTotalAfterFitment(allProducts.length || 0);
+          setTotalAfterDedup(allProducts.length || 0);
+          return allProducts;
+        }
+
+        // Vehicle is selected: try to filter by fitment
+        let fitments = [];
+        try {
+          fitments = await base44.entities.Fitment.list() || [];
+        } catch (err) {
+          console.warn('Fitment lookup failed, showing all products:', err);
+          setLastError('Fitment unavailable, showing all products');
+          setTotalAfterFitment(allProducts.length || 0);
+          setTotalAfterDedup(allProducts.length || 0);
+          return allProducts;
+        }
+        
+        const fitmentMatchedProducts = (allProducts || []).filter(product => {
+          if (!product || !product.product_code) return true;
+          const productFitments = (fitments || []).filter(f => f?.SKU === product.product_code);
+
+          if (!productFitments || productFitments.length === 0) return true;
+
+          return productFitments.some(fitment => {
+            if (!fitment || !selectedVehicle) return false;
+            const makeMatch = fitment.Make?.toLowerCase() === selectedVehicle.make?.toLowerCase();
+            const modelMatch = fitment.Model?.toLowerCase() === selectedVehicle.model?.toLowerCase();
+            const yearMatch = selectedVehicle.year >= fitment.YearFrom && selectedVehicle.year <= fitment.YearTo;
+            const fuelMatch = !fitment.FuelType || fitment.FuelType === selectedVehicle.fuel_type;
+            return makeMatch && modelMatch && yearMatch && fuelMatch;
+          });
+        });
+
+        setTotalAfterFitment(fitmentMatchedProducts?.length || 0);
+
+        // Deduplicate by part type
+        const partTypeMap = new Map();
+        (fitmentMatchedProducts || []).forEach(product => {
+          if (!product) return;
+          let partType = product.name || 'Other';
+          if (product.name?.includes('Oil Filter')) partType = 'Oil Filter';
+          else if (product.name?.includes('Air Filter')) partType = 'Air Filter';
+          else if (product.name?.includes('Cabin Filter')) partType = 'Cabin Filter';
+
+          if (!partTypeMap.has(partType)) {
+            partTypeMap.set(partType, []);
+          }
+          partTypeMap.get(partType).push(product);
+        });
+
+        const dedupedProducts = [];
+        partTypeMap.forEach((products) => {
+          if (!products || products.length === 0) return;
+          if (products.length === 1) {
+            dedupedProducts.push(products[0]);
+          } else {
+            const scoredProducts = (products || []).map(prod => {
+              if (!prod) return { product: null, score: 0 };
+              const prodFitments = (fitments || []).filter(f => f?.SKU === prod.product_code);
+              const engineMatch = prodFitments?.some(f => f?.Engine?.toLowerCase() === selectedVehicle.engine_cc?.toString()) ? 1 : 0;
+              const yearRangeScore = prodFitments?.length > 0 ? Math.max(...(prodFitments.map(f => (f.YearTo - f.YearFrom) * -1) || [0])) : 0;
+              return { product: prod, score: (engineMatch * 1000) + yearRangeScore };
+            }).filter(item => item.product);
+
+            if (scoredProducts.length > 0) {
+              scoredProducts.sort((a, b) => b.score - a.score);
+              dedupedProducts.push(scoredProducts[0].product);
+            }
+          }
+        });
+
+        setTotalAfterDedup(dedupedProducts?.length || 0);
+        return dedupedProducts;
+      } catch (err) {
+        console.error('Product fetch error:', err);
+        setLastError('Failed to load products');
         return [];
       }
-      
-      // Get all products for this category
-      const allProducts = await base44.entities.Product.filter({ 
-        category_id: category.id
-      });
-
-      setTotalProductsInDb(allProducts.length);
-
-      // If no vehicle selected, return all products as-is
-      if (!selectedVehicle) {
-        setTotalAfterFitment(allProducts.length);
-        setTotalAfterDedup(allProducts.length);
-        return allProducts;
-      }
-
-      // Vehicle is selected: filter by fitment
-      const fitments = await base44.entities.Fitment.list();
-      
-      const fitmentMatchedProducts = allProducts.filter(product => {
-        const productFitments = fitments.filter(f => 
-          f.SKU === product.product_code
-        );
-
-        // If no fitment data, include the product
-        if (productFitments.length === 0) {
-          return true;
-        }
-
-        // Check if any fitment matches the selected vehicle
-        return productFitments.some(fitment => {
-          const makeMatch = fitment.Make?.toLowerCase() === selectedVehicle.make?.toLowerCase();
-          const modelMatch = fitment.Model?.toLowerCase() === selectedVehicle.model?.toLowerCase();
-          const yearMatch = selectedVehicle.year >= fitment.YearFrom && 
-                           selectedVehicle.year <= fitment.YearTo;
-          const fuelMatch = !fitment.FuelType || fitment.FuelType === selectedVehicle.fuel_type;
-
-          return makeMatch && modelMatch && yearMatch && fuelMatch;
-        });
-      });
-
-      setTotalAfterFitment(fitmentMatchedProducts.length);
-
-      // Deduplicate by part type (Euro Car Parts style)
-      const partTypeMap = new Map();
-      
-      fitmentMatchedProducts.forEach(product => {
-        // Extract part type from product name
-        let partType = product.name;
-        if (product.name.includes('Oil Filter')) partType = 'Oil Filter';
-        else if (product.name.includes('Air Filter')) partType = 'Air Filter';
-        else if (product.name.includes('Cabin Filter')) partType = 'Cabin Filter';
-        // Add more part types as needed
-
-        if (!partTypeMap.has(partType)) {
-          partTypeMap.set(partType, []);
-        }
-        partTypeMap.get(partType).push(product);
-      });
-
-      // For each part type, select the best match
-      const dedupedProducts = [];
-      partTypeMap.forEach((products, partType) => {
-        if (products.length === 1) {
-          dedupedProducts.push(products[0]);
-        } else {
-          // Score and pick the best product per part type
-          const scoredProducts = products.map(prod => {
-            const prodFitments = fitments.filter(f => f.SKU === prod.product_code);
-            const engineMatch = prodFitments.some(f => 
-              f.Engine?.toLowerCase() === selectedVehicle.engine_cc?.toString()
-            ) ? 1 : 0;
-            const yearRangeScore = prodFitments.length > 0 ? 
-              Math.max(...prodFitments.map(f => (f.YearTo - f.YearFrom) * -1)) : 0;
-            
-            return { product: prod, score: (engineMatch * 1000) + yearRangeScore };
-          });
-
-          scoredProducts.sort((a, b) => b.score - a.score);
-          dedupedProducts.push(scoredProducts[0].product);
-        }
-      });
-
-      setTotalAfterDedup(dedupedProducts.length);
-
-      return dedupedProducts;
     },
     enabled: !!category?.id
   });
@@ -203,23 +214,39 @@ export default function SubCategories() {
   });
 
   const categoryName = category?.name || 'Category';
-  const hasSubcategories = subCategories.length > 0;
-  const hasDirectProducts = directProducts.length > 0;
-  const isSubcategoryPage = category?.parent_id;
+  const hasSubcategories = (subCategories || []).length > 0;
+  const hasDirectProducts = (directProducts || []).length > 0;
   const isServiceParts = category?.slug === 'service-parts-car';
   const isInvalidCategory = !categoryLoading && !category;
-  const isMissingParams = !categoryLoading && !categoryId && !categorySlug;
+  const isMissingSlug = !categoryLoading && !categorySlug;
 
-  if (isMissingParams || isInvalidCategory) {
+  if (isMissingSlug) {
     return (
       <div className="min-h-screen bg-[#F4F4F4]">
         <TopHeader title="Category Not Found" showBack={true} />
         <div className="px-4 lg:px-6 py-8 max-w-7xl mx-auto">
-          <div className="bg-white rounded-xl p-8 text-center">
-            <p className="text-red-600 font-semibold">Invalid category</p>
-            <p className="text-[#6B6B6B] mt-2">The category you're looking for doesn't exist or is missing required parameters.</p>
-            <Button onClick={() => navigate(createPageUrl('Categories'))} className="mt-4 bg-[#003A70] hover:bg-[#002855]">
-              Browse Categories
+          <div className="bg-white rounded-xl p-8 text-center space-y-4">
+            <p className="text-[#1A1A1A] font-semibold text-lg">Category not found</p>
+            <p className="text-[#6B6B6B]">The category slug is missing or invalid.</p>
+            <Button onClick={() => navigate(createPageUrl('Home'))} className="bg-[#003A70] hover:bg-[#002855]">
+              Go Home
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (isInvalidCategory) {
+    return (
+      <div className="min-h-screen bg-[#F4F4F4]">
+        <TopHeader title="Category Not Found" showBack={true} />
+        <div className="px-4 lg:px-6 py-8 max-w-7xl mx-auto">
+          <div className="bg-white rounded-xl p-8 text-center space-y-4">
+            <p className="text-[#1A1A1A] font-semibold text-lg">Category doesn't exist</p>
+            <p className="text-[#6B6B6B]">The category "{categorySlug}" could not be found.</p>
+            <Button onClick={() => navigate(createPageUrl('Home'))} className="bg-[#003A70] hover:bg-[#002855]">
+              Go Home
             </Button>
           </div>
         </div>
@@ -254,17 +281,28 @@ export default function SubCategories() {
         />
       </div>
 
-      {/* Debug Counter */}
+      {/* Debug Info */}
       {debug && (
         <div className="mx-4 my-3 bg-yellow-50 border border-yellow-300 rounded-lg p-4">
-          <p className="text-xs font-semibold text-yellow-900 mb-2">🔍 DEBUG INFO</p>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs font-mono">
-            <div><span className="text-yellow-700">Category:</span> <strong>{category?.slug}</strong></div>
+          <p className="text-xs font-semibold text-yellow-900 mb-2">🔍 DEBUG MODE</p>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs font-mono space-y-1">
+            <div><span className="text-yellow-700">Slug:</span> <strong>{categorySlug || 'none'}</strong></div>
+            <div><span className="text-yellow-700">Category ID:</span> <strong>{category?.id || 'not found'}</strong></div>
+            <div><span className="text-yellow-700">Category Name:</span> <strong>{category?.name || 'none'}</strong></div>
             <div><span className="text-yellow-700">Total in DB:</span> <strong>{totalProductsInDb}</strong></div>
-            <div><span className="text-yellow-700">After Fitment:</span> <strong>{totalAfterFitment}</strong></div>
-            <div><span className="text-yellow-700">After Dedup:</span> <strong>{totalAfterDedup}</strong></div>
-            <div className="md:col-span-4"><span className="text-yellow-700">Vehicle:</span> <strong>{selectedVehicle ? `${selectedVehicle.make} ${selectedVehicle.model} (${selectedVehicle.year})` : 'None selected'}</strong></div>
+            <div><span className="text-yellow-700">Compatible Products:</span> <strong>{totalAfterFitment}</strong></div>
+            <div><span className="text-yellow-700">Shown After Dedup:</span> <strong>{totalAfterDedup}</strong></div>
+            <div className="md:col-span-4"><span className="text-yellow-700">Selected Vehicle:</span> <strong>{selectedVehicle ? `${selectedVehicle.make} ${selectedVehicle.model} (${selectedVehicle.year})` : 'none'}</strong></div>
+            {lastError && <div className="md:col-span-4 text-red-600"><span className="text-yellow-700">Error:</span> <strong>{lastError}</strong></div>}
           </div>
+        </div>
+      )}
+
+      {/* Error Banner */}
+      {lastError && !debug && (
+        <div className="mx-4 my-3 bg-amber-50 border border-amber-300 rounded-lg p-3 flex items-start gap-2">
+          <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
+          <p className="text-xs text-amber-700">{lastError}</p>
         </div>
       )}
 
@@ -357,7 +395,8 @@ export default function SubCategories() {
         {/* Show Products */}
         {!hasSubcategories && hasDirectProducts && (
           <div className="space-y-3">
-            {directProducts.map((product) => {
+            {(directProducts || []).map((product) => {
+              if (!product || !product.id) return null;
               const isFitmentChecked = selectedVehicle && isServiceParts;
               return (
                 <div key={product.id}>
