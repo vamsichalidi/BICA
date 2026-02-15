@@ -77,7 +77,11 @@ export default function AdminBulkUpload() {
       const text = await csvFile.text();
       const rows = parseCSV(text);
       
-      // Check for duplicate SKUs
+      // Fetch existing parts to check for SKU conflicts
+      const existingParts = await base44.entities.Parts.list();
+      const existingSKUs = new Set(existingParts.map(p => p.SKU));
+      
+      // Check for duplicate SKUs within CSV
       const skuCount = {};
       rows.forEach(row => {
         if (row.SKU) {
@@ -114,9 +118,14 @@ export default function AdminBulkUpload() {
         if (!row.YearFrom) errors.push('Year From required');
         if (!row.YearTo) errors.push('Year To required');
         
-        // Duplicate SKU check
+        // Duplicate SKU check (within CSV)
         if (row.SKU && skuCount[row.SKU] > 1) {
-          errors.push('Duplicate SKU found');
+          errors.push('Duplicate SKU in CSV');
+        }
+        
+        // SKU exists check (will update product and add fitment)
+        if (row.SKU && existingSKUs.has(row.SKU)) {
+          warnings.push('SKU exists - will update product and add fitment');
         }
         
         // Validation rules
@@ -136,7 +145,7 @@ export default function AdminBulkUpload() {
           errors.push('Stock must be numeric');
         }
         
-        // Warnings
+        // Warnings for missing optional fields
         if (!row.Brand) warnings.push('Brand missing');
         if (!row.Description) warnings.push('Description missing');
         if (!row.SubCategory) warnings.push('SubCategory missing');
@@ -150,7 +159,8 @@ export default function AdminBulkUpload() {
           errors,
           warnings,
           isGeneratedSKU,
-          originalSKU
+          originalSKU,
+          existsInDB: existingSKUs.has(row.SKU)
         };
       });
       
@@ -180,60 +190,94 @@ export default function AdminBulkUpload() {
   const importData = async () => {
     setLoading(true);
     try {
-      let successCount = 0;
+      let partsCreated = 0;
+      let partsUpdated = 0;
       let fitmentCount = 0;
+      let imagesCount = 0;
       const errors = [];
+      
+      // Fetch existing parts
+      const existingParts = await base44.entities.Parts.list();
+      const existingSKUMap = new Map(existingParts.map(p => [p.SKU, p]));
       
       for (const row of previewData) {
         try {
-          // Map vehicle type
           const vehicleType = row.Category.toLowerCase().includes('bike') ? 'bike' : 'car';
-          
-          // Create compatible vehicles array for fitment
-          const compatibleVehicles = [];
           const yearFrom = parseInt(row.YearFrom);
           const yearTo = parseInt(row.YearTo);
           
-          for (let year = yearFrom; year <= yearTo; year++) {
-            compatibleVehicles.push({
-              make: row.Make,
-              model: row.Model,
-              year_from: yearFrom,
-              year_to: yearTo,
-              engine: row.Engine || '',
-              fuel_type: row.FuelType ? row.FuelType.toLowerCase() : ''
-            });
-            fitmentCount++;
-          }
-          
-          // Create product
-          const productData = {
-            name: row.PartName,
-            slug: row.SKU.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-            product_code: row.SKU,
-            description: row.Description || '',
-            price: parseFloat(row.SellingPrice) || 0,
-            original_price: parseFloat(row.MRP) || 0,
-            brand: row.Brand || '',
-            vehicle_type: vehicleType,
-            category_id: '', // Would need category mapping
-            stock_quantity: parseInt(row.Stock) || 0,
-            is_active: true,
-            compatible_vehicles: compatibleVehicles,
-            images: []
+          // Prepare part data
+          const partData = {
+            PartName: row.PartName,
+            SKU: row.SKU,
+            Brand: row.Brand || '',
+            Category: row.Category,
+            SubCategory: row.SubCategory || '',
+            Description: row.Description || '',
+            OE_Number: row.OE_Number || '',
+            MRP: parseFloat(row.MRP) || 0,
+            SellingPrice: parseFloat(row.SellingPrice) || 0,
+            Stock: parseInt(row.Stock) || 0,
+            VehicleType: vehicleType
           };
           
-          await base44.entities.Product.create(productData);
-          successCount++;
+          // Check if part exists
+          let partId;
+          if (existingSKUMap.has(row.SKU)) {
+            // Update existing part
+            const existingPart = existingSKUMap.get(row.SKU);
+            await base44.entities.Parts.update(existingPart.id, partData);
+            partId = existingPart.id;
+            partsUpdated++;
+          } else {
+            // Create new part
+            const newPart = await base44.entities.Parts.create(partData);
+            partId = newPart.id;
+            partsCreated++;
+          }
+          
+          // Create fitment entry (year range, not per year)
+          const fitmentData = {
+            SKU: row.SKU,
+            Make: row.Make,
+            Model: row.Model,
+            Variant: row.Variant || '',
+            Engine: row.Engine || '',
+            FuelType: row.FuelType || '',
+            BodyType: row.BodyType || '',
+            YearFrom: yearFrom,
+            YearTo: yearTo,
+            FitmentNotes: row.FitmentNotes || ''
+          };
+          
+          await base44.entities.Fitment.create(fitmentData);
+          fitmentCount++;
+          
+          // Handle images (Image1-Image4)
+          const imageFields = ['Image1', 'Image2', 'Image3', 'Image4'];
+          for (let i = 0; i < imageFields.length; i++) {
+            const imageField = imageFields[i];
+            if (row[imageField]) {
+              const imageData = {
+                SKU: row.SKU,
+                ImageURL: row[imageField],
+                SortOrder: i + 1
+              };
+              await base44.entities.PartImages.create(imageData);
+              imagesCount++;
+            }
+          }
+          
         } catch (error) {
           errors.push({ sku: row.SKU, error: error.message });
         }
       }
       
       setImportSummary({
-        success: successCount,
+        partsCreated,
+        partsUpdated,
         fitments: fitmentCount,
-        images: 0,
+        images: imagesCount,
         errors
       });
       setStep('summary');
@@ -386,11 +430,16 @@ export default function AdminBulkUpload() {
                         <td className="py-2">{row.rowIndex}</td>
                         <td className="py-2">{row.PartName}</td>
                         <td className="py-2">
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-2 flex-wrap">
                             <span className="font-mono text-xs">{row.SKU}</span>
                             {row.isGeneratedSKU && (
                               <Badge className="bg-green-100 text-green-800 text-xs">
                                 Auto-generated
+                              </Badge>
+                            )}
+                            {row.existsInDB && (
+                              <Badge className="bg-blue-100 text-blue-800 text-xs">
+                                Will Update
                               </Badge>
                             )}
                           </div>
@@ -524,7 +573,8 @@ export default function AdminBulkUpload() {
               </CardHeader>
               <CardContent className="text-green-800">
                 <div className="space-y-2">
-                  <p>✓ {importSummary.success} products imported</p>
+                  <p>✓ {importSummary.partsCreated} new parts created</p>
+                  <p>✓ {importSummary.partsUpdated} parts updated</p>
                   <p>✓ {importSummary.fitments} fitment entries created</p>
                   <p>✓ {importSummary.images} images attached</p>
                 </div>

@@ -50,6 +50,7 @@
 import About from './pages/About';
 import Account from './pages/Account';
 import Addresses from './pages/Addresses';
+import AdminBulkUpload from './pages/AdminBulkUpload';
 import AdminCategories from './pages/AdminCategories';
 import AdminDashboard from './pages/AdminDashboard';
 import AdminOrders from './pages/AdminOrders';
@@ -75,7 +76,6 @@ import Terms from './pages/Terms';
 import VehicleSelection from './pages/VehicleSelection';
 import VehicleTypeLanding from './pages/VehicleTypeLanding';
 import Wishlist from './pages/Wishlist';
-import AdminBulkUpload from './pages/AdminBulkUpload';
 import __Layout from './Layout.jsx';
 
 
@@ -83,6 +83,7 @@ export const PAGES = {
     "About": About,
     "Account": Account,
     "Addresses": Addresses,
+    "AdminBulkUpload": AdminBulkUpload,
     "AdminCategories": AdminCategories,
     "AdminDashboard": AdminDashboard,
     "AdminOrders": AdminOrders,
@@ -108,7 +109,6 @@ export const PAGES = {
     "VehicleSelection": VehicleSelection,
     "VehicleTypeLanding": VehicleTypeLanding,
     "Wishlist": Wishlist,
-    "AdminBulkUpload": AdminBulkUpload,
 }
 
 export const pagesConfig = {
