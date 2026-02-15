@@ -12,10 +12,10 @@ export default function VehicleTypeLanding() {
   };
 
   return (
-    <div className="min-h-screen bg-[#003A70] flex flex-col items-center justify-center p-4 sm:p-6 lg:p-8">
-      <div className="w-full max-w-6xl">
+    <div className="min-h-screen bg-[#003A70] flex flex-col items-center justify-center md:justify-start p-4 sm:p-6 lg:p-8">
+      <div className="w-full max-w-6xl md:mt-16 lg:mt-20">
         {/* Logo */}
-        <div className="text-center mb-8 sm:mb-12">
+        <div className="text-center mb-8 sm:mb-12 lg:mb-16">
           <div className="inline-flex items-baseline">
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white">BICA</h1>
             <span className="text-4xl sm:text-5xl lg:text-6xl font-bold text-[#FFD100]">.</span>
