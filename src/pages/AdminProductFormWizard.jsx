@@ -176,8 +176,7 @@ export default function AdminProductFormWizard() {
     const newErrors = {};
     
     if (step === 1) {
-      if (!formData.vehicle_type) newErrors.vehicle_type = 'Vehicle type is required';
-      if (!formData.category_id) newErrors.category_id = 'Category is required';
+      // Category is optional now - only validate vehicle type if needed for form flow
     }
     
     if (step === 2) {
@@ -185,20 +184,7 @@ export default function AdminProductFormWizard() {
       if (!formData.product_code) newErrors.product_code = 'Product code/SKU is required';
     }
     
-    if (step === 3) {
-      // Fitment details are now optional
-    }
-    
-    if (step === 4) {
-      if (!formData.price) newErrors.price = 'Price is required';
-      if (!formData.stock_quantity && formData.stock_quantity !== 0) {
-        newErrors.stock_quantity = 'Stock quantity is required';
-      }
-    }
-    
-    if (step === 5) {
-      // Image is optional
-    }
+    // All other steps are optional
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -229,9 +215,9 @@ export default function AdminProductFormWizard() {
     
     const dataToSave = {
       ...cleanData,
-      price: parseFloat(formData.price),
+      price: formData.price ? parseFloat(formData.price) : undefined,
       original_price: formData.original_price ? parseFloat(formData.original_price) : undefined,
-      stock_quantity: parseInt(formData.stock_quantity),
+      stock_quantity: formData.stock_quantity ? parseInt(formData.stock_quantity) : 10,
       compatible_vehicles: cleanedVehicles,
     };
 
@@ -623,17 +609,17 @@ export default function AdminProductFormWizard() {
             <div className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="price">Price (₹) *</Label>
+                  <Label htmlFor="price">Price (₹)</Label>
                   <Input
                     id="price"
                     type="number"
                     step="0.01"
                     value={formData.price}
                     onChange={(e) => handleInputChange('price', e.target.value)}
-                    className={`mt-1 h-11 ${errors.price ? 'border-red-500' : ''}`}
-                    placeholder="0.00"
+                    className="mt-1 h-11"
+                    placeholder="Leave empty if not set"
                   />
-                  {errors.price && <p className="text-xs text-red-500 mt-1">{errors.price}</p>}
+                  <p className="text-xs text-[#6B6B6B] mt-1">Optional - Leave blank if price not finalized</p>
                 </div>
 
                 <div>
@@ -652,17 +638,16 @@ export default function AdminProductFormWizard() {
               </div>
 
               <div>
-                <Label htmlFor="stock_quantity">Stock Quantity *</Label>
+                <Label htmlFor="stock_quantity">Stock Quantity</Label>
                 <Input
                   id="stock_quantity"
                   type="number"
                   value={formData.stock_quantity}
                   onChange={(e) => handleInputChange('stock_quantity', e.target.value)}
-                  className={`mt-1 h-11 ${errors.stock_quantity ? 'border-red-500' : ''}`}
+                  className="mt-1 h-11"
                   placeholder="0"
                 />
-                {errors.stock_quantity && <p className="text-xs text-red-500 mt-1">{errors.stock_quantity}</p>}
-                <p className="text-xs text-[#6B6B6B] mt-1">Products show "low stock" alert when below 5 units</p>
+                <p className="text-xs text-[#6B6B6B] mt-1">Optional - Defaults to 10 units if left blank. Shows "low stock" alert when below 5 units</p>
               </div>
             </div>
           </div>
@@ -816,11 +801,11 @@ export default function AdminProductFormWizard() {
                   </div>
                   <div>
                     <p className="text-[#6B6B6B]">Price</p>
-                    <p className="font-semibold">₹{formData.price}</p>
+                    <p className="font-semibold">{formData.price ? `₹${formData.price}` : 'Not set'}</p>
                   </div>
                   <div>
                     <p className="text-[#6B6B6B]">Stock</p>
-                    <p className="font-semibold">{formData.stock_quantity} units</p>
+                    <p className="font-semibold">{formData.stock_quantity || 10} units</p>
                   </div>
                   <div>
                     <p className="text-[#6B6B6B]">Fitments</p>
@@ -828,7 +813,7 @@ export default function AdminProductFormWizard() {
                   </div>
                   <div>
                     <p className="text-[#6B6B6B]">Images</p>
-                    <p className="font-semibold">{1 + (formData.images?.length || 0)} uploaded</p>
+                    <p className="font-semibold">{(formData.image_url ? 1 : 0) + (formData.images?.length || 0)} uploaded</p>
                   </div>
                 </div>
 
