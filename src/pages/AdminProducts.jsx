@@ -59,7 +59,7 @@ export default function AdminProducts() {
       p.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       p.product_code?.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesVehicleType = vehicleTypeFilter === 'all' || p.vehicle_type === vehicleTypeFilter;
-    const matchesCategory = categoryFilter === 'all' || p.category_id === categoryFilter;
+    const matchesCategory = categoryFilter === 'all' || !p.category_id || p.category_id === categoryFilter;
     return matchesSearch && matchesVehicleType && matchesCategory;
   });
 
@@ -161,29 +161,39 @@ export default function AdminProducts() {
                     </div>
                   </div>
                   <div className="flex items-center gap-2 mb-3">
-                    <span className={`text-xs px-2 py-1 rounded-full ${
-                      product.vehicle_type === 'car' 
-                        ? 'bg-blue-100 text-blue-800' 
-                        : 'bg-orange-100 text-orange-800'
-                    }`}>
-                      {product.vehicle_type === 'car' ? 'Car' : 'Bike'}
-                    </span>
-                    {product.stock_quantity > 0 ? (
-                      <span className="text-xs px-2 py-1 rounded-full bg-green-100 text-green-800">
-                        In Stock: {product.stock_quantity}
+                    {product.vehicle_type && (
+                      <span className={`text-xs px-2 py-1 rounded-full ${
+                        product.vehicle_type === 'car' 
+                          ? 'bg-blue-100 text-blue-800' 
+                          : 'bg-orange-100 text-orange-800'
+                      }`}>
+                        {product.vehicle_type === 'car' ? 'Car' : 'Bike'}
                       </span>
-                    ) : (
-                      <span className="text-xs px-2 py-1 rounded-full bg-red-100 text-red-800">
-                        Out of Stock
-                      </span>
+                    )}
+                    {product.stock_quantity !== undefined && product.stock_quantity !== null && (
+                      product.stock_quantity > 0 ? (
+                        <span className="text-xs px-2 py-1 rounded-full bg-green-100 text-green-800">
+                          In Stock: {product.stock_quantity}
+                        </span>
+                      ) : (
+                        <span className="text-xs px-2 py-1 rounded-full bg-red-100 text-red-800">
+                          Out of Stock
+                        </span>
+                      )
                     )}
                   </div>
                   <div className="text-lg font-bold text-[#003A70] mb-4">
-                    ₹{product.price?.toFixed(0) || 0}
-                    {product.original_price && product.original_price > product.price && (
-                      <span className="text-sm text-[#6B6B6B] line-through ml-2">
-                        ₹{product.original_price?.toFixed(0)}
-                      </span>
+                    {product.price && product.price > 0 ? (
+                      <>
+                        ₹{product.price.toFixed(0)}
+                        {product.original_price && product.original_price > product.price && (
+                          <span className="text-sm text-[#6B6B6B] line-through ml-2">
+                            ₹{product.original_price.toFixed(0)}
+                          </span>
+                        )}
+                      </>
+                    ) : (
+                      <span className="text-sm text-[#6B6B6B]">Price not set</span>
                     )}
                   </div>
                   <div className="flex gap-2">
