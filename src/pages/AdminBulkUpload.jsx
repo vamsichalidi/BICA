@@ -755,6 +755,38 @@ export default function AdminBulkUpload() {
                 </Alert>
               )}
 
+              {/* Summary Stats */}
+              {(() => {
+                const validRows = validationData.filter(row => row.status !== 'error');
+                const uniqueSKUs = new Set(validRows.map(row => row.SKU));
+                const existingSKUs = new Set(validRows.filter(row => row.existsInDB).map(row => row.SKU));
+                const newSKUs = [...uniqueSKUs].filter(sku => !existingSKUs.has(sku));
+                
+                // Count duplicate fitments in CSV
+                const fitmentKeys = new Set();
+                let duplicateFitments = 0;
+                validRows.forEach(row => {
+                  const key = `${row.SKU}|${row.Make}|${row.Model}|${row.YearFrom}|${row.YearTo}|${row.Engine || ''}|${row.FuelType || ''}`;
+                  if (fitmentKeys.has(key)) {
+                    duplicateFitments++;
+                  } else {
+                    fitmentKeys.add(key);
+                  }
+                });
+                
+                return (
+                  <div className="mb-4 p-4 bg-gray-50 rounded-lg border">
+                    <h3 className="font-semibold text-sm mb-2">Import Summary Preview</h3>
+                    <div className="grid grid-cols-2 gap-2 text-sm">
+                      <div>Parts to create: <strong>{newSKUs.length}</strong></div>
+                      <div>Parts to update: <strong>{existingSKUs.size}</strong></div>
+                      <div>Fitment rows to add: <strong>{validRows.length - duplicateFitments}</strong></div>
+                      <div>Duplicate fitments skipped: <strong>{duplicateFitments}</strong></div>
+                    </div>
+                  </div>
+                );
+              })()}
+
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead className="border-b">
@@ -768,45 +800,63 @@ export default function AdminBulkUpload() {
                     </tr>
                   </thead>
                   <tbody>
-                    {validationData.map((row, idx) => (
-                      <tr key={idx} className="border-b">
-                        <td className="py-2">{row.rowIndex}</td>
-                        <td className="py-2">{row.PartName}</td>
-                        <td className="py-2">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-mono text-xs">{row.SKU}</span>
-                            {row.isGeneratedSKU && (
-                              <Badge className="bg-green-100 text-green-800 text-xs">
-                                Auto-generated
-                              </Badge>
-                            )}
-                            {row.existsInDB && (
-                              <Badge className="bg-blue-100 text-blue-800 text-xs">
-                                Will Update
-                              </Badge>
-                            )}
-                          </div>
-                        </td>
-                        <td className="py-2 text-xs">
-                          {row.Make} {row.Model} ({row.YearFrom}-{row.YearTo})
-                        </td>
-                        <td className="py-2">{row.Category}</td>
-                        <td className="py-2">
-                          {row.status === 'ok' && (
-                            <Badge className="bg-green-100 text-green-800">OK</Badge>
-                          )}
-                          {row.status === 'warning' && (
-                            <Badge className="bg-yellow-100 text-yellow-800">Warning</Badge>
-                          )}
-                          {row.status === 'error' && (
-                            <Badge className="bg-red-100 text-red-800">Error</Badge>
-                          )}
-                          {row.errors.length > 0 && (
-                            <p className="text-xs text-red-600 mt-1">{row.errors.join(', ')}</p>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
+                    {(() => {
+                      const seenSKUs = new Set();
+                      return validationData.map((row, idx) => {
+                        const isFirstOccurrence = !seenSKUs.has(row.SKU);
+                        seenSKUs.add(row.SKU);
+
+                        return (
+                          <tr key={idx} className="border-b">
+                            <td className="py-2">{row.rowIndex}</td>
+                            <td className="py-2">{row.PartName}</td>
+                            <td className="py-2">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span className="font-mono text-xs">{row.SKU}</span>
+                                {row.isGeneratedSKU && (
+                                  <Badge className="bg-green-100 text-green-800 text-xs">
+                                    Auto-generated
+                                  </Badge>
+                                )}
+                                {isFirstOccurrence && row.existsInDB && (
+                                  <Badge className="bg-blue-100 text-blue-800 text-xs">
+                                    Will Update
+                                  </Badge>
+                                )}
+                                {isFirstOccurrence && !row.existsInDB && (
+                                  <Badge className="bg-green-100 text-green-800 text-xs">
+                                    Will Create
+                                  </Badge>
+                                )}
+                                {!isFirstOccurrence && (
+                                  <Badge className="bg-purple-100 text-purple-800 text-xs">
+                                    Fitment Only
+                                  </Badge>
+                                )}
+                              </div>
+                            </td>
+                            <td className="py-2 text-xs">
+                              {row.Make} {row.Model} ({row.YearFrom}-{row.YearTo})
+                            </td>
+                            <td className="py-2">{row.Category}</td>
+                            <td className="py-2">
+                              {row.status === 'ok' && (
+                                <Badge className="bg-green-100 text-green-800">OK</Badge>
+                              )}
+                              {row.status === 'warning' && (
+                                <Badge className="bg-yellow-100 text-yellow-800">Warning</Badge>
+                              )}
+                              {row.status === 'error' && (
+                                <Badge className="bg-red-100 text-red-800">Error</Badge>
+                              )}
+                              {row.errors.length > 0 && (
+                                <p className="text-xs text-red-600 mt-1">{row.errors.join(', ')}</p>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      });
+                    })()}
                   </tbody>
                 </table>
               </div>
