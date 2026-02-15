@@ -63,6 +63,7 @@ import AdminProductFormWizard from './pages/AdminProductFormWizard';
 import AdminProducts from './pages/AdminProducts';
 import AdminSettings from './pages/AdminSettings';
 import AdminUsers from './pages/AdminUsers';
+import AllProducts from './pages/AllProducts';
 import Cart from './pages/Cart';
 import Categories from './pages/Categories';
 import Checkout from './pages/Checkout';
@@ -80,7 +81,6 @@ import Terms from './pages/Terms';
 import VehicleSelection from './pages/VehicleSelection';
 import VehicleTypeLanding from './pages/VehicleTypeLanding';
 import Wishlist from './pages/Wishlist';
-import AllProducts from './pages/AllProducts';
 import __Layout from './Layout.jsx';
 
 
@@ -101,6 +101,7 @@ export const PAGES = {
     "AdminProducts": AdminProducts,
     "AdminSettings": AdminSettings,
     "AdminUsers": AdminUsers,
+    "AllProducts": AllProducts,
     "Cart": Cart,
     "Categories": Categories,
     "Checkout": Checkout,
@@ -118,7 +119,6 @@ export const PAGES = {
     "VehicleSelection": VehicleSelection,
     "VehicleTypeLanding": VehicleTypeLanding,
     "Wishlist": Wishlist,
-    "AllProducts": AllProducts,
 }
 
 export const pagesConfig = {

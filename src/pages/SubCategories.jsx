@@ -114,7 +114,7 @@ export default function SubCategories() {
       
       // Filter by fitment for subcategories with vehicle selected
       const fitments = await base44.entities.Fitment.list();
-      
+
       const compatibleProducts = allProducts.filter(product => {
         const productFitments = fitments.filter(f => f.SKU === product.product_code);
 
@@ -128,13 +128,22 @@ export default function SubCategories() {
           const modelMatch = fitment.Model?.toLowerCase() === selectedVehicle.model?.toLowerCase();
           const yearMatch = selectedVehicle.year >= fitment.YearFrom && 
                            selectedVehicle.year <= fitment.YearTo;
+          const fuelMatch = !fitment.FuelType || fitment.FuelType === selectedVehicle.fuel_type;
 
-          return makeMatch && modelMatch && yearMatch;
+          return makeMatch && modelMatch && yearMatch && fuelMatch;
         });
       });
 
       setFilteredByFitment(compatibleProducts.length);
-      setDebugInfo(null);
+      setDebugInfo({
+        categorySlug: category.slug,
+        categoryId: category.id,
+        totalProducts: allProducts.length,
+        filteredByFitment: compatibleProducts.length,
+        selectedVehicle,
+        vehicleFilterApplied: true,
+        debugMode: false
+      });
       return compatibleProducts;
     },
     enabled: !!category?.id
