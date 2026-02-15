@@ -55,6 +55,7 @@ import AdminCategories from './pages/AdminCategories';
 import AdminCategorySetup from './pages/AdminCategorySetup';
 import AdminDashboard from './pages/AdminDashboard';
 import AdminDataMigration from './pages/AdminDataMigration';
+import AdminFixServiceParts from './pages/AdminFixServiceParts';
 import AdminOrders from './pages/AdminOrders';
 import AdminProductCategoryFix from './pages/AdminProductCategoryFix';
 import AdminProductForm from './pages/AdminProductForm';
@@ -79,7 +80,6 @@ import Terms from './pages/Terms';
 import VehicleSelection from './pages/VehicleSelection';
 import VehicleTypeLanding from './pages/VehicleTypeLanding';
 import Wishlist from './pages/Wishlist';
-import AdminFixServiceParts from './pages/AdminFixServiceParts';
 import __Layout from './Layout.jsx';
 
 
@@ -92,6 +92,7 @@ export const PAGES = {
     "AdminCategorySetup": AdminCategorySetup,
     "AdminDashboard": AdminDashboard,
     "AdminDataMigration": AdminDataMigration,
+    "AdminFixServiceParts": AdminFixServiceParts,
     "AdminOrders": AdminOrders,
     "AdminProductCategoryFix": AdminProductCategoryFix,
     "AdminProductForm": AdminProductForm,
@@ -116,7 +117,6 @@ export const PAGES = {
     "VehicleSelection": VehicleSelection,
     "VehicleTypeLanding": VehicleTypeLanding,
     "Wishlist": Wishlist,
-    "AdminFixServiceParts": AdminFixServiceParts,
 }
 
 export const pagesConfig = {
