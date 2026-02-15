@@ -321,7 +321,7 @@ export default function AdminBulkUpload() {
         if (!row.YearFrom) errors.push('Year From required');
         if (!row.YearTo) errors.push('Year To required');
         
-        // Check for exact duplicate fitment (same SKU + Make + Model + YearFrom + YearTo + Engine + FuelType)
+        // Check for exact duplicate fitment in CSV (informational only - won't block)
         if (row.SKU && skuFitments[row.SKU]) {
           const duplicates = skuFitments[row.SKU].filter((fit, fitIdx) => 
             fit.make === row.Make && 
@@ -333,7 +333,7 @@ export default function AdminBulkUpload() {
             fit.index !== index
           );
           if (duplicates.length > 0) {
-            errors.push('Exact duplicate fitment');
+            warnings.push('Duplicate fitment in CSV - will skip');
           }
         }
         
@@ -410,6 +410,7 @@ export default function AdminBulkUpload() {
       let partsCreated = 0;
       let partsUpdated = 0;
       let fitmentCount = 0;
+      let fitmentSkipped = 0;
       let imagesCount = 0;
       const errors = [];
       
@@ -492,6 +493,8 @@ export default function AdminBulkUpload() {
               
               await base44.entities.Fitment.create(fitmentData);
               fitmentCount++;
+            } else {
+              fitmentSkipped++;
             }
           }
           
@@ -519,6 +522,7 @@ export default function AdminBulkUpload() {
         partsCreated,
         partsUpdated,
         fitments: fitmentCount,
+        fitmentSkipped,
         images: imagesCount,
         errors
       });
@@ -906,6 +910,9 @@ export default function AdminBulkUpload() {
                   <p>✓ {importSummary.partsCreated} new parts created</p>
                   <p>✓ {importSummary.partsUpdated} parts updated</p>
                   <p>✓ {importSummary.fitments} fitment entries created</p>
+                  {importSummary.fitmentSkipped > 0 && (
+                    <p>⊘ {importSummary.fitmentSkipped} duplicate fitments skipped</p>
+                  )}
                   <p>✓ {importSummary.images} images attached</p>
                 </div>
               </CardContent>
