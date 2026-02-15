@@ -217,10 +217,6 @@ export default function AdminProductFormWizard() {
   const handleSubmit = async (saveAndAddAnother = false) => {
     if (!validateStep(currentStep)) return;
 
-    const finalCategoryId = formData.subcategory_id && formData.subcategory_id !== ''
-      ? formData.subcategory_id 
-      : formData.category_id;
-
     // Clean payload: exclude system fields and undefined/empty values
     const { id, created_date, updated_date, created_by, created_by_id, entity_name, app_id, is_sample, is_deleted, deleted_date, environment, subcategory_id, ...cleanData } = formData;
     
@@ -233,7 +229,6 @@ export default function AdminProductFormWizard() {
     
     const dataToSave = {
       ...cleanData,
-      category_id: finalCategoryId,
       price: parseFloat(formData.price),
       original_price: formData.original_price ? parseFloat(formData.original_price) : undefined,
       stock_quantity: parseInt(formData.stock_quantity),
@@ -244,24 +239,23 @@ export default function AdminProductFormWizard() {
       await saveProductMutation.mutateAsync(dataToSave);
       if (saveAndAddAnother) {
         setFormData({
-          name: '',
-          product_code: '',
-          description: '',
-          price: '',
-          original_price: '',
-          brand: '',
-          vehicle_type: formData.vehicle_type,
-          category_id: formData.category_id,
-          subcategory_id: formData.subcategory_id,
-          image_url: '',
-          images: [],
-          stock_quantity: '',
-          is_active: true,
-          is_featured: false,
-          delivery_options: ['home_delivery'],
-          compatible_vehicles: [],
-          specifications: [],
-        });
+           name: '',
+           product_code: '',
+           description: '',
+           price: '',
+           original_price: '',
+           brand: '',
+           vehicle_type: formData.vehicle_type,
+           category_id: '',
+           image_url: '',
+           images: [],
+           stock_quantity: '',
+           is_active: true,
+           is_featured: false,
+           delivery_options: ['home_delivery'],
+           compatible_vehicles: [],
+           specifications: [],
+         });
         setCurrentStep(2);
       } else {
         navigate(createPageUrl('AdminProducts'));
@@ -322,46 +316,23 @@ export default function AdminProductFormWizard() {
               </div>
 
               <div>
-                <Label htmlFor="category_id">Category *</Label>
+                <Label htmlFor="category_id">Subcategory *</Label>
                 <Select 
                   value={formData.category_id} 
-                  onValueChange={(v) => {
-                    handleInputChange('category_id', v);
-                    handleInputChange('subcategory_id', '');
-                  }}
+                  onValueChange={(v) => handleInputChange('category_id', v)}
                   disabled={!formData.vehicle_type}
                 >
                   <SelectTrigger className={`mt-1 h-11 ${errors.category_id ? 'border-red-500' : ''}`}>
-                    <SelectValue placeholder="Select category" />
+                    <SelectValue placeholder="Select subcategory" />
                   </SelectTrigger>
                   <SelectContent>
-                    {filteredCategories.filter(c => !c.parent_id).map(cat => (
+                    {filteredCategories.filter(c => c.parent_id).map(cat => (
                       <SelectItem key={cat.id} value={cat.id}>{cat.name}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
                 {errors.category_id && <p className="text-xs text-red-500 mt-1">{errors.category_id}</p>}
               </div>
-
-              {formData.category_id && categories.filter(c => c.parent_id === formData.category_id).length > 0 && (
-                <div>
-                  <Label htmlFor="subcategory_id">Subcategory (Optional)</Label>
-                  <Select 
-                    value={formData.subcategory_id} 
-                    onValueChange={(v) => handleInputChange('subcategory_id', v)}
-                  >
-                    <SelectTrigger className="mt-1 h-11">
-                      <SelectValue placeholder="Select subcategory (or leave empty for main category)" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value={null}>None - Add to main category</SelectItem>
-                      {categories.filter(c => c.parent_id === formData.category_id).map(subcat => (
-                        <SelectItem key={subcat.id} value={subcat.id}>{subcat.name}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              )}
             </div>
           </div>
         )}
