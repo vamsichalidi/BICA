@@ -427,6 +427,9 @@ export default function AdminBulkUpload() {
         groupedBySKU[row.SKU].push(row);
       });
       
+      // Track processed fitments in this import session (to avoid CSV duplicates)
+      const processedFitments = new Set();
+      
       // Process each SKU group
       for (const [sku, rows] of Object.entries(groupedBySKU)) {
         try {
@@ -467,8 +470,11 @@ export default function AdminBulkUpload() {
             const yearFrom = parseInt(row.YearFrom);
             const yearTo = parseInt(row.YearTo);
             
-            // Check if exact fitment already exists in database
-            const isDuplicate = existingFitments.some(fit => 
+            // Create unique key for this fitment
+            const fitmentKey = `${row.SKU}|${row.Make}|${row.Model}|${yearFrom}|${yearTo}|${row.Engine || ''}|${row.FuelType || ''}`;
+            
+            // Check if exact fitment already exists in database OR already processed in this import
+            const existsInDB = existingFitments.some(fit => 
               fit.Make === row.Make &&
               fit.Model === row.Model &&
               fit.YearFrom === yearFrom &&
@@ -477,7 +483,9 @@ export default function AdminBulkUpload() {
               (fit.FuelType || '') === (row.FuelType || '')
             );
             
-            if (!isDuplicate) {
+            const alreadyProcessed = processedFitments.has(fitmentKey);
+            
+            if (!existsInDB && !alreadyProcessed) {
               const fitmentData = {
                 SKU: row.SKU,
                 Make: row.Make,
@@ -492,6 +500,7 @@ export default function AdminBulkUpload() {
               };
               
               await base44.entities.Fitment.create(fitmentData);
+              processedFitments.add(fitmentKey);
               fitmentCount++;
             } else {
               fitmentSkipped++;
