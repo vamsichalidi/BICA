@@ -134,13 +134,56 @@ export default function SubCategories() {
           </>
         )}
 
-        {/* Show message only if no subcategories exist */}
-        {!hasSubcategories && (
+        {/* Vehicle Required Message for Service Parts */}
+        {!hasSubcategories && needsVehicle && (
+          <div className="bg-white rounded-xl p-8 text-center space-y-4">
+            <div className="mx-auto w-16 h-16 rounded-full bg-[#003A70]/10 flex items-center justify-center">
+              <Car className="w-8 h-8 text-[#003A70]" />
+            </div>
+            <div>
+              <h3 className="text-lg font-semibold text-[#1A1A1A] mb-2">
+                Enter Your Vehicle
+              </h3>
+              <p className="text-[#6B6B6B] mb-4">
+                Please enter your car registration number to see compatible parts for your vehicle.
+              </p>
+              <Button 
+                onClick={() => navigate(createPageUrl('VehicleSelection'))}
+                className="bg-[#003A70] hover:bg-[#002855]"
+              >
+                Enter Registration Number
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {/* No Products Message */}
+        {!hasSubcategories && !needsVehicle && !hasDirectProducts && (
           <div className="bg-white rounded-xl p-6 text-center">
-            <p className="text-[#6B6B6B]">No subcategories available</p>
+            <p className="text-[#6B6B6B]">No products available</p>
+          </div>
+        )}
+
+        {/* Show Products for Subcategory Pages */}
+        {!hasSubcategories && !needsVehicle && hasDirectProducts && (
+          <div className="space-y-3">
+            {directProducts.map((product) => (
+              <ProductCard 
+                key={product.id} 
+                product={product}
+                variant="list"
+                onAddToCart={(p) => addToCartMutation.mutate(p)}
+              />
+            ))}
           </div>
         )}
       </div>
+
+      {/* Vehicle Required Dialog */}
+      <VehicleRequiredDialog 
+        open={showVehicleDialog} 
+        onOpenChange={setShowVehicleDialog}
+      />
     </div>
   );
 }

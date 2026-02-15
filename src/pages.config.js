@@ -52,8 +52,11 @@ import Account from './pages/Account';
 import Addresses from './pages/Addresses';
 import AdminBulkUpload from './pages/AdminBulkUpload';
 import AdminCategories from './pages/AdminCategories';
+import AdminCategorySetup from './pages/AdminCategorySetup';
 import AdminDashboard from './pages/AdminDashboard';
+import AdminDataMigration from './pages/AdminDataMigration';
 import AdminOrders from './pages/AdminOrders';
+import AdminProductCategoryFix from './pages/AdminProductCategoryFix';
 import AdminProductForm from './pages/AdminProductForm';
 import AdminProductFormWizard from './pages/AdminProductFormWizard';
 import AdminProducts from './pages/AdminProducts';
@@ -76,9 +79,6 @@ import Terms from './pages/Terms';
 import VehicleSelection from './pages/VehicleSelection';
 import VehicleTypeLanding from './pages/VehicleTypeLanding';
 import Wishlist from './pages/Wishlist';
-import AdminDataMigration from './pages/AdminDataMigration';
-import AdminCategorySetup from './pages/AdminCategorySetup';
-import AdminProductCategoryFix from './pages/AdminProductCategoryFix';
 import __Layout from './Layout.jsx';
 
 
@@ -88,8 +88,11 @@ export const PAGES = {
     "Addresses": Addresses,
     "AdminBulkUpload": AdminBulkUpload,
     "AdminCategories": AdminCategories,
+    "AdminCategorySetup": AdminCategorySetup,
     "AdminDashboard": AdminDashboard,
+    "AdminDataMigration": AdminDataMigration,
     "AdminOrders": AdminOrders,
+    "AdminProductCategoryFix": AdminProductCategoryFix,
     "AdminProductForm": AdminProductForm,
     "AdminProductFormWizard": AdminProductFormWizard,
     "AdminProducts": AdminProducts,
@@ -112,9 +115,6 @@ export const PAGES = {
     "VehicleSelection": VehicleSelection,
     "VehicleTypeLanding": VehicleTypeLanding,
     "Wishlist": Wishlist,
-    "AdminDataMigration": AdminDataMigration,
-    "AdminCategorySetup": AdminCategorySetup,
-    "AdminProductCategoryFix": AdminProductCategoryFix,
 }
 
 export const pagesConfig = {
