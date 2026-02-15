@@ -34,7 +34,7 @@ export default function AdminProducts() {
 
   const { data: products = [], isLoading } = useQuery({
     queryKey: ['adminProducts'],
-    queryFn: () => base44.entities.Parts.list('-updated_date'),
+    queryFn: () => base44.entities.Product.list('-updated_date'),
   });
 
   const { data: categories = [] } = useQuery({
@@ -43,7 +43,7 @@ export default function AdminProducts() {
   });
 
   const deleteProductMutation = useMutation({
-    mutationFn: (id) => base44.entities.Parts.delete(id),
+    mutationFn: (id) => base44.entities.Product.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['adminProducts'] });
       setDeleteProductId(null);
@@ -52,20 +52,16 @@ export default function AdminProducts() {
 
   const filteredProducts = products.filter(p => {
     const matchesSearch = !searchQuery || 
-      p.PartName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      p.SKU?.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesVehicleType = vehicleTypeFilter === 'all' || p.VehicleType === vehicleTypeFilter;
-    const matchesCategory = categoryFilter === 'all' || p.Category === categoryFilter;
+      p.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      p.product_code?.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesVehicleType = vehicleTypeFilter === 'all' || p.vehicle_type === vehicleTypeFilter;
+    const matchesCategory = categoryFilter === 'all' || p.category_id === categoryFilter;
     return matchesSearch && matchesVehicleType && matchesCategory;
   });
 
-  // Get unique categories from Parts
-  const uniqueCategories = [...new Set(products.map(p => p.Category).filter(Boolean))];
-  const filteredCategories = uniqueCategories.filter(cat => {
-    if (vehicleTypeFilter === 'all') return true;
-    const matchingParts = products.find(p => p.Category === cat && p.VehicleType === vehicleTypeFilter);
-    return !!matchingParts;
-  });
+  const filteredCategories = categories.filter(c => 
+    vehicleTypeFilter === 'all' || c.vehicle_type === vehicleTypeFilter
+  );
 
   return (
     <AdminLayout currentPage="AdminProducts">
@@ -106,7 +102,7 @@ export default function AdminProducts() {
               <SelectContent>
                 <SelectItem value="all">All Categories</SelectItem>
                 {filteredCategories.map(cat => (
-                  <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                  <SelectItem key={cat.id} value={cat.id}>{cat.name}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -139,28 +135,36 @@ export default function AdminProducts() {
             {filteredProducts.map((product) => (
               <div key={product.id} className="bg-white rounded-xl overflow-hidden shadow-sm">
                 <div className="relative aspect-square bg-[#F4F4F4]">
-                  <div className="w-full h-full flex items-center justify-center text-[#6B6B6B]">
-                    No Image
-                  </div>
+                  {product.image_url ? (
+                    <img 
+                      src={product.image_url} 
+                      alt={product.name}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-[#6B6B6B]">
+                      No Image
+                    </div>
+                  )}
                 </div>
                 <div className="p-4">
                   <div className="flex items-start justify-between mb-2">
                     <div className="flex-1 min-w-0">
-                      <h3 className="font-semibold text-[#1A1A1A] truncate">{product.PartName}</h3>
-                      <p className="text-xs text-[#6B6B6B]">{product.SKU}</p>
+                      <h3 className="font-semibold text-[#1A1A1A] truncate">{product.name}</h3>
+                      <p className="text-xs text-[#6B6B6B]">{product.product_code}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2 mb-3">
                     <span className={`text-xs px-2 py-1 rounded-full ${
-                      product.VehicleType === 'car' 
+                      product.vehicle_type === 'car' 
                         ? 'bg-blue-100 text-blue-800' 
                         : 'bg-orange-100 text-orange-800'
                     }`}>
-                      {product.VehicleType === 'car' ? 'Car' : 'Bike'}
+                      {product.vehicle_type === 'car' ? 'Car' : 'Bike'}
                     </span>
-                    {product.Stock > 0 ? (
+                    {product.stock_quantity > 0 ? (
                       <span className="text-xs px-2 py-1 rounded-full bg-green-100 text-green-800">
-                        In Stock: {product.Stock}
+                        In Stock: {product.stock_quantity}
                       </span>
                     ) : (
                       <span className="text-xs px-2 py-1 rounded-full bg-red-100 text-red-800">
@@ -169,10 +173,10 @@ export default function AdminProducts() {
                     )}
                   </div>
                   <div className="text-lg font-bold text-[#003A70] mb-4">
-                    ₹{product.SellingPrice?.toFixed(0) || 0}
-                    {product.MRP && product.MRP > product.SellingPrice && (
+                    ₹{product.price?.toFixed(0) || 0}
+                    {product.original_price && product.original_price > product.price && (
                       <span className="text-sm text-[#6B6B6B] line-through ml-2">
-                        ₹{product.MRP?.toFixed(0)}
+                        ₹{product.original_price?.toFixed(0)}
                       </span>
                     )}
                   </div>

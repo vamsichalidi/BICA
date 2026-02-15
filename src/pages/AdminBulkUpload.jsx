@@ -414,9 +414,9 @@ export default function AdminBulkUpload() {
       let imagesCount = 0;
       const errors = [];
       
-      // Fetch existing parts
-      const existingParts = await base44.entities.Parts.list();
-      const existingSKUMap = new Map(existingParts.map(p => [p.SKU, p]));
+      // Fetch existing products
+      const existingProducts = await base44.entities.Product.list();
+      const existingSKUMap = new Map(existingProducts.map(p => [p.product_code, p]));
       
       // Group rows by SKU
       const groupedBySKU = {};
@@ -436,33 +436,40 @@ export default function AdminBulkUpload() {
           const firstRow = rows[0];
           const vehicleType = firstRow.Category.toLowerCase().includes('bike') ? 'bike' : 'car';
           
-          // Prepare part data (from first row)
-          const partData = {
-            PartName: firstRow.PartName,
-            SKU: firstRow.SKU,
-            Brand: firstRow.Brand || '',
-            Category: firstRow.Category,
-            SubCategory: firstRow.SubCategory || '',
-            Description: firstRow.Description || '',
-            OE_Number: firstRow.OE_Number || '',
-            MRP: parseFloat(firstRow.MRP) || 0,
-            SellingPrice: firstRow.SellingPrice ? parseFloat(firstRow.SellingPrice) : 0,
-            Stock: firstRow.Stock ? parseInt(firstRow.Stock) : 10,
-            VehicleType: vehicleType
+          // Find matching category
+          const categories = await base44.entities.Category.list();
+          const matchingCategory = categories.find(c => 
+            c.name.toLowerCase() === firstRow.Category.toLowerCase() && 
+            c.vehicle_type === vehicleType
+          );
+          
+          // Prepare product data (from first row)
+          const productData = {
+            name: firstRow.PartName,
+            product_code: firstRow.SKU,
+            brand: firstRow.Brand || '',
+            description: firstRow.Description || '',
+            price: firstRow.SellingPrice ? parseFloat(firstRow.SellingPrice) : 0,
+            original_price: parseFloat(firstRow.MRP) || 0,
+            stock_quantity: firstRow.Stock ? parseInt(firstRow.Stock) : 10,
+            vehicle_type: vehicleType,
+            category_id: matchingCategory?.id || '',
+            is_active: true,
+            slug: firstRow.SKU.toLowerCase().replace(/[^a-z0-9]+/g, '-')
           };
           
-          // Create or update part ONCE per SKU
+          // Create or update product ONCE per SKU
           if (existingSKUMap.has(sku)) {
-            const existingPart = existingSKUMap.get(sku);
-            await base44.entities.Parts.update(existingPart.id, partData);
+            const existingProduct = existingSKUMap.get(sku);
+            await base44.entities.Product.update(existingProduct.id, productData);
             partsUpdated++;
           } else {
-            await base44.entities.Parts.create(partData);
-            existingSKUMap.set(sku, partData); // Add to map to prevent duplicates
+            await base44.entities.Product.create(productData);
+            existingSKUMap.set(sku, productData);
             partsCreated++;
           }
           
-          // Fetch existing fitments for this SKU to avoid exact duplicates
+          // Fetch existing fitments for this product_code to avoid exact duplicates
           const existingFitments = await base44.entities.Fitment.filter({ SKU: sku });
           
           // Create fitment for EVERY row (skip only if exact duplicate exists in DB)
@@ -508,16 +515,12 @@ export default function AdminBulkUpload() {
           }
           
           // Handle images from first row only
-          const imageFields = ['Image1', 'Image2', 'Image3', 'Image4'];
-          for (let i = 0; i < imageFields.length; i++) {
-            const imageField = imageFields[i];
-            if (firstRow[imageField]) {
-              const imageData = {
-                SKU: firstRow.SKU,
-                ImageURL: firstRow[imageField],
-                SortOrder: i + 1
-              };
-              await base44.entities.PartImages.create(imageData);
+          if (firstRow.Image1) {
+            const existingProduct = existingSKUMap.get(sku);
+            if (existingProduct?.id) {
+              await base44.entities.Product.update(existingProduct.id, {
+                image_url: firstRow.Image1
+              });
               imagesCount++;
             }
           }
