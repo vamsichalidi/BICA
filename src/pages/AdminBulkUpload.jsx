@@ -12,12 +12,14 @@ import { Label } from '@/components/ui/label';
 export default function AdminBulkUpload() {
   const [csvFile, setCsvFile] = useState(null);
   const [imagesZip, setImagesZip] = useState(null);
+  const [supplierFile, setSupplierFile] = useState(null);
   const [validationData, setValidationData] = useState(null);
   const [previewData, setPreviewData] = useState(null);
   const [importSummary, setImportSummary] = useState(null);
   const [loading, setLoading] = useState(false);
   const [step, setStep] = useState('upload'); // upload, validation, preview, summary
   const [skuCounter, setSkuCounter] = useState(1);
+  const [uploadMode, setUploadMode] = useState('standard'); // standard or supplier
 
   // Download CSV Template
   const downloadTemplate = () => {
@@ -63,6 +65,196 @@ export default function AdminBulkUpload() {
     }
     
     return rows;
+  };
+
+  // Auto-map supplier columns to internal format
+  const autoMapColumns = (headers) => {
+    const mapping = {};
+    
+    const mappingRules = {
+      'SKU': ['SKU', 'sku', 'Part No', 'PartNo', 'Part Number', 'Product Code'],
+      'OE_Number': ['OE_Number', 'OEM', 'OE Number', 'OE', 'Part No', 'Original Part'],
+      'Brand': ['Brand', 'brand', 'Manufacturer', 'Make'],
+      'Make': ['Make', 'make', 'Vehicle Make', 'Car Make'],
+      'Model': ['Model', 'model', 'Vehicle Model', 'Car Model'],
+      'YearFrom': ['YearFrom', 'Year From', 'Year', 'Start Year', 'From Year'],
+      'YearTo': ['YearTo', 'Year To', 'End Year', 'To Year'],
+      'Engine': ['Engine', 'engine', 'Engine Type', 'Engine CC'],
+      'FuelType': ['FuelType', 'Fuel', 'Fuel Type', 'fuel'],
+      'SellingPrice': ['SellingPrice', 'Price', 'MRP', 'Selling Price', 'Unit Price'],
+      'Stock': ['Stock', 'stock', 'Quantity', 'Qty', 'Available'],
+      'PartName': ['PartName', 'Part Name', 'Product Name', 'Name', 'Description'],
+      'Category': ['Category', 'category', 'Product Category', 'Type'],
+      'SubCategory': ['SubCategory', 'Sub Category', 'Subcategory'],
+      'Description': ['Description', 'description', 'Details', 'Product Details'],
+      'MRP': ['MRP', 'Maximum Retail Price', 'Original Price'],
+      'BodyType': ['BodyType', 'Body Type', 'Body', 'Vehicle Type'],
+      'Variant': ['Variant', 'variant', 'Model Variant'],
+      'FitmentNotes': ['FitmentNotes', 'Notes', 'Fitment Notes', 'Remarks']
+    };
+    
+    headers.forEach(header => {
+      for (const [internalField, patterns] of Object.entries(mappingRules)) {
+        if (patterns.some(pattern => header.toLowerCase().includes(pattern.toLowerCase()))) {
+          mapping[header] = internalField;
+          break;
+        }
+      }
+    });
+    
+    return mapping;
+  };
+
+  // Clean and standardize data
+  const cleanData = (rows) => {
+    const cleaned = [];
+    const seenRows = new Set();
+    
+    rows.forEach(row => {
+      // Trim all values
+      const trimmedRow = {};
+      Object.keys(row).forEach(key => {
+        trimmedRow[key] = typeof row[key] === 'string' ? row[key].trim() : row[key];
+      });
+      
+      // Create unique key for deduplication
+      const rowKey = JSON.stringify(trimmedRow);
+      if (seenRows.has(rowKey)) return;
+      seenRows.add(rowKey);
+      
+      // Type conversions
+      if (trimmedRow.YearFrom) {
+        trimmedRow.YearFrom = parseInt(trimmedRow.YearFrom) || '';
+      }
+      if (trimmedRow.YearTo) {
+        trimmedRow.YearTo = parseInt(trimmedRow.YearTo) || '';
+      }
+      if (trimmedRow.SellingPrice) {
+        trimmedRow.SellingPrice = parseFloat(trimmedRow.SellingPrice.toString().replace(/[^\d.]/g, '')) || 0;
+      }
+      if (trimmedRow.MRP) {
+        trimmedRow.MRP = parseFloat(trimmedRow.MRP.toString().replace(/[^\d.]/g, '')) || 0;
+      }
+      if (trimmedRow.Stock) {
+        trimmedRow.Stock = parseInt(trimmedRow.Stock) || 0;
+      }
+      
+      // Standardize FuelType
+      if (trimmedRow.FuelType) {
+        const fuelLower = trimmedRow.FuelType.toLowerCase();
+        if (fuelLower.includes('petrol') || fuelLower.includes('gasoline')) {
+          trimmedRow.FuelType = 'Petrol';
+        } else if (fuelLower.includes('diesel')) {
+          trimmedRow.FuelType = 'Diesel';
+        } else if (fuelLower.includes('electric') || fuelLower.includes('ev')) {
+          trimmedRow.FuelType = 'Electric';
+        } else if (fuelLower.includes('hybrid')) {
+          trimmedRow.FuelType = 'Hybrid';
+        } else if (fuelLower.includes('cng')) {
+          trimmedRow.FuelType = 'CNG';
+        }
+      }
+      
+      // Capitalize Make and Model
+      if (trimmedRow.Make) {
+        trimmedRow.Make = trimmedRow.Make.split(' ').map(w => 
+          w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()
+        ).join(' ');
+      }
+      if (trimmedRow.Model) {
+        trimmedRow.Model = trimmedRow.Model.split(' ').map(w => 
+          w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()
+        ).join(' ');
+      }
+      
+      cleaned.push(trimmedRow);
+    });
+    
+    return cleaned;
+  };
+
+  // Convert supplier file to internal format
+  const convertSupplierFile = async () => {
+    if (!supplierFile) {
+      alert('Please upload a supplier file');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const text = await supplierFile.text();
+      const rawRows = parseCSV(text);
+      
+      if (rawRows.length === 0) {
+        alert('No data found in file');
+        setLoading(false);
+        return;
+      }
+      
+      // Auto-map columns
+      const headers = Object.keys(rawRows[0]);
+      const columnMapping = autoMapColumns(headers);
+      
+      // Map to internal format
+      const mappedRows = rawRows.map(row => {
+        const mapped = {};
+        Object.keys(row).forEach(key => {
+          const internalField = columnMapping[key] || key;
+          mapped[internalField] = row[key];
+        });
+        return mapped;
+      });
+      
+      // Clean data
+      const cleanedRows = cleanData(mappedRows);
+      
+      // Set as CSV file for validation
+      const convertedCSV = [
+        ['PartName', 'SKU', 'Brand', 'Category', 'SubCategory', 'Description', 'OE_Number',
+         'Make', 'Model', 'YearFrom', 'YearTo', 'Engine', 'FuelType', 'BodyType', 'FitmentNotes',
+         'MRP', 'SellingPrice', 'Stock', 'Image1', 'Image2', 'Image3', 'Image4'].join(',')
+      ];
+      
+      cleanedRows.forEach(row => {
+        const csvRow = [
+          row.PartName || '',
+          row.SKU || '',
+          row.Brand || '',
+          row.Category || '',
+          row.SubCategory || '',
+          row.Description || '',
+          row.OE_Number || '',
+          row.Make || '',
+          row.Model || '',
+          row.YearFrom || '',
+          row.YearTo || '',
+          row.Engine || '',
+          row.FuelType || '',
+          row.BodyType || '',
+          row.FitmentNotes || '',
+          row.MRP || '',
+          row.SellingPrice || '',
+          row.Stock || '',
+          '', '', '', ''
+        ].join(',');
+        convertedCSV.push(csvRow);
+      });
+      
+      // Create blob and validate
+      const blob = new Blob([convertedCSV.join('\n')], { type: 'text/csv' });
+      const file = new File([blob], 'converted.csv', { type: 'text/csv' });
+      setCsvFile(file);
+      setUploadMode('standard');
+      
+      // Trigger validation
+      setTimeout(() => {
+        validateData();
+      }, 500);
+      
+    } catch (error) {
+      alert('Error converting supplier file: ' + error.message);
+      setLoading(false);
+    }
   };
 
   // Validate Data
@@ -330,66 +522,140 @@ export default function AdminBulkUpload() {
               </CardContent>
             </Card>
 
-            {/* Step 2: Upload Files */}
-            <Card className="mb-6">
-              <CardHeader>
-                <CardTitle className="text-lg">Upload Files</CardTitle>
-                <CardDescription>
-                  Upload your CSV file and optionally a ZIP file containing product images.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div>
-                  <Label className="text-sm font-medium">Upload CSV File *</Label>
-                  <Input
-                    type="file"
-                    accept=".csv,.xlsx"
-                    onChange={(e) => setCsvFile(e.target.files[0])}
-                    className="mt-1"
-                  />
-                  {csvFile && (
-                    <p className="text-xs text-green-600 mt-1 flex items-center gap-1">
-                      <CheckCircle className="w-3 h-3" />
-                      {csvFile.name} selected
-                    </p>
-                  )}
-                </div>
+            {/* Upload Mode Toggle */}
+            <div className="mb-6 flex gap-2 border-b pb-3">
+              <Button
+                variant={uploadMode === 'standard' ? 'default' : 'outline'}
+                onClick={() => setUploadMode('standard')}
+                className={uploadMode === 'standard' ? 'bg-[#003A70]' : ''}
+              >
+                Standard Upload
+              </Button>
+              <Button
+                variant={uploadMode === 'supplier' ? 'default' : 'outline'}
+                onClick={() => setUploadMode('supplier')}
+                className={uploadMode === 'supplier' ? 'bg-[#003A70]' : ''}
+              >
+                Supplier File Upload
+              </Button>
+            </div>
 
-                <div>
-                  <Label className="text-sm font-medium">Upload Images ZIP (Optional)</Label>
-                  <Input
-                    type="file"
-                    accept=".zip"
-                    onChange={(e) => setImagesZip(e.target.files[0])}
-                    className="mt-1"
-                  />
-                  {imagesZip && (
-                    <p className="text-xs text-green-600 mt-1 flex items-center gap-1">
-                      <CheckCircle className="w-3 h-3" />
-                      {imagesZip.name} selected
-                    </p>
-                  )}
-                </div>
+            {/* Standard Upload */}
+            {uploadMode === 'standard' && (
+              <Card className="mb-6">
+                <CardHeader>
+                  <CardTitle className="text-lg">Upload Files</CardTitle>
+                  <CardDescription>
+                    Upload your CSV file and optionally a ZIP file containing product images.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div>
+                    <Label className="text-sm font-medium">Upload CSV File *</Label>
+                    <Input
+                      type="file"
+                      accept=".csv,.xlsx"
+                      onChange={(e) => setCsvFile(e.target.files[0])}
+                      className="mt-1"
+                    />
+                    {csvFile && (
+                      <p className="text-xs text-green-600 mt-1 flex items-center gap-1">
+                        <CheckCircle className="w-3 h-3" />
+                        {csvFile.name} selected
+                      </p>
+                    )}
+                  </div>
 
-                <Button 
-                  onClick={validateData} 
-                  disabled={loading || !csvFile}
-                  className="w-full bg-[#003A70] hover:bg-[#002855]"
-                >
-                  {loading ? (
-                    <>
-                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                      Validating...
-                    </>
-                  ) : (
-                    <>
-                      <Upload className="w-4 h-4 mr-2" />
-                      Validate & Preview
-                    </>
-                  )}
-                </Button>
-              </CardContent>
-            </Card>
+                  <div>
+                    <Label className="text-sm font-medium">Upload Images ZIP (Optional)</Label>
+                    <Input
+                      type="file"
+                      accept=".zip"
+                      onChange={(e) => setImagesZip(e.target.files[0])}
+                      className="mt-1"
+                    />
+                    {imagesZip && (
+                      <p className="text-xs text-green-600 mt-1 flex items-center gap-1">
+                        <CheckCircle className="w-3 h-3" />
+                        {imagesZip.name} selected
+                      </p>
+                    )}
+                  </div>
+
+                  <Button 
+                    onClick={validateData} 
+                    disabled={loading || !csvFile}
+                    className="w-full bg-[#003A70] hover:bg-[#002855]"
+                  >
+                    {loading ? (
+                      <>
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        Validating...
+                      </>
+                    ) : (
+                      <>
+                        <Upload className="w-4 h-4 mr-2" />
+                        Validate & Preview
+                      </>
+                    )}
+                  </Button>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Supplier Upload */}
+            {uploadMode === 'supplier' && (
+              <Card className="mb-6">
+                <CardHeader>
+                  <CardTitle className="text-lg">Upload Supplier File</CardTitle>
+                  <CardDescription>
+                    Upload any supplier Excel/CSV file. System will auto-map columns and clean data.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <Alert className="bg-blue-50 border-blue-200">
+                    <AlertDescription className="text-blue-800 text-sm">
+                      <strong>Auto-mapping:</strong> System detects columns like SKU, Make, Model, Year, Price, etc. 
+                      Data is cleaned, deduplicated, and standardized automatically.
+                    </AlertDescription>
+                  </Alert>
+
+                  <div>
+                    <Label className="text-sm font-medium">Upload Supplier File (Excel/CSV) *</Label>
+                    <Input
+                      type="file"
+                      accept=".csv,.xlsx"
+                      onChange={(e) => setSupplierFile(e.target.files[0])}
+                      className="mt-1"
+                    />
+                    {supplierFile && (
+                      <p className="text-xs text-green-600 mt-1 flex items-center gap-1">
+                        <CheckCircle className="w-3 h-3" />
+                        {supplierFile.name} selected
+                      </p>
+                    )}
+                  </div>
+
+                  <Button 
+                    onClick={convertSupplierFile} 
+                    disabled={loading || !supplierFile}
+                    className="w-full bg-[#003A70] hover:bg-[#002855]"
+                  >
+                    {loading ? (
+                      <>
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        Converting...
+                      </>
+                    ) : (
+                      <>
+                        <FileText className="w-4 h-4 mr-2" />
+                        Convert & Prepare Import
+                      </>
+                    )}
+                  </Button>
+                </CardContent>
+              </Card>
+            )}
           </>
         )}
 
