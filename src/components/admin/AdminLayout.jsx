@@ -4,13 +4,22 @@ import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { 
   LayoutDashboard, Package, FolderTree, Wrench, MapPin, 
-  ShoppingBag, Users, Settings, Menu, X, LogOut, Home, Loader2
+  ShoppingBag, Users, Settings, Menu, X, LogOut, Home, Loader2, ChevronDown
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 const navItems = [
   { name: 'Dashboard', icon: LayoutDashboard, page: 'AdminDashboard' },
-  { name: 'Products', icon: Package, page: 'AdminProducts' },
+  { 
+    name: 'Products', 
+    icon: Package, 
+    page: 'AdminProducts',
+    subItems: [
+      { name: 'Add Product', page: 'AdminProductFormWizard' },
+      { name: 'Manage Products', page: 'AdminProducts' },
+      { name: 'Bulk Upload', page: 'AdminBulkUpload' }
+    ]
+  },
   { name: 'Categories', icon: FolderTree, page: 'AdminCategories' },
   { name: 'Orders', icon: ShoppingBag, page: 'AdminOrders' },
   { name: 'Users', icon: Users, page: 'AdminUsers' },
@@ -22,6 +31,7 @@ export default function AdminLayout({ children, currentPage }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [expandedItem, setExpandedItem] = useState(null);
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -108,7 +118,46 @@ export default function AdminLayout({ children, currentPage }) {
 
           {navItems.map((item) => {
             const Icon = item.icon;
-            const isActive = currentPage === item.page;
+            const isActive = currentPage === item.page || item.subItems?.some(sub => sub.page === currentPage);
+            const isExpanded = expandedItem === item.name;
+
+            if (item.subItems) {
+              return (
+                <div key={item.name}>
+                  <button
+                    onClick={() => setExpandedItem(isExpanded ? null : item.name)}
+                    className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-lg transition-colors ${
+                      isActive 
+                        ? 'bg-[#003A70] text-white' 
+                        : 'text-[#6B6B6B] hover:bg-[#F4F4F4]'
+                    }`}
+                  >
+                    <Icon className="w-5 h-5" />
+                    <span className="text-sm font-medium flex-1 text-left">{item.name}</span>
+                    <ChevronDown className={`w-4 h-4 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
+                  </button>
+                  {isExpanded && (
+                    <div className="ml-6 mt-1 space-y-1">
+                      {item.subItems.map((subItem) => (
+                        <Link
+                          key={subItem.page}
+                          to={createPageUrl(subItem.page)}
+                          className={`block px-4 py-2 rounded-lg text-sm transition-colors ${
+                            currentPage === subItem.page
+                              ? 'bg-[#003A70] text-white'
+                              : 'text-[#6B6B6B] hover:bg-[#F4F4F4]'
+                          }`}
+                          onClick={() => setSidebarOpen(false)}
+                        >
+                          {subItem.name}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            }
+
             return (
               <Link
                 key={item.page}
