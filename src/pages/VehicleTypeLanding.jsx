@@ -28,25 +28,25 @@ export default function VehicleTypeLanding() {
           {/* Car Option */}
           <button
             onClick={() => selectVehicleType('car')}
-            className="bg-white rounded-2xl p-5 sm:p-6 lg:p-7 flex flex-col items-center justify-center hover:shadow-2xl transition-all group border-4 border-transparent hover:border-[#FFD100] min-h-[220px] sm:min-h-[240px]"
+            className="bg-white rounded-2xl p-6 sm:p-8 lg:p-10 flex flex-col items-center justify-center hover:shadow-2xl transition-all group border-4 border-transparent hover:border-[#FFD100] min-h-[280px] sm:min-h-[320px]"
           >
-            <div className="w-16 h-16 sm:w-18 sm:h-18 lg:w-20 lg:h-20 rounded-full bg-[#003A70] group-hover:bg-[#FFD100] flex items-center justify-center mb-3 transition-all">
-              <Car className="w-8 h-8 sm:w-9 sm:h-9 lg:w-10 lg:h-10 text-white group-hover:text-[#003A70]" />
+            <div className="w-20 h-20 sm:w-24 sm:h-24 lg:w-28 lg:h-28 rounded-full bg-[#003A70] group-hover:bg-[#FFD100] flex items-center justify-center mb-4 transition-all">
+              <Car className="w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 text-white group-hover:text-[#003A70]" />
             </div>
-            <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-[#1A1A1A] mb-2">Car</h2>
-            <p className="text-[#6B6B6B] text-center text-xs sm:text-sm">Browse parts & accessories for cars</p>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#1A1A1A] mb-2">Car</h2>
+            <p className="text-[#6B6B6B] text-center text-sm sm:text-base">Browse parts & accessories for cars</p>
           </button>
 
           {/* Bike Option */}
           <button
             onClick={() => selectVehicleType('bike')}
-            className="bg-white rounded-2xl p-5 sm:p-6 lg:p-7 flex flex-col items-center justify-center hover:shadow-2xl transition-all group border-4 border-transparent hover:border-[#FFD100] min-h-[220px] sm:min-h-[240px]"
+            className="bg-white rounded-2xl p-6 sm:p-8 lg:p-10 flex flex-col items-center justify-center hover:shadow-2xl transition-all group border-4 border-transparent hover:border-[#FFD100] min-h-[280px] sm:min-h-[320px]"
           >
-            <div className="w-16 h-16 sm:w-18 sm:h-18 lg:w-20 lg:h-20 rounded-full bg-[#003A70] group-hover:bg-[#FFD100] flex items-center justify-center mb-3 transition-all">
-              <Bike className="w-8 h-8 sm:w-9 sm:h-9 lg:w-10 lg:h-10 text-white group-hover:text-[#003A70]" />
+            <div className="w-20 h-20 sm:w-24 sm:h-24 lg:w-28 lg:h-28 rounded-full bg-[#003A70] group-hover:bg-[#FFD100] flex items-center justify-center mb-4 transition-all">
+              <Bike className="w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 text-white group-hover:text-[#003A70]" />
             </div>
-            <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-[#1A1A1A] mb-2">Bike</h2>
-            <p className="text-[#6B6B6B] text-center text-xs sm:text-sm">Browse parts & accessories for bikes</p>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#1A1A1A] mb-2">Bike</h2>
+            <p className="text-[#6B6B6B] text-center text-sm sm:text-base">Browse parts & accessories for bikes</p>
           </button>
         </div>
       </div>
