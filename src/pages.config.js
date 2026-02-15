@@ -82,6 +82,7 @@ import VehicleSelection from './pages/VehicleSelection';
 import VehicleTypeLanding from './pages/VehicleTypeLanding';
 import Wishlist from './pages/Wishlist';
 import DiagnosticProducts from './pages/DiagnosticProducts';
+import AllProductsList from './pages/AllProductsList';
 import __Layout from './Layout.jsx';
 
 
@@ -121,6 +122,7 @@ export const PAGES = {
     "VehicleTypeLanding": VehicleTypeLanding,
     "Wishlist": Wishlist,
     "DiagnosticProducts": DiagnosticProducts,
+    "AllProductsList": AllProductsList,
 }
 
 export const pagesConfig = {
