@@ -41,6 +41,8 @@ export default function SubCategories() {
   const categoryId = urlParams.get('category');
   const categorySlug = urlParams.get('slug');
   const debug = urlParams.get('debug') === '1';
+  const [totalProductsInDb, setTotalProductsInDb] = useState(0);
+  const [filteredByFitment, setFilteredByFitment] = useState(0);
 
   const { data: category, isLoading: categoryLoading } = useQuery({
     queryKey: ['category', categoryId, categorySlug],
@@ -78,9 +80,10 @@ export default function SubCategories() {
       
       // Get all products for this category by category_id
       const allProducts = await base44.entities.Product.filter({ 
-        category_id: category.id, 
-        is_active: true 
+        category_id: category.id
       });
+
+      setTotalProductsInDb(allProducts.length);
 
       // DEBUG MODE: Skip vehicle/fitment filtering
       if (debug) {
@@ -88,6 +91,7 @@ export default function SubCategories() {
           categorySlug: category.slug,
           categoryId: category.id,
           totalProducts: allProducts.length,
+          filteredByFitment: 0,
           selectedVehicle,
           vehicleFilterApplied: false,
           debugMode: true
@@ -112,21 +116,23 @@ export default function SubCategories() {
       
       const compatibleProducts = allProducts.filter(product => {
         const productFitments = fitments.filter(f => f.SKU === product.product_code);
-        
+
+        // If no fitment data exists, still show the product (don't hide it)
         if (productFitments.length === 0) {
-          return false;
+          return true;
         }
-        
+
         return productFitments.some(fitment => {
           const makeMatch = fitment.Make?.toLowerCase() === selectedVehicle.make?.toLowerCase();
           const modelMatch = fitment.Model?.toLowerCase() === selectedVehicle.model?.toLowerCase();
           const yearMatch = selectedVehicle.year >= fitment.YearFrom && 
                            selectedVehicle.year <= fitment.YearTo;
-          
+
           return makeMatch && modelMatch && yearMatch;
         });
       });
-      
+
+      setFilteredByFitment(compatibleProducts.length);
       setDebugInfo(null);
       return compatibleProducts;
     },
@@ -207,15 +213,16 @@ export default function SubCategories() {
       </div>
 
       {/* Debug Counter */}
-      {debugInfo && debugInfo.debugMode && (
+      {debug && (
         <div className="mx-4 my-3 bg-yellow-50 border border-yellow-300 rounded-lg p-4">
           <p className="text-xs font-semibold text-yellow-900 mb-2">🐛 DEBUG MODE (?debug=1)</p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs font-mono">
-            <div><span className="text-yellow-700">Category Slug:</span> <strong>{debugInfo.categorySlug}</strong></div>
-            <div><span className="text-yellow-700">Category ID:</span> <strong>{debugInfo.categoryId}</strong></div>
-            <div><span className="text-yellow-700">Total Products:</span> <strong>{debugInfo.totalProducts}</strong></div>
-            <div><span className="text-yellow-700">Vehicle Filter:</span> <strong>{debugInfo.vehicleFilterApplied ? 'Applied' : 'Bypassed'}</strong></div>
-            <div className="md:col-span-4"><span className="text-yellow-700">Vehicle Selected:</span> <strong>{debugInfo.selectedVehicle ? `${debugInfo.selectedVehicle.make} ${debugInfo.selectedVehicle.model} (${debugInfo.selectedVehicle.year})` : 'None'}</strong></div>
+            <div><span className="text-yellow-700">Category ID:</span> <strong>{category?.id}</strong></div>
+            <div><span className="text-yellow-700">Category Slug:</span> <strong>{category?.slug}</strong></div>
+            <div><span className="text-yellow-700">Total in DB:</span> <strong>{totalProductsInDb}</strong></div>
+            <div><span className="text-yellow-700">After Fitment:</span> <strong>{filteredByFitment}</strong></div>
+            <div><span className="text-yellow-700">Vehicle Filter:</span> <strong>{selectedVehicle ? 'Applied' : 'Bypassed'}</strong></div>
+            <div className="md:col-span-4"><span className="text-yellow-700">Vehicle:</span> <strong>{selectedVehicle ? `${selectedVehicle.make} ${selectedVehicle.model} (${selectedVehicle.year})` : 'None'}</strong></div>
           </div>
         </div>
       )}

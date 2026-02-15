@@ -59,7 +59,7 @@ export default function Home() {
 
   const { data: products = [] } = useQuery({
     queryKey: ['featuredProducts', vehicleType],
-    queryFn: () => base44.entities.Product.filter({ is_featured: true, vehicle_type: vehicleType, is_active: true })
+    queryFn: () => base44.entities.Product.filter({ is_featured: true, vehicle_type: vehicleType })
   });
 
   const { data: cartItems = [] } = useQuery({

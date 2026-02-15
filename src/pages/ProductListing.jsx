@@ -62,7 +62,7 @@ export default function ProductListing() {
   const { data: products = [], isLoading } = useQuery({
     queryKey: ['products', categoryId, subcategoryId, searchQuery, vehicleType, selectedVehicle?.id],
     queryFn: async () => {
-      let query = { vehicle_type: vehicleType, is_active: true };
+      let query = { vehicle_type: vehicleType };
       
       if (subcategoryId) {
         query.category_id = subcategoryId;
