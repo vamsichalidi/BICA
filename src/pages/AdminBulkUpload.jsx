@@ -271,7 +271,7 @@ export default function AdminBulkUpload() {
       
       // Fetch existing products to check for SKU conflicts
       const existingProducts = await base44.entities.Product.list();
-      const existingSKUs = new Set(existingProducts.map(p => p.product_code));
+      const existingSKUs = new Set(existingProducts.map(p => p.product_code).filter(Boolean));
       
       // Track SKU occurrences with fitment details
       const skuFitments = {};
