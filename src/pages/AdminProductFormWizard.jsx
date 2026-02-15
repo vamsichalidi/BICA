@@ -128,7 +128,7 @@ export default function AdminProductFormWizard() {
   const addCompatibleVehicle = () => {
     handleInputChange('compatible_vehicles', [
       ...(formData.compatible_vehicles || []),
-      { make: '', model: '', year_from: '', year_to: '', engine: '' }
+      { make: '', model: '', year_from: '', year_to: '', engine: '', fuel_type: '' }
     ]);
   };
 
@@ -186,9 +186,7 @@ export default function AdminProductFormWizard() {
     }
     
     if (step === 3) {
-      if ((formData.compatible_vehicles || []).length === 0) {
-        newErrors.compatible_vehicles = 'At least one fitment detail is required';
-      }
+      // Fitment details are now optional
     }
     
     if (step === 4) {
@@ -462,21 +460,12 @@ export default function AdminProductFormWizard() {
         {/* Step 3: Fitment Details */}
         {currentStep === 3 && (
           <div className="bg-white rounded-xl p-6">
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h2 className="text-lg font-semibold text-[#1A1A1A]">Fitment Details *</h2>
-                <p className="text-xs text-[#6B6B6B] mt-1">
-                  {formData.vehicle_type === 'car' ? 'Select compatible car models from dropdown' : 'Enter bike fitment details'}
-                </p>
-              </div>
-              <Button type="button" onClick={addCompatibleVehicle} variant="outline" size="sm">
-                <Plus className="w-4 h-4 mr-2" />
-                Add Fitment
-              </Button>
+            <div className="mb-4">
+              <h2 className="text-lg font-semibold text-[#1A1A1A]">Fitment Details (Optional)</h2>
+              <p className="text-xs text-[#6B6B6B] mt-1">
+                {formData.vehicle_type === 'car' ? 'Select compatible car models from dropdown' : 'Enter bike fitment details'}
+              </p>
             </div>
-            {errors.compatible_vehicles && (
-              <p className="text-xs text-red-500 mb-3">{errors.compatible_vehicles}</p>
-            )}
             <div className="space-y-3">
               {(formData.compatible_vehicles || []).map((vehicle, idx) => (
                 <div key={idx} className="p-4 bg-[#F4F4F4] rounded-lg space-y-3">
@@ -540,7 +529,7 @@ export default function AdminProductFormWizard() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-3">
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                     <div>
                       <Label className="text-xs">Year From</Label>
                       <Input
@@ -598,21 +587,61 @@ export default function AdminProductFormWizard() {
                         }}
                         className="h-9 mt-1"
                       />
-                      <p className="text-xs text-[#6B6B6B] mt-0.5">e.g., 1498, 785 Turbo, or Hybrid</p>
+                    </div>
+                    <div>
+                      <Label className="text-xs">Fuel Type</Label>
+                      <Select
+                        value={vehicle.fuel_type || ''}
+                        onValueChange={(v) => updateCompatibleVehicle(idx, 'fuel_type', v)}
+                      >
+                        <SelectTrigger className="h-9 mt-1">
+                          <SelectValue placeholder="Select" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value={null}>None</SelectItem>
+                          <SelectItem value="petrol">Petrol</SelectItem>
+                          <SelectItem value="diesel">Diesel</SelectItem>
+                          <SelectItem value="hybrid">Hybrid</SelectItem>
+                          <SelectItem value="electric">Electric</SelectItem>
+                        </SelectContent>
+                      </Select>
                     </div>
                   </div>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => removeCompatibleVehicle(idx)}
-                    className="w-full h-9 border-red-200 text-red-600"
-                  >
-                    <Trash2 className="w-4 h-4 mr-2" />
-                    Remove Fitment
-                  </Button>
+                  <div className="flex gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => removeCompatibleVehicle(idx)}
+                      className="flex-1 h-9 border-red-200 text-red-600"
+                    >
+                      <Trash2 className="w-4 h-4 mr-2" />
+                      Remove
+                    </Button>
+                    <Button
+                      type="button"
+                      onClick={addCompatibleVehicle}
+                      variant="outline"
+                      className="flex-1 h-9"
+                    >
+                      <Plus className="w-4 h-4 mr-2" />
+                      Add Another
+                    </Button>
+                  </div>
                 </div>
               ))}
             </div>
+            
+            {(formData.compatible_vehicles || []).length === 0 && (
+              <Button
+                type="button"
+                onClick={addCompatibleVehicle}
+                variant="outline"
+                className="w-full h-11 mt-4"
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                Add Fitment Details
+              </Button>
+            )}
           </div>
         )}
 

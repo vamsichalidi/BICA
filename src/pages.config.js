@@ -73,8 +73,8 @@ import SubCategories from './pages/SubCategories';
 import Support from './pages/Support';
 import Terms from './pages/Terms';
 import VehicleSelection from './pages/VehicleSelection';
-import Wishlist from './pages/Wishlist';
 import VehicleTypeLanding from './pages/VehicleTypeLanding';
+import Wishlist from './pages/Wishlist';
 import __Layout from './Layout.jsx';
 
 
@@ -105,8 +105,8 @@ export const PAGES = {
     "Support": Support,
     "Terms": Terms,
     "VehicleSelection": VehicleSelection,
-    "Wishlist": Wishlist,
     "VehicleTypeLanding": VehicleTypeLanding,
+    "Wishlist": Wishlist,
 }
 
 export const pagesConfig = {
