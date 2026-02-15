@@ -266,7 +266,7 @@ export default function AdminBulkUpload() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <Button onClick={downloadTemplate} className="bg-[#E60023] hover:bg-[#C00020]">
+                <Button onClick={downloadTemplate} className="bg-[#003A70] hover:bg-[#002855]">
                   <Download className="w-4 h-4 mr-2" />
                   Download CSV Template
                 </Button>
@@ -317,7 +317,7 @@ export default function AdminBulkUpload() {
                 <Button 
                   onClick={validateData} 
                   disabled={loading || !csvFile}
-                  className="w-full bg-[#E60023] hover:bg-[#C00020]"
+                  className="w-full bg-[#003A70] hover:bg-[#002855]"
                 >
                   {loading ? (
                     <>
@@ -410,7 +410,7 @@ export default function AdminBulkUpload() {
                 <Button
                   onClick={generatePreview}
                   disabled={validationData.every(row => row.status === 'error')}
-                  className="bg-[#E60023] hover:bg-[#C00020]"
+                  className="bg-[#003A70] hover:bg-[#002855]"
                 >
                   Continue to Preview
                 </Button>
@@ -474,7 +474,7 @@ export default function AdminBulkUpload() {
                 <Button
                   onClick={importData}
                   disabled={loading}
-                  className="bg-[#E60023] hover:bg-[#C00020]"
+                  className="bg-[#003A70] hover:bg-[#002855]"
                 >
                   {loading ? (
                     <>
@@ -538,7 +538,7 @@ export default function AdminBulkUpload() {
                 setPreviewData(null);
                 setImportSummary(null);
               }}
-              className="bg-[#E60023] hover:bg-[#C00020]"
+              className="bg-[#003A70] hover:bg-[#002855]"
             >
               Upload Another Batch
             </Button>
