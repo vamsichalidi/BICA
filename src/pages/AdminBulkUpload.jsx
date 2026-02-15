@@ -17,6 +17,7 @@ export default function AdminBulkUpload() {
   const [importSummary, setImportSummary] = useState(null);
   const [loading, setLoading] = useState(false);
   const [step, setStep] = useState('upload'); // upload, validation, preview, summary
+  const [skuCounter, setSkuCounter] = useState(1);
 
   // Download CSV Template
   const downloadTemplate = () => {
@@ -84,16 +85,24 @@ export default function AdminBulkUpload() {
         }
       });
       
+      let counter = 1;
       const validated = rows.map((row, index) => {
         const errors = [];
         const warnings = [];
+        
+        // Track if SKU was auto-generated
+        const originalSKU = row.SKU;
+        let isGeneratedSKU = false;
         
         // Auto-generate SKU if missing
         if (!row.SKU && row.Category && row.Model && row.YearFrom) {
           const categoryCode = row.Category.substring(0, 3).toUpperCase();
           const modelCode = row.Model.replace(/\s+/g, '').substring(0, 4).toUpperCase();
-          const uniqueId = Math.random().toString(36).substring(2, 6).toUpperCase();
-          row.SKU = `${categoryCode}-${modelCode}-${row.YearFrom}-${uniqueId}`;
+          const year = row.YearFrom.toString().slice(-2); // Last 2 digits
+          const uniqueId = String(counter).padStart(3, '0');
+          row.SKU = `${categoryCode}-${modelCode}-${year}-${uniqueId}`;
+          isGeneratedSKU = true;
+          counter++;
         }
         
         // Required fields
@@ -139,9 +148,13 @@ export default function AdminBulkUpload() {
           rowIndex: index + 2,
           status,
           errors,
-          warnings
+          warnings,
+          isGeneratedSKU,
+          originalSKU
         };
       });
+      
+      setSkuCounter(counter);
       
       setValidationData(validated);
       setStep('validation');
@@ -360,8 +373,8 @@ export default function AdminBulkUpload() {
                   <thead className="border-b">
                     <tr className="text-left">
                       <th className="pb-2 font-medium">Row</th>
-                      <th className="pb-2 font-medium">SKU</th>
                       <th className="pb-2 font-medium">Part Name</th>
+                      <th className="pb-2 font-medium">SKU</th>
                       <th className="pb-2 font-medium">Fitment</th>
                       <th className="pb-2 font-medium">Category</th>
                       <th className="pb-2 font-medium">Status</th>
@@ -371,8 +384,17 @@ export default function AdminBulkUpload() {
                     {validationData.map((row, idx) => (
                       <tr key={idx} className="border-b">
                         <td className="py-2">{row.rowIndex}</td>
-                        <td className="py-2">{row.SKU}</td>
                         <td className="py-2">{row.PartName}</td>
+                        <td className="py-2">
+                          <div className="flex items-center gap-2">
+                            <span className="font-mono text-xs">{row.SKU}</span>
+                            {row.isGeneratedSKU && (
+                              <Badge className="bg-green-100 text-green-800 text-xs">
+                                Auto-generated
+                              </Badge>
+                            )}
+                          </div>
+                        </td>
                         <td className="py-2 text-xs">
                           {row.Make} {row.Model} ({row.YearFrom}-{row.YearTo})
                         </td>
@@ -425,7 +447,7 @@ export default function AdminBulkUpload() {
             <CardHeader>
               <CardTitle className="text-lg">Preview Import</CardTitle>
               <CardDescription>
-                Review {previewData.length} products before importing.
+                Review {previewData.length} products before importing. Auto-generated SKUs will be used for products without SKU.
               </CardDescription>
             </CardHeader>
             <CardContent>
