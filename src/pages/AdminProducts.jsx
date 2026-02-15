@@ -34,7 +34,11 @@ export default function AdminProducts() {
 
   const { data: products = [], isLoading } = useQuery({
     queryKey: ['adminProducts'],
-    queryFn: () => base44.entities.Product.list('-updated_date'),
+    queryFn: async () => {
+      const allProducts = await base44.entities.Product.list('-updated_date');
+      console.log('Fetched products:', allProducts.length, allProducts);
+      return allProducts;
+    },
   });
 
   const { data: categories = [] } = useQuery({
@@ -67,7 +71,9 @@ export default function AdminProducts() {
     <AdminLayout currentPage="AdminProducts">
       <header className="bg-white border-b border-gray-200 p-6 lg:p-8">
         <h1 className="text-2xl lg:text-3xl font-bold text-[#1A1A1A]">Products</h1>
-        <p className="text-[#6B6B6B] text-sm mt-1">Manage your product catalog</p>
+        <p className="text-[#6B6B6B] text-sm mt-1">
+          Manage your product catalog • Showing {filteredProducts.length} of {products.length} products
+        </p>
       </header>
 
       <div className="max-w-7xl mx-auto px-4 lg:px-8 py-6">
