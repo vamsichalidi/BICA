@@ -56,5 +56,6 @@ export default function Layout({ children, currentPageName }) {
       </div>
     </div>
     </VehicleProvider>
+    </ErrorBoundary>
   );
 }
