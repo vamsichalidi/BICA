@@ -78,73 +78,35 @@ export default function SubCategories() {
       
       const isSubcategory = category?.parent_id;
       
+      // LOGGING: Category being used
+      console.log('🔍 Service Parts Page Diagnostic');
+      console.log('Category Slug:', category?.slug);
+      console.log('Category ID:', category?.id);
+      
       // Get all products for this category by category_id
       const allProducts = await base44.entities.Product.filter({ 
         category_id: category.id
       });
 
+      console.log('Query: SELECT * FROM Product WHERE category_id =', category?.id);
+      console.log('Products found for this category:', allProducts.length);
       setTotalProductsInDb(allProducts.length);
 
-      // DEBUG MODE: Skip vehicle/fitment filtering
-      if (debug) {
-        setDebugInfo({
-          categorySlug: category.slug,
-          categoryId: category.id,
-          totalProducts: allProducts.length,
-          filteredByFitment: allProducts.length,
-          selectedVehicle,
-          vehicleFilterApplied: false,
-          debugMode: true
-        });
-        setFilteredByFitment(allProducts.length);
-        return allProducts;
-      }
+      // TEMPORARY: Disable vehicle filtering - just return category products
+      console.log('⏭️ Vehicle filtering DISABLED (temporary diagnostic)');
+      console.log('Returning all', allProducts.length, 'products for category');
       
-      // Normal mode: require vehicle for subcategories
-      if (isSubcategory && !selectedVehicle) {
-        setDebugInfo(null);
-        return [];
-      }
-      
-      // If not a subcategory or no vehicle, return all products
-      if (!isSubcategory || !selectedVehicle) {
-        setDebugInfo(null);
-        return allProducts;
-      }
-      
-      // Filter by fitment for subcategories with vehicle selected
-      const fitments = await base44.entities.Fitment.list();
-
-      const compatibleProducts = allProducts.filter(product => {
-        const productFitments = fitments.filter(f => f.SKU === product.product_code);
-
-        // If no fitment data exists, still show the product (don't hide it)
-        if (productFitments.length === 0) {
-          return true;
-        }
-
-        return productFitments.some(fitment => {
-          const makeMatch = fitment.Make?.toLowerCase() === selectedVehicle.make?.toLowerCase();
-          const modelMatch = fitment.Model?.toLowerCase() === selectedVehicle.model?.toLowerCase();
-          const yearMatch = selectedVehicle.year >= fitment.YearFrom && 
-                           selectedVehicle.year <= fitment.YearTo;
-          const fuelMatch = !fitment.FuelType || fitment.FuelType === selectedVehicle.fuel_type;
-
-          return makeMatch && modelMatch && yearMatch && fuelMatch;
-        });
-      });
-
-      setFilteredByFitment(compatibleProducts.length);
+      setFilteredByFitment(allProducts.length);
       setDebugInfo({
         categorySlug: category.slug,
         categoryId: category.id,
         totalProducts: allProducts.length,
-        filteredByFitment: compatibleProducts.length,
+        filteredByFitment: allProducts.length,
         selectedVehicle,
-        vehicleFilterApplied: true,
+        vehicleFilterApplied: false,
         debugMode: false
       });
-      return compatibleProducts;
+      return allProducts;
     },
     enabled: !!category?.id
   });
