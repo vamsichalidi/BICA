@@ -58,7 +58,10 @@ export default function AdminLayout({ children, currentPage }) {
       {/* Mobile Header */}
       <div className="lg:hidden bg-[#003A70] text-white p-4 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="text-xl font-black">BICA</span>
+          <div className="inline-flex items-baseline">
+            <span className="text-xl font-bold">BICA</span>
+            <span className="text-xl font-bold text-[#FFD100]">.</span>
+          </div>
           <span className="text-xs bg-[#FFD100] text-[#003A70] px-2 py-0.5 rounded font-semibold">ADMIN</span>
         </div>
         <button onClick={() => setSidebarOpen(!sidebarOpen)} className="p-2">
@@ -83,9 +86,9 @@ export default function AdminLayout({ children, currentPage }) {
       `}>
         {/* Logo */}
         <div className="p-6 border-b border-gray-200">
-          <div className="flex items-center gap-2">
-            <span className="text-2xl font-black text-[#003A70]">BICA</span>
-            <span className="text-[#FFD100] text-2xl font-black">.</span>
+          <div className="inline-flex items-baseline">
+            <span className="text-2xl font-bold text-[#003A70]">BICA</span>
+            <span className="text-[#FFD100] text-2xl font-bold">.</span>
           </div>
           <p className="text-xs text-[#6B6B6B] mt-1 font-semibold">Admin Dashboard</p>
         </div>
