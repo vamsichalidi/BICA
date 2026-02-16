@@ -11,8 +11,10 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
+import { useVehicle } from './VehicleContext';
 
 export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
+  const { selectVehicle } = useVehicle();
   const [registration, setRegistration] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -81,7 +83,7 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
           make: 'Mahindra',
           model: 'Thar',
           year: 2025,
-          engine_cc: null,
+          engine_cc: 2184,
           fuel_type: 'Diesel'
         };
       } else {
@@ -106,7 +108,8 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
         setPendingVehicle(mockVehicle);
         setShowMobileConfirm(true);
       } else {
-        // Desktop: proceed directly
+        // Desktop: save to context and proceed
+        selectVehicle(mockVehicle);
         if (onVehicleFound) {
           onVehicleFound(mockVehicle);
         } else {
@@ -116,8 +119,10 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
     }, 1500);
   };
 
-  const handleProceed = () => {
+  const handleProceed = async () => {
     setShowMobileConfirm(false);
+    // Always save to VehicleContext
+    await selectVehicle(pendingVehicle);
     if (onVehicleFound) {
       onVehicleFound(pendingVehicle);
     } else {

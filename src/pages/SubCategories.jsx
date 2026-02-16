@@ -31,7 +31,7 @@ const iconMap = {
   'Tag': Tag,
 };
 
-const STRICT_FITMENT_MODE = false; // Temporary: set to true to show only fitment-matched products
+const STRICT_FITMENT_MODE = true; // Euro Car Parts behavior: only show compatible products
 
 export default function SubCategories() {
   const queryClient = useQueryClient();
@@ -117,11 +117,11 @@ export default function SubCategories() {
 
         // Filter products based on fitment match
         const fitmentMatchedProducts = (allProducts || []).filter(product => {
-          if (!product || !product.product_code) return true;
+          if (!product || !product.product_code) return false;
           const productFitments = (fitments || []).filter(f => f?.SKU === product.product_code);
 
-          // If no fitment data, include the product (it will show "Fitment not verified")
-          if (!productFitments || productFitments.length === 0) return true;
+          // Strict mode: if no fitment data, don't show
+          if (!productFitments || productFitments.length === 0) return false;
 
           // Check if any fitment matches the selected vehicle
           return productFitments.some(fitment => {
@@ -129,18 +129,18 @@ export default function SubCategories() {
             const makeMatch = fitment.Make?.toLowerCase() === selectedVehicle.make?.toLowerCase();
             const modelMatch = fitment.Model?.toLowerCase() === selectedVehicle.model?.toLowerCase();
             const yearMatch = selectedVehicle.year >= fitment.YearFrom && selectedVehicle.year <= fitment.YearTo;
-            const fuelMatch = !fitment.FuelType || fitment.FuelType === selectedVehicle.fuel_type;
+            const fuelMatch = !fitment.FuelType || fitment.FuelType?.toLowerCase() === selectedVehicle.fuel_type?.toLowerCase();
             return makeMatch && modelMatch && yearMatch && fuelMatch;
           });
         });
 
         setTotalFitmentMatched(fitmentMatchedProducts?.length || 0);
 
-        // In non-strict mode, always show all category products when vehicle selected
+        // In strict mode, only show fitment-matched products
         let productsToShow = STRICT_FITMENT_MODE ? fitmentMatchedProducts : allProducts;
         setTotalShown(productsToShow?.length || 0);
 
-        if (fitmentUnavailable) {
+        if (fitmentUnavailable && !STRICT_FITMENT_MODE) {
           setLastError('Fitment data unavailable, showing all products');
         }
 

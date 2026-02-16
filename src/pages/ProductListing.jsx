@@ -67,7 +67,7 @@ export default function ProductListing() {
       console.log('🔍 DIAGNOSTIC: ProductListing Page');
       console.log('Total products in Product table:', allProductsInDb.length);
       
-      let query = { vehicle_type: vehicleType };
+      let query = {};
       console.log('Query filters:', query);
       
       if (subcategoryId) {
@@ -85,14 +85,14 @@ export default function ProductListing() {
             const fitments = await base44.entities.Fitment.list();
             allProducts = allProducts.filter(product => {
               const productFitments = fitments.filter(f => f.SKU === product.product_code);
+              if (productFitments.length === 0) return false; // Strict: no fitment = don't show
               return productFitments.some(fitment => {
                 const makeMatch = fitment.Make?.toLowerCase() === selectedVehicle.make?.toLowerCase();
                 const modelMatch = fitment.Model?.toLowerCase() === selectedVehicle.model?.toLowerCase();
                 const yearMatch = selectedVehicle.year >= fitment.YearFrom && 
                                  selectedVehicle.year <= fitment.YearTo;
-                const engineMatch = !fitment.Engine || fitment.Engine === selectedVehicle.engine_cc.toString();
                 const fuelMatch = !fitment.FuelType || fitment.FuelType?.toLowerCase() === selectedVehicle.fuel_type?.toLowerCase();
-                return makeMatch && modelMatch && yearMatch && engineMatch && fuelMatch;
+                return makeMatch && modelMatch && yearMatch && fuelMatch;
               });
             });
           }
@@ -110,14 +110,14 @@ export default function ProductListing() {
          const fitments = await base44.entities.Fitment.list();
          allProducts = allProducts.filter(product => {
            const productFitments = fitments.filter(f => f.SKU === product.product_code);
+           if (productFitments.length === 0) return false; // Strict: no fitment = don't show
            return productFitments.some(fitment => {
              const makeMatch = fitment.Make?.toLowerCase() === selectedVehicle.make?.toLowerCase();
              const modelMatch = fitment.Model?.toLowerCase() === selectedVehicle.model?.toLowerCase();
              const yearMatch = selectedVehicle.year >= fitment.YearFrom && 
                               selectedVehicle.year <= fitment.YearTo;
-             const engineMatch = !fitment.Engine || fitment.Engine === selectedVehicle.engine_cc.toString();
              const fuelMatch = !fitment.FuelType || fitment.FuelType?.toLowerCase() === selectedVehicle.fuel_type?.toLowerCase();
-             return makeMatch && modelMatch && yearMatch && engineMatch && fuelMatch;
+             return makeMatch && modelMatch && yearMatch && fuelMatch;
            });
          });
          console.log('After fitment filter:', allProducts.length);
