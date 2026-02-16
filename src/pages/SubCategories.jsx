@@ -193,10 +193,14 @@ export default function SubCategories() {
 
   const categoryName = category?.name || 'Category';
   const hasSubcategories = (subCategories || []).length > 0;
-  const hasDirectProducts = (directProducts || []).length > 0;
+  const products = directProducts || [];
+  const hasDirectProducts = products.length > 0;
   const isServiceParts = category?.slug === 'service-parts-car';
   const isInvalidCategory = (!categoryLoading && !category) || categoryError;
   const isMissingSlug = !categoryLoading && !categorySlug;
+
+  // Debug log
+  console.log("Products received:", products);
 
   if (isMissingSlug) {
     return (
@@ -444,8 +448,8 @@ export default function SubCategories() {
 
 
 
-        {/* No Products Message - Only show if vehicle selected and truly 0 products */}
-        {!hasSubcategories && !hasDirectProducts && selectedVehicle && (
+        {/* No Products Message - Only show if vehicle selected, no subcategories, and truly 0 products */}
+        {!hasSubcategories && selectedVehicle && products.length === 0 && !productsLoading && (
           <div className="bg-white rounded-xl p-8 text-center space-y-3">
             <p className="text-[#1A1A1A] font-semibold text-lg">No products in this category</p>
             <p className="text-[#6B6B6B]">There are currently no products available in {categoryName}</p>
@@ -459,9 +463,9 @@ export default function SubCategories() {
         )}
 
         {/* Show Products - Only if vehicle selected */}
-        {!hasSubcategories && hasDirectProducts && selectedVehicle && (
+        {!hasSubcategories && selectedVehicle && (
           <div className="space-y-3">
-            {(directProducts || []).map((product) => {
+            {products.map((product) => {
               if (!product || !product.id) return null;
               // Universal compatibility mode: all products shown with manual confirmation badge
               const isManualConfirmation = !product.fitment_mode || product.fitment_mode === 'manual_confirmation';
