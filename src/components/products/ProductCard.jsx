@@ -124,7 +124,7 @@ export default function ProductCard({ product, onAddToCart, showFitment = false,
                 <Check className="w-4 h-4 text-orange-600 flex-shrink-0" />
                 <span className="text-xs text-orange-900 font-medium">Compatibility Confirmed Before Dispatch</span>
               </div>
-              <p className="text-xs text-orange-700 mt-1">Exact OEM equivalent part will be supplied based on your vehicle</p>
+              <p className="text-xs text-orange-700 mt-1">We verify fitment before dispatch. If incompatible, free replacement/refund.</p>
             </div>
           )}
 
@@ -266,7 +266,7 @@ export default function ProductCard({ product, onAddToCart, showFitment = false,
               <Check className="w-3 h-3 text-orange-600 flex-shrink-0" />
               <span className="text-xs text-orange-900 font-semibold">Confirmed Before Dispatch</span>
             </div>
-            <p className="text-xs text-orange-700 mt-0.5">OEM equivalent supplied for your vehicle</p>
+            <p className="text-xs text-orange-700 mt-0.5">We verify fitment before dispatch. Free replacement/refund if incompatible.</p>
           </div>
         )}
 

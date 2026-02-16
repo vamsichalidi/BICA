@@ -104,18 +104,7 @@ export default function SubCategories() {
           return [];
         }
 
-        // Vehicle is selected: filter by fitment (STRICT MODE)
-        let fitments = [];
-        
-        try {
-          fitments = await base44.entities.Fitment.list() || [];
-        } catch (err) {
-          console.warn('Fitment lookup failed:', err);
-          setLastError('Fitment data unavailable');
-          return [];
-        }
-
-        // Separate products by fitment mode
+        // Vehicle is selected: separate by fitment mode
         const manualConfirmationProducts = (allProducts || []).filter(p => 
           !p.fitment_mode || p.fitment_mode === 'manual_confirmation'
         );
@@ -125,24 +114,33 @@ export default function SubCategories() {
         );
 
         // For strict products, apply fitment filtering
-        const strictMatchedProducts = strictProducts.filter(product => {
-          if (!product || !product.id) return false;
-          const productFitments = (fitments || []).filter(f => f?.product_id === product.id);
+        let strictMatchedProducts = [];
+        if (strictProducts.length > 0) {
+          try {
+            const fitments = await base44.entities.Fitment.list() || [];
+            strictMatchedProducts = strictProducts.filter(product => {
+              if (!product || !product.id) return false;
+              const productFitments = (fitments || []).filter(f => f?.product_id === product.id);
 
-          if (!productFitments || productFitments.length === 0) return false;
+              if (!productFitments || productFitments.length === 0) return false;
 
-          return productFitments.some(fitment => {
-            if (!fitment || !selectedVehicle) return false;
-            const makeMatch = fitment.make?.toLowerCase() === selectedVehicle.make?.toLowerCase();
-            const modelMatch = fitment.model?.toLowerCase() === selectedVehicle.model?.toLowerCase();
-            const yearMatch = selectedVehicle.year >= fitment.year_from && selectedVehicle.year <= fitment.year_to;
-            const fuelMatch = !fitment.fuel || fitment.fuel?.toLowerCase() === (selectedVehicle.fuel || selectedVehicle.fuel_type)?.toLowerCase();
-            const engineMatch = !fitment.engine_cc || fitment.engine_cc === selectedVehicle.engine_cc;
-            return makeMatch && modelMatch && yearMatch && fuelMatch && engineMatch;
-          });
-        });
+              return productFitments.some(fitment => {
+                if (!fitment || !selectedVehicle) return false;
+                const makeMatch = fitment.make?.toLowerCase() === selectedVehicle.make?.toLowerCase();
+                const modelMatch = fitment.model?.toLowerCase() === selectedVehicle.model?.toLowerCase();
+                const yearMatch = selectedVehicle.year >= fitment.year_from && selectedVehicle.year <= fitment.year_to;
+                const fuelMatch = !fitment.fuel || fitment.fuel?.toLowerCase() === (selectedVehicle.fuel || selectedVehicle.fuel_type)?.toLowerCase();
+                const engineMatch = !fitment.engine_cc || fitment.engine_cc === selectedVehicle.engine_cc;
+                return makeMatch && modelMatch && yearMatch && fuelMatch && engineMatch;
+              });
+            });
+          } catch (err) {
+            console.warn('Fitment lookup failed:', err);
+            setLastError('Fitment data unavailable for strict mode products');
+          }
+        }
 
-        // Combine: manual_confirmation products (all shown) + strict products (filtered)
+        // Combine: manual_confirmation (all) + strict (filtered)
         const allProductsToShow = [...manualConfirmationProducts, ...strictMatchedProducts];
         
         setTotalFitmentMatched(strictMatchedProducts?.length || 0);
@@ -379,16 +377,16 @@ export default function SubCategories() {
 
 
 
-        {/* No Products Message - Only show if vehicle selected */}
+        {/* No Products Message - Only show if vehicle selected and truly 0 products */}
         {!hasSubcategories && !hasDirectProducts && selectedVehicle && (
           <div className="bg-white rounded-xl p-8 text-center space-y-3">
-            <p className="text-[#1A1A1A] font-semibold text-lg">No compatible parts found</p>
-            <p className="text-[#6B6B6B]">We couldn't find parts that fit your {selectedVehicle.make} {selectedVehicle.model} ({selectedVehicle.year})</p>
+            <p className="text-[#1A1A1A] font-semibold text-lg">No products in this category</p>
+            <p className="text-[#6B6B6B]">There are currently no products available in {categoryName}</p>
             <Button
-              onClick={() => navigate(createPageUrl('VehicleSelection'))}
+              onClick={() => navigate(createPageUrl('Categories'))}
               className="bg-[#003A70] hover:bg-[#002855] mt-4"
             >
-              Change Vehicle
+              Browse Other Categories
             </Button>
           </div>
         )}

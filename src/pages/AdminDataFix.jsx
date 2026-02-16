@@ -42,10 +42,11 @@ export default function AdminDataFix() {
         p.product_code?.startsWith('BICA-OF-')
       );
 
-      // Update each product - also set default price and image if missing
+      // Update each product - also set default price, image, and fitment_mode if missing
       let movedCount = 0;
       let priceFixCount = 0;
       let imageFixCount = 0;
+      let fitmentModeFixCount = 0;
       
       for (const product of oilFilterProducts) {
         const updates = {};
@@ -67,6 +68,12 @@ export default function AdminDataFix() {
           imageFixCount++;
         }
         
+        // Set fitment_mode to manual_confirmation if not set
+        if (!product.fitment_mode || product.fitment_mode !== 'manual_confirmation') {
+          updates.fitment_mode = 'manual_confirmation';
+          fitmentModeFixCount++;
+        }
+        
         if (Object.keys(updates).length > 0) {
           await base44.entities.Product.update(product.id, updates);
         }
@@ -77,13 +84,14 @@ export default function AdminDataFix() {
         movedCount,
         priceFixCount,
         imageFixCount,
+        fitmentModeFixCount,
         targetCategory: `${servicePartsCategory.name} > ${oilFiltersSubcategory.name}`
       };
     },
     onSuccess: (data) => {
       setResult({
         success: true,
-        message: `Successfully processed ${data.totalFound} Oil Filter products: ${data.movedCount} moved to ${data.targetCategory}, ${data.priceFixCount} prices fixed, ${data.imageFixCount} images fixed`,
+        message: `Successfully processed ${data.totalFound} Oil Filter products: ${data.movedCount} moved to ${data.targetCategory}, ${data.priceFixCount} prices fixed, ${data.imageFixCount} images fixed, ${data.fitmentModeFixCount} fitment modes set to manual_confirmation`,
         details: data
       });
       queryClient.invalidateQueries({ queryKey: ['products'] });
@@ -171,12 +179,13 @@ export default function AdminDataFix() {
         {/* Fix Oil Filters Category */}
         <div className="bg-white rounded-xl p-6 border border-gray-200">
           <h2 className="text-lg font-semibold text-[#1A1A1A] mb-2">
-            Fix Oil Filter Products (Category + Price + Image)
+            Fix Oil Filter Products (Complete Setup)
           </h2>
           <p className="text-sm text-[#6B6B6B] mb-4">
             Finds products with "Oil Filter" in name or product codes starting with "BICA-OF-",
             moves them to Service Parts &gt; Oil Filters subcategory,
-            sets price to ₹100 if missing, and adds default BICA logo if image missing.
+            sets price to ₹100 if missing, adds default BICA logo if image missing,
+            and sets fitment_mode to "manual_confirmation" for Phase 1.
           </p>
           <Button
             onClick={() => fixOilFiltersMutation.mutate()}
