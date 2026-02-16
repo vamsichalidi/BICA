@@ -176,13 +176,23 @@ export default function SubCategories() {
           quantity: existingItems[0].quantity + 1
         });
       }
+      
+      const isManualConfirmation = !product.fitment_mode || product.fitment_mode === 'manual_confirmation';
+      
       return base44.entities.CartItem.create({
         product_id: product.id,
         product_name: product.name,
         product_image: product.image_url,
         price: product.price,
         quantity: 1,
-        unchecked_fitment: !selectedVehicle
+        vehicle_details: selectedVehicle ? {
+          make: selectedVehicle.make,
+          model: selectedVehicle.model,
+          year: selectedVehicle.year,
+          fuel: selectedVehicle.fuel,
+          engine_cc: selectedVehicle.engine_cc
+        } : null,
+        requires_manual_confirmation: isManualConfirmation
       });
     },
     onSuccess: () => {

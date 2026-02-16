@@ -133,12 +133,23 @@ export default function ProductDetails() {
           quantity: existingItems[0].quantity + quantity
         });
       }
+      
+      const isManualConfirmation = !product.fitment_mode || product.fitment_mode === 'manual_confirmation';
+      
       return base44.entities.CartItem.create({
         product_id: product.id,
         product_name: product.name,
         product_image: product.image_url,
         price: product.price,
-        quantity: quantity
+        quantity: quantity,
+        vehicle_details: selectedVehicle ? {
+          make: selectedVehicle.make,
+          model: selectedVehicle.model,
+          year: selectedVehicle.year,
+          fuel: selectedVehicle.fuel,
+          engine_cc: selectedVehicle.engine_cc
+        } : null,
+        requires_manual_confirmation: isManualConfirmation
       });
     },
     onSuccess: () => {
@@ -286,6 +297,25 @@ export default function ProductDetails() {
           </div>
         </div>
 
+        {/* Manual Confirmation Notice */}
+        {(!product.fitment_mode || product.fitment_mode === 'manual_confirmation') && (
+          <div className="bg-orange-50 border border-orange-200 rounded-xl p-4 mb-4">
+            <div className="flex items-start gap-3">
+              <Check className="w-5 h-5 text-orange-600 flex-shrink-0 mt-0.5" />
+              <div>
+                <p className="text-sm font-semibold text-orange-900 mb-1">
+                  Compatibility Confirmed Before Dispatch
+                </p>
+                <p className="text-xs text-orange-700 leading-relaxed">
+                  After you place your order, our team verifies compatibility with your vehicle before dispatch. 
+                  We'll supply the exact OEM equivalent part for your {selectedVehicle?.make} {selectedVehicle?.model}.
+                  If there's any issue, full refund guaranteed.
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Delivery Info */}
         <div className="bg-white rounded-xl p-4 mb-4 space-y-3">
           <div className="flex items-center gap-3">
@@ -394,13 +424,14 @@ export default function ProductDetails() {
                 setShowVehicleDialog(true);
                 return;
               }
-              if (!isCompatible) {
+              // Only block if strict mode AND not compatible
+              if (product.fitment_mode === 'strict' && !isCompatible) {
                 alert('This product is not compatible with your vehicle');
                 return;
               }
               addToCartMutation.mutate();
             }}
-            disabled={addToCartMutation.isPending || (selectedVehicle && !isCompatible)}
+            disabled={addToCartMutation.isPending || (product.fitment_mode === 'strict' && selectedVehicle && !isCompatible)}
             className="flex-1 h-12 bg-[#FFD100] hover:bg-[#E6BC00] text-[#003A70] font-bold rounded-lg disabled:opacity-50"
           >
             {addToCartMutation.isPending ? (
