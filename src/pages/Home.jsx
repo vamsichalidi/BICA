@@ -164,34 +164,7 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Active Vehicle Indicator */}
-        {foundVehicle && (
-          <div className="bg-green-50 border-b border-green-200 px-4 lg:px-6 py-3">
-            <div className="max-w-7xl mx-auto flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-full bg-green-600 flex items-center justify-center shrink-0">
-                  <Car className="w-4 h-4 text-white" />
-                </div>
-                <div className="flex-1">
-                  <p className="text-xs font-semibold text-green-700 uppercase tracking-wide">Selected Vehicle</p>
-                  <p className="text-sm font-bold text-[#1A1A1A]">
-                   {foundVehicle.make} {foundVehicle.model} {foundVehicle.year} {foundVehicle.fuel || foundVehicle.fuel_type}
-                  </p>
-                </div>
-              </div>
-              <button 
-               onClick={() => {
-                 setFoundVehicle(null);
-                 localStorage.removeItem('bica_selected_vehicle');
-                 navigate(createPageUrl('VehicleSelection'));
-               }}
-               className="text-sm text-green-700 font-semibold hover:text-green-900 underline"
-              >
-               Change
-              </button>
-            </div>
-          </div>
-        )}
+
 
       {/* Main Content */}
       <div className="px-4 lg:px-6 py-4 space-y-4 max-w-7xl mx-auto">
