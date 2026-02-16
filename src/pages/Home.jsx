@@ -176,6 +176,7 @@ export default function Home() {
                   <p className="text-xs font-semibold text-green-700 uppercase tracking-wide">Selected Vehicle</p>
                   <p className="text-sm font-bold text-[#1A1A1A]">
                    {foundVehicle.make} {foundVehicle.model} {foundVehicle.year} {foundVehicle.fuel || foundVehicle.fuel_type}
+                   {foundVehicle.engine_cc && ` ${foundVehicle.engine_cc}cc`}
                   </p>
                 </div>
               </div>

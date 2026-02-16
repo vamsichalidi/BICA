@@ -1,6 +1,5 @@
 import React from 'react';
 import { VehicleProvider } from './components/vehicle/VehicleContext';
-import VehicleHeaderWidget from './components/vehicle/VehicleHeaderWidget';
 import ErrorBoundary from './components/ErrorBoundary';
 import DevErrorBanner from './components/DevErrorBanner';
 
@@ -10,7 +9,6 @@ export default function Layout({ children, currentPageName }) {
     <ErrorBoundary>
       <DevErrorBanner />
       <VehicleProvider>
-        <VehicleHeaderWidget />
         <div className="min-h-screen bg-[#F4F4F4]">
           <style>{`
             :root {
