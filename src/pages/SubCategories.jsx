@@ -409,15 +409,6 @@ export default function SubCategories() {
           </div>
         )}
 
-        {/* View All Products in Category */}
-        <Link
-          to={createPageUrl('ProductListing') + `?category=${category.id}`}
-          className="flex items-center justify-between bg-[#003A70] rounded-xl p-4 text-white"
-        >
-          <span className="font-semibold">View All {categoryName}</span>
-          <ChevronRight className="w-5 h-5" />
-        </Link>
-
         {/* Subcategories List */}
         {hasSubcategories && (
           <>
@@ -446,7 +437,31 @@ export default function SubCategories() {
           </>
         )}
 
-
+        {/* Show Products - PRIORITY: Render first if vehicle selected and products exist */}
+        {!hasSubcategories && selectedVehicle && products.length > 0 && (
+          <>
+            <h2 className="text-sm font-semibold text-[#6B6B6B] uppercase tracking-wide mt-4 mb-2">
+              Available Products
+            </h2>
+            <div className="space-y-3">
+              {products.map((product) => {
+                if (!product || !product.id) return null;
+                // Universal compatibility mode: all products shown with manual confirmation badge
+                const isManualConfirmation = !product.fitment_mode || product.fitment_mode === 'manual_confirmation';
+                return (
+                  <ProductCard 
+                    key={product.id}
+                    product={product}
+                    variant="list"
+                    onAddToCart={(p) => handleAddToCart(p)}
+                    showFitment={false}
+                    showManualConfirmation={isManualConfirmation}
+                  />
+                );
+              })}
+            </div>
+          </>
+        )}
 
         {/* No Products Message - Only show if vehicle selected, no subcategories, and truly 0 products */}
         {!hasSubcategories && selectedVehicle && products.length === 0 && !productsLoading && (
@@ -459,27 +474,6 @@ export default function SubCategories() {
             >
               Browse Other Categories
             </Button>
-          </div>
-        )}
-
-        {/* Show Products - Only if vehicle selected */}
-        {!hasSubcategories && selectedVehicle && (
-          <div className="space-y-3">
-            {products.map((product) => {
-              if (!product || !product.id) return null;
-              // Universal compatibility mode: all products shown with manual confirmation badge
-              const isManualConfirmation = !product.fitment_mode || product.fitment_mode === 'manual_confirmation';
-              return (
-                <ProductCard 
-                  key={product.id}
-                  product={product}
-                  variant="list"
-                  onAddToCart={(p) => handleAddToCart(p)}
-                  showFitment={false}
-                  showManualConfirmation={isManualConfirmation}
-                />
-              );
-            })}
           </div>
         )}
       </div>
