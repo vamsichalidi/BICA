@@ -258,28 +258,7 @@ export default function ProductDetails() {
             {product.name}
           </h1>
           
-          <div className={`flex items-center gap-2 mt-2 ${selectedVehicle ? '' : 'opacity-50'}`}>
-            {selectedVehicle ? (
-              <>
-                {isCompatible ? (
-                  <>
-                    <Check className="w-4 h-4 text-green-600" />
-                    <span className="text-sm text-green-600 font-medium">Compatible with your {selectedVehicle.make} {selectedVehicle.model}</span>
-                  </>
-                ) : (
-                  <>
-                    <X className="w-4 h-4 text-red-600" />
-                    <span className="text-sm text-red-600 font-medium">Not compatible with your {selectedVehicle.make} {selectedVehicle.model}</span>
-                  </>
-                )}
-              </>
-            ) : (
-              <>
-                <Check className="w-4 h-4 text-gray-400" />
-                <span className="text-sm text-gray-400 font-medium">Select vehicle to verify fit</span>
-              </>
-            )}
-          </div>
+
 
           <p className="text-sm text-[#6B6B6B] mt-2">
             SKU: {product.sku}
@@ -304,12 +283,11 @@ export default function ProductDetails() {
               <Check className="w-5 h-5 text-orange-600 flex-shrink-0 mt-0.5" />
               <div>
                 <p className="text-sm font-semibold text-orange-900 mb-1">
-                  Compatibility Confirmed Before Dispatch
+                  Compatibility will be confirmed before dispatch
                 </p>
                 <p className="text-xs text-orange-700 leading-relaxed">
-                  After you place your order, our team verifies compatibility with your vehicle before dispatch. 
-                  We'll supply the exact OEM equivalent part for your {selectedVehicle?.make} {selectedVehicle?.model}.
-                  If there's any issue, full refund guaranteed.
+                  Our team verifies fitment with your vehicle before shipping. {selectedVehicle && `We'll confirm compatibility with your ${selectedVehicle.make} ${selectedVehicle.model}.`}
+                  We verify fitment before dispatch. If incompatible, free replacement/refund.
                 </p>
               </div>
             </div>
@@ -424,14 +402,10 @@ export default function ProductDetails() {
                 setShowVehicleDialog(true);
                 return;
               }
-              // Only block if strict mode AND not compatible
-              if (product.fitment_mode === 'strict' && !isCompatible) {
-                alert('This product is not compatible with your vehicle');
-                return;
-              }
+              // Universal compatibility mode - no blocking
               addToCartMutation.mutate();
             }}
-            disabled={addToCartMutation.isPending || (product.fitment_mode === 'strict' && selectedVehicle && !isCompatible)}
+            disabled={addToCartMutation.isPending}
             className="flex-1 h-12 bg-[#FFD100] hover:bg-[#E6BC00] text-[#003A70] font-bold rounded-lg disabled:opacity-50"
           >
             {addToCartMutation.isPending ? (
