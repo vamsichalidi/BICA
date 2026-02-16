@@ -165,7 +165,7 @@ export default function ProductCard({ product, onAddToCart, showFitment = false,
           <div className="mt-auto flex items-center justify-between gap-4">
            <div className="flex items-baseline gap-2">
              <span className="text-2xl font-bold text-[#003A70]">
-               ₹{(product.price || 100).toFixed(0)}
+               ₹{getPrice(product).toFixed(0)}
              </span>
               {hasDiscount && (
                 <span className="text-sm text-[#6B6B6B] line-through">
@@ -294,7 +294,7 @@ export default function ProductCard({ product, onAddToCart, showFitment = false,
         <div className="mt-auto pt-3">
           <div className="flex items-baseline gap-2">
             <span className="text-lg font-bold text-[#003A70]">
-              ₹{(product.price || 100).toFixed(0)}
+              ₹{getPrice(product).toFixed(0)}
             </span>
             {hasDiscount && (
               <span className="text-sm text-[#6B6B6B] line-through">
