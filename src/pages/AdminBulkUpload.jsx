@@ -430,7 +430,7 @@ export default function AdminBulkUpload() {
       // Track processed fitments in this import session (to avoid CSV duplicates)
       const processedFitments = new Set();
       
-      // Find or create "Car Parts" parent category and "Service Parts" subcategory
+      // Find or create categories - proper slug mapping
       const categories = await base44.entities.Category.list();
 
       let carPartsCategory = categories.find(c => 
@@ -448,17 +448,26 @@ export default function AdminBulkUpload() {
         });
       }
 
+      // Find Service Parts by slug (service-parts-car) - this is the correct subcategory
       let servicePartsSubcategory = categories.find(c => 
-        c.name === 'Service Parts' && 
-        c.parent_id === carPartsCategory.id
+        c.slug === 'service-parts-car'
       );
+
+      // Fallback: try by name and parent_id
+      if (!servicePartsSubcategory) {
+        servicePartsSubcategory = categories.find(c => 
+          c.name === 'Service Parts' && 
+          c.parent_id === carPartsCategory.id
+        );
+      }
 
       if (!servicePartsSubcategory) {
         servicePartsSubcategory = await base44.entities.Category.create({
           name: 'Service Parts',
-          slug: 'service-parts',
+          slug: 'service-parts-car',
           vehicle_type: 'car',
           parent_id: carPartsCategory.id,
+          icon: 'Wrench',
           display_order: 1
         });
       }
@@ -475,26 +484,20 @@ export default function AdminBulkUpload() {
             product_code: firstRow.SKU,
             brand: firstRow.Brand || '',
             description: firstRow.Description || '',
-            price: firstRow.SellingPrice ? parseFloat(firstRow.SellingPrice) : 0,
+            price: firstRow.SellingPrice ? parseFloat(firstRow.SellingPrice) : 100,
             original_price: parseFloat(firstRow.MRP) || 0,
             stock_quantity: firstRow.Stock ? parseInt(firstRow.Stock) : 10,
             vehicle_type: vehicleType,
             category_id: servicePartsSubcategory.id,
             is_active: true,
-            slug: firstRow.SKU.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+            fitment_mode: 'manual_confirmation',
+            slug: firstRow.SKU.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+            image_url: firstRow.Image1 || 'https://via.placeholder.com/400x400/003A70/FFD100?text=BICA'
           };
 
-          // Auto-apply defaults for imported products with SKU starting with BICA-OF-
-          if (firstRow.SKU?.startsWith('BICA-OF-')) {
-            if (!productData.price || productData.price === 0) {
-              productData.price = 100;
-            }
-            // If no image provided, set a default placeholder
-            if (!firstRow.Image1) {
-              productData.image_url = 'https://via.placeholder.com/300x300?text=BICA+Logo';
-            } else {
-              productData.image_url = firstRow.Image1;
-            }
+          // Ensure all Service Parts imports have manual_confirmation and defaults
+          if (!productData.price || productData.price === 0) {
+            productData.price = 100;
           }
           
           // Create or update product ONCE per SKU

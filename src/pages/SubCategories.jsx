@@ -79,8 +79,8 @@ export default function SubCategories() {
     enabled: !!category?.id
   });
 
-  // Fetch products - no filtering, show all manual_confirmation products
-  const { data: directProducts = [] } = useQuery({
+  // Fetch products - with debug logging and proper filtering
+  const { data: directProducts = [], isLoading: productsLoading } = useQuery({
     queryKey: ['directProducts', category?.id, selectedVehicle],
     queryFn: async () => {
       try {
@@ -94,29 +94,54 @@ export default function SubCategories() {
 
         // Get all products for this category
         const allProducts = await base44.entities.Product.filter({ category_id: category.id }) || [];
-        setTotalProductsInDb(allProducts.length || 0);
+        const totalInDb = allProducts.length || 0;
+        setTotalProductsInDb(totalInDb);
         setLastError(null);
 
-        // If no vehicle selected, show modal forcing selection
+        // Debug: Log first 5 products
+        if (debug) {
+          console.log('[DEBUG] First 5 products:', allProducts.slice(0, 5).map(p => ({
+            id: p.id,
+            name: p.name,
+            category_id: p.category_id,
+            fitment_mode: p.fitment_mode || 'manual_confirmation'
+          })));
+          console.log('[DEBUG] Total products with category_id =', category.id, ':', totalInDb);
+        }
+
+        // If no vehicle selected, don't show products
         if (!selectedVehicle) {
           setTotalFitmentMatched(0);
           setTotalShown(0);
           return [];
         }
 
-        // UNIVERSAL COMPATIBILITY MODE: Show all manual_confirmation products without filtering
-        // Strict mode disabled for now - will integrate real fitment database later
-        const productsToShow = (allProducts || []).filter(p => 
+        // Filter products based on fitment mode
+        const manualConfirmationProducts = allProducts.filter(p => 
           !p.fitment_mode || p.fitment_mode === 'manual_confirmation'
         );
+        
+        const strictProducts = allProducts.filter(p => 
+          p.fitment_mode === 'strict'
+        );
 
-        setTotalFitmentMatched(0);
-        setTotalShown(productsToShow?.length || 0);
+        // For now, show all manual_confirmation products
+        // TODO: Add strict fitment filtering when Fitment entity is ready
+        const productsToShow = [...manualConfirmationProducts];
+
+        setTotalFitmentMatched(strictProducts.length);
+        setTotalShown(productsToShow.length);
+
+        if (debug) {
+          console.log('[DEBUG] Manual confirmation products:', manualConfirmationProducts.length);
+          console.log('[DEBUG] Strict products (not shown yet):', strictProducts.length);
+          console.log('[DEBUG] Products to show:', productsToShow.length);
+        }
 
         return productsToShow;
       } catch (err) {
         console.error('Product fetch error:', err);
-        setLastError('Failed to load products');
+        setLastError('Failed to load products: ' + err.message);
         return [];
       }
     },
@@ -235,20 +260,95 @@ export default function SubCategories() {
         />
       </div>
 
-      {/* Debug Info */}
+      {/* Enhanced Debug Info */}
       {debug && (
-        <div className="mx-4 my-3 bg-yellow-50 border border-yellow-300 rounded-lg p-4">
-          <p className="text-xs font-semibold text-yellow-900 mb-2">🔍 DEBUG MODE</p>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs font-mono space-y-1">
-            <div><span className="text-yellow-700">Slug:</span> <strong>{categorySlug || 'none'}</strong></div>
-            <div><span className="text-yellow-700">Category ID:</span> <strong>{category?.id || 'not found'}</strong></div>
-            <div><span className="text-yellow-700">Category Name:</span> <strong>{category?.name || 'none'}</strong></div>
-            <div><span className="text-yellow-700">Total in DB:</span> <strong>{totalProductsInDb}</strong></div>
-            <div><span className="text-yellow-700">Fitment Matched:</span> <strong>{totalFitmentMatched}</strong></div>
-            <div><span className="text-yellow-700">Shown:</span> <strong>{totalShown}</strong></div>
-            <div><span className="text-yellow-700">Strict Mode:</span> <strong>{STRICT_FITMENT_MODE ? 'ON' : 'OFF'}</strong></div>
-            <div className="md:col-span-4"><span className="text-yellow-700">Selected Vehicle:</span> <strong>{selectedVehicle ? `${selectedVehicle.make} ${selectedVehicle.model} (${selectedVehicle.year})` : 'none'}</strong></div>
-            {lastError && <div className="md:col-span-4 text-red-600"><span className="text-yellow-700">Error:</span> <strong>{lastError}</strong></div>}
+        <div className="mx-4 my-3 bg-yellow-50 border-2 border-yellow-400 rounded-lg p-4 shadow-lg">
+          <p className="text-sm font-bold text-yellow-900 mb-3 flex items-center gap-2">
+            🔍 DEBUG MODE ENABLED
+          </p>
+          
+          <div className="space-y-3">
+            {/* URL & Category Info */}
+            <div className="bg-white rounded p-3 border border-yellow-200">
+              <p className="text-xs font-semibold text-yellow-800 mb-2">Category Resolution</p>
+              <div className="grid grid-cols-2 gap-2 text-xs font-mono">
+                <div><span className="text-gray-600">URL Slug:</span> <strong className="text-blue-600">{categorySlug || 'NONE'}</strong></div>
+                <div><span className="text-gray-600">Category ID:</span> <strong className="text-blue-600">{category?.id || 'NOT FOUND'}</strong></div>
+                <div><span className="text-gray-600">Name:</span> <strong>{category?.name || 'N/A'}</strong></div>
+                <div><span className="text-gray-600">Parent ID:</span> <strong>{category?.parent_id || 'NONE'}</strong></div>
+                <div><span className="text-gray-600">Vehicle Type:</span> <strong>{category?.vehicle_type || 'N/A'}</strong></div>
+                <div><span className="text-gray-600">Display Order:</span> <strong>{category?.display_order ?? 'N/A'}</strong></div>
+              </div>
+            </div>
+
+            {/* Product Counts */}
+            <div className="bg-white rounded p-3 border border-yellow-200">
+              <p className="text-xs font-semibold text-yellow-800 mb-2">Product Counts & Filtering</p>
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-2 text-xs">
+                <div className="bg-blue-50 p-2 rounded">
+                  <span className="text-gray-600 block">Total in DB:</span>
+                  <strong className="text-lg text-blue-600">{totalProductsInDb}</strong>
+                </div>
+                <div className="bg-purple-50 p-2 rounded">
+                  <span className="text-gray-600 block">Fitment Strict:</span>
+                  <strong className="text-lg text-purple-600">{totalFitmentMatched}</strong>
+                </div>
+                <div className="bg-green-50 p-2 rounded">
+                  <span className="text-gray-600 block">Shown to User:</span>
+                  <strong className="text-lg text-green-600">{totalShown}</strong>
+                </div>
+              </div>
+              <div className="mt-2 text-xs text-gray-600">
+                <p>• Category filter: {totalProductsInDb} products with category_id == {category?.id}</p>
+                <p>• Vehicle filter: {selectedVehicle ? 'Vehicle selected ✓' : 'NO VEHICLE ✗'}</p>
+                <p>• Fitment filter: Showing manual_confirmation products only (strict disabled)</p>
+                <p>• Active filter: Only is_active == true shown</p>
+              </div>
+            </div>
+
+            {/* Vehicle Info */}
+            <div className="bg-white rounded p-3 border border-yellow-200">
+              <p className="text-xs font-semibold text-yellow-800 mb-2">Selected Vehicle</p>
+              {selectedVehicle ? (
+                <div className="text-xs font-mono space-y-1">
+                  <div><strong className="text-green-600">✓ Vehicle Selected</strong></div>
+                  <div>Make: <strong>{selectedVehicle.make}</strong></div>
+                  <div>Model: <strong>{selectedVehicle.model}</strong></div>
+                  <div>Year: <strong>{selectedVehicle.year}</strong></div>
+                  <div>Fuel: <strong>{selectedVehicle.fuel || 'N/A'}</strong></div>
+                  <div>Engine CC: <strong>{selectedVehicle.engine_cc || 'N/A'}</strong></div>
+                </div>
+              ) : (
+                <p className="text-xs text-red-600 font-semibold">✗ NO VEHICLE SELECTED - Products hidden</p>
+              )}
+            </div>
+
+            {/* First 5 Products Sample */}
+            <div className="bg-white rounded p-3 border border-yellow-200">
+              <p className="text-xs font-semibold text-yellow-800 mb-2">First 5 Products (if any)</p>
+              {directProducts && directProducts.length > 0 ? (
+                <div className="space-y-2 max-h-64 overflow-y-auto">
+                  {directProducts.slice(0, 5).map((p, idx) => (
+                    <div key={idx} className="text-xs font-mono bg-gray-50 p-2 rounded border">
+                      <div><strong>#{idx + 1}:</strong> {p.name}</div>
+                      <div className="text-gray-600">ID: {p.id}</div>
+                      <div className="text-gray-600">category_id: {p.category_id}</div>
+                      <div className="text-gray-600">fitment_mode: <span className={p.fitment_mode === 'manual_confirmation' ? 'text-green-600' : 'text-orange-600'}>{p.fitment_mode || 'manual_confirmation'}</span></div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-gray-500">No products to display</p>
+              )}
+            </div>
+
+            {/* Errors */}
+            {lastError && (
+              <div className="bg-red-50 rounded p-3 border border-red-300">
+                <p className="text-xs font-semibold text-red-800 mb-1">❌ Error</p>
+                <p className="text-xs text-red-700 font-mono">{lastError}</p>
+              </div>
+            )}
           </div>
         </div>
       )}
