@@ -84,10 +84,14 @@ export default function SubCategories() {
     queryKey: ['directProducts', category?.id, selectedVehicle],
     queryFn: async () => {
       try {
-        if (!category?.id) return [];
+        if (!category?.id) {
+          console.log('[DEBUG] No category ID');
+          return [];
+        }
 
         // Check if this is a parent category with subcategories
         const subcats = await base44.entities.Category.filter({ parent_id: category.id }) || [];
+        console.log('[DEBUG] Subcategories found:', subcats.length);
         if (subcats.length > 0) {
           return [];
         }
@@ -98,19 +102,23 @@ export default function SubCategories() {
         setTotalProductsInDb(totalInDb);
         setLastError(null);
 
+        console.log('[DEBUG] Total products in DB for category', category.id, ':', totalInDb);
+        console.log('[DEBUG] Category slug:', category.slug);
+        console.log('[DEBUG] Selected vehicle:', selectedVehicle);
+
         // Debug: Log first 5 products
-        if (debug) {
+        if (debug || true) {
           console.log('[DEBUG] First 5 products:', allProducts.slice(0, 5).map(p => ({
             id: p.id,
             name: p.name,
             category_id: p.category_id,
             fitment_mode: p.fitment_mode || 'manual_confirmation'
           })));
-          console.log('[DEBUG] Total products with category_id =', category.id, ':', totalInDb);
         }
 
         // If no vehicle selected, don't show products
         if (!selectedVehicle) {
+          console.log('[DEBUG] NO VEHICLE SELECTED - returning empty array');
           setTotalFitmentMatched(0);
           setTotalShown(0);
           return [];
@@ -125,18 +133,16 @@ export default function SubCategories() {
           p.fitment_mode === 'strict'
         );
 
+        console.log('[DEBUG] Manual confirmation products:', manualConfirmationProducts.length);
+        console.log('[DEBUG] Strict products:', strictProducts.length);
+
         // For now, show all manual_confirmation products
-        // TODO: Add strict fitment filtering when Fitment entity is ready
         const productsToShow = [...manualConfirmationProducts];
 
         setTotalFitmentMatched(strictProducts.length);
         setTotalShown(productsToShow.length);
 
-        if (debug) {
-          console.log('[DEBUG] Manual confirmation products:', manualConfirmationProducts.length);
-          console.log('[DEBUG] Strict products (not shown yet):', strictProducts.length);
-          console.log('[DEBUG] Products to show:', productsToShow.length);
-        }
+        console.log('[DEBUG] Products to show:', productsToShow.length);
 
         return productsToShow;
       } catch (err) {
