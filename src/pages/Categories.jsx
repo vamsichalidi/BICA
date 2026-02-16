@@ -109,7 +109,9 @@ export default function Categories() {
             return (
               <Link
                 key={category.id}
-                to={createPageUrl('SubCategories') + `?slug=${category.slug}`}
+                to={(category.slug === 'service-parts-car' || category.slug === 'service-parts-bike') 
+                  ? createPageUrl('ServiceParts')
+                  : createPageUrl('SubCategories') + `?slug=${category.slug}`}
                 onClick={(e) => handleCategoryClick(category, e)}
                 className="bg-white rounded-xl p-4 flex flex-col items-center text-center hover:shadow-md transition-all group border border-gray-100 hover:border-[#003A70]"
               >
