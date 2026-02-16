@@ -119,7 +119,7 @@ export default function ServiceParts() {
             return (
               <Link
                 key={category.id}
-                to={createPageUrl('ProductListing') + `?category=${category.slug}`}
+                to={createPageUrl('ProductListing') + `?category=${category.id}`}
                 className="bg-white rounded-xl p-4 flex items-center justify-between hover:shadow-md transition-all border border-gray-100 hover:border-[#003A70]"
               >
                 <div className="flex items-center gap-4">

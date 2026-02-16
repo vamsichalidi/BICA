@@ -70,6 +70,7 @@ import Cart from './pages/Cart';
 import Categories from './pages/Categories';
 import Checkout from './pages/Checkout';
 import DiagnosticProducts from './pages/DiagnosticProducts';
+import Home from './pages/Home';
 import OrderConfirmation from './pages/OrderConfirmation';
 import Orders from './pages/Orders';
 import Privacy from './pages/Privacy';
@@ -77,14 +78,13 @@ import ProductDetails from './pages/ProductDetails';
 import ProductLayoutPreview from './pages/ProductLayoutPreview';
 import ProductListing from './pages/ProductListing';
 import SavedVehicles from './pages/SavedVehicles';
+import ServiceParts from './pages/ServiceParts';
 import SubCategories from './pages/SubCategories';
 import Support from './pages/Support';
 import Terms from './pages/Terms';
 import VehicleSelection from './pages/VehicleSelection';
 import VehicleTypeLanding from './pages/VehicleTypeLanding';
 import Wishlist from './pages/Wishlist';
-import Home from './pages/Home';
-import ServiceParts from './pages/ServiceParts';
 import __Layout from './Layout.jsx';
 
 
@@ -112,6 +112,7 @@ export const PAGES = {
     "Categories": Categories,
     "Checkout": Checkout,
     "DiagnosticProducts": DiagnosticProducts,
+    "Home": Home,
     "OrderConfirmation": OrderConfirmation,
     "Orders": Orders,
     "Privacy": Privacy,
@@ -119,14 +120,13 @@ export const PAGES = {
     "ProductLayoutPreview": ProductLayoutPreview,
     "ProductListing": ProductListing,
     "SavedVehicles": SavedVehicles,
+    "ServiceParts": ServiceParts,
     "SubCategories": SubCategories,
     "Support": Support,
     "Terms": Terms,
     "VehicleSelection": VehicleSelection,
     "VehicleTypeLanding": VehicleTypeLanding,
     "Wishlist": Wishlist,
-    "Home": Home,
-    "ServiceParts": ServiceParts,
 }
 
 export const pagesConfig = {
