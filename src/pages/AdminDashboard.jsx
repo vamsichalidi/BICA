@@ -1,20 +1,33 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { 
   Package, AlertCircle, ShoppingCart, TrendingUp, 
-  ArrowRight, Loader2, DollarSign, Users, Eye
+  ArrowRight, Loader2, DollarSign, Users, Eye, Car, Bike
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import AdminLayout from '@/components/admin/AdminLayout';
 
 export default function AdminDashboard() {
+  const [vehicleMode, setVehicleMode] = useState('car');
+
   const { data: products = [], isLoading: productsLoading } = useQuery({
-    queryKey: ['adminProducts'],
-    queryFn: () => base44.entities.Product.list(),
+    queryKey: ['adminProducts', vehicleMode],
+    queryFn: async () => {
+      const allProducts = await base44.entities.Product.list();
+      return allProducts;
+    },
+  });
+
+  const { data: categories = [] } = useQuery({
+    queryKey: ['adminCategories', vehicleMode],
+    queryFn: async () => {
+      const allCategories = await base44.entities.Category.list();
+      return allCategories.filter(c => c.vehicle_type === vehicleMode);
+    },
   });
 
   const { data: orders = [], isLoading: ordersLoading } = useQuery({
@@ -24,11 +37,18 @@ export default function AdminDashboard() {
 
   const isLoading = productsLoading || ordersLoading;
 
+  // Filter products by vehicle mode
+  const filteredProducts = products.filter(p => {
+    if (!p.category_id) return false;
+    const category = categories.find(c => c.id === p.category_id);
+    return category && category.vehicle_type === vehicleMode;
+  });
+
   // Calculate metrics
-  const totalProducts = products.length;
-  const activeProducts = products.filter(p => p.is_active).length;
-  const lowStockProducts = products.filter(p => (p.stock_quantity || 0) < 5);
-  const outOfStockProducts = products.filter(p => (p.stock_quantity || 0) === 0);
+  const totalProducts = filteredProducts.length;
+  const activeProducts = filteredProducts.filter(p => p.is_active).length;
+  const lowStockProducts = filteredProducts.filter(p => (p.stock_quantity || 0) < 5);
+  const outOfStockProducts = filteredProducts.filter(p => (p.stock_quantity || 0) === 0);
   const totalRevenue = orders
     .filter(o => o.status !== 'cancelled')
     .reduce((sum, order) => sum + (order.total || 0), 0);
@@ -52,8 +72,36 @@ export default function AdminDashboard() {
       ) : (
         <>
           <header className="bg-white border-b border-gray-200 p-6 lg:p-8">
-            <h1 className="text-2xl lg:text-3xl font-bold text-[#1A1A1A]">Dashboard</h1>
-            <p className="text-[#6B6B6B] text-sm mt-1">Overview of your store</p>
+            <div className="flex items-center justify-between">
+              <div>
+                <h1 className="text-2xl lg:text-3xl font-bold text-[#1A1A1A]">Dashboard</h1>
+                <p className="text-[#6B6B6B] text-sm mt-1">Overview of your store</p>
+              </div>
+              <div className="flex items-center gap-2 bg-gray-100 rounded-lg p-1">
+                <button
+                  onClick={() => setVehicleMode('car')}
+                  className={`flex items-center gap-2 px-4 py-2 rounded-md font-medium transition-all ${
+                    vehicleMode === 'car'
+                      ? 'bg-[#003A70] text-white shadow-sm'
+                      : 'text-[#6B6B6B] hover:text-[#1A1A1A]'
+                  }`}
+                >
+                  <Car className="w-4 h-4" />
+                  CAR
+                </button>
+                <button
+                  onClick={() => setVehicleMode('bike')}
+                  className={`flex items-center gap-2 px-4 py-2 rounded-md font-medium transition-all ${
+                    vehicleMode === 'bike'
+                      ? 'bg-[#003A70] text-white shadow-sm'
+                      : 'text-[#6B6B6B] hover:text-[#1A1A1A]'
+                  }`}
+                >
+                  <Bike className="w-4 h-4" />
+                  BIKE
+                </button>
+              </div>
+            </div>
           </header>
 
           <div className="max-w-7xl mx-auto px-4 lg:px-8 py-6 space-y-6">
