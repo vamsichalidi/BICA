@@ -195,20 +195,10 @@ export default function SubCategories() {
   const isMissingSlug = !categoryLoading && !categorySlug;
 
   if (isMissingSlug) {
-    return (
-      <div className="min-h-screen bg-[#F4F4F4]">
-        <TopHeader title="Category Not Found" showBack={true} />
-        <div className="px-4 lg:px-6 py-8 max-w-7xl mx-auto">
-          <div className="bg-white rounded-xl p-8 text-center space-y-4">
-            <p className="text-[#1A1A1A] font-semibold text-lg">Category not found</p>
-            <p className="text-[#6B6B6B]">The category slug is missing or invalid.</p>
-            <Button onClick={() => navigate(createPageUrl('Home'))} className="bg-[#003A70] hover:bg-[#002855]">
-              Go Home
-            </Button>
-          </div>
-        </div>
-      </div>
-    );
+    React.useEffect(() => {
+      navigate(createPageUrl('Categories'));
+    }, [navigate]);
+    return null;
   }
 
   if (isInvalidCategory) {
@@ -219,8 +209,8 @@ export default function SubCategories() {
           <div className="bg-white rounded-xl p-8 text-center space-y-4">
             <p className="text-[#1A1A1A] font-semibold text-lg">Category doesn't exist</p>
             <p className="text-[#6B6B6B]">The category "{categorySlug}" could not be found.</p>
-            <Button onClick={() => navigate(createPageUrl('Home'))} className="bg-[#003A70] hover:bg-[#002855]">
-              Go Home
+            <Button onClick={() => navigate(createPageUrl('Categories'))} className="bg-[#003A70] hover:bg-[#002855]">
+              Browse Categories
             </Button>
           </div>
         </div>
@@ -342,7 +332,7 @@ export default function SubCategories() {
                 return (
                   <Link
                     key={subCategory.id}
-                    to={createPageUrl('SubCategories') + `?category=${subCategory.id}`}
+                    to={createPageUrl('SubCategories') + `?slug=${subCategory.slug}`}
                     className="bg-white rounded-xl p-4 flex flex-col items-center text-center hover:shadow-md transition-all border border-gray-100 hover:border-[#003A70]"
                   >
                     <div className="w-14 h-14 rounded-full bg-[#F4F4F4] hover:bg-[#003A70]/10 flex items-center justify-center mb-3 transition-colors">

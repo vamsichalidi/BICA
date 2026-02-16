@@ -36,7 +36,7 @@ export default function CategoryCard({ category, size = 'default' }) {
 
   return (
     <Link
-      to={createPageUrl('SubCategories') + `?category=${category.id}`}
+      to={createPageUrl('SubCategories') + `?slug=${category.slug}`}
       className="flex flex-col items-center justify-center bg-white rounded-xl border border-gray-100 hover:border-[#003A70] hover:shadow-md transition-all group"
     >
       <div className={`flex flex-col items-center justify-center ${sizeClasses[size]} w-full`}>
