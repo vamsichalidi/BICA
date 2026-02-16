@@ -44,10 +44,14 @@ export default function Categories() {
     .sort((a, b) => (a.display_order || 0) - (b.display_order || 0));
 
   const handleCategoryClick = (category, e) => {
-    // Special handling: Service Parts should navigate by slug, not category ID
-    if (category.slug === 'service-parts-car') {
+    // Special handling: Service Parts should navigate to ServiceParts page
+    if (category.slug === 'service-parts-car' || category.slug === 'service-parts-bike') {
       e.preventDefault();
-      window.location.href = createPageUrl('SubCategories') + '?slug=service-parts-car';
+      if (!selectedVehicle) {
+        setShowVehicleDialog(true);
+        return;
+      }
+      window.location.href = createPageUrl('ServiceParts');
       return;
     }
 
