@@ -313,9 +313,9 @@ export default function ProductListing() {
             <Loader2 className="w-8 h-8 animate-spin text-[#003A70]" />
           </div>
         ) : filteredProducts.length === 0 ? (
-          <div className="bg-white rounded-xl p-8 text-center space-y-3">
-            <p className="text-[#1A1A1A] font-semibold">No compatible parts found</p>
-            {selectedVehicle && (
+          <div className="bg-white rounded-xl p-8 text-center space-y-4">
+            <p className="text-[#1A1A1A] font-semibold text-lg">No products found</p>
+            {selectedVehicle ? (
               <>
                 <p className="text-[#6B6B6B]">We couldn't find parts that fit your {selectedVehicle.make} {selectedVehicle.model} ({selectedVehicle.year})</p>
                 <Button
@@ -323,6 +323,16 @@ export default function ProductListing() {
                   className="bg-[#003A70] hover:bg-[#002855]"
                 >
                   Change Vehicle
+                </Button>
+              </>
+            ) : (
+              <>
+                <p className="text-[#6B6B6B]">No products available in this category</p>
+                <Button
+                  onClick={() => navigate(createPageUrl('Categories'))}
+                  className="bg-[#003A70] hover:bg-[#002855]"
+                >
+                  Browse Categories
                 </Button>
               </>
             )}

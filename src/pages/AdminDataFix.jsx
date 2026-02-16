@@ -39,30 +39,51 @@ export default function AdminDataFix() {
       // Find products that match Oil Filter criteria
       const oilFilterProducts = products.filter(p => 
         p.name?.toLowerCase().includes('oil filter') || 
-        p.product_code?.startsWith('BICA-OF')
+        p.product_code?.startsWith('BICA-OF-')
       );
 
-      // Update each product
+      // Update each product - also set default price and image if missing
       let movedCount = 0;
+      let priceFixCount = 0;
+      let imageFixCount = 0;
+      
       for (const product of oilFilterProducts) {
+        const updates = {};
+        
         if (product.category_id !== oilFiltersSubcategory.id) {
-          await base44.entities.Product.update(product.id, {
-            category_id: oilFiltersSubcategory.id
-          });
+          updates.category_id = oilFiltersSubcategory.id;
           movedCount++;
+        }
+        
+        // Fix price for BICA-OF products
+        if (product.product_code?.startsWith('BICA-OF-') && (!product.price || product.price === 0)) {
+          updates.price = 100;
+          priceFixCount++;
+        }
+        
+        // Fix image if missing
+        if (!product.image_url || product.image_url === 'https://via.placeholder.com/400x400/003A70/FFD100?text=BICA') {
+          updates.image_url = 'https://via.placeholder.com/400x400/003A70/FFD100?text=BICA';
+          imageFixCount++;
+        }
+        
+        if (Object.keys(updates).length > 0) {
+          await base44.entities.Product.update(product.id, updates);
         }
       }
 
       return {
         totalFound: oilFilterProducts.length,
         movedCount,
+        priceFixCount,
+        imageFixCount,
         targetCategory: `${servicePartsCategory.name} > ${oilFiltersSubcategory.name}`
       };
     },
     onSuccess: (data) => {
       setResult({
         success: true,
-        message: `Successfully moved ${data.movedCount} of ${data.totalFound} Oil Filter products to ${data.targetCategory}`,
+        message: `Successfully processed ${data.totalFound} Oil Filter products: ${data.movedCount} moved to ${data.targetCategory}, ${data.priceFixCount} prices fixed, ${data.imageFixCount} images fixed`,
         details: data
       });
       queryClient.invalidateQueries({ queryKey: ['products'] });
@@ -150,11 +171,12 @@ export default function AdminDataFix() {
         {/* Fix Oil Filters Category */}
         <div className="bg-white rounded-xl p-6 border border-gray-200">
           <h2 className="text-lg font-semibold text-[#1A1A1A] mb-2">
-            Move Oil Filters to Correct Category
+            Fix Oil Filter Products (Category + Price + Image)
           </h2>
           <p className="text-sm text-[#6B6B6B] mb-4">
-            Finds products with "Oil Filter" in name or product codes starting with "BICA-OF"
-            and moves them to Service Parts &gt; Oil Filters subcategory.
+            Finds products with "Oil Filter" in name or product codes starting with "BICA-OF-",
+            moves them to Service Parts &gt; Oil Filters subcategory,
+            sets price to ₹100 if missing, and adds default BICA logo if image missing.
           </p>
           <Button
             onClick={() => fixOilFiltersMutation.mutate()}

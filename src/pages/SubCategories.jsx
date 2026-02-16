@@ -49,7 +49,7 @@ export default function SubCategories() {
   const [totalFitmentMatched, setTotalFitmentMatched] = useState(0);
   const [totalShown, setTotalShown] = useState(0);
 
-  const { data: category, isLoading: categoryLoading } = useQuery({
+  const { data: category, isLoading: categoryLoading, isError: categoryError } = useQuery({
     queryKey: ['category', categorySlug],
     queryFn: async () => {
       try {
@@ -59,7 +59,7 @@ export default function SubCategories() {
       } catch (err) {
         console.error('Category lookup error:', err);
         setLastError('Failed to load category');
-        return null;
+        throw err;
       }
     },
   });
@@ -205,14 +205,24 @@ export default function SubCategories() {
   const hasSubcategories = (subCategories || []).length > 0;
   const hasDirectProducts = (directProducts || []).length > 0;
   const isServiceParts = category?.slug === 'service-parts-car';
-  const isInvalidCategory = !categoryLoading && !category;
+  const isInvalidCategory = (!categoryLoading && !category) || categoryError;
   const isMissingSlug = !categoryLoading && !categorySlug;
 
   if (isMissingSlug) {
-    React.useEffect(() => {
-      navigate(createPageUrl('Categories'));
-    }, [navigate]);
-    return null;
+    return (
+      <div className="min-h-screen bg-[#F4F4F4]">
+        <TopHeader title="Categories" showBack={true} />
+        <div className="px-4 lg:px-6 py-8 max-w-7xl mx-auto">
+          <div className="bg-white rounded-xl p-8 text-center space-y-4">
+            <p className="text-[#1A1A1A] font-semibold text-lg">No category specified</p>
+            <p className="text-[#6B6B6B]">Please select a category to browse products.</p>
+            <Button onClick={() => navigate(createPageUrl('Categories'))} className="bg-[#003A70] hover:bg-[#002855]">
+              Browse Categories
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   if (isInvalidCategory) {
@@ -221,8 +231,9 @@ export default function SubCategories() {
         <TopHeader title="Category Not Found" showBack={true} />
         <div className="px-4 lg:px-6 py-8 max-w-7xl mx-auto">
           <div className="bg-white rounded-xl p-8 text-center space-y-4">
+            <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-2" />
             <p className="text-[#1A1A1A] font-semibold text-lg">Category doesn't exist</p>
-            <p className="text-[#6B6B6B]">The category "{categorySlug}" could not be found.</p>
+            <p className="text-[#6B6B6B]">The category "{categorySlug}" could not be found or failed to load.</p>
             <Button onClick={() => navigate(createPageUrl('Categories'))} className="bg-[#003A70] hover:bg-[#002855]">
               Browse Categories
             </Button>
@@ -286,22 +297,26 @@ export default function SubCategories() {
       )}
 
       <div className="px-4 pb-5 space-y-3">
-        {/* Vehicle Selection Banner */}
-        {!selectedVehicle && (
-          <div className="bg-gradient-to-r from-blue-50 to-blue-100 border border-blue-200 rounded-xl p-4">
-            <div className="flex items-start gap-3">
-              <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
-              <div className="flex-1">
-                <p className="font-semibold text-blue-900 text-sm">Select your vehicle to view compatible parts</p>
-                <p className="text-xs text-blue-700 mt-1">Enter your registration number or select your vehicle manually.</p>
+        {/* Vehicle Required Gate - Euro Car Parts Style */}
+        {!selectedVehicle && !hasSubcategories && (
+          <div className="flex items-center justify-center min-h-[50vh]">
+            <div className="bg-white rounded-xl p-8 text-center max-w-md mx-auto shadow-lg">
+              <div className="w-16 h-16 bg-[#FFD100] rounded-full flex items-center justify-center mx-auto mb-4">
+                <Car className="w-8 h-8 text-[#003A70]" />
               </div>
+              <h2 className="text-xl font-bold text-[#1A1A1A] mb-2">
+                Enter your car registration number to see compatible parts
+              </h2>
+              <p className="text-sm text-[#6B6B6B] mb-6">
+                We'll show you parts that fit your specific vehicle
+              </p>
+              <Button
+                onClick={() => navigate(createPageUrl('VehicleSelection'))}
+                className="w-full bg-[#003A70] hover:bg-[#002855] text-white h-12"
+              >
+                Enter Registration Number
+              </Button>
             </div>
-            <Button
-              onClick={() => navigate(createPageUrl('VehicleSelection'))}
-              className="w-full mt-3 bg-blue-600 hover:bg-blue-700 text-white text-sm"
-            >
-              Select Vehicle
-            </Button>
           </div>
         )}
 
@@ -364,22 +379,22 @@ export default function SubCategories() {
 
 
 
-        {/* No Products Message */}
+        {/* No Products Message - Only show if vehicle selected */}
         {!hasSubcategories && !hasDirectProducts && selectedVehicle && (
-          <div className="bg-white rounded-xl p-6 text-center space-y-3">
-            <p className="text-[#1A1A1A] font-semibold">No compatible parts found</p>
-            <p className="text-[#6B6B6B] text-sm">We couldn't find parts that fit your {selectedVehicle.make} {selectedVehicle.model} ({selectedVehicle.year})</p>
+          <div className="bg-white rounded-xl p-8 text-center space-y-3">
+            <p className="text-[#1A1A1A] font-semibold text-lg">No compatible parts found</p>
+            <p className="text-[#6B6B6B]">We couldn't find parts that fit your {selectedVehicle.make} {selectedVehicle.model} ({selectedVehicle.year})</p>
             <Button
               onClick={() => navigate(createPageUrl('VehicleSelection'))}
-              className="bg-[#003A70] hover:bg-[#002855]"
+              className="bg-[#003A70] hover:bg-[#002855] mt-4"
             >
               Change Vehicle
             </Button>
           </div>
         )}
 
-        {/* Show Products */}
-        {!hasSubcategories && hasDirectProducts && (
+        {/* Show Products - Only if vehicle selected */}
+        {!hasSubcategories && hasDirectProducts && selectedVehicle && (
           <div className="space-y-3">
             {(directProducts || []).map((product) => {
               if (!product || !product.id) return null;
@@ -400,15 +415,7 @@ export default function SubCategories() {
         )}
       </div>
 
-      {/* Vehicle Required Modal - Euro Car Parts behavior */}
-      <VehicleRequiredDialog 
-        open={!selectedVehicle && !hasSubcategories}
-        onOpenChange={(open) => {
-          if (!open) {
-            navigate(createPageUrl('Categories'));
-          }
-        }}
-      />
+
 
       {/* Fitment Required Modal */}
       <FitmentRequiredModal
