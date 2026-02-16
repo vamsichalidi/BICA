@@ -385,31 +385,15 @@ export default function SubCategories() {
         )}
       </div>
 
-      {/* Vehicle Selection Modal */}
-      {showVehicleModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-end lg:items-center justify-center z-50">
-          <div className="bg-white rounded-t-3xl lg:rounded-3xl w-full lg:max-w-md p-6 space-y-4">
-            <h2 className="text-xl font-bold text-[#1A1A1A]">Select Your Vehicle</h2>
-            <p className="text-sm text-[#6B6B6B]">Enter your vehicle registration number to view compatible parts.</p>
-            <Button 
-              onClick={() => {
-                navigate(createPageUrl('VehicleSelection'));
-                setShowVehicleModal(false);
-              }}
-              className="w-full bg-[#003A70] hover:bg-[#002855] text-white"
-            >
-              Enter Registration Number
-            </Button>
-            <Button 
-              onClick={() => setShowVehicleModal(false)}
-              variant="outline"
-              className="w-full"
-            >
-              Continue Without Vehicle
-            </Button>
-          </div>
-        </div>
-      )}
+      {/* Vehicle Required Modal - Euro Car Parts behavior */}
+      <VehicleRequiredDialog 
+        open={!selectedVehicle && !hasSubcategories}
+        onOpenChange={(open) => {
+          if (!open) {
+            navigate(createPageUrl('Categories'));
+          }
+        }}
+      />
 
       {/* Fitment Required Modal */}
       <FitmentRequiredModal
