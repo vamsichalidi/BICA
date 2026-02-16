@@ -351,7 +351,7 @@ export default function SubCategories() {
 
 
         {/* No Products Message */}
-        {!hasSubcategories && !needsVehicle && !hasDirectProducts && (
+        {!hasSubcategories && !hasDirectProducts && (
           <div className="bg-white rounded-xl p-6 text-center">
             <p className="text-[#6B6B6B]">No products available</p>
           </div>
