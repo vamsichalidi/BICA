@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
-import { Plus, Pencil, Trash2, Car, Bike, Loader2, FolderTree, Folder } from 'lucide-react';
+import { Plus, Pencil, Trash2, Car, Bike, Loader2, FolderTree, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -15,6 +17,7 @@ import AdminLayout from '@/components/admin/AdminLayout';
 const iconOptions = ['Disc', 'Battery', 'Cog', 'Wind', 'Lightbulb', 'Droplet', 'ThermometerSun', 'Car', 'Radio', 'Wrench', 'Shield', 'Gauge', 'Snowflake', 'Sparkles', 'Luggage', 'Tag'];
 
 export default function AdminCategories() {
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [showDialog, setShowDialog] = useState(false);
   const [editingCategory, setEditingCategory] = useState(null);
@@ -135,87 +138,53 @@ export default function AdminCategories() {
             <Loader2 className="w-8 h-8 animate-spin text-[#003A70]" />
           </div>
         ) : (
-          <div className="space-y-6">
-            {/* Parent Categories */}
-            <div>
-              <h2 className="text-lg font-semibold text-[#1A1A1A] mb-4 flex items-center gap-2">
-                <FolderTree className="w-5 h-5" />
-                Main Categories ({parentCategories.length})
-              </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {parentCategories.map((category) => (
-                  <div key={category.id} className="bg-white rounded-xl p-4 border border-gray-200 hover:shadow-md transition-shadow">
-                    <div className="flex items-start justify-between mb-3">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-lg bg-[#003A70]/10 flex items-center justify-center">
-                          <FolderTree className="w-5 h-5 text-[#003A70]" />
-                        </div>
-                        <div>
-                          <h3 className="font-semibold text-[#1A1A1A]">{category.name}</h3>
-                          <p className="text-xs text-[#6B6B6B]">{category.slug}</p>
-                        </div>
+          <div>
+            <h2 className="text-lg font-semibold text-[#1A1A1A] mb-4 flex items-center gap-2">
+              <FolderTree className="w-5 h-5" />
+              Main Categories ({parentCategories.length})
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {parentCategories.map((category) => (
+                <div key={category.id} className="bg-white rounded-xl p-4 border border-gray-200 hover:shadow-md transition-shadow">
+                  <div className="flex items-start justify-between mb-3">
+                    <div className="flex items-center gap-3 flex-1">
+                      <div className="w-10 h-10 rounded-lg bg-[#003A70]/10 flex items-center justify-center">
+                        <FolderTree className="w-5 h-5 text-[#003A70]" />
                       </div>
-                      <Badge variant="outline" className="capitalize">
-                        {category.vehicle_type === 'car' ? <Car className="w-3 h-3 mr-1" /> : <Bike className="w-3 h-3 mr-1" />}
-                        {category.vehicle_type}
-                      </Badge>
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-semibold text-[#1A1A1A] truncate">{category.name}</h3>
+                        <p className="text-xs text-[#6B6B6B]">{category.slug}</p>
+                      </div>
                     </div>
-                    <div className="flex gap-2">
-                      <Button variant="outline" onClick={() => handleEdit(category)} className="flex-1 h-9">
-                        <Pencil className="w-3 h-3 mr-2" />
-                        Edit
-                      </Button>
-                      <Button
-                        variant="outline"
-                        onClick={() => setDeleteId(category.id)}
-                        className="h-9 border-red-200 text-red-600 hover:bg-red-50"
-                      >
-                        <Trash2 className="w-3 h-3" />
-                      </Button>
-                    </div>
+                    <Badge variant="outline" className="capitalize ml-2 shrink-0">
+                      {category.vehicle_type === 'car' ? <Car className="w-3 h-3 mr-1" /> : <Bike className="w-3 h-3 mr-1" />}
+                      {category.vehicle_type}
+                    </Badge>
                   </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Subcategories */}
-            {subcategories.length > 0 && (
-              <div>
-                <h2 className="text-lg font-semibold text-[#1A1A1A] mb-4 flex items-center gap-2">
-                  <Folder className="w-5 h-5" />
-                  Subcategories ({subcategories.length})
-                </h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                  {subcategories.map((category) => {
-                    const parent = categories.find(c => c.id === category.parent_id);
-                    return (
-                      <div key={category.id} className="bg-white rounded-xl p-4 border border-gray-200 hover:shadow-md transition-shadow">
-                        <div className="mb-3">
-                          <h3 className="font-semibold text-[#1A1A1A] text-sm">{category.name}</h3>
-                          <p className="text-xs text-[#6B6B6B] mt-1">
-                            Parent: {parent?.name || 'Unknown'}
-                          </p>
-                        </div>
-                        <div className="flex gap-2">
-                          <Button variant="outline" size="sm" onClick={() => handleEdit(category)} className="flex-1 h-8">
-                            <Pencil className="w-3 h-3 mr-1" />
-                            Edit
-                          </Button>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setDeleteId(category.id)}
-                            className="h-8 border-red-200 text-red-600"
-                          >
-                            <Trash2 className="w-3 h-3" />
-                          </Button>
-                        </div>
-                      </div>
-                    );
-                  })}
+                  <div className="flex gap-2">
+                    <Button 
+                      variant="outline" 
+                      onClick={() => navigate(createPageUrl('AdminSubCategories') + `?parentId=${category.id}`)} 
+                      className="flex-1 h-9"
+                    >
+                      View Sub
+                      <ChevronRight className="w-3 h-3 ml-2" />
+                    </Button>
+                    <Button variant="outline" onClick={() => handleEdit(category)} className="h-9" size="icon">
+                      <Pencil className="w-3 h-3" />
+                    </Button>
+                    <Button
+                      variant="outline"
+                      onClick={() => setDeleteId(category.id)}
+                      className="h-9 border-red-200 text-red-600 hover:bg-red-50"
+                      size="icon"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </Button>
+                  </div>
                 </div>
-              </div>
-            )}
+              ))}
+            </div>
           </div>
         )}
       </div>
@@ -258,7 +227,7 @@ export default function AdminCategories() {
             </div>
             <div>
               <Label>Parent Category (Optional)</Label>
-              <Select value={formData.parent_id} onValueChange={(v) => setFormData({...formData, parent_id: v})}>
+              <Select value={formData.parent_id} onValueChange={(v) => setFormData({...formData, parent_id: v || ''})}>
                 <SelectTrigger className="mt-1">
                   <SelectValue placeholder="None - Main Category" />
                 </SelectTrigger>
