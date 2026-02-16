@@ -79,11 +79,12 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
       if (cleanedReg === demoReg) {
         mockVehicle = {
           registration: cleanedReg,
-          vehicle_type: 'car',
+          reg_number: cleanedReg,
           make: 'Mahindra',
           model: 'Thar',
           year: 2025,
           engine_cc: 2184,
+          fuel: 'Diesel',
           fuel_type: 'Diesel'
         };
       } else {
@@ -91,11 +92,12 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
         const vehicleType = detectVehicleType(cleanedReg);
         mockVehicle = {
           registration: cleanedReg,
-          vehicle_type: vehicleType,
+          reg_number: cleanedReg,
           make: vehicleType === 'car' ? 'Nissan' : 'Honda',
           model: vehicleType === 'car' ? 'Micra' : 'Activa',
           year: vehicleType === 'car' ? 2016 : 2020,
           engine_cc: vehicleType === 'car' ? 999 : 110,
+          fuel: vehicleType === 'car' ? 'Diesel' : 'Petrol',
           fuel_type: vehicleType === 'car' ? 'Diesel' : 'Petrol'
         };
       }

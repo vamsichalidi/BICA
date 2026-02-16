@@ -33,8 +33,8 @@ export default function Home() {
     if (!localStorage.getItem('vehicleType')) {
       navigate(createPageUrl('VehicleTypeLanding'));
     }
-    // Load confirmed vehicle from session if exists
-    const savedVehicle = sessionStorage.getItem('confirmedVehicle');
+    // Load selected vehicle from localStorage
+    const savedVehicle = localStorage.getItem('bica_selected_vehicle');
     if (savedVehicle) {
       setFoundVehicle(JSON.parse(savedVehicle));
     }
@@ -93,8 +93,8 @@ export default function Home() {
 
   const handleVehicleFound = async (vehicle) => {
      setFoundVehicle(vehicle);
-     // Store vehicle in session storage for consistency
-     sessionStorage.setItem('confirmedVehicle', JSON.stringify(vehicle));
+     // Store vehicle in localStorage for consistency
+     localStorage.setItem('bica_selected_vehicle', JSON.stringify(vehicle));
 
      // Auto-confirm: Save vehicle to database and ensure fitment exists for demo
      try {
@@ -175,18 +175,19 @@ export default function Home() {
                 <div className="flex-1">
                   <p className="text-xs font-semibold text-green-700 uppercase tracking-wide">Selected Vehicle</p>
                   <p className="text-sm font-bold text-[#1A1A1A]">
-                    {foundVehicle.make} {foundVehicle.model} {foundVehicle.year} {foundVehicle.fuel_type}
+                   {foundVehicle.make} {foundVehicle.model} {foundVehicle.year} {foundVehicle.fuel || foundVehicle.fuel_type}
                   </p>
                 </div>
               </div>
               <button 
-                onClick={() => {
-                  setFoundVehicle(null);
-                  sessionStorage.removeItem('confirmedVehicle');
-                }}
-                className="text-sm text-green-700 font-semibold hover:text-green-900 underline"
+               onClick={() => {
+                 setFoundVehicle(null);
+                 localStorage.removeItem('bica_selected_vehicle');
+                 navigate(createPageUrl('VehicleSelection'));
+               }}
+               className="text-sm text-green-700 font-semibold hover:text-green-900 underline"
               >
-                Change
+               Change
               </button>
             </div>
           </div>
@@ -241,17 +242,19 @@ export default function Home() {
                       <p className="font-semibold text-[#1A1A1A] text-sm">{foundVehicle.year}</p>
                     </div>
                     <div>
-                      <p className="text-xs text-[#6B6B6B] mb-0.5">Fuel Type</p>
-                      <p className="font-semibold text-[#1A1A1A] text-sm capitalize">{foundVehicle.fuel_type}</p>
+                     <p className="text-xs text-[#6B6B6B] mb-0.5">Fuel Type</p>
+                     <p className="font-semibold text-[#1A1A1A] text-sm capitalize">{foundVehicle.fuel || foundVehicle.fuel_type}</p>
                     </div>
-                  </div>
-                  
-                  <div>
-                    <p className="text-xs text-[#6B6B6B] mb-1">Engine Size</p>
-                    <div className="inline-block px-3 py-1 bg-[#FFD100] text-[#003A70] font-bold text-sm rounded">
-                      {foundVehicle.engine} cc
                     </div>
-                  </div>
+
+                    {foundVehicle.engine_cc && (
+                    <div>
+                     <p className="text-xs text-[#6B6B6B] mb-1">Engine Size</p>
+                     <div className="inline-block px-3 py-1 bg-[#FFD100] text-[#003A70] font-bold text-sm rounded">
+                       {foundVehicle.engine_cc} cc
+                     </div>
+                    </div>
+                    )}
                 </div>
               </div>
             ) : (
