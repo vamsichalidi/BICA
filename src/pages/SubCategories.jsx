@@ -115,15 +115,22 @@ export default function SubCategories() {
           return [];
         }
 
-        // Filter products based on fitment match using new Fitment entity structure
-        const fitmentMatchedProducts = (allProducts || []).filter(product => {
+        // Separate products by fitment mode
+        const manualConfirmationProducts = (allProducts || []).filter(p => 
+          !p.fitment_mode || p.fitment_mode === 'manual_confirmation'
+        );
+        
+        const strictProducts = (allProducts || []).filter(p => 
+          p.fitment_mode === 'strict'
+        );
+
+        // For strict products, apply fitment filtering
+        const strictMatchedProducts = strictProducts.filter(product => {
           if (!product || !product.id) return false;
           const productFitments = (fitments || []).filter(f => f?.product_id === product.id);
 
-          // Strict mode: if no fitment data, don't show
           if (!productFitments || productFitments.length === 0) return false;
 
-          // Check if any fitment matches the selected vehicle
           return productFitments.some(fitment => {
             if (!fitment || !selectedVehicle) return false;
             const makeMatch = fitment.make?.toLowerCase() === selectedVehicle.make?.toLowerCase();
@@ -135,10 +142,13 @@ export default function SubCategories() {
           });
         });
 
-        setTotalFitmentMatched(fitmentMatchedProducts?.length || 0);
-        setTotalShown(fitmentMatchedProducts?.length || 0);
+        // Combine: manual_confirmation products (all shown) + strict products (filtered)
+        const allProductsToShow = [...manualConfirmationProducts, ...strictMatchedProducts];
+        
+        setTotalFitmentMatched(strictMatchedProducts?.length || 0);
+        setTotalShown(allProductsToShow?.length || 0);
 
-        return fitmentMatchedProducts;
+        return allProductsToShow;
       } catch (err) {
         console.error('Product fetch error:', err);
         setLastError('Failed to load products');
@@ -363,22 +373,17 @@ export default function SubCategories() {
           <div className="space-y-3">
             {(directProducts || []).map((product) => {
               if (!product || !product.id) return null;
-              const hasFitmentData = totalFitmentMatched > 0;
+              const isStrictMode = product.fitment_mode === 'strict';
+              const isManualConfirmation = !product.fitment_mode || product.fitment_mode === 'manual_confirmation';
               return (
-                <div key={product.id}>
-                  {selectedVehicle && !hasFitmentData && (
-                    <div className="flex items-center gap-2 mb-2 text-xs text-amber-600 bg-amber-50 px-3 py-2 rounded-lg">
-                      <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />
-                      <span>Fitment not verified</span>
-                    </div>
-                  )}
-                  <ProductCard 
-                    product={product}
-                    variant="list"
-                    onAddToCart={(p) => handleAddToCart(p)}
-                    showFitment={selectedVehicle && hasFitmentData}
-                  />
-                </div>
+                <ProductCard 
+                  key={product.id}
+                  product={product}
+                  variant="list"
+                  onAddToCart={(p) => handleAddToCart(p)}
+                  showFitment={isStrictMode}
+                  showManualConfirmation={isManualConfirmation}
+                />
               );
             })}
           </div>

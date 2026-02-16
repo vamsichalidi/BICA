@@ -5,7 +5,7 @@ import { Heart, Check, ShoppingCart, Star, Home, MapPin, Wrench, Package } from 
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 
-export default function ProductCard({ product, onAddToCart, showFitment = true, variant = 'grid' }) {
+export default function ProductCard({ product, onAddToCart, showFitment = false, showManualConfirmation = false, variant = 'grid' }) {
   const hasDiscount = product.original_price && product.original_price > product.price;
   const discountPercent = hasDiscount 
     ? Math.round((1 - product.price / product.original_price) * 100) 
@@ -100,10 +100,21 @@ export default function ProductCard({ product, onAddToCart, showFitment = true, 
           )}
 
           {/* Fitment Badge */}
-          {showFitment && product.compatible_vehicles?.length > 0 && (
+          {showFitment && (
             <div className="flex items-center gap-1 mb-2">
               <Check className="w-4 h-4 text-green-600" />
-              <span className="text-sm text-green-600 font-medium">This fits your vehicle</span>
+              <span className="text-sm text-green-600 font-medium">Compatible</span>
+            </div>
+          )}
+          
+          {/* Manual Confirmation Badge */}
+          {showManualConfirmation && (
+            <div className="bg-orange-50 border border-orange-200 rounded-lg p-2 mb-2">
+              <div className="flex items-center gap-1.5">
+                <Check className="w-4 h-4 text-orange-600 flex-shrink-0" />
+                <span className="text-xs text-orange-900 font-medium">Compatibility Confirmed Before Dispatch</span>
+              </div>
+              <p className="text-xs text-orange-700 mt-1">Exact OEM equivalent part will be supplied based on your vehicle</p>
             </div>
           )}
 
@@ -232,10 +243,20 @@ export default function ProductCard({ product, onAddToCart, showFitment = true, 
           </div>
         )}
         
-        {showFitment && product.compatible_vehicles?.length > 0 && (
+        {showFitment && (
           <div className="flex items-center gap-1 mt-2">
             <Check className="w-3.5 h-3.5 text-green-600" />
-            <span className="text-xs text-green-600 font-medium">Fits your vehicle</span>
+            <span className="text-xs text-green-600 font-medium">Compatible</span>
+          </div>
+        )}
+        
+        {showManualConfirmation && (
+          <div className="bg-orange-50 border border-orange-200 rounded-lg p-2 mt-2">
+            <div className="flex items-center gap-1">
+              <Check className="w-3 h-3 text-orange-600 flex-shrink-0" />
+              <span className="text-xs text-orange-900 font-semibold">Confirmed Before Dispatch</span>
+            </div>
+            <p className="text-xs text-orange-700 mt-0.5">OEM equivalent supplied for your vehicle</p>
           </div>
         )}
 

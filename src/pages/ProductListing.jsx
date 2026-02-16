@@ -126,8 +126,14 @@ export default function ProductListing() {
        // Filter by fitment if vehicle selected and parts page
        if (selectedVehicle && (categoryId || subcategoryId)) {
          const fitments = await base44.entities.Fitment.list();
+         
+         // Separate by fitment mode
+         const manualProducts = allProducts.filter(p => !p.fitment_mode || p.fitment_mode === 'manual_confirmation');
+         const strictProducts = allProducts.filter(p => p.fitment_mode === 'strict');
+         
+         // Filter only strict products
          const uniqueProducts = new Map();
-         allProducts = allProducts.filter(product => {
+         const strictMatched = strictProducts.filter(product => {
            const productFitments = fitments.filter(f => f.product_id === product.id);
            if (productFitments.length === 0) return false;
            
@@ -146,7 +152,10 @@ export default function ProductListing() {
            }
            return false;
          });
-         debug.matchedFitments = allProducts.length;
+         
+         // Combine: manual products (all) + strict products (filtered)
+         allProducts = [...manualProducts, ...strictMatched];
+         debug.matchedFitments = strictMatched.length;
        }
 
        debug.returned = allProducts.length;
