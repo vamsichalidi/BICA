@@ -198,7 +198,10 @@ export default function SubCategories() {
   });
 
   const categoryName = category?.name || 'Category';
-  const hasSubcategories = (subCategories || []).length > 0;
+  const uniqueSubCategories = Array.from(
+    new Map((subCategories || []).map(item => [item.id, item])).values()
+  );
+  const hasSubcategories = uniqueSubCategories.length > 0;
   const products = directProducts || [];
   const hasDirectProducts = products.length > 0;
   const isServiceParts = category?.slug === 'service-parts-car';
@@ -422,7 +425,7 @@ export default function SubCategories() {
               Browse by Type
             </h2>
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-              {subCategories.map((subCategory) => {
+              {uniqueSubCategories.map((subCategory) => {
                 const Icon = iconMap[subCategory.icon] || Cog;
                 return (
                   <Link
