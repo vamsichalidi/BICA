@@ -19,6 +19,59 @@ export default function AdminDataFix() {
     queryFn: () => base44.entities.Product.list()
   });
 
+  const setAllServicePartsManualMutation = useMutation({
+    mutationFn: async () => {
+      // Find Service Parts parent category
+      const vehicleType = localStorage.getItem('vehicleType') || 'car';
+      const servicePartsSlug = `service-parts-${vehicleType}`;
+      
+      const categories = await base44.entities.Category.filter({ slug: servicePartsSlug });
+      if (!categories || categories.length === 0) {
+        throw new Error('Service Parts category not found');
+      }
+      const servicePartsCategory = categories[0];
+
+      // Get all subcategories under Service Parts
+      const subcategories = await base44.entities.Category.filter({ parent_id: servicePartsCategory.id }) || [];
+      const subcategoryIds = [servicePartsCategory.id, ...subcategories.map(s => s.id)];
+
+      // Get all products in Service Parts (parent and all subcategories)
+      const allProducts = await base44.entities.Product.list() || [];
+      const servicePartsProducts = allProducts.filter(p => subcategoryIds.includes(p.category_id));
+
+      // Update all to manual_confirmation
+      let updatedCount = 0;
+      for (const product of servicePartsProducts) {
+        if (product.fitment_mode !== 'manual_confirmation') {
+          await base44.entities.Product.update(product.id, {
+            fitment_mode: 'manual_confirmation'
+          });
+          updatedCount++;
+        }
+      }
+
+      return {
+        totalFound: servicePartsProducts.length,
+        updatedCount
+      };
+    },
+    onSuccess: (data) => {
+      setResult({
+        success: true,
+        message: `Successfully set ${data.updatedCount} of ${data.totalFound} Service Parts products to manual_confirmation mode`,
+        details: data
+      });
+      queryClient.invalidateQueries({ queryKey: ['products'] });
+    },
+    onError: (error) => {
+      setResult({
+        success: false,
+        message: `Error: ${error.message}`,
+        details: null
+      });
+    }
+  });
+
   const fixOilFiltersMutation = useMutation({
     mutationFn: async () => {
       // Find Service Parts category
@@ -177,6 +230,23 @@ export default function AdminDataFix() {
         </div>
 
         {/* Fix Oil Filters Category */}
+        <div className="bg-white rounded-xl p-6 border border-gray-200">
+          <h2 className="text-lg font-semibold text-[#1A1A1A] mb-2">
+            Set All Service Parts to Manual Confirmation Mode
+          </h2>
+          <p className="text-sm text-[#6B6B6B] mb-4">
+            Sets fitment_mode = "manual_confirmation" for ALL products in Service Parts category and subcategories.
+            This enables universal compatibility mode where all parts are shown with "Compatibility will be confirmed before dispatch" badge.
+          </p>
+          <Button 
+            onClick={() => setAllServicePartsManualMutation.mutate()}
+            disabled={setAllServicePartsManualMutation.isPending}
+            className="bg-[#003A70] hover:bg-[#002855] text-white"
+          >
+            {setAllServicePartsManualMutation.isPending ? 'Processing...' : 'Set All to Manual Confirmation'}
+          </Button>
+        </div>
+
         <div className="bg-white rounded-xl p-6 border border-gray-200">
           <h2 className="text-lg font-semibold text-[#1A1A1A] mb-2">
             Fix Oil Filter Products (Complete Setup)

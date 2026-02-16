@@ -79,7 +79,7 @@ export default function SubCategories() {
     enabled: !!category?.id
   });
 
-  // Fetch and filter products based on vehicle selection
+  // Fetch products - no filtering, show all manual_confirmation products
   const { data: directProducts = [] } = useQuery({
     queryKey: ['directProducts', category?.id, selectedVehicle],
     queryFn: async () => {
@@ -91,7 +91,7 @@ export default function SubCategories() {
         if (subcats.length > 0) {
           return [];
         }
-        
+
         // Get all products for this category
         const allProducts = await base44.entities.Product.filter({ category_id: category.id }) || [];
         setTotalProductsInDb(allProducts.length || 0);
@@ -104,49 +104,16 @@ export default function SubCategories() {
           return [];
         }
 
-        // Vehicle is selected: separate by fitment mode
-        const manualConfirmationProducts = (allProducts || []).filter(p => 
+        // UNIVERSAL COMPATIBILITY MODE: Show all manual_confirmation products without filtering
+        // Strict mode disabled for now - will integrate real fitment database later
+        const productsToShow = (allProducts || []).filter(p => 
           !p.fitment_mode || p.fitment_mode === 'manual_confirmation'
         );
-        
-        const strictProducts = (allProducts || []).filter(p => 
-          p.fitment_mode === 'strict'
-        );
 
-        // For strict products, apply fitment filtering
-        let strictMatchedProducts = [];
-        if (strictProducts.length > 0) {
-          try {
-            const fitments = await base44.entities.Fitment.list() || [];
-            strictMatchedProducts = strictProducts.filter(product => {
-              if (!product || !product.id) return false;
-              const productFitments = (fitments || []).filter(f => f?.product_id === product.id);
+        setTotalFitmentMatched(0);
+        setTotalShown(productsToShow?.length || 0);
 
-              if (!productFitments || productFitments.length === 0) return false;
-
-              return productFitments.some(fitment => {
-                if (!fitment || !selectedVehicle) return false;
-                const makeMatch = fitment.make?.toLowerCase() === selectedVehicle.make?.toLowerCase();
-                const modelMatch = fitment.model?.toLowerCase() === selectedVehicle.model?.toLowerCase();
-                const yearMatch = selectedVehicle.year >= fitment.year_from && selectedVehicle.year <= fitment.year_to;
-                const fuelMatch = !fitment.fuel || fitment.fuel?.toLowerCase() === (selectedVehicle.fuel || selectedVehicle.fuel_type)?.toLowerCase();
-                const engineMatch = !fitment.engine_cc || fitment.engine_cc === selectedVehicle.engine_cc;
-                return makeMatch && modelMatch && yearMatch && fuelMatch && engineMatch;
-              });
-            });
-          } catch (err) {
-            console.warn('Fitment lookup failed:', err);
-            setLastError('Fitment data unavailable for strict mode products');
-          }
-        }
-
-        // Combine: manual_confirmation (all) + strict (filtered)
-        const allProductsToShow = [...manualConfirmationProducts, ...strictMatchedProducts];
-        
-        setTotalFitmentMatched(strictMatchedProducts?.length || 0);
-        setTotalShown(allProductsToShow?.length || 0);
-
-        return allProductsToShow;
+        return productsToShow;
       } catch (err) {
         console.error('Product fetch error:', err);
         setLastError('Failed to load products');
@@ -396,7 +363,7 @@ export default function SubCategories() {
           <div className="space-y-3">
             {(directProducts || []).map((product) => {
               if (!product || !product.id) return null;
-              const isStrictMode = product.fitment_mode === 'strict';
+              // Universal compatibility mode: all products shown with manual confirmation badge
               const isManualConfirmation = !product.fitment_mode || product.fitment_mode === 'manual_confirmation';
               return (
                 <ProductCard 
@@ -404,7 +371,7 @@ export default function SubCategories() {
                   product={product}
                   variant="list"
                   onAddToCart={(p) => handleAddToCart(p)}
-                  showFitment={isStrictMode}
+                  showFitment={false}
                   showManualConfirmation={isManualConfirmation}
                 />
               );
