@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
-import { Plus, Pencil, Trash2, ArrowLeft, Loader2, FileText } from 'lucide-react';
+import { Plus, Pencil, Trash2, ArrowLeft, Loader2, FileText, GripVertical, Check } from 'lucide-react';
+import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -21,6 +23,10 @@ export default function AdminSubCategory1() {
   const [showDialog, setShowDialog] = useState(false);
   const [editingCategory, setEditingCategory] = useState(null);
   const [deleteId, setDeleteId] = useState(null);
+  const [orderedCategories, setOrderedCategories] = useState([]);
+  const [hasChanges, setHasChanges] = useState(false);
+  const [showUnsavedModal, setShowUnsavedModal] = useState(false);
+  const [pendingNavigation, setPendingNavigation] = useState(null);
   
   const urlParams = new URLSearchParams(window.location.search);
   const parentId = urlParams.get('parentId');
@@ -41,6 +47,35 @@ export default function AdminSubCategory1() {
   const parentCategory = categories.find(c => c.id === parentId);
   const subCategory1Items = categories.filter(c => c.parent_id === parentId);
   const parentOfParent = parentCategory ? categories.find(c => c.id === parentCategory.parent_id) : null;
+
+  useEffect(() => {
+    const sorted = [...subCategory1Items].sort((a, b) => (a.display_order || 0) - (b.display_order || 0));
+    setOrderedCategories(sorted);
+  }, [subCategory1Items]);
+
+  useEffect(() => {
+    const handleBeforeUnload = (e) => {
+      if (hasChanges) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [hasChanges]);
+
+  const saveReorderMutation = useMutation({
+    mutationFn: async (itemsToUpdate) => {
+      return Promise.all(
+        itemsToUpdate.map(item => base44.entities.Category.update(item.id, { display_order: item.display_order }))
+      );
+    },
+    onSuccess: () => {
+      setHasChanges(false);
+      toast.success('Order saved successfully!');
+      queryClient.invalidateQueries({ queryKey: ['adminCategories'] });
+    },
+  });
 
   const saveMutation = useMutation({
     mutationFn: (data) => {
@@ -110,6 +145,44 @@ export default function AdminSubCategory1() {
     return createPageUrl('AdminCategories');
   };
 
+  const handleDragEnd = (result) => {
+    const { source, destination } = result;
+    if (!destination || source.index === destination.index) return;
+
+    const items = Array.from(orderedCategories);
+    const [reorderedItem] = items.splice(source.index, 1);
+    items.splice(destination.index, 0, reorderedItem);
+
+    const updated = items.map((cat, idx) => ({ ...cat, display_order: idx }));
+    setOrderedCategories(updated);
+    setHasChanges(true);
+  };
+
+  const handleSaveOrder = () => {
+    const itemsToUpdate = orderedCategories.map((cat, idx) => ({
+      id: cat.id,
+      display_order: idx,
+    }));
+    saveReorderMutation.mutate(itemsToUpdate);
+  };
+
+  const handleNavigateBack = () => {
+    if (hasChanges) {
+      setPendingNavigation(getBackUrl());
+      setShowUnsavedModal(true);
+    } else {
+      navigate(getBackUrl());
+    }
+  };
+
+  const handleConfirmDiscard = () => {
+    setShowUnsavedModal(false);
+    setHasChanges(false);
+    if (pendingNavigation) {
+      navigate(pendingNavigation);
+    }
+  };
+
   if (!parentId || !parentCategory) {
     return (
       <AdminLayout currentPage="AdminCategories">
@@ -132,7 +205,7 @@ export default function AdminSubCategory1() {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
             <button 
-              onClick={() => navigate(getBackUrl())}
+              onClick={handleNavigateBack}
               className="text-[#003A70] hover:bg-gray-100 p-2 rounded-lg"
             >
               <ArrowLeft className="w-6 h-6" />
@@ -160,37 +233,68 @@ export default function AdminSubCategory1() {
           </div>
         ) : (
           <div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {subCategory1Items.map((category) => (
-                <div key={category.id} className="bg-white rounded-xl p-4 border border-gray-200 hover:shadow-md transition-shadow">
-                  <div className="flex items-start gap-3 mb-3">
-                    <div className="w-10 h-10 rounded-lg bg-[#003A70]/10 flex items-center justify-center shrink-0">
-                      <FileText className="w-5 h-5 text-[#003A70]" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h3 className="font-semibold text-[#1A1A1A] text-sm truncate">{category.name}</h3>
-                      <p className="text-xs text-[#6B6B6B] truncate">{category.slug}</p>
-                      <p className="text-xs text-[#6B6B6B] mt-1">Parent: {parentCategory.name}</p>
-                    </div>
-                  </div>
-                  <div className="flex gap-2">
-                    <Button variant="outline" onClick={() => handleEdit(category)} className="flex-1 h-9" size="sm">
-                      <Pencil className="w-3 h-3 mr-2" />
-                      Edit
-                    </Button>
-                    <Button
-                      variant="outline"
-                      onClick={() => setDeleteId(category.id)}
-                      className="h-9 border-red-200 text-red-600 hover:bg-red-50"
-                      size="icon"
-                    >
-                      <Trash2 className="w-3 h-3" />
-                    </Button>
-                  </div>
-                </div>
-              ))}
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-[#1A1A1A]">Items ({orderedCategories.length})</h3>
+              {hasChanges && (
+                <Button onClick={handleSaveOrder} disabled={saveReorderMutation.isPending} className="bg-green-600 hover:bg-green-700">
+                  <Check className="w-4 h-4 mr-2" />
+                  {saveReorderMutation.isPending ? 'Saving...' : 'Save Changes'}
+                </Button>
+              )}
             </div>
-            {subCategory1Items.length === 0 && (
+            <DragDropContext onDragEnd={handleDragEnd}>
+              <Droppable droppableId="items">
+                {(provided, snapshot) => (
+                  <div
+                    {...provided.droppableProps}
+                    ref={provided.innerRef}
+                    className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 ${snapshot.isDraggingOver ? 'bg-blue-50 p-4 rounded-lg' : ''}`}
+                  >
+                    {orderedCategories.map((category, index) => (
+                      <Draggable key={category.id} draggableId={category.id} index={index}>
+                        {(provided, snapshot) => (
+                          <div
+                            ref={provided.innerRef}
+                            {...provided.draggableProps}
+                            className={`bg-white rounded-xl p-4 border border-gray-200 transition-shadow ${snapshot.isDragging ? 'shadow-lg rotate-2' : 'hover:shadow-md'}`}
+                          >
+                            <div className="flex items-start gap-3 mb-3">
+                              <div {...provided.dragHandleProps} className="cursor-grab active:cursor-grabbing">
+                                <GripVertical className="w-5 h-5 text-[#6B6B6B] hover:text-[#003A70]" />
+                              </div>
+                              <div className="w-10 h-10 rounded-lg bg-[#003A70]/10 flex items-center justify-center shrink-0">
+                                <FileText className="w-5 h-5 text-[#003A70]" />
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <h3 className="font-semibold text-[#1A1A1A] text-sm truncate">{category.name}</h3>
+                                <p className="text-xs text-[#6B6B6B] truncate">{category.slug}</p>
+                                <p className="text-xs text-[#6B6B6B] mt-1">Parent: {parentCategory.name}</p>
+                              </div>
+                            </div>
+                            <div className="flex gap-2">
+                              <Button variant="outline" onClick={() => handleEdit(category)} className="flex-1 h-9" size="sm">
+                                <Pencil className="w-3 h-3 mr-2" />
+                                Edit
+                              </Button>
+                              <Button
+                                variant="outline"
+                                onClick={() => setDeleteId(category.id)}
+                                className="h-9 border-red-200 text-red-600 hover:bg-red-50"
+                                size="icon"
+                              >
+                                <Trash2 className="w-3 h-3" />
+                              </Button>
+                            </div>
+                          </div>
+                        )}
+                      </Draggable>
+                    ))}
+                    {provided.placeholder}
+                  </div>
+                )}
+              </Droppable>
+            </DragDropContext>
+            {orderedCategories.length === 0 && (
               <div className="bg-white rounded-xl p-8 text-center border border-gray-200">
                 <FileText className="w-12 h-12 text-gray-300 mx-auto mb-3" />
                 <p className="text-[#6B6B6B]">No items yet</p>
@@ -274,6 +378,27 @@ export default function AdminSubCategory1() {
               className="bg-red-600 hover:bg-red-700"
             >
               Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Unsaved Changes Modal */}
+      <AlertDialog open={showUnsavedModal} onOpenChange={setShowUnsavedModal}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Unsaved Changes</AlertDialogTitle>
+            <AlertDialogDescription>
+              You have unsaved changes. Do you want to discard them?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep Changes</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleConfirmDiscard}
+              className="bg-red-600 hover:bg-red-700"
+            >
+              Discard
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
