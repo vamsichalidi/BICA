@@ -59,16 +59,22 @@ export default function ProductListing() {
     }
   }, [categoryId, subcategoryId, selectedVehicle]);
 
+  const urlDebug = urlParams.get('debug') === '1';
+  const [debugInfo, setDebugInfo] = React.useState({});
+
   const { data: products = [], isLoading } = useQuery({
-    queryKey: ['products', categoryId, subcategoryId, searchQuery, vehicleType, selectedVehicle?.id],
+    queryKey: ['products', categoryId, subcategoryId, searchQuery, selectedVehicle],
     queryFn: async () => {
+      const debug = {};
+      
       // DIAGNOSTIC: Total product count
       const allProductsInDb = await base44.entities.Product.list();
-      console.log('🔍 DIAGNOSTIC: ProductListing Page');
-      console.log('Total products in Product table:', allProductsInDb.length);
+      debug.totalInDb = allProductsInDb.length;
+      debug.categoryId = categoryId;
+      debug.subcategoryId = subcategoryId;
+      debug.selectedVehicle = selectedVehicle ? `${selectedVehicle.make} ${selectedVehicle.model} (${selectedVehicle.year})` : 'none';
       
       let query = {};
-      console.log('Query filters:', query);
       
       if (subcategoryId) {
         query.category_id = subcategoryId;
@@ -79,23 +85,35 @@ export default function ProductListing() {
             subcats.map(subcat => base44.entities.Product.filter({ ...query, category_id: subcat.id }))
           );
           let allProducts = subcategoryProducts.flat();
+          debug.beforeFitment = allProducts.length;
           
           // Filter by fitment if vehicle selected
           if (selectedVehicle) {
             const fitments = await base44.entities.Fitment.list();
+            const uniqueProducts = new Map();
             allProducts = allProducts.filter(product => {
-              const productFitments = fitments.filter(f => f.SKU === product.product_code);
-              if (productFitments.length === 0) return false; // Strict: no fitment = don't show
-              return productFitments.some(fitment => {
-                const makeMatch = fitment.Make?.toLowerCase() === selectedVehicle.make?.toLowerCase();
-                const modelMatch = fitment.Model?.toLowerCase() === selectedVehicle.model?.toLowerCase();
-                const yearMatch = selectedVehicle.year >= fitment.YearFrom && 
-                                 selectedVehicle.year <= fitment.YearTo;
-                const fuelMatch = !fitment.FuelType || fitment.FuelType?.toLowerCase() === selectedVehicle.fuel_type?.toLowerCase();
-                return makeMatch && modelMatch && yearMatch && fuelMatch;
+              const productFitments = fitments.filter(f => f.product_id === product.id);
+              if (productFitments.length === 0) return false;
+              
+              const hasMatch = productFitments.some(fitment => {
+                const makeMatch = fitment.make?.toLowerCase() === selectedVehicle.make?.toLowerCase();
+                const modelMatch = fitment.model?.toLowerCase() === selectedVehicle.model?.toLowerCase();
+                const yearMatch = selectedVehicle.year >= fitment.year_from && selectedVehicle.year <= fitment.year_to;
+                const fuelMatch = !fitment.fuel || fitment.fuel?.toLowerCase() === (selectedVehicle.fuel || selectedVehicle.fuel_type)?.toLowerCase();
+                const engineMatch = !fitment.engine_cc || fitment.engine_cc === selectedVehicle.engine_cc;
+                return makeMatch && modelMatch && yearMatch && fuelMatch && engineMatch;
               });
+              
+              if (hasMatch && !uniqueProducts.has(product.id)) {
+                uniqueProducts.set(product.id, product);
+                return true;
+              }
+              return false;
             });
+            debug.matchedFitments = allProducts.length;
           }
+          debug.returned = allProducts.length;
+          setDebugInfo(debug);
           return allProducts;
         } else {
           query.category_id = categoryId;
@@ -103,27 +121,36 @@ export default function ProductListing() {
       }
       
       let allProducts = await base44.entities.Product.filter(query);
-       console.log('Products from query:', allProducts.length);
+      debug.beforeFitment = allProducts.length;
 
        // Filter by fitment if vehicle selected and parts page
        if (selectedVehicle && (categoryId || subcategoryId)) {
          const fitments = await base44.entities.Fitment.list();
+         const uniqueProducts = new Map();
          allProducts = allProducts.filter(product => {
-           const productFitments = fitments.filter(f => f.SKU === product.product_code);
-           if (productFitments.length === 0) return false; // Strict: no fitment = don't show
-           return productFitments.some(fitment => {
-             const makeMatch = fitment.Make?.toLowerCase() === selectedVehicle.make?.toLowerCase();
-             const modelMatch = fitment.Model?.toLowerCase() === selectedVehicle.model?.toLowerCase();
-             const yearMatch = selectedVehicle.year >= fitment.YearFrom && 
-                              selectedVehicle.year <= fitment.YearTo;
-             const fuelMatch = !fitment.FuelType || fitment.FuelType?.toLowerCase() === selectedVehicle.fuel_type?.toLowerCase();
-             return makeMatch && modelMatch && yearMatch && fuelMatch;
+           const productFitments = fitments.filter(f => f.product_id === product.id);
+           if (productFitments.length === 0) return false;
+           
+           const hasMatch = productFitments.some(fitment => {
+             const makeMatch = fitment.make?.toLowerCase() === selectedVehicle.make?.toLowerCase();
+             const modelMatch = fitment.model?.toLowerCase() === selectedVehicle.model?.toLowerCase();
+             const yearMatch = selectedVehicle.year >= fitment.year_from && selectedVehicle.year <= fitment.year_to;
+             const fuelMatch = !fitment.fuel || fitment.fuel?.toLowerCase() === (selectedVehicle.fuel || selectedVehicle.fuel_type)?.toLowerCase();
+             const engineMatch = !fitment.engine_cc || fitment.engine_cc === selectedVehicle.engine_cc;
+             return makeMatch && modelMatch && yearMatch && fuelMatch && engineMatch;
            });
+           
+           if (hasMatch && !uniqueProducts.has(product.id)) {
+             uniqueProducts.set(product.id, product);
+             return true;
+           }
+           return false;
          });
-         console.log('After fitment filter:', allProducts.length);
+         debug.matchedFitments = allProducts.length;
        }
 
-       console.log('Final products returned:', allProducts.length);
+       debug.returned = allProducts.length;
+       setDebugInfo(debug);
        return allProducts;
     },
   });
@@ -218,6 +245,22 @@ export default function ProductListing() {
         />
       </div>
 
+      {/* Debug Panel */}
+      {urlDebug && (
+        <div className="mx-4 my-3 bg-yellow-50 border border-yellow-300 rounded-lg p-4">
+          <p className="text-xs font-semibold text-yellow-900 mb-2">🔍 DEBUG MODE</p>
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-2 text-xs font-mono">
+            <div><span className="text-yellow-700">Selected Vehicle:</span> <strong>{debugInfo.selectedVehicle}</strong></div>
+            <div><span className="text-yellow-700">Category ID:</span> <strong>{debugInfo.categoryId || 'none'}</strong></div>
+            <div><span className="text-yellow-700">Subcategory ID:</span> <strong>{debugInfo.subcategoryId || 'none'}</strong></div>
+            <div><span className="text-yellow-700">Total in DB:</span> <strong>{debugInfo.totalInDb}</strong></div>
+            <div><span className="text-yellow-700">Before Fitment:</span> <strong>{debugInfo.beforeFitment}</strong></div>
+            <div><span className="text-yellow-700">Matched Fitments:</span> <strong>{debugInfo.matchedFitments}</strong></div>
+            <div className="md:col-span-3"><span className="text-yellow-700">Returned:</span> <strong>{debugInfo.returned}</strong></div>
+          </div>
+        </div>
+      )}
+
       {/* Filter & Sort Bar */}
       <div className="px-4 pb-4">
         <div className="flex items-center gap-3">
@@ -261,8 +304,19 @@ export default function ProductListing() {
             <Loader2 className="w-8 h-8 animate-spin text-[#003A70]" />
           </div>
         ) : filteredProducts.length === 0 ? (
-          <div className="text-center py-12">
-            <p className="text-[#6B6B6B]">No products found</p>
+          <div className="bg-white rounded-xl p-8 text-center space-y-3">
+            <p className="text-[#1A1A1A] font-semibold">No compatible parts found</p>
+            {selectedVehicle && (
+              <>
+                <p className="text-[#6B6B6B]">We couldn't find parts that fit your {selectedVehicle.make} {selectedVehicle.model} ({selectedVehicle.year})</p>
+                <Button
+                  onClick={() => navigate(createPageUrl('VehicleSelection'))}
+                  className="bg-[#003A70] hover:bg-[#002855]"
+                >
+                  Change Vehicle
+                </Button>
+              </>
+            )}
           </div>
         ) : (
           <div className="space-y-3">

@@ -1,0 +1,226 @@
+import React, { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { base44 } from '@/api/base44Client';
+import { Button } from '@/components/ui/button';
+import { CheckCircle, AlertTriangle, Loader2 } from 'lucide-react';
+import AdminLayout from '@/components/admin/AdminLayout';
+
+export default function AdminDataFix() {
+  const queryClient = useQueryClient();
+  const [result, setResult] = useState(null);
+
+  const { data: categories = [] } = useQuery({
+    queryKey: ['categories'],
+    queryFn: () => base44.entities.Category.list()
+  });
+
+  const { data: products = [] } = useQuery({
+    queryKey: ['products'],
+    queryFn: () => base44.entities.Product.list()
+  });
+
+  const fixOilFiltersMutation = useMutation({
+    mutationFn: async () => {
+      // Find Service Parts category
+      const servicePartsCategory = categories.find(c => c.slug === 'service-parts-car');
+      if (!servicePartsCategory) {
+        throw new Error('Service Parts (car) category not found');
+      }
+
+      // Find Oil Filters subcategory
+      const oilFiltersSubcategory = categories.find(
+        c => c.parent_id === servicePartsCategory.id && c.name.toLowerCase().includes('oil filter')
+      );
+      
+      if (!oilFiltersSubcategory) {
+        throw new Error('Oil Filters subcategory not found under Service Parts');
+      }
+
+      // Find products that match Oil Filter criteria
+      const oilFilterProducts = products.filter(p => 
+        p.name?.toLowerCase().includes('oil filter') || 
+        p.product_code?.startsWith('BICA-OF')
+      );
+
+      // Update each product
+      let movedCount = 0;
+      for (const product of oilFilterProducts) {
+        if (product.category_id !== oilFiltersSubcategory.id) {
+          await base44.entities.Product.update(product.id, {
+            category_id: oilFiltersSubcategory.id
+          });
+          movedCount++;
+        }
+      }
+
+      return {
+        totalFound: oilFilterProducts.length,
+        movedCount,
+        targetCategory: `${servicePartsCategory.name} > ${oilFiltersSubcategory.name}`
+      };
+    },
+    onSuccess: (data) => {
+      setResult({
+        success: true,
+        message: `Successfully moved ${data.movedCount} of ${data.totalFound} Oil Filter products to ${data.targetCategory}`,
+        details: data
+      });
+      queryClient.invalidateQueries({ queryKey: ['products'] });
+    },
+    onError: (error) => {
+      setResult({
+        success: false,
+        message: error.message || 'Failed to move products',
+        details: null
+      });
+    }
+  });
+
+  const createTestFitmentMutation = useMutation({
+    mutationFn: async () => {
+      // Find an Oil Filter product
+      const oilFilterProduct = products.find(p => 
+        p.product_code?.startsWith('BICA-OF') || p.name?.toLowerCase().includes('oil filter')
+      );
+
+      if (!oilFilterProduct) {
+        throw new Error('No Oil Filter product found to create fitment for');
+      }
+
+      // Check if fitment already exists
+      const existingFitments = await base44.entities.Fitment.filter({
+        product_id: oilFilterProduct.id,
+        make: 'Mahindra',
+        model: 'Thar'
+      });
+
+      if (existingFitments.length > 0) {
+        return {
+          created: false,
+          message: 'Fitment already exists for Mahindra Thar',
+          productName: oilFilterProduct.name
+        };
+      }
+
+      // Create fitment
+      await base44.entities.Fitment.create({
+        product_id: oilFilterProduct.id,
+        make: 'Mahindra',
+        model: 'Thar',
+        year_from: 2024,
+        year_to: 2026,
+        fuel: 'Diesel',
+        engine_cc: 2184
+      });
+
+      return {
+        created: true,
+        message: 'Created test fitment for Mahindra Thar 2025',
+        productName: oilFilterProduct.name,
+        productCode: oilFilterProduct.product_code
+      };
+    },
+    onSuccess: (data) => {
+      setResult({
+        success: true,
+        message: data.message,
+        details: data
+      });
+      queryClient.invalidateQueries({ queryKey: ['fitments'] });
+    },
+    onError: (error) => {
+      setResult({
+        success: false,
+        message: error.message || 'Failed to create test fitment',
+        details: null
+      });
+    }
+  });
+
+  return (
+    <AdminLayout>
+      <div className="p-6 space-y-6">
+        <div>
+          <h1 className="text-2xl font-bold text-[#1A1A1A]">Data Fix Utilities</h1>
+          <p className="text-sm text-[#6B6B6B] mt-1">
+            Tools to fix data issues and maintain consistency
+          </p>
+        </div>
+
+        {/* Fix Oil Filters Category */}
+        <div className="bg-white rounded-xl p-6 border border-gray-200">
+          <h2 className="text-lg font-semibold text-[#1A1A1A] mb-2">
+            Move Oil Filters to Correct Category
+          </h2>
+          <p className="text-sm text-[#6B6B6B] mb-4">
+            Finds products with "Oil Filter" in name or product codes starting with "BICA-OF"
+            and moves them to Service Parts &gt; Oil Filters subcategory.
+          </p>
+          <Button
+            onClick={() => fixOilFiltersMutation.mutate()}
+            disabled={fixOilFiltersMutation.isPending}
+            className="bg-[#003A70] hover:bg-[#002855]"
+          >
+            {fixOilFiltersMutation.isPending ? (
+              <>
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                Processing...
+              </>
+            ) : (
+              'Run Fix'
+            )}
+          </Button>
+        </div>
+
+        {/* Create Test Fitment */}
+        <div className="bg-white rounded-xl p-6 border border-gray-200">
+          <h2 className="text-lg font-semibold text-[#1A1A1A] mb-2">
+            Create Test Fitment for Mahindra Thar
+          </h2>
+          <p className="text-sm text-[#6B6B6B] mb-4">
+            Creates a fitment record linking one Oil Filter product to Mahindra Thar 2025 (AP07VS7777).
+          </p>
+          <Button
+            onClick={() => createTestFitmentMutation.mutate()}
+            disabled={createTestFitmentMutation.isPending}
+            className="bg-green-600 hover:bg-green-700"
+          >
+            {createTestFitmentMutation.isPending ? (
+              <>
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                Creating...
+              </>
+            ) : (
+              'Create Test Fitment'
+            )}
+          </Button>
+        </div>
+
+        {/* Result Display */}
+        {result && (
+          <div className={`rounded-xl p-6 border ${result.success ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
+            <div className="flex items-start gap-3">
+              {result.success ? (
+                <CheckCircle className="w-6 h-6 text-green-600 flex-shrink-0 mt-0.5" />
+              ) : (
+                <AlertTriangle className="w-6 h-6 text-red-600 flex-shrink-0 mt-0.5" />
+              )}
+              <div className="flex-1">
+                <p className={`font-semibold ${result.success ? 'text-green-900' : 'text-red-900'}`}>
+                  {result.message}
+                </p>
+                {result.details && (
+                  <div className="mt-3 text-sm text-gray-700">
+                    <pre className="bg-white rounded p-3 overflow-auto">
+                      {JSON.stringify(result.details, null, 2)}
+                    </pre>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </AdminLayout>
+  );
+}
