@@ -1,0 +1,142 @@
+import React, { useState } from 'react';
+import { Shield, CheckCircle2 } from 'lucide-react';
+import RCLookupSection from '@/components/service/RCLookupSection';
+import ComboPricingCards from '@/components/service/ComboPricingCards';
+import AddOnsSection from '@/components/service/AddOnsSection';
+import ServicePriceSummary from '@/components/service/ServicePriceSummary';
+
+export const getTier = (cc) => {
+  const n = parseInt(cc);
+  if (n <= 1200) return 'A';
+  if (n <= 1500) return 'B';
+  if (n <= 2000) return 'C';
+  return 'D';
+};
+
+export const TIER_PRICING = {
+  basic:   { A: 1999, B: 2299, C: 2599, D: 2999 },
+  smart:   { A: 2999, B: 3299, C: 3599, D: 3999 },
+  proLite: { A: 3499, B: 3799, C: 4099, D: 4499 },
+  pro:     { A: 4999, B: 5499, C: 5999, D: 6999 },
+};
+
+export const ADDONS = [
+  { id: 'brake-pads',    label: 'Front Brake Pad Replacement', price: 2499, startingFrom: true,  note: 'Price depends on model. Replacement only after inspection & customer approval.' },
+  { id: 'engine-flush',  label: 'Engine Flush',                price: 699,  startingFrom: false, note: null },
+  { id: 'ac-disinfect',  label: 'AC Deep Disinfect Upgrade',   price: 599,  startingFrom: false, note: null },
+  { id: 'wipers',        label: 'Wiper Blades',                price: 499,  startingFrom: true,  note: null },
+  { id: 'alignment',     label: 'Wheel Alignment',             price: 699,  startingFrom: true,  note: null, garageOnly: true },
+];
+
+export default function CarServiceCombos() {
+  const [vehicle, setVehicle]               = useState(null);
+  const [selectedCombo, setSelectedCombo]   = useState(null);
+  const [isHomeService, setIsHomeService]   = useState(true);
+  const [selectedAddOns, setSelectedAddOns] = useState([]);
+
+  const tier = vehicle ? getTier(vehicle.engineCC) : null;
+
+  const getComboPrice = (key) => {
+    if (!tier) return null;
+    const base = TIER_PRICING[key][tier];
+    if (key === 'pro')     return base;          // garage only, no surcharge
+    if (key === 'proLite') return base;          // home already included
+    return base + (isHomeService ? 299 : 0);
+  };
+
+  const selectedAddOnItems = ADDONS.filter(a => selectedAddOns.includes(a.id));
+  const addOnsTotal  = selectedAddOnItems.reduce((s, a) => s + a.price, 0);
+  const comboPrice   = selectedCombo ? getComboPrice(selectedCombo) : 0;
+  const totalPrice   = comboPrice + addOnsTotal;
+
+  const toggleAddOn = (id) =>
+    setSelectedAddOns(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
+
+  const handleVehicleFound = (v) => {
+    setVehicle(v);
+    setSelectedCombo(null);
+    setSelectedAddOns([]);
+  };
+
+  return (
+    <div className="min-h-screen bg-[#F4F4F4]">
+      {/* Hero */}
+      <div className="bg-[#003A70] text-white py-10 px-4 text-center">
+        <h1 className="text-2xl md:text-4xl font-bold mb-2">Car Service Combos</h1>
+        <p className="text-[#FFD100] text-sm md:text-base font-medium">
+          Transparent pricing · Genuine synthetic oils · Certified technicians
+        </p>
+      </div>
+
+      <div className="max-w-6xl mx-auto px-4 py-8 lg:flex lg:gap-8 lg:items-start">
+        {/* Main content */}
+        <div className="flex-1 space-y-8">
+          <RCLookupSection vehicle={vehicle} onVehicleFound={handleVehicleFound} />
+
+          {vehicle && tier ? (
+            <>
+              <ComboPricingCards
+                tier={tier}
+                isHomeService={isHomeService}
+                setIsHomeService={setIsHomeService}
+                selectedCombo={selectedCombo}
+                setSelectedCombo={setSelectedCombo}
+                getComboPrice={getComboPrice}
+              />
+
+              {/* Genuine Oil Promise */}
+              <div className="bg-white border border-[#003A70]/20 rounded-2xl p-6">
+                <h3 className="font-bold text-[#003A70] mb-4 flex items-center gap-2 text-sm">
+                  <Shield className="w-5 h-5 text-[#FFD100]" />
+                  Our Genuine Oil Promise
+                </h3>
+                <div className="grid md:grid-cols-3 gap-4">
+                  {[
+                    'OEM-spec fully synthetic oil (API SP / ILSAC GF-6 as applicable)',
+                    'Oil quantity + batch number recorded on invoice',
+                    'Oil label photo + service checklist shared on WhatsApp',
+                  ].map((item, i) => (
+                    <div key={i} className="flex items-start gap-2 text-sm text-[#1A1A1A]">
+                      <CheckCircle2 className="w-4 h-4 text-green-600 mt-0.5 shrink-0" />
+                      <span>{item}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {selectedCombo && (
+                <AddOnsSection
+                  addOns={ADDONS}
+                  selectedAddOns={selectedAddOns}
+                  onToggle={toggleAddOn}
+                  isHomeService={isHomeService}
+                  selectedCombo={selectedCombo}
+                />
+              )}
+            </>
+          ) : !vehicle ? (
+            <div className="bg-white rounded-2xl p-10 text-center border border-gray-200">
+              <p className="text-[#6B6B6B]">Enter your car registration number above to see personalised service prices.</p>
+            </div>
+          ) : null}
+        </div>
+
+        {/* Sticky Summary */}
+        {selectedCombo && vehicle && (
+          <div className="lg:w-80 mt-8 lg:mt-0 shrink-0">
+            <div className="lg:sticky lg:top-4">
+              <ServicePriceSummary
+                vehicle={vehicle}
+                selectedCombo={selectedCombo}
+                isHomeService={isHomeService}
+                selectedAddOnItems={selectedAddOnItems}
+                comboPrice={comboPrice}
+                totalPrice={totalPrice}
+              />
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
