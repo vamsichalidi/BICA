@@ -29,6 +29,7 @@ export default function Home() {
   const queryClient = useQueryClient();
   const vehicleType = localStorage.getItem('vehicleType') || 'car';
   const [foundVehicle, setFoundVehicle] = useState(null);
+  const [serviceComboOpen, setServiceComboOpen] = useState(false);
 
   React.useEffect(() => {
     if (!localStorage.getItem('vehicleType')) {
