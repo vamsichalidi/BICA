@@ -10,7 +10,6 @@ import SearchBar from '@/components/search/SearchBar';
 import VehicleRegLookup from '@/components/vehicle/VehicleRegLookup';
 
 import CategoryCard from '@/components/products/CategoryCard';
-import CarServiceCombos from './CarServiceCombos';
 import OfferBanner from '@/components/home/OfferBanner';
 import PopularProducts from '@/components/home/PopularProducts';
 
@@ -274,8 +273,24 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Service Combo Section */}
-        {vehicleType === 'car' && <CarServiceCombos />}
+        {/* Service Combo Banner */}
+        {serviceComboCategory &&
+        <Link
+          to={createPageUrl('ProductListing') + `?category=${serviceComboCategory.id}`}
+          className="bg-gradient-to-r from-[#003A70] to-[#0052a3] rounded-xl p-4 flex items-center justify-between hover:shadow-lg transition-all">
+
+            <div className="flex items-center gap-4">
+              <div className="w-14 h-14 rounded-full bg-[#FFD100] flex items-center justify-center shrink-0">
+                <Wrench className="w-7 h-7 text-[#003A70]" />
+              </div>
+              <div>
+                <h3 className="text-lg font-bold text-white mb-0.5">Service Combo</h3>
+                <p className="text-sm text-white/90">Complete service packages</p>
+              </div>
+            </div>
+            <ChevronRight className="w-6 h-6 text-white shrink-0" />
+          </Link>
+        }
 
         {/* Categories Grid */}
         <div>
