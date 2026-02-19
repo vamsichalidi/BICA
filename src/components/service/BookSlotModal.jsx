@@ -453,14 +453,80 @@ function Field({ label, value, onChange, error, placeholder, maxLength }) {
   return (
     <div>
       <Label className="text-xs mb-1 text-[#6B6B6B]">{label}</Label>
-      <Input
+      <input
         value={value}
         onChange={e => onChange(e.target.value)}
         placeholder={placeholder}
         maxLength={maxLength}
-        className={`h-10 ${error ? 'border-red-500' : ''}`}
+        className={`h-10 w-full rounded-md border px-3 text-sm text-gray-900 bg-white placeholder:text-gray-400 caret-gray-900 focus:outline-none focus:ring-1 focus:ring-[#003A70] ${error ? 'border-red-500' : 'border-input'}`}
       />
       {error && <p className="text-xs text-red-600 mt-0.5">{error}</p>}
+    </div>
+  );
+}
+
+function CalendarPicker({ selected, onSelect, dates }) {
+  const weeks = [];
+  if (dates.length === 0) return null;
+
+  // Build a calendar grid for the range
+  const firstDate = new Date(dates[0]);
+  const lastDate  = new Date(dates[dates.length - 1]);
+  const dateSet   = new Set(dates);
+
+  // Find Monday of the week containing firstDate
+  const startDay = new Date(firstDate);
+  const dow = startDay.getDay(); // 0=Sun
+  startDay.setDate(startDay.getDate() - ((dow + 6) % 7)); // shift to Monday
+
+  const DAY_LABELS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  let cur = new Date(startDay);
+  while (cur <= lastDate) {
+    const week = [];
+    for (let i = 0; i < 7; i++) {
+      week.push(new Date(cur));
+      cur.setDate(cur.getDate() + 1);
+    }
+    weeks.push(week);
+  }
+
+  return (
+    <div className="border border-gray-200 rounded-xl overflow-hidden">
+      {/* Month header */}
+      <div className="bg-[#F4F4F4] px-3 py-2 text-xs font-bold text-[#003A70]">
+        {firstDate.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}
+        {firstDate.getMonth() !== lastDate.getMonth() && ` – ${lastDate.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}`}
+      </div>
+      {/* Day labels */}
+      <div className="grid grid-cols-7 border-b">
+        {DAY_LABELS.map(d => (
+          <div key={d} className="text-center text-xs text-[#6B6B6B] font-semibold py-2">{d}</div>
+        ))}
+      </div>
+      {/* Weeks */}
+      {weeks.map((week, wi) => (
+        <div key={wi} className="grid grid-cols-7">
+          {week.map((d, di) => {
+            const iso = d.toISOString().split('T')[0];
+            const inRange = dateSet.has(iso);
+            const isSelected = selected === iso;
+            return (
+              <button
+                key={di}
+                disabled={!inRange}
+                onClick={() => inRange && onSelect(iso)}
+                className={`py-2 text-xs font-medium transition-all border-t border-gray-100
+                  ${isSelected ? 'bg-[#003A70] text-white' : ''}
+                  ${inRange && !isSelected ? 'text-[#1A1A1A] hover:bg-[#003A70]/10' : ''}
+                  ${!inRange ? 'text-gray-300 cursor-default' : 'cursor-pointer'}
+                `}
+              >
+                {d.getDate()}
+              </button>
+            );
+          })}
+        </div>
+      ))}
     </div>
   );
 }
