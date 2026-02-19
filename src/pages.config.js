@@ -68,10 +68,12 @@ import AdminSubCategory1 from './pages/AdminSubCategory1';
 import AdminUsers from './pages/AdminUsers';
 import AllProducts from './pages/AllProducts';
 import AllProductsList from './pages/AllProductsList';
+import CarServiceCombos from './pages/CarServiceCombos';
 import Cart from './pages/Cart';
 import Categories from './pages/Categories';
 import Checkout from './pages/Checkout';
 import DiagnosticProducts from './pages/DiagnosticProducts';
+import Home from './pages/Home';
 import OrderConfirmation from './pages/OrderConfirmation';
 import Orders from './pages/Orders';
 import Privacy from './pages/Privacy';
@@ -86,8 +88,12 @@ import Terms from './pages/Terms';
 import VehicleSelection from './pages/VehicleSelection';
 import VehicleTypeLanding from './pages/VehicleTypeLanding';
 import Wishlist from './pages/Wishlist';
-import CarServiceCombos from './pages/CarServiceCombos';
-import Home from './pages/Home';
+import AdminServiceCombos from './pages/AdminServiceCombos';
+import AdminPricingRules from './pages/AdminPricingRules';
+import AdminAddOns from './pages/AdminAddOns';
+import AdminGarages from './pages/AdminGarages';
+import AdminBookings from './pages/AdminBookings';
+import AdminServiceSettings from './pages/AdminServiceSettings';
 import __Layout from './Layout.jsx';
 
 
@@ -113,10 +119,12 @@ export const PAGES = {
     "AdminUsers": AdminUsers,
     "AllProducts": AllProducts,
     "AllProductsList": AllProductsList,
+    "CarServiceCombos": CarServiceCombos,
     "Cart": Cart,
     "Categories": Categories,
     "Checkout": Checkout,
     "DiagnosticProducts": DiagnosticProducts,
+    "Home": Home,
     "OrderConfirmation": OrderConfirmation,
     "Orders": Orders,
     "Privacy": Privacy,
@@ -131,8 +139,12 @@ export const PAGES = {
     "VehicleSelection": VehicleSelection,
     "VehicleTypeLanding": VehicleTypeLanding,
     "Wishlist": Wishlist,
-    "CarServiceCombos": CarServiceCombos,
-    "Home": Home,
+    "AdminServiceCombos": AdminServiceCombos,
+    "AdminPricingRules": AdminPricingRules,
+    "AdminAddOns": AdminAddOns,
+    "AdminGarages": AdminGarages,
+    "AdminBookings": AdminBookings,
+    "AdminServiceSettings": AdminServiceSettings,
 }
 
 export const pagesConfig = {

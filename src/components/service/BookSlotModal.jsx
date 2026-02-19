@@ -1,0 +1,482 @@
+import React, { useState } from 'react';
+import { base44 } from '@/api/base44Client';
+import { X, MapPin, Loader2, AlertCircle, CheckCircle2, Navigation } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import GarageSelector from '@/components/service/GarageSelector';
+
+const TIME_SLOTS = ['08:00 AM','09:00 AM','10:00 AM','11:00 AM','12:00 PM','02:00 PM','03:00 PM','04:00 PM','05:00 PM'];
+
+const COMBO_NAMES = { basic: 'Basic', smart: 'Smart', proLite: 'Pro Lite', pro: 'Pro' };
+
+function haversineKm(lat1, lng1, lat2, lng2) {
+  const R = 6371, dLat = (lat2 - lat1) * Math.PI / 180, dLng = (lng2 - lng1) * Math.PI / 180;
+  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLng/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+function getTier(cc) {
+  const n = parseInt(cc);
+  if (n <= 1200) return 'A';
+  if (n <= 1500) return 'B';
+  if (n <= 2000) return 'C';
+  return 'D';
+}
+
+export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, selectedAddOnItems, totalPrice, onClose }) {
+  const isGarage = selectedCombo === 'pro' || !isHomeService;
+  const serviceMode = isGarage ? 'garage' : 'home';
+
+  const [step, setStep] = useState(1); // 1=address/garage, 2=datetime, 3=confirm
+  const [locLoading, setLocLoading] = useState(false);
+  const [locError, setLocError] = useState('');
+  const [userCoords, setUserCoords] = useState(null);
+
+  // Home address fields
+  const [flatNo, setFlatNo]     = useState('');
+  const [street, setStreet]     = useState('');
+  const [city, setCity]         = useState('');
+  const [pincode, setPincode]   = useState('');
+  const [landmark, setLandmark] = useState('');
+  const [name, setName]         = useState('');
+  const [mobile, setMobile]     = useState('');
+  const [whatsapp, setWhatsapp] = useState(true);
+  const [errors, setErrors]     = useState({});
+
+  // Garage
+  const [garageSearchPincode, setGarageSearchPincode] = useState('');
+  const [garages, setGarages]       = useState([]);
+  const [garagesLoading, setGaragesLoading] = useState(false);
+  const [selectedGarage, setSelectedGarage] = useState(null);
+  const [noGarages, setNoGarages]   = useState(false);
+
+  // DateTime
+  const [selectedDate, setSelectedDate] = useState('');
+  const [selectedTime, setSelectedTime] = useState('');
+
+  // Booking submit
+  const [submitting, setSubmitting] = useState(false);
+  const [booked, setBooked]         = useState(false);
+  const [bookingRef, setBookingRef] = useState('');
+
+  const requestGeolocation = async (onSuccess) => {
+    setLocLoading(true);
+    setLocError('');
+    if (!navigator.geolocation) {
+      setLocError('Geolocation is not supported by your browser.');
+      setLocLoading(false);
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const { latitude: lat, longitude: lng } = pos.coords;
+        setUserCoords({ lat, lng });
+        await onSuccess(lat, lng);
+        setLocLoading(false);
+      },
+      () => {
+        setLocError('Location access denied. Please enter address manually.');
+        setLocLoading(false);
+      }
+    );
+  };
+
+  // Reverse geocode for home address
+  const handleUseLocationHome = () => {
+    requestGeolocation(async (lat, lng) => {
+      const res = await base44.integrations.Core.InvokeLLM({
+        prompt: `Reverse geocode these coordinates: latitude ${lat}, longitude ${lng} in India. Return address components.`,
+        add_context_from_internet: true,
+        response_json_schema: {
+          type: 'object',
+          properties: { flatNo: {type:'string'}, street: {type:'string'}, city: {type:'string'}, pincode: {type:'string'} }
+        }
+      });
+      if (res) {
+        if (res.flatNo)  setFlatNo(res.flatNo);
+        if (res.street)  setStreet(res.street);
+        if (res.city)    setCity(res.city);
+        if (res.pincode) setPincode(res.pincode);
+      } else {
+        setLocError('Unable to fetch full address. Please fill manually.');
+      }
+    });
+  };
+
+  // Fetch garages for garage mode
+  const fetchGarages = async (lat, lng) => {
+    setGaragesLoading(true);
+    setNoGarages(false);
+    const all = await base44.entities.Garage.filter({ active: true });
+    const withDist = all
+      .filter(g => g.latitude && g.longitude)
+      .map(g => ({ ...g, distKm: haversineKm(lat, lng, g.latitude, g.longitude) }))
+      .filter(g => g.distKm <= 20)
+      .sort((a,b) => a.distKm - b.distKm);
+    setGarages(withDist);
+    setNoGarages(withDist.length === 0);
+    setGaragesLoading(false);
+  };
+
+  const handleUseLocationGarage = () => {
+    requestGeolocation(async (lat, lng) => {
+      await fetchGarages(lat, lng);
+    });
+  };
+
+  const handlePincodeSearch = async () => {
+    if (garageSearchPincode.length < 6) return;
+    setGaragesLoading(true);
+    // Use LLM to get pincode centroid
+    const r = await base44.integrations.Core.InvokeLLM({
+      prompt: `What are the approximate latitude and longitude coordinates of the center of pincode ${garageSearchPincode} in India?`,
+      add_context_from_internet: true,
+      response_json_schema: { type:'object', properties: { lat: {type:'number'}, lng: {type:'number'} } }
+    });
+    setGaragesLoading(false);
+    if (r?.lat && r?.lng) {
+      setUserCoords({ lat: r.lat, lng: r.lng });
+      await fetchGarages(r.lat, r.lng);
+    }
+  };
+
+  const validateStep1 = () => {
+    const e = {};
+    if (serviceMode === 'home') {
+      if (!flatNo.trim()) e.flatNo = 'Required';
+      if (!street.trim()) e.street = 'Required';
+      if (!city.trim())   e.city   = 'Required';
+      if (!/^\d{6}$/.test(pincode)) e.pincode = 'Must be 6 digits';
+      if (!name.trim())   e.name   = 'Required';
+      if (!/^\d{10}$/.test(mobile)) e.mobile = 'Must be 10 digits';
+    } else {
+      if (!selectedGarage) e.garage = 'Please select a garage';
+      if (!name.trim())    e.name   = 'Required';
+      if (!/^\d{10}$/.test(mobile)) e.mobile = 'Must be 10 digits';
+    }
+    setErrors(e);
+    return Object.keys(e).length === 0;
+  };
+
+  const handleSubmit = async () => {
+    setSubmitting(true);
+    const ref = 'BK' + Date.now().toString().slice(-6);
+    await base44.entities.Booking.create({
+      vehicleMake:        vehicle.make,
+      vehicleModel:       vehicle.model,
+      fuel:               vehicle.fuel || vehicle.fuel_type,
+      engineCC:           parseInt(vehicle.engineCC || vehicle.engine_cc),
+      engineTier:         getTier(vehicle.engineCC || vehicle.engine_cc),
+      comboId:            selectedCombo,
+      comboName:          COMBO_NAMES[selectedCombo],
+      serviceMode,
+      selectedGarageId:   selectedGarage?.id || null,
+      selectedGarageName: selectedGarage?.name || null,
+      userLat:            userCoords?.lat || null,
+      userLng:            userCoords?.lng || null,
+      flatNo, street, city, pincode, landmark,
+      selectedDate, selectedTime,
+      addOns:             selectedAddOnItems.map(a => ({ id: a.id, label: a.label, price: a.price })),
+      totalPrice,
+      name, mobileNumber: mobile, whatsappUpdates: whatsapp,
+      status:             'pending',
+      bookingRef:         ref,
+    });
+    setBookingRef(ref);
+    setBooked(true);
+    setSubmitting(false);
+  };
+
+  // Generate next 14 days
+  const today = new Date();
+  const dates = Array.from({ length: 14 }, (_, i) => {
+    const d = new Date(today); d.setDate(today.getDate() + i + 1);
+    return d.toISOString().split('T')[0];
+  });
+
+  if (booked) {
+    return (
+      <ModalShell onClose={onClose} title="Booking Confirmed!">
+        <div className="text-center py-8 space-y-4">
+          <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto">
+            <CheckCircle2 className="w-8 h-8 text-green-600" />
+          </div>
+          <div>
+            <p className="font-bold text-xl text-[#003A70]">Booking #{bookingRef}</p>
+            <p className="text-[#6B6B6B] text-sm mt-1">We'll confirm via WhatsApp / call shortly.</p>
+          </div>
+          <div className="bg-[#F4F4F4] rounded-xl p-4 text-left text-sm space-y-1">
+            <p><span className="text-[#6B6B6B]">Vehicle:</span> <span className="font-semibold">{vehicle.make} {vehicle.model}</span></p>
+            <p><span className="text-[#6B6B6B]">Combo:</span> <span className="font-semibold">{COMBO_NAMES[selectedCombo]}</span></p>
+            <p><span className="text-[#6B6B6B]">Date:</span> <span className="font-semibold">{selectedDate} at {selectedTime}</span></p>
+            <p><span className="text-[#6B6B6B]">Total:</span> <span className="font-bold text-[#003A70]">₹{totalPrice?.toLocaleString('en-IN')}</span></p>
+          </div>
+          <Button onClick={onClose} className="w-full bg-[#003A70] hover:bg-[#002855] h-11">Done</Button>
+        </div>
+      </ModalShell>
+    );
+  }
+
+  return (
+    <ModalShell onClose={onClose} title="Book Service Slot" step={step} totalSteps={3}>
+      {/* STEP 1 */}
+      {step === 1 && (
+        <div className="space-y-5">
+          {serviceMode === 'home' ? (
+            <>
+              <div>
+                <div className="flex items-center justify-between mb-3">
+                  <p className="font-semibold text-[#1A1A1A]">Service Address</p>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleUseLocationHome}
+                    disabled={locLoading}
+                    className="text-[#003A70] border-[#003A70] text-xs h-8"
+                  >
+                    {locLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin mr-1" /> : <Navigation className="w-3.5 h-3.5 mr-1" />}
+                    Use Current Location
+                  </Button>
+                </div>
+                {locError && <p className="text-xs text-red-600 mb-3 flex items-center gap-1"><AlertCircle className="w-3.5 h-3.5" />{locError}</p>}
+                {userCoords && <p className="text-xs text-amber-600 mb-3">📍 Location captured. Please verify and edit fields if needed.</p>}
+
+                <div className="grid grid-cols-1 gap-3">
+                  <Field label="Flat / House No *" value={flatNo} onChange={setFlatNo} error={errors.flatNo} placeholder="e.g. Flat 4B, Plot 12" />
+                  <Field label="Street / Area *"   value={street} onChange={setStreet} error={errors.street} placeholder="e.g. MG Road, Kondapur" />
+                  <div className="grid grid-cols-2 gap-3">
+                    <Field label="City *"    value={city}    onChange={setCity}    error={errors.city}    placeholder="Hyderabad" />
+                    <Field label="Pincode *" value={pincode} onChange={setPincode} error={errors.pincode} placeholder="500081" maxLength={6} />
+                  </div>
+                  <Field label="Landmark (optional)" value={landmark} onChange={setLandmark} placeholder="Near metro station" />
+                </div>
+              </div>
+
+              <div>
+                <p className="font-semibold text-[#1A1A1A] mb-3">Your Details</p>
+                <div className="grid grid-cols-1 gap-3">
+                  <Field label="Full Name *"      value={name}   onChange={setName}   error={errors.name}   placeholder="Ravi Kumar" />
+                  <Field label="Mobile Number *"  value={mobile} onChange={v => setMobile(v.replace(/\D/g,'').slice(0,10))} error={errors.mobile} placeholder="9876543210" />
+                  <label className="flex items-center gap-3 cursor-pointer">
+                    <div
+                      onClick={() => setWhatsapp(w => !w)}
+                      className={`w-10 h-6 rounded-full transition-colors flex items-center px-1 ${whatsapp ? 'bg-green-500' : 'bg-gray-300'}`}
+                    >
+                      <div className={`w-4 h-4 rounded-full bg-white shadow transition-transform ${whatsapp ? 'translate-x-4' : 'translate-x-0'}`} />
+                    </div>
+                    <span className="text-sm text-[#1A1A1A]">Receive WhatsApp updates</span>
+                  </label>
+                </div>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="font-semibold text-[#1A1A1A]">Find Nearest Garage</p>
+              <div className="flex gap-3">
+                <Button
+                  variant="outline"
+                  onClick={handleUseLocationGarage}
+                  disabled={locLoading}
+                  className="flex-1 text-[#003A70] border-[#003A70] h-10"
+                >
+                  {locLoading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Navigation className="w-4 h-4 mr-2" />}
+                  Use My Location
+                </Button>
+                <div className="flex gap-2 flex-1">
+                  <Input
+                    placeholder="Enter Pincode"
+                    value={garageSearchPincode}
+                    onChange={e => setGarageSearchPincode(e.target.value.replace(/\D/g,'').slice(0,6))}
+                    className="h-10"
+                  />
+                  <Button onClick={handlePincodeSearch} disabled={garageSearchPincode.length < 6 || garagesLoading} className="h-10 bg-[#003A70] hover:bg-[#002855] shrink-0">Go</Button>
+                </div>
+              </div>
+
+              {locError && <p className="text-xs text-red-600 flex items-center gap-1"><AlertCircle className="w-3.5 h-3.5" />{locError}</p>}
+              {errors.garage && <p className="text-xs text-red-600">{errors.garage}</p>}
+
+              {garagesLoading && (
+                <div className="text-center py-6">
+                  <Loader2 className="w-6 h-6 animate-spin mx-auto text-[#003A70]" />
+                  <p className="text-sm text-[#6B6B6B] mt-2">Finding nearby garages…</p>
+                </div>
+              )}
+
+              {noGarages && !garagesLoading && (
+                <div className="text-center py-6 text-[#6B6B6B]">
+                  <MapPin className="w-8 h-8 mx-auto mb-2 opacity-30" />
+                  <p className="text-sm">No nearby garages found. Try another location.</p>
+                </div>
+              )}
+
+              {garages.length > 0 && !garagesLoading && (
+                <div className="space-y-3 max-h-64 overflow-y-auto pr-1">
+                  {garages.map(g => (
+                    <div
+                      key={g.id}
+                      onClick={() => setSelectedGarage(g)}
+                      className={`p-4 rounded-xl border-2 cursor-pointer transition-all ${selectedGarage?.id === g.id ? 'border-[#003A70] bg-[#003A70]/5' : 'border-gray-200 hover:border-gray-300'}`}
+                    >
+                      <div className="flex justify-between items-start">
+                        <div className="flex-1">
+                          <p className="font-semibold text-[#1A1A1A] text-sm">{g.name}</p>
+                          <p className="text-xs text-[#6B6B6B] mt-0.5">{g.area} · {g.address}</p>
+                          {g.openingHours && <p className="text-xs text-[#6B6B6B] mt-0.5">⏰ {g.openingHours}</p>}
+                        </div>
+                        <div className="text-right shrink-0 ml-3">
+                          <span className="text-xs font-bold text-[#003A70] bg-[#003A70]/10 px-2 py-1 rounded-full">{g.distKm.toFixed(1)} km</span>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Customer details */}
+              <div className="border-t pt-4 space-y-3">
+                <p className="font-semibold text-[#1A1A1A] text-sm">Your Details</p>
+                <Field label="Full Name *"     value={name}   onChange={setName}   error={errors.name}   placeholder="Ravi Kumar" />
+                <Field label="Mobile Number *" value={mobile} onChange={v => setMobile(v.replace(/\D/g,'').slice(0,10))} error={errors.mobile} placeholder="9876543210" />
+                <label className="flex items-center gap-3 cursor-pointer">
+                  <div onClick={() => setWhatsapp(w => !w)} className={`w-10 h-6 rounded-full transition-colors flex items-center px-1 ${whatsapp ? 'bg-green-500' : 'bg-gray-300'}`}>
+                    <div className={`w-4 h-4 rounded-full bg-white shadow transition-transform ${whatsapp ? 'translate-x-4' : 'translate-x-0'}`} />
+                  </div>
+                  <span className="text-sm text-[#1A1A1A]">Receive WhatsApp updates</span>
+                </label>
+              </div>
+            </>
+          )}
+
+          <Button
+            onClick={() => { if (validateStep1()) setStep(2); }}
+            className="w-full h-12 bg-[#003A70] hover:bg-[#002855] font-bold"
+          >
+            Continue →
+          </Button>
+        </div>
+      )}
+
+      {/* STEP 2 — Date & Time */}
+      {step === 2 && (
+        <div className="space-y-5">
+          <div>
+            <p className="font-semibold text-[#1A1A1A] mb-3">Select Date</p>
+            <div className="flex gap-2 flex-wrap">
+              {dates.map(d => (
+                <button
+                  key={d}
+                  onClick={() => setSelectedDate(d)}
+                  className={`px-3 py-2 rounded-lg border text-xs font-medium transition-all ${selectedDate === d ? 'bg-[#003A70] text-white border-[#003A70]' : 'border-gray-200 text-[#1A1A1A] hover:border-[#003A70]'}`}
+                >
+                  {new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', weekday: 'short' })}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div>
+            <p className="font-semibold text-[#1A1A1A] mb-3">Select Time</p>
+            <div className="grid grid-cols-3 gap-2">
+              {TIME_SLOTS.map(t => (
+                <button
+                  key={t}
+                  onClick={() => setSelectedTime(t)}
+                  className={`py-2.5 rounded-lg border text-xs font-medium transition-all ${selectedTime === t ? 'bg-[#003A70] text-white border-[#003A70]' : 'border-gray-200 text-[#1A1A1A] hover:border-[#003A70]'}`}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="flex gap-3">
+            <Button variant="outline" onClick={() => setStep(1)} className="flex-1 h-12">← Back</Button>
+            <Button
+              onClick={() => { if (selectedDate && selectedTime) setStep(3); }}
+              disabled={!selectedDate || !selectedTime}
+              className="flex-1 h-12 bg-[#003A70] hover:bg-[#002855] font-bold"
+            >
+              Review →
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {/* STEP 3 — Confirm */}
+      {step === 3 && (
+        <div className="space-y-4">
+          <p className="font-semibold text-[#1A1A1A]">Booking Summary</p>
+          <div className="bg-[#F4F4F4] rounded-xl p-4 space-y-2 text-sm">
+            <Row label="Vehicle"  value={`${vehicle.make} ${vehicle.model} (${vehicle.fuel || vehicle.fuel_type}, ${vehicle.engineCC || vehicle.engine_cc}cc)`} />
+            <Row label="Combo"    value={COMBO_NAMES[selectedCombo]} />
+            <Row label="Mode"     value={serviceMode === 'home' ? 'Home Service' : `Garage: ${selectedGarage?.name}`} />
+            <Row label="Date"     value={`${selectedDate} at ${selectedTime}`} />
+            {serviceMode === 'home' && <Row label="Address" value={`${flatNo}, ${street}, ${city} - ${pincode}`} />}
+            <Row label="Name"     value={name} />
+            <Row label="Mobile"   value={mobile} />
+            {selectedAddOnItems.length > 0 && <Row label="Add-ons" value={selectedAddOnItems.map(a => a.label).join(', ')} />}
+            <div className="border-t pt-2 flex justify-between font-bold">
+              <span>Total</span>
+              <span className="text-[#003A70]">₹{totalPrice?.toLocaleString('en-IN')}</span>
+            </div>
+          </div>
+          <div className="flex gap-3">
+            <Button variant="outline" onClick={() => setStep(2)} className="flex-1 h-12">← Back</Button>
+            <Button
+              onClick={handleSubmit}
+              disabled={submitting}
+              className="flex-1 h-12 bg-[#FFD100] hover:bg-[#e6bc00] text-[#003A70] font-bold"
+            >
+              {submitting ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Confirm Booking'}
+            </Button>
+          </div>
+        </div>
+      )}
+    </ModalShell>
+  );
+}
+
+function ModalShell({ children, onClose, title, step, totalSteps }) {
+  return (
+    <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center">
+      <div className="absolute inset-0 bg-black/50" onClick={onClose} />
+      <div className="relative bg-white w-full max-w-lg md:rounded-2xl rounded-t-2xl max-h-[92vh] flex flex-col shadow-2xl">
+        <div className="flex items-center justify-between p-5 border-b shrink-0">
+          <div>
+            <h2 className="font-bold text-[#1A1A1A] text-base">{title}</h2>
+            {step && <p className="text-xs text-[#6B6B6B] mt-0.5">Step {step} of {totalSteps}</p>}
+          </div>
+          <button onClick={onClose} className="p-1.5 hover:bg-gray-100 rounded-lg">
+            <X className="w-5 h-5 text-[#6B6B6B]" />
+          </button>
+        </div>
+        <div className="overflow-y-auto p-5 flex-1">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+function Field({ label, value, onChange, error, placeholder, maxLength }) {
+  return (
+    <div>
+      <Label className="text-xs mb-1 text-[#6B6B6B]">{label}</Label>
+      <Input
+        value={value}
+        onChange={e => onChange(e.target.value)}
+        placeholder={placeholder}
+        maxLength={maxLength}
+        className={`h-10 ${error ? 'border-red-500' : ''}`}
+      />
+      {error && <p className="text-xs text-red-600 mt-0.5">{error}</p>}
+    </div>
+  );
+}
+
+function Row({ label, value }) {
+  return (
+    <div className="flex justify-between gap-4">
+      <span className="text-[#6B6B6B] shrink-0">{label}</span>
+      <span className="font-medium text-right text-[#1A1A1A]">{value}</span>
+    </div>
+  );
+}
