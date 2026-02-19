@@ -283,11 +283,12 @@ export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, s
                   Use My Location
                 </Button>
                 <div className="flex gap-2 flex-1">
-                  <Input
+                  <input
                     placeholder="Enter Pincode"
                     value={garageSearchPincode}
                     onChange={e => setGarageSearchPincode(e.target.value.replace(/\D/g,'').slice(0,6))}
-                    className="h-10"
+                    maxLength={6}
+                    className="h-10 w-full rounded-md border border-input px-3 text-sm text-gray-900 bg-white placeholder:text-gray-400 caret-gray-900 focus:outline-none focus:ring-1 focus:ring-[#003A70]"
                   />
                   <Button onClick={handlePincodeSearch} disabled={garageSearchPincode.length < 6 || garagesLoading} className="h-10 bg-[#003A70] hover:bg-[#002855] shrink-0">Go</Button>
                 </div>
