@@ -412,14 +412,74 @@ export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, s
               disabled={!selectedDate || !selectedTime}
               className="flex-1 h-12 bg-[#003A70] hover:bg-[#002855] font-bold"
             >
+              Oil Selection →
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {/* STEP 3 — Oil Selection */}
+      {step === 3 && (
+        <div className="space-y-5">
+          <div>
+            <div className="flex items-center gap-2 mb-1">
+              <Droplets className="w-4 h-4 text-[#003A70]" />
+              <p className="font-semibold text-[#1A1A1A]">Oil Selection</p>
+            </div>
+            <p className="text-xs text-[#6B6B6B] mb-4">Upgrade for enhanced engine protection and performance.</p>
+            <div className="space-y-3">
+              {OIL_OPTIONS.map(oil => (
+                <button
+                  key={oil.id}
+                  onClick={() => setSelectedOil(oil.id)}
+                  className={`w-full flex items-start gap-3 p-4 rounded-xl border-2 transition-all text-left ${
+                    selectedOil === oil.id
+                      ? 'border-[#003A70] bg-[#003A70]/5'
+                      : 'border-gray-200 hover:border-gray-300'
+                  }`}
+                >
+                  <div className={`mt-0.5 w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${
+                    selectedOil === oil.id ? 'border-[#003A70]' : 'border-gray-400'
+                  }`}>
+                    {selectedOil === oil.id && <div className="w-2 h-2 rounded-full bg-[#003A70]" />}
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex justify-between items-center">
+                      <span className="font-semibold text-sm text-[#1A1A1A]">{oil.label}</span>
+                      {oil.price > 0 ? (
+                        <span className="text-sm font-bold text-[#003A70]">+₹{oil.price}</span>
+                      ) : (
+                        <span className="text-xs text-green-600 font-semibold bg-green-50 px-2 py-0.5 rounded-full">Included</span>
+                      )}
+                    </div>
+                    <p className="text-xs text-[#6B6B6B] mt-0.5">{oil.note}</p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {oilUpgradePrice > 0 && (
+            <div className="bg-[#003A70]/5 rounded-xl px-4 py-3 flex justify-between text-sm">
+              <span className="text-[#6B6B6B]">Updated Total</span>
+              <span className="font-bold text-[#003A70]">₹{finalTotalPrice.toLocaleString('en-IN')}</span>
+            </div>
+          )}
+
+          <div className="flex gap-3">
+            <Button variant="outline" onClick={() => setStep(2)} className="flex-1 h-12">← Back</Button>
+            <Button
+              onClick={() => setStep(4)}
+              className="flex-1 h-12 bg-[#003A70] hover:bg-[#002855] font-bold"
+            >
               Review →
             </Button>
           </div>
         </div>
       )}
 
-      {/* STEP 3 — Confirm */}
-      {step === 3 && (
+      {/* STEP 4 — Confirm */}
+      {step === 4 && (
         <div className="space-y-4">
           <p className="font-semibold text-[#1A1A1A]">Booking Summary</p>
           <div className="bg-[#F4F4F4] rounded-xl p-4 space-y-2 text-sm">
@@ -430,14 +490,15 @@ export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, s
             {serviceMode === 'home' && <Row label="Address" value={`${flatNo}, ${street}, ${city} - ${pincode}`} />}
             <Row label="Name"     value={name} />
             <Row label="Mobile"   value={mobile} />
+            <Row label="Oil"      value={oilOption.label + (oilUpgradePrice > 0 ? ` (+₹${oilUpgradePrice})` : ' (Included)')} />
             {selectedAddOnItems.length > 0 && <Row label="Add-ons" value={selectedAddOnItems.map(a => a.label).join(', ')} />}
             <div className="border-t pt-2 flex justify-between font-bold">
               <span>Total</span>
-              <span className="text-[#003A70]">₹{totalPrice?.toLocaleString('en-IN')}</span>
+              <span className="text-[#003A70]">₹{finalTotalPrice?.toLocaleString('en-IN')}</span>
             </div>
           </div>
           <div className="flex gap-3">
-            <Button variant="outline" onClick={() => setStep(2)} className="flex-1 h-12">← Back</Button>
+            <Button variant="outline" onClick={() => setStep(3)} className="flex-1 h-12">← Back</Button>
             <Button
               onClick={handleSubmit}
               disabled={submitting}
