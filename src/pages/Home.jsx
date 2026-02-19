@@ -10,6 +10,7 @@ import SearchBar from '@/components/search/SearchBar';
 import VehicleRegLookup from '@/components/vehicle/VehicleRegLookup';
 
 import CategoryCard from '@/components/products/CategoryCard';
+import CarServiceCombos from './CarServiceCombos';
 import OfferBanner from '@/components/home/OfferBanner';
 import PopularProducts from '@/components/home/PopularProducts';
 
