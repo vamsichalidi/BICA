@@ -87,7 +87,7 @@ export default function CarServiceCombosContent({ vehicle }) {
       {selectedCombo && (
         <>
           <AddOnsSection
-            addOns={ADDONS}
+            addOns={addons}
             selectedAddOns={selectedAddOns}
             onToggle={toggleAddOn}
             isHomeService={isHomeService}
