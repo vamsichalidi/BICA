@@ -40,7 +40,8 @@ export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, s
   const isGarage = selectedCombo === 'pro' || !isHomeService;
   const serviceMode = isGarage ? 'garage' : 'home';
 
-  const [step, setStep] = useState(1); // 1=address/garage, 2=datetime, 3=confirm
+  const [step, setStep] = useState(1); // 1=address/garage, 2=datetime, 3=oil, 4=confirm
+  const [selectedOil, setSelectedOil] = useState('oem');
   const [locLoading, setLocLoading] = useState(false);
   const [locError, setLocError] = useState('');
   const [userCoords, setUserCoords] = useState(null);
