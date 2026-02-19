@@ -72,7 +72,6 @@ import Cart from './pages/Cart';
 import Categories from './pages/Categories';
 import Checkout from './pages/Checkout';
 import DiagnosticProducts from './pages/DiagnosticProducts';
-import Home from './pages/Home';
 import OrderConfirmation from './pages/OrderConfirmation';
 import Orders from './pages/Orders';
 import Privacy from './pages/Privacy';
@@ -88,6 +87,7 @@ import VehicleSelection from './pages/VehicleSelection';
 import VehicleTypeLanding from './pages/VehicleTypeLanding';
 import Wishlist from './pages/Wishlist';
 import CarServiceCombos from './pages/CarServiceCombos';
+import Home from './pages/Home';
 import __Layout from './Layout.jsx';
 
 
@@ -117,7 +117,6 @@ export const PAGES = {
     "Categories": Categories,
     "Checkout": Checkout,
     "DiagnosticProducts": DiagnosticProducts,
-    "Home": Home,
     "OrderConfirmation": OrderConfirmation,
     "Orders": Orders,
     "Privacy": Privacy,
@@ -133,6 +132,7 @@ export const PAGES = {
     "VehicleTypeLanding": VehicleTypeLanding,
     "Wishlist": Wishlist,
     "CarServiceCombos": CarServiceCombos,
+    "Home": Home,
 }
 
 export const pagesConfig = {

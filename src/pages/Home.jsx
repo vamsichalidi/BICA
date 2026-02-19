@@ -12,6 +12,7 @@ import VehicleRegLookup from '@/components/vehicle/VehicleRegLookup';
 import CategoryCard from '@/components/products/CategoryCard';
 import OfferBanner from '@/components/home/OfferBanner';
 import PopularProducts from '@/components/home/PopularProducts';
+import CarServiceCombosContent from '@/components/service/CarServiceCombosContent';
 
 const MOCK_CATEGORIES = [];
 
