@@ -172,9 +172,17 @@ export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, s
     return Object.keys(e).length === 0;
   };
 
+  const oilOption = OIL_OPTIONS.find(o => o.id === selectedOil) || OIL_OPTIONS[0];
+  const oilUpgradePrice = oilOption.price;
+  const finalTotalPrice = totalPrice + oilUpgradePrice;
+
   const handleSubmit = async () => {
     setSubmitting(true);
     const ref = 'BK' + Date.now().toString().slice(-6);
+    const allAddOns = [
+      ...selectedAddOnItems.map(a => ({ id: a.id, label: a.label, price: a.price })),
+      ...(oilUpgradePrice > 0 ? [{ id: selectedOil, label: oilOption.label, price: oilUpgradePrice }] : []),
+    ];
     await base44.entities.Booking.create({
       vehicleMake:        vehicle.make,
       vehicleModel:       vehicle.model,
@@ -190,8 +198,8 @@ export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, s
       userLng:            userCoords?.lng || null,
       flatNo, street, city, pincode, landmark,
       selectedDate, selectedTime,
-      addOns:             selectedAddOnItems.map(a => ({ id: a.id, label: a.label, price: a.price })),
-      totalPrice,
+      addOns:             allAddOns,
+      totalPrice:         finalTotalPrice,
       name, mobileNumber: mobile, whatsappUpdates: whatsapp,
       status:             'pending',
       bookingRef:         ref,
