@@ -362,31 +362,25 @@ export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, s
         <div className="space-y-5">
           <div>
             <p className="font-semibold text-[#1A1A1A] mb-3">Select Date</p>
-            <div className="flex gap-2 flex-wrap">
-              {dates.map(d => (
-                <button
-                  key={d}
-                  onClick={() => setSelectedDate(d)}
-                  className={`px-3 py-2 rounded-lg border text-xs font-medium transition-all ${selectedDate === d ? 'bg-[#003A70] text-white border-[#003A70]' : 'border-gray-200 text-[#1A1A1A] hover:border-[#003A70]'}`}
-                >
-                  {new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', weekday: 'short' })}
-                </button>
-              ))}
-            </div>
+            <CalendarPicker selected={selectedDate} onSelect={(d) => { setSelectedDate(d); setSelectedTime(''); }} dates={dates} />
           </div>
           <div>
-            <p className="font-semibold text-[#1A1A1A] mb-3">Select Time</p>
-            <div className="grid grid-cols-3 gap-2">
-              {TIME_SLOTS.map(t => (
-                <button
-                  key={t}
-                  onClick={() => setSelectedTime(t)}
-                  className={`py-2.5 rounded-lg border text-xs font-medium transition-all ${selectedTime === t ? 'bg-[#003A70] text-white border-[#003A70]' : 'border-gray-200 text-[#1A1A1A] hover:border-[#003A70]'}`}
-                >
-                  {t}
-                </button>
-              ))}
-            </div>
+            <p className="font-semibold text-[#1A1A1A] mb-2">Select Time</p>
+            {!selectedDate ? (
+              <p className="text-xs text-[#6B6B6B] italic">Select a date to see available time slots.</p>
+            ) : (
+              <div className="grid grid-cols-3 gap-2">
+                {TIME_SLOTS.map(t => (
+                  <button
+                    key={t}
+                    onClick={() => setSelectedTime(t)}
+                    className={`py-2.5 rounded-lg border text-xs font-medium transition-all ${selectedTime === t ? 'bg-[#003A70] text-white border-[#003A70]' : 'border-gray-200 text-[#1A1A1A] hover:border-[#003A70]'}`}
+                  >
+                    {t}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
           <div className="flex gap-3">
             <Button variant="outline" onClick={() => setStep(1)} className="flex-1 h-12">← Back</Button>
