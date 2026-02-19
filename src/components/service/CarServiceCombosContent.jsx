@@ -14,6 +14,8 @@ export default function CarServiceCombosContent({ vehicle }) {
   const [isHomeService, setIsHomeService]   = useState(true);
   const [selectedAddOns, setSelectedAddOns] = useState([]);
 
+  const { tierPricing, addons, homeServiceFee } = useServiceData();
+
   // Normalise field names from Home vehicle vs CarServiceCombos vehicle
   const normalisedVehicle = vehicle ? {
     make:     vehicle.make,
@@ -26,13 +28,14 @@ export default function CarServiceCombosContent({ vehicle }) {
 
   const getComboPrice = (key) => {
     if (!tier) return null;
-    const base = TIER_PRICING[key][tier];
+    const base = tierPricing[key]?.[tier];
+    if (!base) return null;
     if (key === 'pro')     return base;
     if (key === 'proLite') return base;
-    return base + (isHomeService ? 299 : 0);
+    return base + (isHomeService ? homeServiceFee : 0);
   };
 
-  const selectedAddOnItems = ADDONS.filter(a => selectedAddOns.includes(a.id));
+  const selectedAddOnItems = addons.filter(a => selectedAddOns.includes(a.id));
   const addOnsTotal  = selectedAddOnItems.reduce((s, a) => s + a.price, 0);
   const comboPrice   = selectedCombo ? getComboPrice(selectedCombo) : 0;
   const totalPrice   = comboPrice + addOnsTotal;
