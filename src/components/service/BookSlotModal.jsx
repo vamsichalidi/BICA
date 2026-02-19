@@ -231,7 +231,7 @@ export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, s
             <p><span className="text-[#6B6B6B]">Vehicle:</span> <span className="font-semibold">{vehicle.make} {vehicle.model}</span></p>
             <p><span className="text-[#6B6B6B]">Combo:</span> <span className="font-semibold">{COMBO_NAMES[selectedCombo]}</span></p>
             <p><span className="text-[#6B6B6B]">Date:</span> <span className="font-semibold">{selectedDate} at {selectedTime}</span></p>
-            <p><span className="text-[#6B6B6B]">Total:</span> <span className="font-bold text-[#003A70]">₹{totalPrice?.toLocaleString('en-IN')}</span></p>
+            <p><span className="text-[#6B6B6B]">Total:</span> <span className="font-bold text-[#003A70]">₹{finalTotalPrice?.toLocaleString('en-IN')}</span></p>
           </div>
           <Button onClick={onClose} className="w-full bg-[#003A70] hover:bg-[#002855] h-11">Done</Button>
         </div>
@@ -240,7 +240,7 @@ export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, s
   }
 
   return (
-    <ModalShell onClose={onClose} title="Book Service Slot" step={step} totalSteps={3}>
+    <ModalShell onClose={onClose} title="Book Service Slot" step={step} totalSteps={4}>
       {/* STEP 1 */}
       {step === 1 && (
         <div className="space-y-5">
