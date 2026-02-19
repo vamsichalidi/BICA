@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { base44 } from '@/api/base44Client';
 import { Shield, CheckCircle2 } from 'lucide-react';
 import RCLookupSection from '@/components/service/RCLookupSection';
 import ComboPricingCards from '@/components/service/ComboPricingCards';
@@ -13,6 +15,7 @@ export const getTier = (cc) => {
   return 'D';
 };
 
+// Fallback static pricing (used if DB not loaded yet)
 export const TIER_PRICING = {
   basic:   { A: 1999, B: 2299, C: 2599, D: 2999 },
   smart:   { A: 2999, B: 3299, C: 3599, D: 3999 },
@@ -21,12 +24,52 @@ export const TIER_PRICING = {
 };
 
 export const ADDONS = [
-  { id: 'brake-pads',    label: 'Front Brake Pad Replacement', price: 2499, startingFrom: true,  note: 'Price depends on model. Replacement only after inspection & customer approval.' },
-  { id: 'engine-flush',  label: 'Engine Flush',                price: 699,  startingFrom: false, note: null },
-  { id: 'ac-disinfect',  label: 'AC Deep Disinfect Upgrade',   price: 599,  startingFrom: false, note: null },
-  { id: 'wipers',        label: 'Wiper Blades',                price: 499,  startingFrom: true,  note: null },
-  { id: 'alignment',     label: 'Wheel Alignment',             price: 699,  startingFrom: true,  note: null, garageOnly: true },
+  { id: 'brake-pads',   label: 'Front Brake Pad Replacement', price: 2499, startingFrom: true,  note: 'Price depends on model. Replacement only after inspection & customer approval.', garageOnly: false },
+  { id: 'engine-flush', label: 'Engine Flush',                price: 699,  startingFrom: false, note: null, garageOnly: false },
+  { id: 'ac-disinfect', label: 'AC Deep Disinfect Upgrade',   price: 599,  startingFrom: false, note: null, garageOnly: false },
+  { id: 'wipers',       label: 'Wiper Blades',                price: 499,  startingFrom: true,  note: null, garageOnly: false },
+  { id: 'alignment',    label: 'Wheel Alignment',             price: 699,  startingFrom: true,  note: null, garageOnly: true },
 ];
+
+export function useServiceData() {
+  const { data: pricingRules = [] } = useQuery({
+    queryKey: ['pricingRules'],
+    queryFn: () => base44.entities.PricingRule.list(),
+  });
+  const { data: addOnConfigs = [] } = useQuery({
+    queryKey: ['addOnConfigs'],
+    queryFn: () => base44.entities.AddOnConfig.list(),
+  });
+  const { data: settings = [] } = useQuery({
+    queryKey: ['serviceSettings'],
+    queryFn: () => base44.entities.ServiceSettings.list(),
+  });
+
+  // Build tier pricing from DB, fall back to static
+  const tierPricing = { ...TIER_PRICING };
+  if (pricingRules.length > 0) {
+    pricingRules.forEach(r => {
+      if (!tierPricing[r.comboId]) tierPricing[r.comboId] = {};
+      tierPricing[r.comboId][r.tierName] = r.price;
+    });
+  }
+
+  // Build addons from DB, fall back to static
+  const addons = addOnConfigs.length > 0
+    ? addOnConfigs.filter(a => a.status === 'active').map(a => ({
+        id: a.id,
+        label: a.name,
+        price: a.price,
+        startingFrom: a.priceType === 'startingFrom',
+        note: a.description || null,
+        garageOnly: a.garageOnly || false,
+      }))
+    : ADDONS;
+
+  const homeServiceFee = settings[0]?.homeServiceFee ?? 299;
+
+  return { tierPricing, addons, homeServiceFee };
+}
 
 export default function CarServiceCombos() {
   const [vehicle, setVehicle]               = useState(null);
@@ -34,17 +77,19 @@ export default function CarServiceCombos() {
   const [isHomeService, setIsHomeService]   = useState(true);
   const [selectedAddOns, setSelectedAddOns] = useState([]);
 
+  const { tierPricing, addons, homeServiceFee } = useServiceData();
   const tier = vehicle ? getTier(vehicle.engineCC) : null;
 
   const getComboPrice = (key) => {
     if (!tier) return null;
-    const base = TIER_PRICING[key][tier];
-    if (key === 'pro')     return base;          // garage only, no surcharge
-    if (key === 'proLite') return base;          // home already included
-    return base + (isHomeService ? 299 : 0);
+    const base = tierPricing[key]?.[tier];
+    if (!base) return null;
+    if (key === 'pro')     return base;
+    if (key === 'proLite') return base;
+    return base + (isHomeService ? homeServiceFee : 0);
   };
 
-  const selectedAddOnItems = ADDONS.filter(a => selectedAddOns.includes(a.id));
+  const selectedAddOnItems = addons.filter(a => selectedAddOns.includes(a.id));
   const addOnsTotal  = selectedAddOnItems.reduce((s, a) => s + a.price, 0);
   const comboPrice   = selectedCombo ? getComboPrice(selectedCombo) : 0;
   const totalPrice   = comboPrice + addOnsTotal;
@@ -60,7 +105,6 @@ export default function CarServiceCombos() {
 
   return (
     <div className="min-h-screen bg-[#F4F4F4]">
-      {/* Hero */}
       <div className="bg-[#003A70] text-white py-10 px-4 text-center">
         <h1 className="text-2xl md:text-4xl font-bold mb-2">Car Service Combos</h1>
         <p className="text-[#FFD100] text-sm md:text-base font-medium">
@@ -69,7 +113,6 @@ export default function CarServiceCombos() {
       </div>
 
       <div className="max-w-6xl mx-auto px-4 py-8 lg:flex lg:gap-8 lg:items-start">
-        {/* Main content */}
         <div className="flex-1 space-y-8">
           <RCLookupSection vehicle={vehicle} onVehicleFound={handleVehicleFound} />
 
@@ -84,7 +127,6 @@ export default function CarServiceCombos() {
                 getComboPrice={getComboPrice}
               />
 
-              {/* Genuine Oil Promise */}
               <div className="bg-white border border-[#003A70]/20 rounded-2xl p-6">
                 <h3 className="font-bold text-[#003A70] mb-4 flex items-center gap-2 text-sm">
                   <Shield className="w-5 h-5 text-[#FFD100]" />
@@ -106,7 +148,7 @@ export default function CarServiceCombos() {
 
               {selectedCombo && (
                 <AddOnsSection
-                  addOns={ADDONS}
+                  addOns={addons}
                   selectedAddOns={selectedAddOns}
                   onToggle={toggleAddOn}
                   isHomeService={isHomeService}
@@ -121,7 +163,6 @@ export default function CarServiceCombos() {
           ) : null}
         </div>
 
-        {/* Sticky Summary */}
         {selectedCombo && vehicle && (
           <div className="lg:w-80 mt-8 lg:mt-0 shrink-0">
             <div className="lg:sticky lg:top-4">

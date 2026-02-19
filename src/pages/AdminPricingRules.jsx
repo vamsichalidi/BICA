@@ -5,129 +5,108 @@ import AdminLayout from '@/components/admin/AdminLayout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Plus, Pencil, Trash2, X } from 'lucide-react';
+import { Pencil, X, Save } from 'lucide-react';
 import { toast } from 'sonner';
 
 const TIERS = [
-  { name:'A', label:'Tier A (≤ 1200cc)' },
-  { name:'B', label:'Tier B (1201–1500cc)' },
-  { name:'C', label:'Tier C (1501–2000cc)' },
-  { name:'D', label:'Tier D (2001cc+)' },
+  { name: 'A', label: 'Tier A', range: '≤ 1200cc' },
+  { name: 'B', label: 'Tier B', range: '1201–1500cc' },
+  { name: 'C', label: 'Tier C', range: '1501–2000cc' },
+  { name: 'D', label: 'Tier D', range: '2001cc+' },
 ];
-const COMBOS = ['basic','smart','proLite','pro'];
+const COMBOS = ['basic', 'smart', 'proLite', 'pro'];
 
 export default function AdminPricingRules() {
   const qc = useQueryClient();
-  const [modal, setModal] = useState(null);
-  const [form, setForm]   = useState({});
+  const [editingId, setEditingId] = useState(null);
+  const [editPrice, setEditPrice] = useState('');
 
   const { data: rules = [], isLoading } = useQuery({
     queryKey: ['pricingRules'],
     queryFn: () => base44.entities.PricingRule.list(),
   });
 
-  const save = useMutation({
-    mutationFn: (d) => modal?.id
-      ? base44.entities.PricingRule.update(modal.id, d)
-      : base44.entities.PricingRule.create(d),
-    onSuccess: () => { qc.invalidateQueries(['pricingRules']); setModal(null); toast.success('Saved'); },
+  const update = useMutation({
+    mutationFn: ({ id, price }) => base44.entities.PricingRule.update(id, { price: parseInt(price) }),
+    onSuccess: () => { qc.invalidateQueries(['pricingRules']); setEditingId(null); toast.success('Price updated'); },
   });
 
-  const del = useMutation({
-    mutationFn: (id) => base44.entities.PricingRule.delete(id),
-    onSuccess: () => { qc.invalidateQueries(['pricingRules']); toast.success('Deleted'); },
-  });
-
-  const openAdd  = () => { setForm({ tierName:'A', comboId:'basic' }); setModal({ mode:'add' }); };
-  const openEdit = (r) => { setForm({...r}); setModal({ mode:'edit', id: r.id }); };
-
-  // Group for display
-  const grouped = TIERS.map(t => ({
-    ...t,
-    rules: rules.filter(r => r.tierName === t.name)
-  }));
+  const getRule = (comboId, tierName) => rules.find(r => r.comboId === comboId && r.tierName === tierName);
 
   return (
     <AdminLayout currentPage="AdminPricingRules">
       <div className="p-6 max-w-4xl">
-        <div className="flex justify-between items-center mb-6">
+        <div className="mb-6">
           <h1 className="text-2xl font-bold text-[#1A1A1A]">Pricing Rules</h1>
-          <Button onClick={openAdd} className="bg-[#003A70] hover:bg-[#002855]"><Plus className="w-4 h-4 mr-2" />Add Rule</Button>
+          <p className="text-sm text-[#6B6B6B] mt-1">Click any price cell to edit. Home service fee (+₹299) is added on top for Basic & Smart.</p>
         </div>
 
-        {/* Home Service Fee info */}
         <div className="bg-[#FFD100]/20 border border-[#FFD100] rounded-xl p-4 mb-6 text-sm">
           <p className="font-semibold text-[#003A70]">Home Service Fee: +₹299</p>
-          <p className="text-[#6B6B6B] text-xs mt-0.5">Applied on top of base price for Basic & Smart combos when Home mode is selected. Manage in Settings.</p>
+          <p className="text-[#6B6B6B] text-xs mt-0.5">Applied automatically for Basic & Smart in Home mode. Manage in Service Settings.</p>
         </div>
 
         {isLoading ? <p className="text-[#6B6B6B]">Loading…</p> : (
-          <div className="space-y-6">
-            {grouped.map(t => (
-              <div key={t.name}>
-                <h3 className="text-sm font-bold text-[#003A70] mb-2">{t.label}</h3>
-                <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-                  <table className="w-full text-sm">
-                    <thead className="bg-[#F4F4F4]">
-                      <tr>
-                        <th className="text-left px-4 py-2.5 text-xs text-[#6B6B6B] font-semibold">Combo</th>
-                        <th className="text-left px-4 py-2.5 text-xs text-[#6B6B6B] font-semibold">Base Price</th>
-                        <th className="px-4 py-2.5 w-20"></th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {t.rules.length === 0 ? (
-                        <tr><td colSpan={3} className="px-4 py-3 text-[#6B6B6B] text-xs">No rules yet</td></tr>
-                      ) : t.rules.map(r => (
-                        <tr key={r.id} className="border-t border-gray-100">
-                          <td className="px-4 py-3 font-medium capitalize">{r.comboId}</td>
-                          <td className="px-4 py-3 font-bold text-[#003A70]">₹{r.price?.toLocaleString('en-IN')}</td>
-                          <td className="px-4 py-3">
-                            <div className="flex gap-1 justify-end">
-                              <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => openEdit(r)}><Pencil className="w-3.5 h-3.5" /></Button>
-                              <Button variant="ghost" size="icon" className="h-7 w-7 text-red-500" onClick={() => del.mutate(r.id)}><Trash2 className="w-3.5 h-3.5" /></Button>
+          <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+            <table className="w-full text-sm">
+              <thead className="bg-[#F4F4F4] border-b">
+                <tr>
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-[#6B6B6B]">Combo</th>
+                  {TIERS.map(t => (
+                    <th key={t.name} className="text-center px-4 py-3 text-xs font-semibold text-[#6B6B6B]">
+                      <div>{t.label}</div>
+                      <div className="font-normal text-[10px] text-gray-400">{t.range}</div>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {COMBOS.map((comboId) => (
+                  <tr key={comboId} className="border-t border-gray-100">
+                    <td className="px-4 py-3 font-semibold capitalize text-[#1A1A1A]">{comboId}</td>
+                    {TIERS.map(t => {
+                      const rule = getRule(comboId, t.name);
+                      const isEditing = editingId === rule?.id;
+                      return (
+                        <td key={t.name} className="px-4 py-3 text-center">
+                          {!rule ? (
+                            <span className="text-gray-300 text-xs">–</span>
+                          ) : isEditing ? (
+                            <div className="flex items-center gap-1 justify-center">
+                              <span className="text-xs text-gray-500">₹</span>
+                              <input
+                                type="number"
+                                value={editPrice}
+                                onChange={e => setEditPrice(e.target.value)}
+                                className="w-20 border rounded px-2 py-1 text-sm text-gray-900 bg-white text-center focus:outline-none focus:ring-1 focus:ring-[#003A70]"
+                                autoFocus
+                              />
+                              <button onClick={() => update.mutate({ id: rule.id, price: editPrice })} className="text-green-600 hover:text-green-700">
+                                <Save className="w-4 h-4" />
+                              </button>
+                              <button onClick={() => setEditingId(null)} className="text-gray-400 hover:text-gray-600">
+                                <X className="w-4 h-4" />
+                              </button>
                             </div>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            ))}
+                          ) : (
+                            <button
+                              onClick={() => { setEditingId(rule.id); setEditPrice(rule.price); }}
+                              className="font-bold text-[#003A70] hover:bg-[#003A70]/10 px-2 py-1 rounded transition-colors group"
+                            >
+                              ₹{rule.price?.toLocaleString('en-IN')}
+                              <Pencil className="w-3 h-3 inline ml-1 opacity-0 group-hover:opacity-100" />
+                            </button>
+                          )}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         )}
       </div>
-
-      {modal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-white rounded-2xl w-full max-w-sm shadow-2xl">
-            <div className="flex justify-between items-center p-5 border-b">
-              <h2 className="font-bold">{modal.mode === 'add' ? 'Add Rule' : 'Edit Rule'}</h2>
-              <button onClick={() => setModal(null)}><X className="w-5 h-5 text-[#6B6B6B]" /></button>
-            </div>
-            <div className="p-5 space-y-4">
-              <div>
-                <Label className="text-xs text-[#6B6B6B]">Tier</Label>
-                <select value={form.tierName||'A'} onChange={e => setForm(f=>({...f,tierName:e.target.value}))} className="mt-1 w-full border rounded-md h-9 px-3 text-sm">
-                  {TIERS.map(t => <option key={t.name} value={t.name}>{t.label}</option>)}
-                </select>
-              </div>
-              <div>
-                <Label className="text-xs text-[#6B6B6B]">Combo</Label>
-                <select value={form.comboId||'basic'} onChange={e => setForm(f=>({...f,comboId:e.target.value}))} className="mt-1 w-full border rounded-md h-9 px-3 text-sm capitalize">
-                  {COMBOS.map(c => <option key={c} value={c}>{c}</option>)}
-                </select>
-              </div>
-              <div>
-                <Label className="text-xs text-[#6B6B6B]">Base Price (₹)</Label>
-                <Input type="number" value={form.price||''} onChange={e => setForm(f=>({...f,price:parseInt(e.target.value)||0}))} className="mt-1 h-9" />
-              </div>
-              <Button onClick={() => save.mutate(form)} className="w-full bg-[#003A70] hover:bg-[#002855] h-11">Save</Button>
-            </div>
-          </div>
-        </div>
-      )}
     </AdminLayout>
   );
 }
