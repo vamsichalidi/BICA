@@ -33,6 +33,19 @@ const navItems = [
     ]
   },
   { name: 'Orders', icon: ShoppingBag, page: 'AdminOrders' },
+  {
+    name: 'Service',
+    icon: Wrench,
+    page: 'AdminServiceCombos',
+    subItems: [
+      { name: 'Service Combos',  page: 'AdminServiceCombos' },
+      { name: 'Pricing Rules',   page: 'AdminPricingRules' },
+      { name: 'Add-Ons',         page: 'AdminAddOns' },
+      { name: 'Garages',         page: 'AdminGarages' },
+      { name: 'Bookings',        page: 'AdminBookings' },
+      { name: 'Settings',        page: 'AdminServiceSettings' },
+    ]
+  },
   { name: 'Users', icon: Users, page: 'AdminUsers' },
   { name: 'Settings', icon: Settings, page: 'AdminSettings' },
 ];

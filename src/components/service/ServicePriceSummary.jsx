@@ -1,6 +1,7 @@
-import React from 'react';
-import { Car, Home, Building2, CalendarDays, CreditCard, X } from 'lucide-react';
+import React, { useState } from 'react';
+import { Car, Home, Building2, CalendarDays, CreditCard } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import BookSlotModal from '@/components/service/BookSlotModal';
 
 const COMBO_NAMES = {
   basic:   'Basic – Essential Engine',
@@ -13,6 +14,7 @@ export default function ServicePriceSummary({
   vehicle, selectedCombo, isHomeService,
   selectedAddOnItems, comboPrice, totalPrice,
 }) {
+  const [showModal, setShowModal] = useState(false);
   const isGarageOnly  = selectedCombo === 'pro';
   const homeIncluded  = selectedCombo === 'proLite';
   const serviceMode   = isGarageOnly
@@ -70,18 +72,22 @@ export default function ServicePriceSummary({
 
       {/* CTAs */}
       <div className="space-y-3">
-        <Button className="w-full bg-[#FFD100] text-[#003A70] hover:bg-[#e6bc00] font-bold h-12 text-base">
+        <Button onClick={() => setShowModal(true)} className="w-full bg-[#FFD100] text-[#003A70] hover:bg-[#e6bc00] font-bold h-12 text-base">
           <CalendarDays className="w-4 h-4 mr-2" />
           Book Slot
         </Button>
-        <Button
-          variant="outline"
-          className="w-full border-white/30 text-white hover:bg-white/10 h-10 font-medium"
-        >
-          <CreditCard className="w-4 h-4 mr-2" />
-          Pay Advance (Optional)
-        </Button>
       </div>
+
+      {showModal && (
+        <BookSlotModal
+          vehicle={vehicle}
+          selectedCombo={selectedCombo}
+          isHomeService={isHomeService}
+          selectedAddOnItems={selectedAddOnItems}
+          totalPrice={totalPrice}
+          onClose={() => setShowModal(false)}
+        />
+      )}
 
       <p className="text-xs text-white/40 text-center mt-4">
         *Final price confirmed after inspection. Add-ons marked "starting" depend on model.
