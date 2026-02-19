@@ -1,9 +1,22 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
-import { X, MapPin, Loader2, AlertCircle, CheckCircle2, Navigation } from 'lucide-react';
+import { X, MapPin, Loader2, AlertCircle, CheckCircle2, Navigation, Droplets } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+
+const OIL_OPTIONS = [
+  { id: 'oem',     label: 'OEM-Spec Fully Synthetic', note: 'Included in combo', price: 0 },
+  { id: 'idemitsu', label: 'Upgrade to Idemitsu',     note: 'Enhanced engine protection', price: 300 },
+  { id: 'castrol',  label: 'Upgrade to Castrol',       note: 'Premium performance formula', price: 500 },
+];
+
+const ADDON_GROUPS = [
+  { group: 'Engine Care',    keys: ['engine-flush', 'engineflush', 'engine flush'] },
+  { group: 'Brake & Safety', keys: ['brake', 'brakepad', 'brake pad'] },
+  { group: 'Comfort',        keys: ['ac', 'air condition', 'wiper'] },
+  { group: 'Garage Only',    keys: ['wheel', 'alignment', 'tyre', 'tire'] },
+];
 
 const TIME_SLOTS = ['08:00 AM','09:00 AM','10:00 AM','11:00 AM','12:00 PM','01:00 PM','02:00 PM','03:00 PM','04:00 PM','05:00 PM','06:00 PM','07:00 PM','08:00 PM'];
 
