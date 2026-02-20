@@ -54,7 +54,7 @@ export default function BikeServiceCombosContent({ vehicle }) {
     if (!tierId) return null;
     const row = prices.find(p => p.comboId === comboId && p.tierId === tierId);
     if (!row) return null;
-    return row.garagePrice + (isHomeService ? (row.homeAddonFee ?? bikeHomeServiceFee) : 0);
+    return row.garagePrice + (isHomeService ? bikeHomeServiceFee : 0);
   };
 
   const selectedComboObj = combos.find(c => c.comboId === selectedCombo);
