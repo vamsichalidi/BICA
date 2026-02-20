@@ -35,7 +35,7 @@ function getBikeTierId(tiers, engineCC) {
 
 export default function BikeServiceCombosContent({ vehicle }) {
   const [selectedCombo, setSelectedCombo] = useState(null);
-  const [isHomeService, setIsHomeService] = useState(false);
+  const [isHomeService, setIsHomeService] = useState(false); // garage is default
   const [showModal, setShowModal] = useState(false);
 
   const { combos, tiers, prices, bikeHomeServiceFee } = useBikeServiceData();
