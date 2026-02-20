@@ -41,7 +41,7 @@ function getTier(cc) {
   return 'D';
 }
 
-export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, selectedAddOnItems, totalPrice, onClose }) {
+export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, selectedAddOnItems, totalPrice, isBike, onClose }) {
   const isGarage = selectedCombo === 'pro' || !isHomeService;
   const serviceMode = isGarage ? 'garage' : 'home';
 
