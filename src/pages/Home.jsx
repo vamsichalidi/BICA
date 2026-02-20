@@ -293,9 +293,7 @@ export default function Home() {
           </button>
 
           {serviceComboOpen && (
-            <div className="bg-[#F4F4F4] rounded-b-xl px-2 pb-4">
-              <CarServiceCombosContent vehicle={foundVehicle} />
-            </div>
+            <ServiceComboPanel vehicle={foundVehicle} />
           )}
         </div>
 
