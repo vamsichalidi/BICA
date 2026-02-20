@@ -105,7 +105,71 @@ export default function VehicleSelection() {
       <TopHeader title="Select Vehicle" showBack={true} />
 
       <div className="px-4 py-5 space-y-5">
-        {/* Saved Vehicles */}
+        {/* Add New Vehicle — TOP */}
+        <div className="bg-white rounded-xl p-4 shadow-sm">
+          <h2 className="text-base font-bold text-[#1A1A1A] mb-4">
+            <Plus className="w-5 h-5 inline mr-2" />
+            Add New Vehicle
+          </h2>
+
+          <Tabs value={activeTab} onValueChange={setActiveTab}>
+            <TabsList className="grid w-full grid-cols-2 gap-1 mb-4">
+              <TabsTrigger value="registration">Registration</TabsTrigger>
+              <TabsTrigger value="manual">Manual Select</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="registration" className="space-y-4">
+              <VehicleRegLookup onVehicleFound={handleVehicleFound} />
+              
+              {foundVehicle && (
+                <Card className="p-4 border-[#003A70] border-2 bg-[#003A70]/5">
+                  <div className="flex items-center gap-2 mb-3">
+                    <Check className="w-5 h-5 text-green-600" />
+                    <span className="text-sm font-medium text-green-600">Vehicle Found</span>
+                  </div>
+                  <div className="space-y-1">
+                    <p className="font-semibold text-[#1A1A1A]">
+                      {foundVehicle.make} {foundVehicle.model}
+                    </p>
+                    <p className="text-sm text-[#6B6B6B]">
+                      {foundVehicle.year} • {foundVehicle.engine}
+                    </p>
+                  </div>
+                  <Button
+                    onClick={handleSaveAndContinue}
+                    className="w-full mt-4 h-12 bg-[#003A70] hover:bg-[#002855] text-white font-semibold rounded-lg"
+                  >
+                    Save & Find Parts
+                  </Button>
+                </Card>
+              )}
+            </TabsContent>
+
+            <TabsContent value="manual">
+              {vehicleType === 'bike' ? (
+                <BikeSelector
+                  onSelect={(vehicle) => {
+                    const vehicleData = { vehicle_type: 'bike', ...vehicle };
+                    selectVehicle(vehicleData);
+                    saveVehicleMutation.mutate(vehicleData);
+                    navigate(createPageUrl('Home'));
+                  }}
+                />
+              ) : (
+                <VehicleSelector
+                  onVehicleSelect={async (vehicle) => {
+                    const vehicleData = { vehicle_type: 'car', ...vehicle };
+                    await selectVehicle(vehicleData);
+                    saveVehicleMutation.mutate(vehicleData);
+                    navigate(createPageUrl('Home'));
+                  }}
+                />
+              )}
+            </TabsContent>
+          </Tabs>
+        </div>
+
+        {/* Your Vehicles — BELOW */}
         {savedVehicles.length > 0 && (
           <div>
             <h2 className="text-base font-bold text-[#1A1A1A] mb-3">Your Vehicles</h2>
@@ -159,76 +223,6 @@ export default function VehicleSelection() {
             </div>
           </div>
         )}
-
-        {/* Add New Vehicle */}
-        <div className="bg-white rounded-xl p-4 shadow-sm">
-          <h2 className="text-base font-bold text-[#1A1A1A] mb-4">
-            <Plus className="w-5 h-5 inline mr-2" />
-            Add New Vehicle
-          </h2>
-
-          <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className={`grid w-full gap-1 mb-4 ${vehicleType === 'bike' ? 'grid-cols-3' : 'grid-cols-2'}`}>
-              <TabsTrigger value="registration">Registration</TabsTrigger>
-              <TabsTrigger value="manual">Manual Select</TabsTrigger>
-              {vehicleType === 'bike' && (
-                <TabsTrigger value="bike">Bike Details</TabsTrigger>
-              )}
-            </TabsList>
-
-            <TabsContent value="registration" className="space-y-4">
-              <VehicleRegLookup onVehicleFound={handleVehicleFound} />
-              
-              {foundVehicle && (
-                <Card className="p-4 border-[#003A70] border-2 bg-[#003A70]/5">
-                  <div className="flex items-center gap-2 mb-3">
-                    <Check className="w-5 h-5 text-green-600" />
-                    <span className="text-sm font-medium text-green-600">Vehicle Found</span>
-                  </div>
-                  <div className="space-y-1">
-                    <p className="font-semibold text-[#1A1A1A]">
-                      {foundVehicle.make} {foundVehicle.model}
-                    </p>
-                    <p className="text-sm text-[#6B6B6B]">
-                      {foundVehicle.year} • {foundVehicle.engine}
-                    </p>
-                  </div>
-                  <Button
-                    onClick={handleSaveAndContinue}
-                    className="w-full mt-4 h-12 bg-[#003A70] hover:bg-[#002855] text-white font-semibold rounded-lg"
-                  >
-                    Save & Find Parts
-                  </Button>
-                </Card>
-              )}
-            </TabsContent>
-
-            <TabsContent value="manual">
-              <VehicleSelector 
-                onVehicleSelect={async (vehicle) => {
-                  const vehicleData = {
-                    vehicle_type: vehicleType,
-                    ...vehicle
-                  };
-                  await selectVehicle(vehicleData);
-                  setFoundVehicle(vehicleData);
-                  saveVehicleMutation.mutate(vehicleData);
-                  navigate(createPageUrl('Home'));
-                }}
-              />
-            </TabsContent>
-
-            {vehicleType === 'bike' && (
-              <TabsContent value="bike">
-                <BikeSelector 
-                  onSelect={() => {
-                    navigate(createPageUrl('Home'));
-                  }}
-                />
-              </TabsContent>
-            )}
-          </Tabs>
-        </div>
 
         {/* Help Text */}
         <div className="text-center py-4">
