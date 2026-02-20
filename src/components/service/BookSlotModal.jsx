@@ -11,6 +11,11 @@ const OIL_OPTIONS = [
   { id: 'castrol',  label: 'Upgrade to Castrol',       note: 'Premium performance formula', price: 500 },
 ];
 
+const BIKE_OIL_OPTIONS = [
+  { id: 'oem',     label: 'OEM-Spec Fully Synthetic', note: 'Included in combo', price: 0 },
+  { id: 'premium', label: 'Upgrade to Premium Performance Oil', note: 'Enhanced protection for your bike', price: 200 },
+];
+
 const ADDON_GROUPS = [
   { group: 'Engine Care',    keys: ['engine-flush', 'engineflush', 'engine flush'] },
   { group: 'Brake & Safety', keys: ['brake', 'brakepad', 'brake pad'] },
