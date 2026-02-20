@@ -208,6 +208,7 @@ export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, s
       totalPrice:         finalTotalPrice,
       name, mobileNumber: mobile, whatsappUpdates: whatsapp,
       selectedOilType:    selectedOil,
+      vehicleType:        isBike ? 'bike' : 'car',
       status:             'pending',
       bookingRef:         ref,
     });
