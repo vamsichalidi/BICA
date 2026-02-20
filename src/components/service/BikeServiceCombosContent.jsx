@@ -22,7 +22,7 @@ function useBikeServiceData() {
     queryKey: ['serviceSettings'],
     queryFn: () => base44.entities.ServiceSettings.list(),
   });
-  const bikeHomeServiceFee = settings[0]?.bikeHomeServiceFee ?? 100;
+  const bikeHomeServiceFee = settings[0]?.bikeHomeServiceFee ?? 99;
   return { combos, tiers, prices, bikeHomeServiceFee };
 }
 
