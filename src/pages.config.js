@@ -50,6 +50,8 @@
 import About from './pages/About';
 import Account from './pages/Account';
 import Addresses from './pages/Addresses';
+import AdminAddOns from './pages/AdminAddOns';
+import AdminBookings from './pages/AdminBookings';
 import AdminBulkUpload from './pages/AdminBulkUpload';
 import AdminCategories from './pages/AdminCategories';
 import AdminCategorySetup from './pages/AdminCategorySetup';
@@ -57,11 +59,15 @@ import AdminDashboard from './pages/AdminDashboard';
 import AdminDataFix from './pages/AdminDataFix';
 import AdminDataMigration from './pages/AdminDataMigration';
 import AdminFixServiceParts from './pages/AdminFixServiceParts';
+import AdminGarages from './pages/AdminGarages';
 import AdminOrders from './pages/AdminOrders';
+import AdminPricingRules from './pages/AdminPricingRules';
 import AdminProductCategoryFix from './pages/AdminProductCategoryFix';
 import AdminProductForm from './pages/AdminProductForm';
 import AdminProductFormWizard from './pages/AdminProductFormWizard';
 import AdminProducts from './pages/AdminProducts';
+import AdminServiceCombos from './pages/AdminServiceCombos';
+import AdminServiceSettings from './pages/AdminServiceSettings';
 import AdminSettings from './pages/AdminSettings';
 import AdminSubCategories from './pages/AdminSubCategories';
 import AdminSubCategory1 from './pages/AdminSubCategory1';
@@ -88,12 +94,6 @@ import Terms from './pages/Terms';
 import VehicleSelection from './pages/VehicleSelection';
 import VehicleTypeLanding from './pages/VehicleTypeLanding';
 import Wishlist from './pages/Wishlist';
-import AdminServiceCombos from './pages/AdminServiceCombos';
-import AdminPricingRules from './pages/AdminPricingRules';
-import AdminAddOns from './pages/AdminAddOns';
-import AdminGarages from './pages/AdminGarages';
-import AdminBookings from './pages/AdminBookings';
-import AdminServiceSettings from './pages/AdminServiceSettings';
 import __Layout from './Layout.jsx';
 
 
@@ -101,6 +101,8 @@ export const PAGES = {
     "About": About,
     "Account": Account,
     "Addresses": Addresses,
+    "AdminAddOns": AdminAddOns,
+    "AdminBookings": AdminBookings,
     "AdminBulkUpload": AdminBulkUpload,
     "AdminCategories": AdminCategories,
     "AdminCategorySetup": AdminCategorySetup,
@@ -108,11 +110,15 @@ export const PAGES = {
     "AdminDataFix": AdminDataFix,
     "AdminDataMigration": AdminDataMigration,
     "AdminFixServiceParts": AdminFixServiceParts,
+    "AdminGarages": AdminGarages,
     "AdminOrders": AdminOrders,
+    "AdminPricingRules": AdminPricingRules,
     "AdminProductCategoryFix": AdminProductCategoryFix,
     "AdminProductForm": AdminProductForm,
     "AdminProductFormWizard": AdminProductFormWizard,
     "AdminProducts": AdminProducts,
+    "AdminServiceCombos": AdminServiceCombos,
+    "AdminServiceSettings": AdminServiceSettings,
     "AdminSettings": AdminSettings,
     "AdminSubCategories": AdminSubCategories,
     "AdminSubCategory1": AdminSubCategory1,
@@ -139,12 +145,6 @@ export const PAGES = {
     "VehicleSelection": VehicleSelection,
     "VehicleTypeLanding": VehicleTypeLanding,
     "Wishlist": Wishlist,
-    "AdminServiceCombos": AdminServiceCombos,
-    "AdminPricingRules": AdminPricingRules,
-    "AdminAddOns": AdminAddOns,
-    "AdminGarages": AdminGarages,
-    "AdminBookings": AdminBookings,
-    "AdminServiceSettings": AdminServiceSettings,
 }
 
 export const pagesConfig = {
