@@ -434,7 +434,7 @@ export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, s
             </div>
             <p className="text-xs text-[#6B6B6B] mb-4">Upgrade for enhanced engine protection and performance.</p>
             <div className="space-y-3">
-              {OIL_OPTIONS.map(oil => (
+              {activeOilOptions.map(oil => (
                 <button
                   key={oil.id}
                   onClick={() => setSelectedOil(oil.id)}
