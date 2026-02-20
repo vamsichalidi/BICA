@@ -3,7 +3,8 @@ import { Car, Bike } from 'lucide-react';
 import CarServiceCombosContent from '@/components/service/CarServiceCombosContent';
 
 export default function ServiceComboPanel({ vehicle }) {
-  const [tab, setTab] = useState('car');
+  const vehicleType = localStorage.getItem('vehicleType') || 'car';
+  const [tab, setTab] = useState(vehicleType === 'bike' ? 'bike' : 'car');
 
   return (
     <div className="bg-[#F4F4F4] rounded-b-xl px-2 pb-4">
