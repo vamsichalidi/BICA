@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { 
   Package, AlertCircle, ShoppingCart, TrendingUp, 
-  ArrowRight, Loader2, DollarSign, Users, Eye, Car, Bike
+  ArrowRight, Loader2, DollarSign, Users, Eye, Car, Bike, Wrench
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
