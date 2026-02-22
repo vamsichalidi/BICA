@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
-import { X, MapPin, Loader2, AlertCircle, CheckCircle2, Navigation, Droplets } from 'lucide-react';
+import { X, MapPin, Loader2, AlertCircle, Navigation, Droplets, ShoppingCart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useNavigate } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
+import { getOrCreateCart } from '@/components/cart/useCart';
 
 const OIL_OPTIONS = [
   { id: 'oem',     label: 'OEM-Spec Fully Synthetic', note: 'Included in combo', price: 0 },
