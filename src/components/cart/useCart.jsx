@@ -1,0 +1,163 @@
+/**
+ * useCart — shared hook for the unified BICA cart.
+ * Maintains ONE active Cart per customer (by phone/customerId stored in localStorage).
+ * All mutations auto-refresh cart items via React Query.
+ */
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { base44 } from '@/api/base44Client';
+
+// ── helpers ──────────────────────────────────────────────────────────────────
+
+/** Get or create the single active cart for a customer */
+export async function getOrCreateCart(customerId) {
+  const carts = await base44.entities.Cart.filter({ customerId, status: 'active' }, '-created_date', 1);
+  if (carts.length > 0) return carts[0];
+  return base44.entities.Cart.create({ customerId, status: 'active', currency: 'INR' });
+}
+
+/** Generate a short order number */
+function generateOrderNo() {
+  const ts = Date.now().toString().slice(-6);
+  return `BICA-${new Date().getFullYear()}-${ts}`;
+}
+
+// ── hook ──────────────────────────────────────────────────────────────────────
+
+export function useCart(customerId) {
+  const qc = useQueryClient();
+
+  const cartQuery = useQuery({
+    queryKey: ['cart', customerId],
+    queryFn: async () => {
+      if (!customerId) return null;
+      return getOrCreateCart(customerId);
+    },
+    enabled: !!customerId,
+    staleTime: 30_000,
+  });
+
+  const cart = cartQuery.data;
+
+  const itemsQuery = useQuery({
+    queryKey: ['cartItems', cart?.id],
+    queryFn: () => base44.entities.CartItem.filter({ cartId: cart.id }, 'created_date'),
+    enabled: !!cart?.id,
+    initialData: [],
+  });
+
+  const invalidate = () => {
+    qc.invalidateQueries(['cartItems', cart?.id]);
+    qc.invalidateQueries(['cart', customerId]);
+  };
+
+  // ── add service combo ───────────────────────────────────────────────────────
+  const addServiceCombo = useMutation({
+    mutationFn: async ({ title, unitPrice, homeFee = 0, serviceMode = 'garage', serviceComboId, vehicleId }) => {
+      const c = cart || await getOrCreateCart(customerId);
+      const items = await base44.entities.CartItem.filter({ cartId: c.id, itemType: 'service_combo', serviceComboId, vehicleId: vehicleId || '' });
+      const lineTotal = unitPrice + (serviceMode === 'home' ? homeFee : 0);
+      if (items.length > 0) {
+        return base44.entities.CartItem.update(items[0].id, { unitPrice, homeFee, serviceMode, lineTotal, title });
+      }
+      return base44.entities.CartItem.create({ cartId: c.id, itemType: 'service_combo', title, unitPrice, qty: 1, lineTotal, serviceComboId, vehicleId: vehicleId || '', serviceMode, homeFee });
+    },
+    onSuccess: invalidate,
+  });
+
+  // ── add part ────────────────────────────────────────────────────────────────
+  const addPart = useMutation({
+    mutationFn: async ({ title, unitPrice, partId, sku, brand, vehicleId, imageUrl }) => {
+      const c = cart || await getOrCreateCart(customerId);
+      const existing = await base44.entities.CartItem.filter({ cartId: c.id, itemType: 'part', partId });
+      if (existing.length > 0) {
+        const item = existing[0];
+        const qty = (item.qty || 1) + 1;
+        return base44.entities.CartItem.update(item.id, { qty, lineTotal: unitPrice * qty });
+      }
+      return base44.entities.CartItem.create({ cartId: c.id, itemType: 'part', title, unitPrice, qty: 1, lineTotal: unitPrice, partId, sku: sku || '', brand: brand || '', vehicleId: vehicleId || '', imageUrl: imageUrl || '' });
+    },
+    onSuccess: invalidate,
+  });
+
+  // ── remove item ─────────────────────────────────────────────────────────────
+  const removeItem = useMutation({
+    mutationFn: (itemId) => base44.entities.CartItem.delete(itemId),
+    onSuccess: invalidate,
+  });
+
+  // ── update qty (parts) ───────────────────────────────────────────────────────
+  const updateQty = useMutation({
+    mutationFn: async ({ itemId, qty, unitPrice }) => {
+      if (qty < 1) return base44.entities.CartItem.delete(itemId);
+      return base44.entities.CartItem.update(itemId, { qty, lineTotal: unitPrice * qty });
+    },
+    onSuccess: invalidate,
+  });
+
+  // ── update service mode ──────────────────────────────────────────────────────
+  const updateServiceMode = useMutation({
+    mutationFn: async ({ itemId, serviceMode, unitPrice, homeFee }) => {
+      const lineTotal = unitPrice + (serviceMode === 'home' ? homeFee : 0);
+      return base44.entities.CartItem.update(itemId, { serviceMode, lineTotal });
+    },
+    onSuccess: invalidate,
+  });
+
+  // ── checkout ─────────────────────────────────────────────────────────────────
+  const checkout = useMutation({
+    mutationFn: async () => {
+      const items = itemsQuery.data || [];
+      if (!items.length) throw new Error('Cart is empty');
+      const subtotal = items.reduce((s, i) => s + (i.lineTotal || 0), 0);
+      const order = await base44.entities.UnifiedOrder.create({
+        orderNo: generateOrderNo(),
+        customerId,
+        currency: 'INR',
+        subtotal,
+        totalAmount: subtotal,
+        paymentStatus: 'pending',
+        orderStatus: 'created',
+        cartId: cart.id,
+      });
+      await Promise.all(items.map(item =>
+        base44.entities.OrderItem.create({
+          orderId: order.id,
+          itemType: item.itemType,
+          title: item.title,
+          unitPrice: item.unitPrice,
+          qty: item.qty,
+          lineTotal: item.lineTotal,
+          serviceComboId: item.serviceComboId || '',
+          vehicleId: item.vehicleId || '',
+          serviceMode: item.serviceMode || '',
+          homeFee: item.homeFee || 0,
+          partId: item.partId || '',
+          sku: item.sku || '',
+          brand: item.brand || '',
+          imageUrl: item.imageUrl || '',
+        })
+      ));
+      await base44.entities.Cart.update(cart.id, { status: 'checked_out' });
+      qc.invalidateQueries(['cart', customerId]);
+      qc.invalidateQueries(['cartItems', cart?.id]);
+      return order;
+    },
+  });
+
+  const totalItems = (itemsQuery.data || []).reduce((s, i) => s + (i.qty || 1), 0);
+  const grandTotal = (itemsQuery.data || []).reduce((s, i) => s + (i.lineTotal || 0), 0);
+
+  return {
+    cart,
+    items: itemsQuery.data || [],
+    isLoading: cartQuery.isLoading || itemsQuery.isLoading,
+    totalItems,
+    grandTotal,
+    addServiceCombo,
+    addPart,
+    removeItem,
+    updateQty,
+    updateServiceMode,
+    checkout,
+  };
+}
