@@ -3,6 +3,7 @@ import { Shield, CheckCircle2 } from 'lucide-react';
 import ComboPricingCards from '@/components/service/ComboPricingCards';
 import AddOnsSection from '@/components/service/AddOnsSection';
 import ServicePriceSummary from '@/components/service/ServicePriceSummary';
+import BookSlotModal from '@/components/service/BookSlotModal';
 import { getTier, useServiceData } from '@/pages/CarServiceCombos';
 
 /**
