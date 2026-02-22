@@ -3,7 +3,8 @@
  * customerId is resolved from localStorage, and synced reactively.
  */
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { useCart } from './useCart';
+import { useCart, getOrCreateCart, ensureCustomerId } from './useCart';
+import { base44 } from '@/api/base44Client';
 
 const CartCtx = createContext(null);
 
