@@ -167,5 +167,6 @@ export function useCart(customerId) {
     updateQty,
     updateServiceMode,
     checkout,
+    refreshCart,
   };
 }
