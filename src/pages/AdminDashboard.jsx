@@ -35,6 +35,11 @@ export default function AdminDashboard() {
     queryFn: () => base44.entities.Order.list('-created_date', 10),
   });
 
+  const { data: serviceOrders = [], isLoading: serviceOrdersLoading } = useQuery({
+    queryKey: ['adminServiceOrders'],
+    queryFn: () => base44.entities.ServiceOrder.list('-created_date', 10),
+  });
+
   const isLoading = productsLoading || ordersLoading;
 
   // Filter products by vehicle mode
