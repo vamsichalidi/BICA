@@ -6,35 +6,47 @@ import { Button } from '@/components/ui/button';
 import { Trash2, Plus, Minus, Home, Building2, Loader2, ShoppingCart, ArrowLeft } from 'lucide-react';
 import { toast } from 'sonner';
 
-function ServiceItem({ item, onRemove, onToggleMode }) {
-  const [toggling, setToggling] = useState(false);
-  const handleToggle = async () => {
-    setToggling(true);
-    const newMode = item.serviceMode === 'home' ? 'garage' : 'home';
-    await onToggleMode({ itemId: item.id, serviceMode: newMode, unitPrice: item.unitPrice, homeFee: item.homeFee || 0 });
-    setToggling(false);
+function ServiceItem({ item, onRemove }) {
+  const locationLine = () => {
+    if (item.serviceMode === 'home') {
+      if (item.homeAddressLine1) return `Home: ${item.homeAddressLine1}${item.homePincode ? ', ' + item.homePincode : ''}`;
+    } else {
+      if (item.garageLat && item.garageLng) return 'Garage: Current Location';
+      if (item.garagePincode) return `Garage Pincode: ${item.garagePincode}`;
+    }
+    return null;
   };
+
   return (
-    <div className="flex gap-3 py-4 border-b border-gray-100 last:border-0">
-      <div className="w-10 h-10 rounded-full bg-[#003A70]/10 flex items-center justify-center shrink-0">
-        {item.serviceMode === 'home' ? <Home className="w-5 h-5 text-[#003A70]" /> : <Building2 className="w-5 h-5 text-[#003A70]" />}
-      </div>
-      <div className="flex-1 min-w-0">
-        <p className="font-semibold text-[#1A1A1A] text-sm">{item.title}</p>
-        <button
-          onClick={handleToggle}
-          disabled={toggling}
-          className="mt-1 text-xs px-2 py-0.5 rounded-full border border-[#003A70]/30 text-[#003A70] hover:bg-[#003A70]/5 transition-colors"
-        >
-          {toggling ? '…' : item.serviceMode === 'home' ? '🏠 Home (+₹' + (item.homeFee || 0) + ')' : '🏢 Garage'}
-          {' · tap to switch'}
-        </button>
-      </div>
-      <div className="text-right shrink-0">
-        <p className="font-bold text-[#003A70]">₹{(item.lineTotal || 0).toLocaleString('en-IN')}</p>
-        <button onClick={() => onRemove(item.id)} className="mt-1 text-[#6B6B6B] hover:text-red-500 transition-colors">
-          <Trash2 className="w-4 h-4" />
-        </button>
+    <div className="py-4 border-b border-gray-100 last:border-0">
+      <div className="flex gap-3">
+        <div className="w-10 h-10 rounded-full bg-[#003A70]/10 flex items-center justify-center shrink-0">
+          {item.serviceMode === 'home' ? <Home className="w-5 h-5 text-[#003A70]" /> : <Building2 className="w-5 h-5 text-[#003A70]" />}
+        </div>
+        <div className="flex-1 min-w-0">
+          <p className="font-semibold text-[#1A1A1A] text-sm">{item.title}</p>
+          {item.serviceDate && (
+            <p className="text-xs text-[#6B6B6B] mt-0.5">
+              📅 {item.serviceDate}{item.serviceSlot ? ` · ${item.serviceSlot}` : ''}
+            </p>
+          )}
+          {locationLine() && (
+            <p className="text-xs text-[#6B6B6B]">📍 {locationLine()}</p>
+          )}
+          {item.selectedAddons?.length > 0 && (
+            <div className="mt-1 space-y-0.5">
+              {item.selectedAddons.map((a, i) => (
+                <p key={i} className="text-xs text-[#6B6B6B]">+ {a.title} · ₹{(a.lineTotal || 0).toLocaleString('en-IN')}</p>
+              ))}
+            </div>
+          )}
+        </div>
+        <div className="text-right shrink-0">
+          <p className="font-bold text-[#003A70]">₹{(item.lineTotal || 0).toLocaleString('en-IN')}</p>
+          <button onClick={() => onRemove(item.id)} className="mt-1 text-[#6B6B6B] hover:text-red-500 transition-colors">
+            <Trash2 className="w-4 h-4" />
+          </button>
+        </div>
       </div>
     </div>
   );
