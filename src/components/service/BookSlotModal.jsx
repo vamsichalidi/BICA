@@ -256,29 +256,6 @@ export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, s
     return d.toISOString().split('T')[0];
   });
 
-  if (booked) {
-    return (
-      <ModalShell onClose={onClose} title="Booking Confirmed!">
-        <div className="text-center py-8 space-y-4">
-          <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto">
-            <CheckCircle2 className="w-8 h-8 text-green-600" />
-          </div>
-          <div>
-            <p className="font-bold text-xl text-[#003A70]">Booking #{bookingRef}</p>
-            <p className="text-[#6B6B6B] text-sm mt-1">We'll confirm via WhatsApp / call shortly.</p>
-          </div>
-          <div className="bg-[#F4F4F4] rounded-xl p-4 text-left text-sm space-y-1">
-            <p><span className="text-[#6B6B6B]">Vehicle:</span> <span className="font-semibold">{vehicle.make} {vehicle.model}</span></p>
-            <p><span className="text-[#6B6B6B]">Combo:</span> <span className="font-semibold">{COMBO_NAMES[selectedCombo]}</span></p>
-            <p><span className="text-[#6B6B6B]">Date:</span> <span className="font-semibold">{selectedDate} at {selectedTime}</span></p>
-            <p><span className="text-[#6B6B6B]">Total:</span> <span className="font-bold text-[#003A70]">₹{finalTotalPrice?.toLocaleString('en-IN')}</span></p>
-          </div>
-          <Button onClick={onClose} className="w-full bg-[#003A70] hover:bg-[#002855] h-11">Done</Button>
-        </div>
-      </ModalShell>
-    );
-  }
-
   return (
     <ModalShell onClose={onClose} title="Book Service Slot" step={step} totalSteps={4}>
       {/* STEP 1 */}
