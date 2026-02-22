@@ -1,10 +1,16 @@
 import React, { useState } from 'react';
-import { Shield, CheckCircle2 } from 'lucide-react';
+import { Shield, CheckCircle2, Home, Building2 } from 'lucide-react';
 import ComboPricingCards from '@/components/service/ComboPricingCards';
 import AddOnsSection from '@/components/service/AddOnsSection';
-import ServicePriceSummary from '@/components/service/ServicePriceSummary';
 import BookSlotModal from '@/components/service/BookSlotModal';
 import { getTier, useServiceData } from '@/pages/CarServiceCombos';
+
+const COMBO_NAMES = {
+  basic:   'Basic – Essential Care',
+  smart:   'Smart – Most Popular',
+  proLite: 'Pro Lite – Premium Home',
+  pro:     'Pro – Garage Only',
+};
 
 /**
  * Embeddable service combos UI — no RC lookup, driven by a passed-in vehicle prop.
