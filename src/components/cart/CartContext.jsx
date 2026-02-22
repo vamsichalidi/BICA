@@ -39,8 +39,41 @@ export function CartProvider({ children }) {
     };
   }, [customerId]);
 
+  /**
+   * Standalone addPartToCart — usable from ANY component via useCartContext().
+   * Does NOT navigate away. Toasts are handled by callers.
+   */
+  const addPartToCart = async (part) => {
+    const cid = await ensureCustomerId(setCustomerId);
+    if (cid !== customerId) setCustomerId(cid);
+    const c = cart.cart || await getOrCreateCart(cid);
+    const unitPrice = Number(part.price || part.unitPrice || 0);
+    const partId = part.id || part.partId || '';
+    const existing = await base44.entities.CartItem.filter({ cartId: c.id, itemType: 'part', partId });
+    if (existing.length > 0) {
+      const item = existing[0];
+      const qty = (item.qty || 1) + 1;
+      await base44.entities.CartItem.update(item.id, { qty, lineTotal: unitPrice * qty });
+    } else {
+      await base44.entities.CartItem.create({
+        cartId: c.id,
+        itemType: 'part',
+        title: part.name || part.title || 'Part',
+        unitPrice,
+        qty: 1,
+        lineTotal: unitPrice,
+        partId,
+        sku: part.product_code || part.sku || '',
+        brand: part.brand || '',
+        vehicleId: part.vehicleId || '',
+        imageUrl: part.image_url || part.imageUrl || (part.images?.[0] || ''),
+      });
+    }
+    cart.refreshCart();
+  };
+
   return (
-    <CartCtx.Provider value={{ customerId, setCustomerId, ...cart }}>
+    <CartCtx.Provider value={{ customerId, setCustomerId, addPartToCart, ...cart }}>
       {children}
     </CartCtx.Provider>
   );
