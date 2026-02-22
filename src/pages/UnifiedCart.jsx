@@ -75,8 +75,13 @@ function PartItem({ item, onRemove, onQtyChange }) {
 
 export default function UnifiedCart() {
   const navigate = useNavigate();
-  const { items, grandTotal, isLoading, removeItem, updateQty, updateServiceMode, checkout, customerId } = useCartContext();
+  const { items, grandTotal, isLoading, removeItem, updateQty, updateServiceMode, checkout, customerId, refreshCart } = useCartContext();
   const [checkingOut, setCheckingOut] = useState(false);
+
+  // Refetch whenever customerId becomes available (e.g. after guest creation)
+  useEffect(() => {
+    if (customerId && refreshCart) refreshCart();
+  }, [customerId]);
 
   const serviceItems = items.filter(i => i.itemType === 'service_combo');
   const partItems = items.filter(i => i.itemType === 'part');
