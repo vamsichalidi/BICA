@@ -159,7 +159,6 @@ export default function UnifiedCart() {
                       key={item.id}
                       item={item}
                       onRemove={(id) => removeItem.mutate(id)}
-                      onToggleMode={(args) => updateServiceMode.mutateAsync(args)}
                     />
                   ))}
                 </div>
