@@ -259,6 +259,76 @@ export default function AdminDashboard() {
           </CardContent>
         </Card>
 
+        {/* Service Orders */}
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between">
+            <CardTitle className="text-lg font-semibold flex items-center gap-2">
+              <Wrench className="w-5 h-5 text-[#003A70]" />
+              Service Orders
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {serviceOrders.length === 0 ? (
+              <div className="text-center py-8">
+                <Wrench className="w-12 h-12 text-[#6B6B6B] mx-auto mb-3 opacity-30" />
+                <p className="text-[#6B6B6B]">No service orders yet</p>
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b border-gray-200 text-left">
+                      <th className="pb-3 pr-4 font-semibold text-[#6B6B6B]">Order No</th>
+                      <th className="pb-3 pr-4 font-semibold text-[#6B6B6B]">Customer</th>
+                      <th className="pb-3 pr-4 font-semibold text-[#6B6B6B]">Vehicle</th>
+                      <th className="pb-3 pr-4 font-semibold text-[#6B6B6B]">Mode</th>
+                      <th className="pb-3 pr-4 font-semibold text-[#6B6B6B]">Total</th>
+                      <th className="pb-3 pr-4 font-semibold text-[#6B6B6B]">Payment</th>
+                      <th className="pb-3 font-semibold text-[#6B6B6B]">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {serviceOrders.map((so) => (
+                      <tr key={so.id} className="border-b border-gray-100 hover:bg-gray-50">
+                        <td className="py-3 pr-4 font-mono font-semibold text-[#003A70]">{so.orderNo}</td>
+                        <td className="py-3 pr-4 text-[#1A1A1A] truncate max-w-[120px]">{so.customerId}</td>
+                        <td className="py-3 pr-4 text-[#6B6B6B] truncate max-w-[120px]">{so.vehicleId}</td>
+                        <td className="py-3 pr-4">
+                          <Badge className={so.serviceMode === 'home' ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-700'}>
+                            {so.serviceMode}
+                          </Badge>
+                        </td>
+                        <td className="py-3 pr-4 font-bold text-[#1A1A1A]">₹{(so.totalAmount || 0).toLocaleString('en-IN')}</td>
+                        <td className="py-3 pr-4">
+                          <Badge className={
+                            so.paymentStatus === 'paid' ? 'bg-green-100 text-green-800' :
+                            so.paymentStatus === 'failed' ? 'bg-red-100 text-red-800' :
+                            so.paymentStatus === 'refunded' ? 'bg-purple-100 text-purple-800' :
+                            'bg-yellow-100 text-yellow-800'
+                          }>
+                            {so.paymentStatus}
+                          </Badge>
+                        </td>
+                        <td className="py-3">
+                          <Badge className={
+                            so.orderStatus === 'completed' ? 'bg-green-100 text-green-800' :
+                            so.orderStatus === 'cancelled' ? 'bg-red-100 text-red-800' :
+                            so.orderStatus === 'in_progress' ? 'bg-blue-100 text-blue-800' :
+                            so.orderStatus === 'booked' ? 'bg-purple-100 text-purple-800' :
+                            'bg-gray-100 text-gray-700'
+                          }>
+                            {so.orderStatus}
+                          </Badge>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
         {/* Quick Actions */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Link to={createPageUrl('AdminProductFormWizard')} className="block">
