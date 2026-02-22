@@ -76,10 +76,8 @@ export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, s
   const [selectedDate, setSelectedDate] = useState('');
   const [selectedTime, setSelectedTime] = useState('');
 
-  // Booking submit
+  // Cart submit
   const [submitting, setSubmitting] = useState(false);
-  const [booked, setBooked]         = useState(false);
-  const [bookingRef, setBookingRef] = useState('');
 
   const requestGeolocation = async (onSuccess) => {
     setLocLoading(true);
