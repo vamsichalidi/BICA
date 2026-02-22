@@ -521,7 +521,7 @@ export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, s
               disabled={submitting}
               className="flex-1 h-12 bg-[#FFD100] hover:bg-[#e6bc00] text-[#003A70] font-bold"
             >
-              {submitting ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Confirm Booking'}
+              {submitting ? <Loader2 className="w-5 h-5 animate-spin" /> : <><ShoppingCart className="w-4 h-4 mr-1.5" />Confirm &amp; Add to Cart</>}
             </Button>
           </div>
         </div>
