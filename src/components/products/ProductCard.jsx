@@ -195,10 +195,8 @@ export default function ProductCard({ product, onAddToCart, showFitment = false,
             </div>
             
             <Button
-              onClick={(e) => {
-                e.preventDefault();
-                onAddToCart?.(product);
-              }}
+              onClick={handleAddToCart}
+              disabled={addPart.isPending}
               className="h-11 px-6 bg-[#FFD100] hover:bg-[#E6BC00] text-[#003A70] font-semibold rounded-lg"
             >
               <ShoppingCart className="w-4 h-4 mr-2" />
