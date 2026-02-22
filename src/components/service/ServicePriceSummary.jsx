@@ -94,26 +94,37 @@ export default function ServicePriceSummary({
       <div className="space-y-3">
         <Button
           onClick={async () => {
-            if (!customerId) {
-              toast.error('Please provide your details first to use the cart.');
-              return;
+            setAdding(true);
+            try {
+              const cid = await getOrCreateCustomerId();
+              setCustomerId(cid);
+              const cart = await getOrCreateCart(cid);
+              const mode = isGarageOnly ? 'garage' : isHomeService ? 'home' : 'garage';
+              const vType = vehicle?.vehicleType || vehicle?.vehicle_type || 'car';
+              const homeFee = mode === 'home' ? (vType === 'bike' ? 99 : 299) : 0;
+              const unitPrice = comboPrice || totalPrice;
+              const lineTotal = unitPrice + homeFee;
+              const comboRef = serviceComboId || selectedCombo;
+              const vId = vehicleId || '';
+              // Avoid duplicates
+              const existing = await base44.entities.CartItem.filter({ cartId: cart.id, itemType: 'service_combo', serviceComboId: comboRef, vehicleId: vId });
+              if (existing.length > 0) {
+                await base44.entities.CartItem.update(existing[0].id, { unitPrice, homeFee, serviceMode: mode, lineTotal, title: `${COMBO_NAMES[selectedCombo]} — ${vehicle.make} ${vehicle.model}` });
+              } else {
+                await base44.entities.CartItem.create({ cartId: cart.id, itemType: 'service_combo', title: `${COMBO_NAMES[selectedCombo]} — ${vehicle.make} ${vehicle.model}`, unitPrice, qty: 1, lineTotal, serviceComboId: comboRef, vehicleId: vId, serviceMode: mode, homeFee });
+              }
+              toast.success('Added to cart!');
+              navigate(createPageUrl('UnifiedCart'));
+            } catch (err) {
+              toast.error(err.message || 'Failed to add to cart');
+            } finally {
+              setAdding(false);
             }
-            await addServiceCombo.mutateAsync({
-              title: `${COMBO_NAMES[selectedCombo]} — ${vehicle.make} ${vehicle.model}`,
-              unitPrice: comboPrice || totalPrice,
-              homeFee: isHomeService && !isGarageOnly && !homeIncluded ? 299 : 0,
-              serviceMode: isGarageOnly ? 'garage' : isHomeService ? 'home' : 'garage',
-              serviceComboId: serviceComboId || selectedCombo,
-              vehicleId: vehicleId || '',
-            });
-            toast.success('Added to cart!');
-            navigate(createPageUrl('UnifiedCart'));
           }}
-          disabled={addServiceCombo.isPending}
-          className="w-full bg-[#FFD100] text-[#003A70] hover:bg-[#e6bc00] font-bold h-12 text-base"
+          disabled={adding}
+          className="w-full bg-[#FFD100] text-[#003A70] hover:bg-[#e6bc00] font-bold min-h-[48px] h-12 text-base"
         >
-          <ShoppingCart className="w-4 h-4 mr-2" />
-          Add to Cart
+          {adding ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Adding…</> : <><ShoppingCart className="w-4 h-4 mr-2" />Add to Cart</>}
         </Button>
         <Button onClick={() => setShowModal(true)} variant="outline" className="w-full border-white/30 text-white hover:bg-white/10 h-10 text-sm">
           <CalendarDays className="w-4 h-4 mr-2" />
