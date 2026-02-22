@@ -462,9 +462,9 @@ export default function SubCategories() {
                     key={product.id}
                     product={product}
                     variant="list"
-                    onAddToCart={(p) => handleAddToCart(p)}
                     showFitment={false}
                     showManualConfirmation={isManualConfirmation}
+                    vehicleId={selectedVehicle?.id || ''}
                   />
                 );
               })}
