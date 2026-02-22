@@ -14,6 +14,11 @@ export default function ProductCard({ product, onAddToCart, showFitment = false,
   const handleAddToCart = async (e) => {
     e.preventDefault();
     if (onAddToCart) { onAddToCart(product); return; }
+    const customerId = localStorage.getItem('bica_customer_id');
+    if (!customerId) {
+      toast.error('Please complete a service booking first to use the cart.');
+      return;
+    }
     await addPart.mutateAsync({
       title: product.name,
       unitPrice: getPrice(product),
