@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Heart, Check, ShoppingCart, Star, Home, MapPin, Wrench } from 'lucide-react';
 import { Button } from '@/components/ui/button';
