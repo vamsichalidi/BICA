@@ -53,6 +53,7 @@ export function useCart(customerId) {
   // ── add service combo ───────────────────────────────────────────────────────
   const addServiceCombo = useMutation({
     mutationFn: async ({ title, unitPrice, homeFee = 0, serviceMode = 'garage', serviceComboId, vehicleId }) => {
+      if (!customerId) throw new Error('No customer ID. Please complete a booking first.');
       const c = cart || await getOrCreateCart(customerId);
       const items = await base44.entities.CartItem.filter({ cartId: c.id, itemType: 'service_combo', serviceComboId, vehicleId: vehicleId || '' });
       const lineTotal = unitPrice + (serviceMode === 'home' ? homeFee : 0);
