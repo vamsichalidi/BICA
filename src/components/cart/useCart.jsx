@@ -173,7 +173,7 @@ export function useCart(customerId) {
 
   return {
     cart,
-    items: itemsQuery.data || [],
+    items: allItems,
     isLoading: cartQuery.isLoading || itemsQuery.isLoading,
     totalItems,
     grandTotal,
