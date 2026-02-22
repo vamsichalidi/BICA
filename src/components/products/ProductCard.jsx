@@ -8,28 +8,16 @@ import { useCartContext } from '@/components/cart/CartContext';
 import { toast } from 'sonner';
 
 export default function ProductCard({ product, onAddToCart, showFitment = false, showManualConfirmation = false, variant = 'grid', vehicleId = '' }) {
-  const navigate = useNavigate();
-  const { addPart } = useCartContext();
+  const { addPartToCart } = useCartContext();
+  const [adding, setAdding] = React.useState(false);
 
   const handleAddToCart = async (e) => {
     e.preventDefault();
     if (onAddToCart) { onAddToCart(product); return; }
-    const customerId = localStorage.getItem('bica_customer_id');
-    if (!customerId) {
-      toast.error('Please complete a service booking first to use the cart.');
-      return;
-    }
-    await addPart.mutateAsync({
-      title: product.name,
-      unitPrice: getPrice(product),
-      partId: product.id,
-      sku: product.product_code || product.sku || '',
-      brand: product.brand || '',
-      vehicleId,
-      imageUrl: product.image_url || (product.images?.[0] || ''),
-    });
+    setAdding(true);
+    await addPartToCart({ ...product, vehicleId });
     toast.success('Added to cart!');
-    navigate(createPageUrl('UnifiedCart'));
+    setAdding(false);
   };
   const hasDiscount = product.original_price && product.original_price > product.price;
   const discountPercent = hasDiscount 
