@@ -1,5 +1,6 @@
 import React from 'react';
 import { VehicleProvider } from './components/vehicle/VehicleContext';
+import { CartProvider } from './components/cart/CartContext';
 import ErrorBoundary from './components/ErrorBoundary';
 import DevErrorBanner from './components/DevErrorBanner';
 
