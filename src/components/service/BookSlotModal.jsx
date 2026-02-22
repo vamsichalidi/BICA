@@ -185,37 +185,68 @@ export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, s
 
   const handleSubmit = async () => {
     setSubmitting(true);
-    const ref = 'BK' + Date.now().toString().slice(-6);
-    const allAddOns = [
-      ...selectedAddOnItems.map(a => ({ id: a.id, label: a.label, price: a.price })),
-      ...(oilUpgradePrice > 0 ? [{ id: selectedOil, label: oilOption.label, price: oilUpgradePrice }] : []),
-    ];
-    await base44.entities.Booking.create({
-      vehicleMake:        vehicle.make,
-      vehicleModel:       vehicle.model,
-      fuel:               vehicle.fuel || vehicle.fuel_type,
-      engineCC:           parseInt(vehicle.engineCC || vehicle.engine_cc),
-      engineTier:         getTier(vehicle.engineCC || vehicle.engine_cc),
-      comboId:            selectedCombo,
-      comboName:          COMBO_NAMES[selectedCombo],
-      serviceMode,
-      selectedGarageId:   selectedGarage?.id || null,
-      selectedGarageName: selectedGarage?.name || null,
-      userLat:            userCoords?.lat || null,
-      userLng:            userCoords?.lng || null,
-      flatNo, street, city, pincode, landmark,
-      selectedDate, selectedTime,
-      addOns:             allAddOns,
-      totalPrice:         finalTotalPrice,
-      name, mobileNumber: mobile, whatsappUpdates: whatsapp,
-      selectedOilType:    selectedOil,
-      vehicleType:        isBike ? 'bike' : 'car',
-      status:             'pending',
-      bookingRef:         ref,
-    });
-    setBookingRef(ref);
-    setBooked(true);
-    setSubmitting(false);
+    try {
+      // Get or create customer
+      let cid = localStorage.getItem('bica_customer_id');
+      if (!cid) {
+        const customer = await base44.entities.Customer.create({ fullName: name, phone: mobile, email: '' });
+        cid = customer.id;
+        localStorage.setItem('bica_customer_id', cid);
+        window.dispatchEvent(new Event('bica_customer_changed'));
+      }
+      const cart = await getOrCreateCart(cid);
+
+      const allAddOns = [
+        ...selectedAddOnItems.map(a => ({ id: a.id, label: a.label, price: a.price })),
+        ...(oilUpgradePrice > 0 ? [{ id: selectedOil, label: oilOption.label, price: oilUpgradePrice }] : []),
+      ];
+
+      const title = `${COMBO_NAMES[selectedCombo]} — ${vehicle.make} ${vehicle.model}`;
+
+      // Build cart item data mirroring CartItem schema
+      const cartItemData = {
+        cartId: cart.id,
+        itemType: 'service_combo',
+        title,
+        unitPrice: finalTotalPrice,
+        qty: 1,
+        lineTotal: finalTotalPrice,
+        serviceMode,
+        homeFee: serviceMode === 'home' ? (isBike ? 99 : 299) : 0,
+        serviceDate: selectedDate,
+        serviceSlot: selectedTime,
+        garagePincode: garageSearchPincode || '',
+        garageLat: serviceMode === 'garage' ? (userCoords?.lat || null) : null,
+        garageLng: serviceMode === 'garage' ? (userCoords?.lng || null) : null,
+        homeAddressLine1: serviceMode === 'home' ? `${flatNo}, ${street}` : '',
+        homeLandmark: landmark || '',
+        homePincode: serviceMode === 'home' ? pincode : '',
+        homeCity: serviceMode === 'home' ? city : '',
+        contactPhone: mobile,
+        selectedAddons: allAddOns.map(a => ({
+          addonId: a.id || '',
+          title: a.label || '',
+          unitPrice: a.price || 0,
+          qty: 1,
+          lineTotal: a.price || 0,
+        })),
+      };
+
+      // Remove duplicates
+      const existing = await base44.entities.CartItem.filter({ cartId: cart.id, itemType: 'service_combo', serviceDate: selectedDate });
+      if (existing.length > 0) {
+        await base44.entities.CartItem.update(existing[0].id, cartItemData);
+      } else {
+        await base44.entities.CartItem.create(cartItemData);
+      }
+
+      navigate(createPageUrl('UnifiedCart'));
+      onClose();
+    } catch (err) {
+      alert(err.message || 'Failed to add to cart');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   // Generate next 14 days
