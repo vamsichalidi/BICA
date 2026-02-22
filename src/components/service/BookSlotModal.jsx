@@ -44,6 +44,7 @@ function getTier(cc) {
 }
 
 export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, selectedAddOnItems, totalPrice, isBike, onClose }) {
+  const navigate = useNavigate();
   const isGarage = selectedCombo === 'pro' || !isHomeService;
   const serviceMode = isGarage ? 'garage' : 'home';
 
