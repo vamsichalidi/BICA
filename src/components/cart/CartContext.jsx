@@ -19,8 +19,13 @@ export function CartProvider({ children }) {
 
   const cart = useCart(customerId);
 
+  // Allow external code to update customerId in context
+  const handleSetCustomerId = (id) => {
+    setCustomerId(id);
+  };
+
   return (
-    <CartCtx.Provider value={{ customerId, setCustomerId, ...cart }}>
+    <CartCtx.Provider value={{ customerId, setCustomerId: handleSetCustomerId, ...cart }}>
       {children}
     </CartCtx.Provider>
   );
