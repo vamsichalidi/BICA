@@ -80,9 +80,28 @@ export default function ServicePriceSummary({
 
       {/* CTAs */}
       <div className="space-y-3">
-        <Button onClick={() => setShowModal(true)} className="w-full bg-[#FFD100] text-[#003A70] hover:bg-[#e6bc00] font-bold h-12 text-base">
+        <Button
+          onClick={async () => {
+            await addServiceCombo.mutateAsync({
+              title: `${COMBO_NAMES[selectedCombo]} — ${vehicle.make} ${vehicle.model}`,
+              unitPrice: comboPrice || totalPrice,
+              homeFee: isHomeService && !isGarageOnly && !homeIncluded ? 299 : 0,
+              serviceMode: isGarageOnly ? 'garage' : isHomeService ? 'home' : 'garage',
+              serviceComboId: serviceComboId || selectedCombo,
+              vehicleId: vehicleId || '',
+            });
+            toast.success('Added to cart!');
+            navigate(createPageUrl('UnifiedCart'));
+          }}
+          disabled={addServiceCombo.isPending}
+          className="w-full bg-[#FFD100] text-[#003A70] hover:bg-[#e6bc00] font-bold h-12 text-base"
+        >
+          <ShoppingCart className="w-4 h-4 mr-2" />
+          Add to Cart
+        </Button>
+        <Button onClick={() => setShowModal(true)} variant="outline" className="w-full border-white/30 text-white hover:bg-white/10 h-10 text-sm">
           <CalendarDays className="w-4 h-4 mr-2" />
-          Book Slot
+          Book Slot Instead
         </Button>
       </div>
 
