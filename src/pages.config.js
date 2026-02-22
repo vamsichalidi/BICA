@@ -95,6 +95,8 @@ import VehicleSelection from './pages/VehicleSelection';
 import VehicleTypeLanding from './pages/VehicleTypeLanding';
 import Wishlist from './pages/Wishlist';
 import AdminServiceOrders from './pages/AdminServiceOrders';
+import UnifiedCart from './pages/UnifiedCart';
+import UnifiedOrderConfirmation from './pages/UnifiedOrderConfirmation';
 import __Layout from './Layout.jsx';
 
 
@@ -147,6 +149,8 @@ export const PAGES = {
     "VehicleTypeLanding": VehicleTypeLanding,
     "Wishlist": Wishlist,
     "AdminServiceOrders": AdminServiceOrders,
+    "UnifiedCart": UnifiedCart,
+    "UnifiedOrderConfirmation": UnifiedOrderConfirmation,
 }
 
 export const pagesConfig = {
