@@ -33,7 +33,7 @@ export function useCart(customerId) {
       return getOrCreateCart(customerId);
     },
     enabled: !!customerId,
-    staleTime: 30_000,
+    staleTime: 0,
   });
 
   const cart = cartQuery.data;
@@ -43,11 +43,17 @@ export function useCart(customerId) {
     queryFn: () => base44.entities.CartItem.filter({ cartId: cart.id }, 'created_date'),
     enabled: !!cart?.id,
     initialData: [],
+    staleTime: 0,
   });
 
   const invalidate = () => {
-    qc.invalidateQueries(['cartItems', cart?.id]);
-    qc.invalidateQueries(['cart', customerId]);
+    qc.invalidateQueries({ queryKey: ['cartItems', cart?.id] });
+    qc.invalidateQueries({ queryKey: ['cart', customerId] });
+  };
+
+  const refreshCart = () => {
+    qc.invalidateQueries({ queryKey: ['cart', customerId] });
+    if (cart?.id) qc.invalidateQueries({ queryKey: ['cartItems', cart.id] });
   };
 
   // ── add service combo ───────────────────────────────────────────────────────
