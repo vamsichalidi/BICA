@@ -31,8 +31,9 @@ export default function ServicePriceSummary({
   serviceComboId, vehicleId,
 }) {
   const [showModal, setShowModal] = useState(false);
+  const [adding, setAdding] = useState(false);
   const navigate = useNavigate();
-  const { addServiceCombo, customerId } = useCartContext();
+  const { setCustomerId } = useCartContext();
 
   const isGarageOnly  = selectedCombo === 'pro';
   const homeIncluded  = selectedCombo === 'proLite';
