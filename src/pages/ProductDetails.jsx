@@ -379,23 +379,16 @@ export default function ProductDetails() {
 
           {/* Add to Cart Button */}
           <Button
-            onClick={() => {
-              if (!selectedVehicle) {
-                setShowVehicleDialog(true);
-                return;
-              }
-              // Universal compatibility mode - no blocking
-              addToCartMutation.mutate();
-            }}
-            disabled={addToCartMutation.isPending}
+            onClick={handleAddToCart}
+            disabled={addingToCart}
             className="flex-1 h-12 bg-[#FFD100] hover:bg-[#E6BC00] text-[#003A70] font-bold rounded-lg disabled:opacity-50"
           >
-            {addToCartMutation.isPending ? (
+            {addingToCart ? (
               <Loader2 className="w-5 h-5 animate-spin" />
             ) : (
               <>
                 <ShoppingCart className="w-5 h-5 mr-2" />
-                Add to Cart - ₹{(product.price * quantity).toFixed(0)}
+                Add to Cart - ₹{((product.price || 0) * quantity).toFixed(0)}
               </>
             )}
           </Button>
