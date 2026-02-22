@@ -113,6 +113,10 @@ export default function ServicePriceSummary({
               } else {
                 await base44.entities.CartItem.create({ cartId: cart.id, itemType: 'service_combo', title: `${COMBO_NAMES[selectedCombo]} — ${vehicle.make} ${vehicle.model}`, unitPrice, qty: 1, lineTotal, serviceComboId: comboRef, vehicleId: vId, serviceMode: mode, homeFee });
               }
+              // Sync customerId into context (triggers cart refetch via customerId state change)
+              setCustomerId(cid);
+              // Also explicitly refresh cart items
+              if (refreshCart) refreshCart();
               toast.success('Added to cart!');
               navigate(createPageUrl('UnifiedCart'));
             } catch (err) {
