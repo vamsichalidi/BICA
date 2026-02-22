@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
+import { useCartContext } from '@/components/cart/CartContext';
+import { toast } from 'sonner';
 import { Heart, Share2, Check, X, Truck, RotateCcw, Minus, Plus, ShoppingCart, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 import { useVehicle } from '@/components/vehicle/VehicleContext';
 import VehicleRequiredDialog from '@/components/vehicle/VehicleRequiredDialog';
