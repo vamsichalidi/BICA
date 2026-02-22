@@ -57,8 +57,8 @@ export default function Layout({ children, currentPageName }) {
             </main>
           </div>
         </div>
-        </VehicleProvider>
-        </CartProvider>
-        </ErrorBoundary>
+      </VehicleProvider>
+      </CartProvider>
+    </ErrorBoundary>
   );
 }
