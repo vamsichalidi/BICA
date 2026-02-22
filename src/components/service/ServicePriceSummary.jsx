@@ -82,6 +82,10 @@ export default function ServicePriceSummary({
       <div className="space-y-3">
         <Button
           onClick={async () => {
+            if (!customerId) {
+              toast.error('Please provide your details first to use the cart.');
+              return;
+            }
             await addServiceCombo.mutateAsync({
               title: `${COMBO_NAMES[selectedCombo]} — ${vehicle.make} ${vehicle.model}`,
               unitPrice: comboPrice || totalPrice,
