@@ -3,7 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { useCartContext } from '@/components/cart/CartContext';
 import { Button } from '@/components/ui/button';
-import { Trash2, Plus, Minus, Home, Building2, Loader2, ShoppingCart, ArrowLeft } from 'lucide-react';
+import { Trash2, Plus, Minus, Home, Building2, Loader2, ShoppingCart, ArrowLeft, MapPin, Calendar } from 'lucide-react';
 import { toast } from 'sonner';
 
 function ServiceItem({ item, onRemove }) {
