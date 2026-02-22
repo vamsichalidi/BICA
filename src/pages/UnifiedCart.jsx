@@ -202,6 +202,14 @@ export default function UnifiedCart() {
               {checkingOut ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Processing…</> : `Proceed to Checkout · ₹${grandTotal.toLocaleString('en-IN')}`}
             </Button>
 
+            <Button
+              onClick={() => navigate(createPageUrl('Home'))}
+              variant="outline"
+              className="w-full h-12 border-2 border-[#003A70] text-[#003A70] bg-white hover:bg-[#003A70]/5 font-semibold text-base mt-3"
+            >
+              Continue Shopping
+            </Button>
+
             <p className="text-xs text-center text-[#6B6B6B]">
               * Payment will be collected after checkout confirmation.
             </p>
