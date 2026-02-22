@@ -97,7 +97,7 @@ export default function ServicePriceSummary({
             setAdding(true);
             try {
               const cid = await getOrCreateCustomerId();
-              setCustomerId(cid);
+              setCustomerId(cid); // updates localStorage + context state
               const cart = await getOrCreateCart(cid);
               const mode = isGarageOnly ? 'garage' : isHomeService ? 'home' : 'garage';
               const vType = vehicle?.vehicleType || vehicle?.vehicle_type || 'car';
@@ -113,10 +113,7 @@ export default function ServicePriceSummary({
               } else {
                 await base44.entities.CartItem.create({ cartId: cart.id, itemType: 'service_combo', title: `${COMBO_NAMES[selectedCombo]} — ${vehicle.make} ${vehicle.model}`, unitPrice, qty: 1, lineTotal, serviceComboId: comboRef, vehicleId: vId, serviceMode: mode, homeFee });
               }
-              // Sync customerId into context (triggers cart refetch via customerId state change)
-              setCustomerId(cid);
-              // Also explicitly refresh cart items
-              if (refreshCart) refreshCart();
+              refreshCart(); // invalidate queries so UnifiedCart sees fresh data
               toast.success('Added to cart!');
               navigate(createPageUrl('UnifiedCart'));
             } catch (err) {
