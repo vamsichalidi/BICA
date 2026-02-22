@@ -15,6 +15,19 @@ export async function getOrCreateCart(customerId) {
   return base44.entities.Cart.create({ customerId, status: 'active', currency: 'INR' });
 }
 
+/** Ensure a customerId exists — creates a guest Customer if not */
+export async function ensureCustomerId(setCustomerId) {
+  let cid = localStorage.getItem('bica_customer_id');
+  if (!cid) {
+    const customer = await base44.entities.Customer.create({ fullName: 'Guest', phone: '', email: '' });
+    cid = customer.id;
+    localStorage.setItem('bica_customer_id', cid);
+    window.dispatchEvent(new Event('bica_customer_changed'));
+    if (setCustomerId) setCustomerId(cid);
+  }
+  return cid;
+}
+
 /** Generate a short order number */
 function generateOrderNo() {
   const ts = Date.now().toString().slice(-6);
