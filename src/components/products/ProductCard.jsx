@@ -1,11 +1,31 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { Heart, Check, ShoppingCart, Star, Home, MapPin, Wrench, Package } from 'lucide-react';
+import { Heart, Check, ShoppingCart, Star, Home, MapPin, Wrench } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { useCartContext } from '@/components/cart/CartContext';
+import { toast } from 'sonner';
 
-export default function ProductCard({ product, onAddToCart, showFitment = false, showManualConfirmation = false, variant = 'grid' }) {
+export default function ProductCard({ product, onAddToCart, showFitment = false, showManualConfirmation = false, variant = 'grid', vehicleId = '' }) {
+  const navigate = useNavigate();
+  const { addPart } = useCartContext();
+
+  const handleAddToCart = async (e) => {
+    e.preventDefault();
+    if (onAddToCart) { onAddToCart(product); return; }
+    await addPart.mutateAsync({
+      title: product.name,
+      unitPrice: getPrice(product),
+      partId: product.id,
+      sku: product.product_code || product.sku || '',
+      brand: product.brand || '',
+      vehicleId,
+      imageUrl: product.image_url || (product.images?.[0] || ''),
+    });
+    toast.success('Added to cart!');
+    navigate(createPageUrl('UnifiedCart'));
+  };
   const hasDiscount = product.original_price && product.original_price > product.price;
   const discountPercent = hasDiscount 
     ? Math.round((1 - product.price / product.original_price) * 100) 
