@@ -48,8 +48,9 @@ const MOCK_PRODUCT = {
 
 export default function ProductDetails() {
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const { selectedVehicle } = useVehicle();
+  const { addPartToCart } = useCartContext();
+  const [addingToCart, setAddingToCart] = useState(false);
   const [showVehicleDialog, setShowVehicleDialog] = useState(false);
   const [isCompatible, setIsCompatible] = useState(true);
   
