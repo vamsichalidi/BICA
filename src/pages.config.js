@@ -67,6 +67,7 @@ import AdminProductForm from './pages/AdminProductForm';
 import AdminProductFormWizard from './pages/AdminProductFormWizard';
 import AdminProducts from './pages/AdminProducts';
 import AdminServiceCombos from './pages/AdminServiceCombos';
+import AdminServiceOrders from './pages/AdminServiceOrders';
 import AdminServiceSettings from './pages/AdminServiceSettings';
 import AdminSettings from './pages/AdminSettings';
 import AdminSubCategories from './pages/AdminSubCategories';
@@ -91,12 +92,11 @@ import ServiceParts from './pages/ServiceParts';
 import SubCategories from './pages/SubCategories';
 import Support from './pages/Support';
 import Terms from './pages/Terms';
+import UnifiedCart from './pages/UnifiedCart';
+import UnifiedOrderConfirmation from './pages/UnifiedOrderConfirmation';
 import VehicleSelection from './pages/VehicleSelection';
 import VehicleTypeLanding from './pages/VehicleTypeLanding';
 import Wishlist from './pages/Wishlist';
-import AdminServiceOrders from './pages/AdminServiceOrders';
-import UnifiedCart from './pages/UnifiedCart';
-import UnifiedOrderConfirmation from './pages/UnifiedOrderConfirmation';
 import __Layout from './Layout.jsx';
 
 
@@ -121,6 +121,7 @@ export const PAGES = {
     "AdminProductFormWizard": AdminProductFormWizard,
     "AdminProducts": AdminProducts,
     "AdminServiceCombos": AdminServiceCombos,
+    "AdminServiceOrders": AdminServiceOrders,
     "AdminServiceSettings": AdminServiceSettings,
     "AdminSettings": AdminSettings,
     "AdminSubCategories": AdminSubCategories,
@@ -145,12 +146,11 @@ export const PAGES = {
     "SubCategories": SubCategories,
     "Support": Support,
     "Terms": Terms,
+    "UnifiedCart": UnifiedCart,
+    "UnifiedOrderConfirmation": UnifiedOrderConfirmation,
     "VehicleSelection": VehicleSelection,
     "VehicleTypeLanding": VehicleTypeLanding,
     "Wishlist": Wishlist,
-    "AdminServiceOrders": AdminServiceOrders,
-    "UnifiedCart": UnifiedCart,
-    "UnifiedOrderConfirmation": UnifiedOrderConfirmation,
 }
 
 export const pagesConfig = {
