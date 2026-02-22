@@ -39,10 +39,7 @@ export default function TopHeader({
     checkAuth();
   }, []);
 
-  const { data: cartItems = [] } = useQuery({
-    queryKey: ['cartItems'],
-    queryFn: () => base44.entities.CartItem.list()
-  });
+  const { totalItems: cartCount } = useCartContext();
 
   const handleVehicleSwitch = () => {
     navigate(createPageUrl('VehicleTypeLanding'));
@@ -242,14 +239,14 @@ export default function TopHeader({
             </button>
           )}
           <button
-            onClick={() => navigate(createPageUrl('Cart'))}
+            onClick={() => navigate(createPageUrl('UnifiedCart'))}
             className="relative h-9 bg-[#FFD100] text-[#003A70] font-semibold rounded-lg px-3 flex items-center gap-2 hover:bg-[#FFD100]/90 transition-colors"
           >
             <ShoppingCart className="w-4 h-4" />
-            <span className="hidden sm:inline text-sm">View Cart</span>
-            {cartItems.length > 0 && (
+            <span className="hidden sm:inline text-sm">Cart</span>
+            {cartCount > 0 && (
               <span className="absolute -top-1.5 -right-1.5 bg-[#003A70] text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">
-                {cartItems.reduce((sum, item) => sum + item.quantity, 0)}
+                {cartCount > 9 ? '9+' : cartCount}
               </span>
             )}
           </button>
