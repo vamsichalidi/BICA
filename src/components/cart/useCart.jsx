@@ -68,6 +68,7 @@ export function useCart(customerId) {
   // ── add part ────────────────────────────────────────────────────────────────
   const addPart = useMutation({
     mutationFn: async ({ title, unitPrice, partId, sku, brand, vehicleId, imageUrl }) => {
+      if (!customerId) throw new Error('No customer ID. Please complete a booking first.');
       const c = cart || await getOrCreateCart(customerId);
       const existing = await base44.entities.CartItem.filter({ cartId: c.id, itemType: 'part', partId });
       if (existing.length > 0) {
