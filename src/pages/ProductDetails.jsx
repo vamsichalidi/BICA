@@ -128,38 +128,17 @@ export default function ProductDetails() {
       );
       }
 
-  const addToCartMutation = useMutation({
-    mutationFn: async () => {
-      const existingItems = await base44.entities.CartItem.filter({ product_id: product.id });
-      if (existingItems.length > 0) {
-        return base44.entities.CartItem.update(existingItems[0].id, {
-          quantity: existingItems[0].quantity + quantity
-        });
-      }
-      
-      const isManualConfirmation = !product.fitment_mode || product.fitment_mode === 'manual_confirmation';
-      
-      return base44.entities.CartItem.create({
-        product_id: product.id,
-        product_name: product.name,
-        product_image: product.image_url,
-        price: product.price,
-        quantity: quantity,
-        vehicle_details: selectedVehicle ? {
-          make: selectedVehicle.make,
-          model: selectedVehicle.model,
-          year: selectedVehicle.year,
-          fuel: selectedVehicle.fuel,
-          engine_cc: selectedVehicle.engine_cc
-        } : null,
-        requires_manual_confirmation: isManualConfirmation
-      });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['cartItems'] });
-      navigate(createPageUrl('Cart'));
+  const handleAddToCart = async () => {
+    if (!product) return;
+    setAddingToCart(true);
+    // Add `quantity` times by calling addPartToCart (which increments qty by 1 per call)
+    for (let i = 0; i < quantity; i++) {
+      await addPartToCart({ ...product, vehicleId: selectedVehicle?.id || '' });
     }
-  });
+    toast.success('Added to cart!');
+    setAddingToCart(false);
+    navigate(createPageUrl('UnifiedCart'));
+  };
 
   const images = product.images?.length > 0 ? product.images : [product.image_url];
   const hasDiscount = product.original_price && product.original_price > product.price;
