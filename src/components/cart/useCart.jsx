@@ -165,8 +165,11 @@ export function useCart(customerId) {
     },
   });
 
-  const totalItems = (itemsQuery.data || []).reduce((s, i) => s + (i.qty || 1), 0);
-  const grandTotal = (itemsQuery.data || []).reduce((s, i) => s + (i.lineTotal || 0), 0);
+  const allItems = itemsQuery.data || [];
+  const totalItems = allItems.reduce((s, i) => {
+    return s + (i.itemType === 'part' ? (i.qty || 1) : 1);
+  }, 0);
+  const grandTotal = allItems.reduce((s, i) => s + (i.lineTotal || 0), 0);
 
   return {
     cart,
