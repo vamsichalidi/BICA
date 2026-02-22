@@ -14,6 +14,7 @@ export default function CarServiceCombosContent({ vehicle }) {
   const [selectedCombo, setSelectedCombo]   = useState(null);
   const [isHomeService, setIsHomeService]   = useState(true);
   const [selectedAddOns, setSelectedAddOns] = useState([]);
+  const [showModal, setShowModal]           = useState(false);
 
   const { tierPricing, addons, homeServiceFee } = useServiceData();
 
