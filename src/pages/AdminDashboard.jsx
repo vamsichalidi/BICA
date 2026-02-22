@@ -40,7 +40,7 @@ export default function AdminDashboard() {
     queryFn: () => base44.entities.ServiceOrder.list('-created_date', 10),
   });
 
-  const isLoading = productsLoading || ordersLoading;
+  const isLoading = productsLoading || ordersLoading || serviceOrdersLoading;
 
   // Filter products by vehicle mode
   const filteredProducts = products.filter(p => {
