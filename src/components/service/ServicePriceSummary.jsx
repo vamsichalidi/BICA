@@ -33,7 +33,7 @@ export default function ServicePriceSummary({
   const [showModal, setShowModal] = useState(false);
   const [adding, setAdding] = useState(false);
   const navigate = useNavigate();
-  const { setCustomerId } = useCartContext();
+  const { setCustomerId, refreshCart } = useCartContext();
 
   const isGarageOnly  = selectedCombo === 'pro';
   const homeIncluded  = selectedCombo === 'proLite';
