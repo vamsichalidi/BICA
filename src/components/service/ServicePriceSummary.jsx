@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
-import { Car, Home, Building2, CalendarDays, ShoppingCart } from 'lucide-react';
+import { Car, Home, Building2, CalendarDays, ShoppingCart, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import BookSlotModal from '@/components/service/BookSlotModal';
 import { useCartContext } from '@/components/cart/CartContext';
+import { getOrCreateCart } from '@/components/cart/useCart';
+import { base44 } from '@/api/base44Client';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
@@ -13,6 +15,15 @@ const COMBO_NAMES = {
   proLite: 'Pro Lite – Premium Home',
   pro:     'Pro – Garage Only',
 };
+
+async function getOrCreateCustomerId() {
+  const existing = localStorage.getItem('bica_customer_id');
+  if (existing) return existing;
+  const customer = await base44.entities.Customer.create({ fullName: 'Guest', phone: '', email: '' });
+  localStorage.setItem('bica_customer_id', customer.id);
+  window.dispatchEvent(new Event('bica_customer_changed'));
+  return customer.id;
+}
 
 export default function ServicePriceSummary({
   vehicle, selectedCombo, isHomeService,
