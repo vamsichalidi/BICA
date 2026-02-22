@@ -9,6 +9,7 @@ export default function Layout({ children, currentPageName }) {
   return (
     <ErrorBoundary>
       <DevErrorBanner />
+      <CartProvider>
       <VehicleProvider>
         <div className="min-h-screen bg-[#F4F4F4]">
           <style>{`
