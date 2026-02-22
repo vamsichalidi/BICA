@@ -43,6 +43,7 @@ const navItems = [
       { name: 'Add-Ons',         page: 'AdminAddOns' },
       { name: 'Garages',         page: 'AdminGarages' },
       { name: 'Bookings',        page: 'AdminBookings' },
+      { name: 'Service Orders',  page: 'AdminServiceOrders' },
       { name: 'Settings',        page: 'AdminServiceSettings' },
     ]
   },
