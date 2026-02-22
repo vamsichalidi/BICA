@@ -1,7 +1,11 @@
 import React, { useState } from 'react';
-import { Car, Home, Building2, CalendarDays, CreditCard } from 'lucide-react';
+import { Car, Home, Building2, CalendarDays, ShoppingCart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import BookSlotModal from '@/components/service/BookSlotModal';
+import { useCartContext } from '@/components/cart/CartContext';
+import { toast } from 'sonner';
+import { useNavigate } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
 
 const COMBO_NAMES = {
   basic:   'Basic – Essential Engine',
