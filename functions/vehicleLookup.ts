@@ -161,15 +161,17 @@ Deno.serve(async (req) => {
     try {
       apiData = await callRegCheckAPI(regNormalized);
     } catch (apiErr) {
-      console.error(`[VehicleLookup] API failed for ${regNormalized} at ${new Date().toISOString()}: ${apiErr.message}`);
-      return Response.json({ error: 'Vehicle details not found. Please select manually.' }, { status: 404 });
+      const code = apiErr.code || 'API_ERROR';
+      console.error(`[VehicleLookup] ${code} for ${regNormalized} at ${new Date().toISOString()}: ${apiErr.message}`);
+      return Response.json({ error: 'Vehicle details not found. Please select manually.', debug_code: code }, { status: 404 });
     }
 
     const { make, model, year, fuel_type, engine_cc } = extractVehicleData(apiData);
+    console.log(`[DEBUG] Parsed fields → make=${make}, model=${model}, year=${year}, fuel=${fuel_type}, engine_cc=${engine_cc}`);
 
     if (!make && !model) {
-      console.error(`[VehicleLookup] No vehicle data for ${regNormalized} at ${new Date().toISOString()}. Response: ${JSON.stringify(apiData).substring(0, 300)}`);
-      return Response.json({ error: 'Vehicle details not found. Please select manually.' }, { status: 404 });
+      console.error(`[VehicleLookup] NO_DATA for ${regNormalized} at ${new Date().toISOString()}. Full response: ${JSON.stringify(apiData).substring(0, 500)}`);
+      return Response.json({ error: 'Vehicle details not found. Please select manually.', debug_code: 'NO_DATA' }, { status: 404 });
     }
 
     // 3. Save to cache
