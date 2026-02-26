@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Phone, X, MessageCircle, Wrench } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
+import WhatsAppBookingModal from '@/components/booking/WhatsAppBookingModal';
 
 // ── CONFIG (change numbers here only) ──────────────────────────────────────
 const BOOKING_NUMBER = '919876543210'; // WhatsApp number with country code, no +
