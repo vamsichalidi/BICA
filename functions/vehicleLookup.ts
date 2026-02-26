@@ -67,8 +67,10 @@ async function callRegCheckAPI(regNormalized) {
   const timeout = setTimeout(() => controller.abort(), 8000);
 
   let response;
+  const fetchOptions = { signal: controller.signal, headers: { 'Authorization': basicAuth } };
+
   try {
-    response = await fetch(url, { signal: controller.signal });
+    response = await fetch(url, fetchOptions);
   } catch (err) {
     clearTimeout(timeout);
     if (err.name === 'AbortError') {
@@ -77,7 +79,7 @@ async function callRegCheckAPI(regNormalized) {
     const controller2 = new AbortController();
     const timeout2 = setTimeout(() => controller2.abort(), 8000);
     try {
-      response = await fetch(url, { signal: controller2.signal });
+      response = await fetch(url, { signal: controller2.signal, headers: { 'Authorization': basicAuth } });
       clearTimeout(timeout2);
     } catch (err2) {
       clearTimeout(timeout2);
