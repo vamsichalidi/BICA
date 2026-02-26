@@ -246,6 +246,7 @@ export default function WhatsAppBookingModal({ onClose }) {
       name,
       mobileNumber: mobile,
       vehicleType,
+      source: 'whatsapp',
       status: 'pending',
       bookingRef: ref,
     });
