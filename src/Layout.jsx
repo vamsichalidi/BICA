@@ -65,7 +65,7 @@ export default function Layout({ children, currentPageName }) {
             }
           `}</style>
           
-          <div className="max-w-lg lg:max-w-7xl mx-auto bg-white min-h-screen lg:shadow-xl relative">
+          <div className="w-full max-w-[1280px] mx-auto bg-white min-h-screen lg:shadow-xl relative overflow-x-hidden">
             <main>
               {children}
             </main>
