@@ -93,6 +93,7 @@ async function callRegCheckAPI(regNormalized) {
   } catch (readErr) {
     throw Object.assign(new Error(`Failed to read response body: ${readErr.message}`), { code: 'PARSE_FAILED' });
   }
+  debugInfo.rawResponse = text.substring(0, 2000);
   console.log(`[DEBUG] Raw response (first 2000 chars): ${text.substring(0, 2000)}`);
 
   if (response.status === 401 || response.status === 403) {
