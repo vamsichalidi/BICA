@@ -120,19 +120,21 @@ async function callRegCheckAPI(regNormalized) {
   console.log(`[DEBUG] parsed.d type: ${typeof parsed.d}, value preview: ${String(parsed.d).substring(0, 500)}`);
   let data;
   try {
-    data = parsed.d ? JSON.parse(parsed.d) : parsed;
+    data = (typeof parsed.d === 'string') ? JSON.parse(parsed.d) : (parsed.d || parsed);
   } catch {
-    // .d might already be an object, not a string
     data = (parsed.d && typeof parsed.d === 'object') ? parsed.d : parsed;
     console.log(`[DEBUG] Fell back to raw .d object: ${JSON.stringify(data).substring(0, 300)}`);
   }
+  console.log(`[DEBUG] Final data object keys: ${Object.keys(data || {}).join(', ')}`);
+  debugInfo.finalDataKeys = Object.keys(data || {}).join(', ');
 
   // Check for auth errors in response body
   const bodyStr = JSON.stringify(data).toLowerCase();
   if (bodyStr.includes('invalid username') || bodyStr.includes('unauthorised') || bodyStr.includes('unauthorized')) {
-    throw Object.assign(new Error('Auth rejected by API'), { code: 'AUTH_FAILED' });
+    throw Object.assign(new Error('Auth rejected by API'), { code: 'AUTH_FAILED', debugInfo });
   }
 
+  data.__debugInfo = debugInfo;
   return data;
 }
 
