@@ -138,16 +138,24 @@ export default function ProductDetails() {
       }
 
   const handleAddToCart = async () => {
-    if (!product) return;
-    setAddingToCart(true);
-    // Add `quantity` times by calling addPartToCart (which increments qty by 1 per call)
-    for (let i = 0; i < quantity; i++) {
-      await addPartToCart({ ...product, vehicleId: selectedVehicle?.id || '' });
-    }
-    toast.success('Added to cart!');
-    setAddingToCart(false);
-    navigate(createPageUrl('UnifiedCart'));
-  };
+  if (!product) return;
+  setAddingToCart(true);
+
+  for (let i = 0; i < quantity; i++) {
+    await addPartToCart({ ...product, vehicleId: selectedVehicle?.id || '' });
+  }
+
+  // 🔥 TRACKING
+  window.trackEvent("add_to_cart", {
+    currency: "INR",
+    value: product.price * quantity,
+    item_name: product.name
+  });
+
+  toast.success('Added to cart!');
+  setAddingToCart(false);
+  navigate(createPageUrl('UnifiedCart'));
+};
 
   const images = product.images?.length > 0 ? product.images : [product.image_url];
   const hasDiscount = product.original_price && product.original_price > product.price;
