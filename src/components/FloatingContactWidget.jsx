@@ -131,6 +131,8 @@ export default function FloatingContactWidget() {
         </div>
       </div>
 
+      {bookingModalOpen && <WhatsAppBookingModal onClose={() => setBookingModalOpen(false)} />}
+
       {/* FAB — always fixed bottom-right */}
       <div
         className="group"
