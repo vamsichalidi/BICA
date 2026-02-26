@@ -14,6 +14,13 @@ import {
 import { useVehicle } from './VehicleContext';
 import { base44 } from '@/api/base44Client';
 
+function safeStr(val) {
+  if (!val) return '';
+  if (typeof val === 'string') return val;
+  if (typeof val === 'object' && val.CurrentTextValue != null) return String(val.CurrentTextValue);
+  return String(val);
+}
+
 export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
   const { selectVehicle } = useVehicle();
   const [registration, setRegistration] = useState('');
