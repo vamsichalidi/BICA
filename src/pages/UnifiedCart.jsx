@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { useCartContext } from '@/components/cart/CartContext';
+import PageContainer from '@/components/layout/PageContainer';
 import { Button } from '@/components/ui/button';
 import { Trash2, Plus, Minus, Home, Building2, Loader2, ShoppingCart, ArrowLeft, MapPin, Calendar } from 'lucide-react';
 import { toast } from 'sonner';
@@ -144,7 +145,8 @@ export default function UnifiedCart() {
   return (
     <div className="min-h-screen bg-[#F4F4F4]">
       {/* Header */}
-      <div className="bg-[#003A70] text-white px-5 sm:px-10 lg:px-[60px] 2xl:px-[80px] pt-10 pb-5">
+      <div className="bg-[#003A70] text-white pt-10 pb-5">
+        <PageContainer>
         <div className="flex items-center gap-3">
           <button onClick={() => navigate(-1)} className="p-1.5 rounded-full hover:bg-white/10">
             <ArrowLeft className="w-5 h-5" />
