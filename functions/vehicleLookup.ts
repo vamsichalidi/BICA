@@ -53,6 +53,11 @@ function extractVehicleData(data) {
 async function callRegCheckAPI(regNormalized) {
   const url = `https://www.regcheck.org.uk/api/json.aspx/CheckIndia/${encodeURIComponent(regNormalized)}?username=${encodeURIComponent(REGCHECK_USERNAME)}`;
 
+  // Log URL without the secret value
+  const safeUrl = `https://www.regcheck.org.uk/api/json.aspx/CheckIndia/${encodeURIComponent(regNormalized)}?username=[REDACTED]`;
+  console.log(`[DEBUG] Calling RegCheck URL: ${safeUrl}`);
+  console.log(`[DEBUG] Username configured: ${REGCHECK_USERNAME ? 'YES (length=' + REGCHECK_USERNAME.length + ')' : 'NO'}`);
+
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 8000);
 
@@ -60,8 +65,12 @@ async function callRegCheckAPI(regNormalized) {
   try {
     response = await fetch(url, { signal: controller.signal });
   } catch (err) {
-    // Retry once on transient failure
     clearTimeout(timeout);
+    if (err.name === 'AbortError') {
+      throw Object.assign(new Error('Request timed out'), { code: 'TIMEOUT' });
+    }
+    // Retry once on transient failure
+    console.log(`[DEBUG] First attempt failed (${err.message}), retrying...`);
     const controller2 = new AbortController();
     const timeout2 = setTimeout(() => controller2.abort(), 8000);
     try {
@@ -69,23 +78,41 @@ async function callRegCheckAPI(regNormalized) {
       clearTimeout(timeout2);
     } catch (err2) {
       clearTimeout(timeout2);
-      throw new Error(`API unreachable after retry: ${err2.message}`);
+      throw Object.assign(new Error(`API unreachable after retry: ${err2.message}`), { code: 'TIMEOUT' });
     }
   } finally {
     clearTimeout(timeout);
   }
 
+  console.log(`[DEBUG] HTTP status: ${response.status}`);
+
   const text = await response.text();
+  console.log(`[DEBUG] Raw response (first 2000 chars): ${text.substring(0, 2000)}`);
+
+  if (response.status === 401 || response.status === 403) {
+    throw Object.assign(new Error(`Auth failed: HTTP ${response.status}`), { code: 'AUTH_FAILED' });
+  }
 
   let parsed;
   try {
     parsed = JSON.parse(text);
   } catch {
-    throw new Error(`Non-JSON response from RegCheck: ${text.substring(0, 200)}`);
+    throw Object.assign(new Error(`Non-JSON response: ${text.substring(0, 200)}`), { code: 'PARSE_FAILED' });
   }
 
-  // RegCheck wraps data in .d
-  const data = parsed.d ? JSON.parse(parsed.d) : parsed;
+  // RegCheck may wrap data in .d as a JSON string
+  let data;
+  try {
+    data = parsed.d ? JSON.parse(parsed.d) : parsed;
+  } catch {
+    throw Object.assign(new Error(`Failed to parse .d field: ${String(parsed.d).substring(0, 200)}`), { code: 'PARSE_FAILED' });
+  }
+
+  // Check for auth errors in response body
+  const bodyStr = JSON.stringify(data).toLowerCase();
+  if (bodyStr.includes('invalid username') || bodyStr.includes('unauthorised') || bodyStr.includes('unauthorized')) {
+    throw Object.assign(new Error('Auth rejected by API'), { code: 'AUTH_FAILED' });
+  }
 
   return data;
 }
