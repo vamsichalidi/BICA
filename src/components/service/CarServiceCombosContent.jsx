@@ -1,16 +1,10 @@
 import React, { useState } from 'react';
-import { Shield, CheckCircle2, Home, Building2 } from 'lucide-react';
+import { Shield, CheckCircle2 } from 'lucide-react';
 import ComboPricingCards from '@/components/service/ComboPricingCards';
 import AddOnsSection from '@/components/service/AddOnsSection';
+import ServicePriceSummary from '@/components/service/ServicePriceSummary';
 import BookSlotModal from '@/components/service/BookSlotModal';
 import { getTier, useServiceData } from '@/pages/CarServiceCombos';
-
-const COMBO_NAMES = {
-  basic:   'Basic – Essential Care',
-  smart:   'Smart – Most Popular',
-  proLite: 'Pro Lite – Premium Home',
-  pro:     'Pro – Garage Only',
-};
 
 /**
  * Embeddable service combos UI — no RC lookup, driven by a passed-in vehicle prop.
@@ -102,57 +96,41 @@ export default function CarServiceCombosContent({ vehicle }) {
             selectedCombo={selectedCombo}
           />
 
-          {/* Price Summary card */}
-          <div className="bg-[#003A70] text-white rounded-2xl p-6 shadow-2xl space-y-4">
-            <h3 className="font-bold text-lg text-[#FFD100]">Price Summary</h3>
-
-            {/* Vehicle */}
-            <div className="pb-4 border-b border-white/20">
-              <p className="text-xs text-white/50 mb-0.5">Vehicle</p>
-              <p className="font-semibold text-sm">{normalisedVehicle.make} {normalisedVehicle.model}</p>
-              <p className="text-xs text-white/60">{normalisedVehicle.fuel} · {normalisedVehicle.engineCC} cc</p>
+          {/* Price Summary card with Book Slot button */}
+          <div className="bg-[#003A70] text-white rounded-2xl p-6 shadow-2xl">
+            <h3 className="font-bold text-lg mb-5 text-[#FFD100]">Price Summary</h3>
+            <div className="flex items-start gap-3 mb-4 pb-4 border-b border-white/20">
+              <div>
+                <p className="text-xs text-white/50 mb-0.5">Vehicle</p>
+                <p className="font-semibold text-sm">{normalisedVehicle.make} {normalisedVehicle.model}</p>
+                <p className="text-xs text-white/60">{normalisedVehicle.fuel} · {normalisedVehicle.engineCC} cc</p>
+              </div>
             </div>
-
-            {/* Combo line */}
-            <div className="flex justify-between items-start text-sm">
-              <span className="text-white/70 flex-1 pr-2">{COMBO_NAMES[selectedCombo]}</span>
-              <span className="font-semibold shrink-0">₹{comboPrice?.toLocaleString('en-IN')}</span>
+            <div className="flex justify-between text-sm mb-1">
+              <span className="text-white/70">{selectedCombo}</span>
+              <span className="font-semibold">₹{comboPrice?.toLocaleString('en-IN')}</span>
             </div>
-
-            {/* Mode line */}
-            <div className="flex items-center gap-1.5 text-xs text-white/50">
-              {isHomeService && selectedCombo !== 'pro'
-                ? <><Home className="w-3 h-3" /> Home Service (+₹{homeServiceFee})</>
-                : <><Building2 className="w-3 h-3" /> Garage / Drop-in</>}
-            </div>
-
-            {/* Add-ons */}
             {selectedAddOnItems.length > 0 && (
-              <div className="border-t border-white/20 pt-3 space-y-1.5">
+              <div className="border-t border-white/20 pt-3 mb-3 space-y-1.5">
                 {selectedAddOnItems.map(a => (
                   <div key={a.id} className="flex justify-between text-sm">
-                    <span className="text-white/70 flex-1 pr-2 truncate">{a.label}</span>
-                    <span className="font-medium shrink-0">₹{a.price.toLocaleString('en-IN')}</span>
+                    <span className="text-white/70">{a.label}</span>
+                    <span className="font-medium">₹{a.price.toLocaleString('en-IN')}</span>
                   </div>
                 ))}
               </div>
             )}
-
-            {/* Total */}
-            <div className="border-t border-white/20 pt-3 flex justify-between items-center">
+            <div className="border-t border-white/20 pt-4 flex justify-between items-center mb-6">
               <span className="font-bold text-base">Total</span>
               <span className="text-2xl font-bold text-[#FFD100]">₹{totalPrice?.toLocaleString('en-IN')}</span>
             </div>
-
-            {/* CTA */}
             <button
               onClick={() => setShowModal(true)}
               className="w-full bg-[#FFD100] text-[#003A70] hover:bg-[#e6bc00] font-bold h-12 text-base rounded-lg transition-colors"
             >
-              Book Slot
+              Book Service Slot
             </button>
-
-            <p className="text-xs text-white/40 text-center">*Final price confirmed after inspection.</p>
+            <p className="text-xs text-white/40 text-center mt-4">*Final price confirmed after inspection.</p>
           </div>
         </>
       )}
