@@ -156,11 +156,12 @@ export default function UnifiedCart() {
             <span className="text-sm text-white/70">{items.length} item{items.length !== 1 ? 's' : ''}</span>
           )}
         </div>
+        </PageContainer>
       </div>
 
-      <div className="w-full px-5 sm:px-10 lg:px-[60px] 2xl:px-[80px] py-5 sm:py-8 lg:py-[60px] 2xl:py-[80px] space-y-4 max-w-4xl mx-auto xl:max-w-none xl:mx-0">
+      <PageContainer className="py-6 sm:py-10 lg:py-14">
         {items.length === 0 ? (
-          <div className="bg-white rounded-2xl p-10 text-center shadow-sm">
+          <div className="bg-white rounded-2xl p-10 text-center shadow-sm max-w-md mx-auto">
             <ShoppingCart className="w-12 h-12 text-gray-300 mx-auto mb-4" />
             <p className="text-[#1A1A1A] font-semibold mb-1">Your cart is empty</p>
             <p className="text-sm text-[#6B6B6B] mb-6">Add service combos or parts to get started.</p>
