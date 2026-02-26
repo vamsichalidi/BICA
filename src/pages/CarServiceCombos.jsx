@@ -125,6 +125,7 @@ export default function CarServiceCombos() {
                 selectedCombo={selectedCombo}
                 setSelectedCombo={setSelectedCombo}
                 getComboPrice={getComboPrice}
+                homeServiceFee={homeServiceFee}
               />
 
               <div className="bg-white border border-[#003A70]/20 rounded-2xl p-6">
