@@ -156,7 +156,7 @@ export default function UnifiedCart() {
         </div>
       </div>
 
-      <div className="max-w-lg mx-auto px-4 py-4 space-y-4">
+      <div className="w-full px-5 sm:px-10 lg:px-[60px] 2xl:px-[80px] py-5 sm:py-8 lg:py-[60px] 2xl:py-[80px] space-y-4 max-w-4xl mx-auto xl:max-w-none xl:mx-0">
         {items.length === 0 ? (
           <div className="bg-white rounded-2xl p-10 text-center shadow-sm">
             <ShoppingCart className="w-12 h-12 text-gray-300 mx-auto mb-4" />

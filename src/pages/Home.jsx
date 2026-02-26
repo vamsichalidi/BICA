@@ -160,16 +160,14 @@ export default function Home() {
         <TopHeader showLogo={true} />
 
         {/* Search Section - Moved to Top */}
-        <div className="bg-[#003A70] px-4 sm:px-6 pb-4 pt-2">
-          <div className="max-w-2xl mx-auto">
+        <div className="bg-[#003A70] px-5 sm:px-10 md:px-10 lg:px-15 xl:px-[60px] 2xl:px-[80px] pb-4 pt-2">
             <SearchBar placeholder="Search parts, brands..." />
-          </div>
         </div>
 
         {/* Active Vehicle Indicator */}
         {foundVehicle && (
-          <div className="bg-green-50 border-b border-green-200 px-4 sm:px-6 py-3">
-            <div className="max-w-7xl mx-auto flex items-center justify-between">
+          <div className="bg-green-50 border-b border-green-200 px-5 sm:px-10 md:px-10 lg:px-15 xl:px-[60px] 2xl:px-[80px] py-3">
+            <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="w-8 h-8 rounded-full bg-green-600 flex items-center justify-center shrink-0">
                   <Car className="w-4 h-4 text-white" />
