@@ -64,6 +64,7 @@ export default function CarServiceCombosContent({ vehicle }) {
         selectedCombo={selectedCombo}
         setSelectedCombo={setSelectedCombo}
         getComboPrice={getComboPrice}
+        homeServiceFee={homeServiceFee}
       />
 
       {/* Genuine Oil Promise */}
