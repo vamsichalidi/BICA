@@ -14,36 +14,27 @@ function parseEngineCC(value) {
   return null;
 }
 
+function toStr(val) {
+  if (!val) return null;
+  if (typeof val === 'string') return val.trim() || null;
+  if (typeof val === 'object' && val.CurrentTextValue) return String(val.CurrentTextValue).trim() || null;
+  return String(val).trim() || null;
+}
+
 function extractVehicleData(data) {
   const vd = data.vehicleData || data.VehicleData || data;
 
-  const make =
-    vd?.CarMake?.CurrentTextValue ||
-    vd?.MakeDescription ||
-    vd?.Make ||
-    null;
-
-  const model =
-    vd?.CarModel?.CurrentTextValue ||
-    vd?.ModelDescription ||
-    vd?.Model ||
-    null;
+  const make = toStr(vd?.CarMake?.CurrentTextValue ?? vd?.CarMake) || toStr(vd?.MakeDescription) || toStr(vd?.Make) || null;
+  const model = toStr(vd?.CarModel?.CurrentTextValue ?? vd?.CarModel) || toStr(vd?.ModelDescription) || toStr(vd?.Model) || null;
 
   const year =
     vd?.RegistrationYear ||
     vd?.YearOfManufacture ||
     null;
 
-  const fuel =
-    vd?.FuelType?.CurrentTextValue ||
-    vd?.FuelType ||
-    null;
+  const fuel = toStr(vd?.FuelType?.CurrentTextValue ?? vd?.FuelType) || null;
 
-  const engineRaw =
-    vd?.EngineSize?.CurrentTextValue ||
-    vd?.EngineCapacity ||
-    vd?.EngineSize ||
-    null;
+  const engineRaw = toStr(vd?.EngineSize?.CurrentTextValue ?? vd?.EngineSize) || toStr(vd?.EngineCapacity) || null;
 
   const engine_cc = parseEngineCC(engineRaw);
 
