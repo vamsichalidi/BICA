@@ -24,7 +24,7 @@ export default function VehicleTypeLanding() {
         </div>
 
         {/* Vehicle Type Options */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 lg:gap-8 max-w-4xl mx-auto">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6 lg:gap-8 max-w-4xl mx-auto w-full">
           {/* Car Option */}
           <button
             onClick={() => selectVehicleType('car')}
