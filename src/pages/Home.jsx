@@ -168,7 +168,7 @@ export default function Home() {
 
         {/* Active Vehicle Indicator */}
         {foundVehicle && (
-          <div className="bg-green-50 border-b border-green-200 px-4 lg:px-6 py-3">
+          <div className="bg-green-50 border-b border-green-200 px-4 sm:px-6 py-3">
             <div className="max-w-7xl mx-auto flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="w-8 h-8 rounded-full bg-green-600 flex items-center justify-center shrink-0">
