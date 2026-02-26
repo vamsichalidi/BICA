@@ -70,6 +70,7 @@ export default function Layout({ children, currentPageName }) {
               {children}
             </main>
           </div>
+          {showWidget && <FloatingContactWidget />}
         </div>
       </VehicleProvider>
       </CartProvider>
