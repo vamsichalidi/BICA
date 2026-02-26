@@ -12,6 +12,7 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import { useVehicle } from './VehicleContext';
+import { base44 } from '@/api/base44Client';
 
 export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
   const { selectVehicle } = useVehicle();
