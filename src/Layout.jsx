@@ -56,6 +56,13 @@ export default function Layout({ children, currentPageName }) {
             input, textarea, select {
               font-size: 16px !important;
             }
+
+            html, body, #root {
+              margin: 0;
+              padding: 0;
+              overflow-x: hidden;
+              width: 100%;
+            }
             
             /* Desktop: Hide bottom nav on large screens */
             @media (min-width: 1024px) {
