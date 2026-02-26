@@ -57,8 +57,8 @@ export default function FloatingContactWidget() {
 
   return (
     <div
-      style={{ position: 'sticky', bottom: 0, zIndex: 9999, height: 0, overflow: 'visible' }}
-      className="flex flex-col items-end gap-3 pointer-events-none pr-4 pb-4"
+      style={{ position: 'fixed', bottom: 20, right: 20, zIndex: 9999 }}
+      className="flex flex-col items-end gap-3 pointer-events-none"
     >
       {/* Popup panel */}
       <div
