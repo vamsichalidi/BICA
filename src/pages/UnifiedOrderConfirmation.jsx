@@ -13,8 +13,26 @@ export default function UnifiedOrderConfirmation() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-  // existing order loading logic
-}, [orderId]);
+    if (!orderId) {
+      setLoading(false);
+      return;
+    }
+
+    Promise.all([
+      base44.entities.UnifiedOrder.get(orderId),
+      base44.entities.OrderItem.filter({ orderId })
+    ])
+      .then(([o, i]) => {
+        setOrder(o);
+        setItems(i);
+      })
+      .catch((e) => {
+        console.error("Order confirmation load failed:", e);
+        setOrder(null);
+        setItems([]);
+      })
+      .finally(() => setLoading(false));
+  }, [orderId]);
 
 // 🔥 PURCHASE TRACKING
 useEffect(() => {

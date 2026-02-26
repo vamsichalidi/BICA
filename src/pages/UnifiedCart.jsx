@@ -121,7 +121,7 @@ export default function UnifiedCart() {
         : await checkout.mutateAsync();
 
     if (order?.id) {
-      navigate(createPageUrl(`UnifiedOrderConfirmation?orderId=${order.id}`));
+      navigate(createPageUrl("UnifiedOrderConfirmation") + `?orderId=${order.id}`);
     } else {
       toast.error("Checkout failed");
     }
