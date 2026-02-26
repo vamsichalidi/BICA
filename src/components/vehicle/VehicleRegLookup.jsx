@@ -68,58 +68,51 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
     setLoading(true);
     setError('');
 
-    // Simulate API lookup - in production this would call vehicle registration API
-    setTimeout(() => {
-      setLoading(false);
-      const cleanedReg = trimmedReg.toUpperCase().replace(/\s/g, '');
+    try {
+      const cleanedReg = trimmedReg.toUpperCase().replace(/[\s\-]/g, '');
 
-      // Demo vehicle: AP07VS7777 returns Mahindra Thar 2025 Diesel
-      const demoReg = 'AP07VS7777';
-      let mockVehicle;
+      const response = await base44.functions.invoke('vehicleLookup', { reg: cleanedReg });
+      const data = response.data;
 
-      if (cleanedReg === demoReg) {
-        mockVehicle = {
-          registration: cleanedReg,
-          reg_number: cleanedReg,
-          make: 'Mahindra',
-          model: 'Thar',
-          year: 2025,
-          engine_cc: 2184,
-          fuel: 'Diesel',
-          fuel_type: 'Diesel'
-        };
-      } else {
-        // Default mock data for other registrations
-        const vehicleType = detectVehicleType(cleanedReg);
-        mockVehicle = {
-          registration: cleanedReg,
-          reg_number: cleanedReg,
-          make: vehicleType === 'car' ? 'Nissan' : 'Honda',
-          model: vehicleType === 'car' ? 'Micra' : 'Activa',
-          year: vehicleType === 'car' ? 2016 : 2020,
-          engine_cc: vehicleType === 'car' ? 999 : 110,
-          fuel: vehicleType === 'car' ? 'Diesel' : 'Petrol',
-          fuel_type: vehicleType === 'car' ? 'Diesel' : 'Petrol'
-        };
+      if (data.error) {
+        setError(data.error);
+        setLoading(false);
+        navigate(createPageUrl('VehicleSelection'));
+        return;
       }
+
+      const vehicle = {
+        registration: data.registration || cleanedReg,
+        reg_number: data.registration || cleanedReg,
+        make: data.make,
+        model: data.model,
+        year: data.year,
+        engine_cc: data.engine_cc,
+        fuel: data.fuel_type,
+        fuel_type: data.fuel_type
+      };
+
+      setLoading(false);
 
       // Check if mobile (screen width < 1024px)
       const isMobile = window.innerWidth < 1024;
 
       if (isMobile) {
-        // Show confirmation popup on mobile
-        setPendingVehicle(mockVehicle);
+        setPendingVehicle(vehicle);
         setShowMobileConfirm(true);
       } else {
-        // Desktop: save to context and proceed
-        selectVehicle(mockVehicle);
+        selectVehicle(vehicle);
         if (onVehicleFound) {
-          onVehicleFound(mockVehicle);
+          onVehicleFound(vehicle);
         } else {
-          navigate(createPageUrl('ProductListing') + `?reg=${mockVehicle.registration}&vehicle_type=${mockVehicle.vehicle_type}`);
+          navigate(createPageUrl('ProductListing') + `?reg=${vehicle.registration}`);
         }
       }
-    }, 1500);
+    } catch (err) {
+      setLoading(false);
+      setError('Vehicle details not found. Please select manually.');
+      navigate(createPageUrl('VehicleSelection'));
+    }
   };
 
   const handleProceed = async () => {
