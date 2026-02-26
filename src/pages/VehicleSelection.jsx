@@ -18,7 +18,7 @@ export default function VehicleSelection() {
   const queryClient = useQueryClient();
   const { selectVehicle } = useVehicle();
   const [foundVehicle, setFoundVehicle] = useState(null);
-  const [activeTab, setActiveTab] = useState('registration');
+  const [activeTab, setActiveTab] = useState(tabFromUrl === 'manual' ? 'manual' : 'registration');
   const vehicleType = localStorage.getItem('vehicleType') || 'car';
 
   const urlParams = new URLSearchParams(window.location.search);
