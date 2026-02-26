@@ -195,7 +195,7 @@ export default function Home() {
         )}
 
       {/* Main Content */}
-      <div className="px-4 sm:px-6 py-4 space-y-4 max-w-7xl mx-auto w-full">
+      <div className="px-5 sm:px-10 md:px-10 lg:px-15 xl:px-[60px] 2xl:px-[80px] py-5 sm:py-8 lg:py-[60px] 2xl:py-[80px] space-y-6 w-full">
         {/* Vehicle Lookup Section - Split Layout for Desktop */}
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-4 lg:items-stretch">
           {/* Left: Vehicle Lookup */}
@@ -311,7 +311,7 @@ export default function Home() {
               <ChevronRight className="w-4 h-4" />
             </Link>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
             {displayCategories.map((category) =>
             <CategoryCard key={category.id} category={category} />
             )}
@@ -333,7 +333,7 @@ export default function Home() {
 
 
         {/* Quick Links / Features */}
-        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <div className="bg-white rounded-xl p-4 flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-[#003A70]/10 flex items-center justify-center shrink-0">
               <Truck className="w-5 h-5 text-[#003A70]" />
