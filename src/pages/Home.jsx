@@ -199,7 +199,7 @@ export default function Home() {
         )}
 
       {/* Main Content */}
-      <div className="px-5 sm:px-10 md:px-10 lg:px-15 xl:px-[60px] 2xl:px-[80px] py-5 sm:py-8 lg:py-[60px] 2xl:py-[80px] space-y-6 w-full">
+      <PageContainer className="py-6 sm:py-10 lg:py-14 space-y-8 sm:space-y-10 lg:space-y-14">
         {/* Vehicle Lookup Section - Split Layout for Desktop */}
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-4 lg:items-stretch">
           {/* Left: Vehicle Lookup */}
