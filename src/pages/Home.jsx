@@ -163,7 +163,7 @@ export default function Home() {
         {/* Search Section */}
         <div className="bg-[#003A70] pb-4 pt-2">
           <div className="flex justify-center px-4">
-            <div className="w-full max-w-md">
+            <div className="w-full max-w-2xl">
               <SearchBar placeholder="Search parts, brands..." />
             </div>
           </div>
