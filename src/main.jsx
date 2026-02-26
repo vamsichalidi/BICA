@@ -26,6 +26,12 @@ import '@/index.css'
   document.head.appendChild(s2);
 })();
 
+window.trackEvent = function(name, params = {}) {
+  if (typeof gtag === "function") {
+    gtag("event", name, params);
+  }
+};
+
 ReactDOM.createRoot(document.getElementById('root')).render(
   <App />
 )
