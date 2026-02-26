@@ -406,9 +406,7 @@ export default function Home() {
             © 2024 BICA. All rights reserved.
           </p>
         </div>
-      </div>
-
-      </div>
-      );
-
-      }
+      </PageContainer>
+    </div>
+  );
+}
