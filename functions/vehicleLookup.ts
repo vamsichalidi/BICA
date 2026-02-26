@@ -191,8 +191,9 @@ Deno.serve(async (req) => {
     console.log(`[DEBUG] Parsed fields → make=${make}, model=${model}, year=${year}, fuel=${fuel_type}, engine_cc=${engine_cc}`);
 
     if (!make && !model) {
-      console.error(`[VehicleLookup] NO_DATA for ${regNormalized} at ${new Date().toISOString()}. Full response: ${JSON.stringify(apiData).substring(0, 500)}`);
-      return Response.json({ error: 'Vehicle details not found. Please select manually.', debug_code: 'NO_DATA' }, { status: 404 });
+      const dbg = apiData.__debugInfo || {};
+      console.error(`[VehicleLookup] NO_DATA for ${regNormalized} at ${new Date().toISOString()}. URL: ${dbg.url} | HTTP: ${dbg.httpStatus} | rawResponse: ${dbg.rawResponse || JSON.stringify(apiData).substring(0, 500)}`);
+      return Response.json({ error: 'Vehicle details not found. Please select manually.', debug_code: 'NO_DATA', _debug: dbg }, { status: 404 });
     }
 
     // 3. Save to cache
