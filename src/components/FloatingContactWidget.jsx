@@ -23,6 +23,7 @@ const SUPPORT_MSG = `Hi BICA Support, I have a question: `;
 
 export default function FloatingContactWidget() {
   const [open, setOpen] = useState(false);
+  const [bookingModalOpen, setBookingModalOpen] = useState(false);
   const panelRef = useRef(null);
   const btnRef = useRef(null);
 
