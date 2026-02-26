@@ -285,8 +285,12 @@ export default function Home() {
                 <Wrench className="w-7 h-7 text-[#003A70]" />
               </div>
               <div className="text-left">
-                <h3 className="text-lg font-bold text-white mb-0.5">BICA Service Plans</h3>
-                <p className="text-sm text-white/90">Complete service plans for your vehicle</p>
+                <h3 className="text-lg font-bold text-white mb-0.5">
+                  {serviceComboCategory?.name || 'BICA Service Plans'}
+                </h3>
+                <p className="text-sm text-white/90">
+                  {serviceComboCategory?.description || 'Complete service plans for your vehicle'}
+                </p>
               </div>
             </div>
             <ChevronRight className={`w-6 h-6 text-white shrink-0 transition-transform ${serviceComboOpen ? 'rotate-90' : ''}`} />
