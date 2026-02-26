@@ -3,6 +3,14 @@ import { VehicleProvider } from './components/vehicle/VehicleContext';
 import { CartProvider } from './components/cart/CartContext';
 import ErrorBoundary from './components/ErrorBoundary';
 import DevErrorBanner from './components/DevErrorBanner';
+import ContactFAB from './components/common/ContactFAB';
+
+const HIDE_FAB_PAGES = ['AdminDashboard', 'AdminBookings', 'AdminProducts', 'AdminOrders',
+  'AdminServiceOrders', 'AdminUsers', 'AdminCategories', 'AdminSubCategories', 'AdminGarages',
+  'AdminAddOns', 'AdminServiceCombos', 'AdminPricingRules', 'AdminServiceSettings',
+  'AdminProductForm', 'AdminProductFormWizard', 'AdminBulkUpload', 'AdminDataFix',
+  'AdminDataMigration', 'AdminSettings', 'AdminCategorySetup', 'AdminSubCategory1',
+  'AdminFixServiceParts', 'AdminSubCategory1', 'UnifiedOrderConfirmation', 'OrderConfirmation'];
 
 export default function Layout({ children, currentPageName }) {
 
