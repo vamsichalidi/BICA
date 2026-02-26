@@ -144,8 +144,8 @@ export default function UnifiedCart() {
   return (
     <div className="min-h-screen bg-[#F4F4F4]">
       {/* Header */}
-      <div className="bg-[#003A70] text-white px-4 pt-10 pb-5">
-        <div className="flex items-center gap-3 max-w-lg mx-auto">
+      <div className="bg-[#003A70] text-white px-5 sm:px-10 lg:px-[60px] 2xl:px-[80px] pt-10 pb-5">
+        <div className="flex items-center gap-3">
           <button onClick={() => navigate(-1)} className="p-1.5 rounded-full hover:bg-white/10">
             <ArrowLeft className="w-5 h-5" />
           </button>
