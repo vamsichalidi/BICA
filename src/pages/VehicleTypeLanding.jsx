@@ -12,8 +12,8 @@ export default function VehicleTypeLanding() {
   };
 
   return (
-    <div className="min-h-screen bg-[#003A70] flex flex-col items-center justify-center p-4 sm:p-6">
-      <div className="w-full max-w-5xl">
+    <div className="min-h-screen bg-[#003A70] flex flex-col items-center justify-center p-4 sm:p-6 w-full overflow-x-hidden">
+      <div className="w-full max-w-5xl px-4 sm:px-6">
         {/* Logo */}
         <div className="text-center mb-16 sm:mb-20 lg:mb-24">
           <div className="inline-flex items-baseline">
