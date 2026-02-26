@@ -1,4 +1,5 @@
 import React from 'react';
+import { useEffect } from "react";
 import { VehicleProvider } from './components/vehicle/VehicleContext';
 import { CartProvider } from './components/cart/CartContext';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -18,6 +19,21 @@ const HIDDEN_PAGES = [
 ];
 
 export default function Layout({ children, currentPageName }) {
+  useEffect(() => {
+  const script1 = document.createElement("script");
+  script1.async = true;
+  script1.src = "https://www.googletagmanager.com/gtag/js?id=G-2FKVPD7634";
+  document.head.appendChild(script1);
+
+  const script2 = document.createElement("script");
+  script2.innerHTML = `
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-2FKVPD7634');
+  `;
+  document.head.appendChild(script2);
+}, []);
   const showWidget = !HIDDEN_PAGES.includes(currentPageName);
 
   return (
