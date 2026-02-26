@@ -163,7 +163,9 @@ export default function Home() {
         {/* Search Section */}
         <div className="bg-[#003A70] pb-4 pt-2">
           <PageContainer>
-            <SearchBar placeholder="Search parts, brands..." />
+            <div className="w-full max-w-[720px] mx-auto">
+              <SearchBar placeholder="Search parts, brands..." />
+            </div>
           </PageContainer>
         </div>
 
