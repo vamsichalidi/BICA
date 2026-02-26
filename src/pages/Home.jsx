@@ -163,9 +163,7 @@ export default function Home() {
         {/* Search Section */}
         <div className="bg-[#003A70] pb-4 pt-2">
           <PageContainer>
-            <div className="w-full max-w-[720px] mx-auto">
-              <SearchBar placeholder="Search parts, brands..." />
-            </div>
+            <SearchBar placeholder="Search parts, brands..." />
           </PageContainer>
         </div>
 
@@ -204,7 +202,7 @@ export default function Home() {
       {/* Main Content */}
       <PageContainer className="py-6 sm:py-10 lg:py-14 space-y-8 sm:space-y-10 lg:space-y-14">
         {/* Vehicle Lookup Section - Split Layout for Desktop */}
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_minmax(320px,420px)] gap-[clamp(12px,2vw,28px)] lg:items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-4 lg:items-stretch">
           {/* Left: Vehicle Lookup */}
           <div className="bg-white rounded-xl p-4 shadow-sm">
             <h2 className="text-base font-bold text-[#1A1A1A] mb-2.5">
@@ -231,7 +229,7 @@ export default function Home() {
           {/* Right: Vehicle Details (Desktop/Tablet only) */}
           <div className="hidden lg:flex lg:justify-end">
             {foundVehicle ? (
-              <div className="bg-white rounded-xl p-4 shadow-sm w-full h-full flex flex-col justify-center">
+              <div className="bg-white rounded-xl p-4 shadow-sm w-[300px] h-full flex flex-col justify-center">
                 <div className="space-y-4">
                   <div className="grid grid-cols-2 gap-3">
                     <div>
@@ -266,7 +264,7 @@ export default function Home() {
                 </div>
               </div>
             ) : (
-              <div className="bg-gradient-to-br rounded-xl p-5 from-[#003A70]/5 to-[#FFD100]/10 shadow-sm flex flex-col items-center justify-center w-full h-full min-h-[200px]">
+              <div className="bg-gradient-to-br rounded-xl p-5 from-[#003A70]/5 to-[#FFD100]/10 shadow-sm flex flex-col items-center justify-center w-[300px] h-full min-h-[200px]">
                 {vehicleType === 'bike' ? (
                   <Bike className="w-12 h-12 text-[#003A70]/20 mb-2" />
                 ) : (
@@ -318,7 +316,7 @@ export default function Home() {
               <ChevronRight className="w-4 h-4" />
             </Link>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6" style={{ gap: 'clamp(12px,2vw,24px)' }}>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
             {displayCategories.map((category) =>
             <CategoryCard key={category.id} category={category} />
             )}

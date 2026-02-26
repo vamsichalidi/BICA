@@ -88,7 +88,7 @@ export default function Layout({ children, currentPageName }) {
             }
           `}</style>
           
-          <div className="w-full bg-[#F4F4F4] min-h-screen relative overflow-x-hidden">
+          <div className="w-full bg-white min-h-screen relative overflow-x-hidden">
             <main>
               {children}
             </main>
