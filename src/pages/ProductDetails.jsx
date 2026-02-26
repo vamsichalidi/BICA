@@ -105,6 +105,15 @@ export default function ProductDetails() {
       return prod;
       },
       });
+      useEffect(() => {
+  if (product) {
+    window.trackEvent("view_item", {
+      currency: "INR",
+      value: product.price,
+      item_name: product.name
+    });
+  }
+}, [product]);
 
       // Handle error or missing product
       const { isError: isProductError } = useQuery({
