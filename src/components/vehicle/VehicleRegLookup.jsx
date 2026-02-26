@@ -90,14 +90,14 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
       }
 
       const vehicle = {
-        registration: data.registration || cleanedReg,
-        reg_number: data.registration || cleanedReg,
-        make: data.make,
-        model: data.model,
+        registration: safeStr(data.registration) || cleanedReg,
+        reg_number: safeStr(data.registration) || cleanedReg,
+        make: safeStr(data.make),
+        model: safeStr(data.model),
         year: data.year,
         engine_cc: data.engine_cc,
-        fuel: data.fuel_type,
-        fuel_type: data.fuel_type
+        fuel: safeStr(data.fuel_type),
+        fuel_type: safeStr(data.fuel_type)
       };
 
       setLoading(false);
