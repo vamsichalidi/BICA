@@ -104,9 +104,9 @@ async function callRegCheckAPI(regNormalized) {
   if (response.status >= 400) {
     console.error(`[DEBUG] Non-2xx response ${response.status}: ${text.substring(0, 500)}`);
     if (text.toLowerCase().includes('invalid username') || text.toLowerCase().includes('unauthori')) {
-      throw Object.assign(new Error(`Auth rejected: ${text.substring(0, 100)}`), { code: 'AUTH_FAILED' });
+      throw Object.assign(new Error(`Auth rejected: ${text.substring(0, 100)}`), { code: 'AUTH_FAILED', debugInfo });
     }
-    throw Object.assign(new Error(`HTTP ${response.status}: ${text.substring(0, 100)}`), { code: 'NO_DATA' });
+    throw Object.assign(new Error(`HTTP ${response.status}: ${text.substring(0, 100)}`), { code: 'NO_DATA', debugInfo });
   }
 
   let parsed;
