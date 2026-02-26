@@ -101,11 +101,14 @@ async function callRegCheckAPI(regNormalized) {
   }
 
   // RegCheck may wrap data in .d as a JSON string
+  console.log(`[DEBUG] parsed.d type: ${typeof parsed.d}, value preview: ${String(parsed.d).substring(0, 500)}`);
   let data;
   try {
     data = parsed.d ? JSON.parse(parsed.d) : parsed;
   } catch {
-    throw Object.assign(new Error(`Failed to parse .d field: ${String(parsed.d).substring(0, 200)}`), { code: 'PARSE_FAILED' });
+    // .d might already be an object, not a string
+    data = (parsed.d && typeof parsed.d === 'object') ? parsed.d : parsed;
+    console.log(`[DEBUG] Fell back to raw .d object: ${JSON.stringify(data).substring(0, 300)}`);
   }
 
   // Check for auth errors in response body
