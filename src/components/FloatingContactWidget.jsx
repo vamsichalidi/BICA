@@ -94,17 +94,13 @@ export default function FloatingContactWidget() {
 
           {/* Buttons */}
           <div className="p-3 space-y-2">
-            <a
-              href={waLink(BOOKING_NUMBER, BOOKING_MSG)}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Book Service on WhatsApp"
-              onClick={() => track('bica_booking_whatsapp_click')}
+            <button
+              onClick={() => { track('bica_booking_flow_click'); setOpen(false); setBookingModalOpen(true); }}
               className="flex items-center gap-3 w-full bg-[#003A70] text-white rounded-xl px-4 py-3 font-semibold text-sm hover:bg-[#002855] transition-colors"
             >
               <Wrench className="w-4 h-4 shrink-0" />
               Book Service Instantly
-            </a>
+            </button>
 
             <a
               href={waLink(SUPPORT_NUMBER, SUPPORT_MSG)}
