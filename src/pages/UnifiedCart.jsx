@@ -100,7 +100,7 @@ export default function UnifiedCart() {
 
   const handleCheckout = async () => {
 
-  // 🔥 TRACK BEGIN CHECKOUT
+  //  TRACK BEGIN CHECKOUT
   window.trackEvent("begin_checkout", {
     currency: "INR",
     value: grandTotal
