@@ -112,7 +112,7 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
     } catch (err) {
       setLoading(false);
       setError('Vehicle details not found. Please select manually.');
-      navigate(createPageUrl('VehicleSelection'));
+      navigate(createPageUrl('VehicleSelection') + '?tab=manual');
     }
   };
 
