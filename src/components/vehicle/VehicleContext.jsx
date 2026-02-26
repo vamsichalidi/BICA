@@ -1,6 +1,19 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 
+function safeStr(val) {
+  if (!val) return '';
+  if (typeof val === 'string') return val;
+  if (typeof val === 'object' && val.CurrentTextValue != null) return String(val.CurrentTextValue);
+  return String(val);
+}
+
+function safeNum(val) {
+  if (!val) return 0;
+  if (typeof val === 'object' && val.CurrentTextValue != null) return Number(val.CurrentTextValue) || 0;
+  return Number(val) || 0;
+}
+
 const VehicleContext = createContext();
 
 export function VehicleProvider({ children }) {
