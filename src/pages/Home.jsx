@@ -331,7 +331,7 @@ export default function Home() {
 
 
         {/* Quick Links / Features */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3">
           <div className="bg-white rounded-xl p-4 flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-[#003A70]/10 flex items-center justify-center shrink-0">
               <Truck className="w-5 h-5 text-[#003A70]" />
