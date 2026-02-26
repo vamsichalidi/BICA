@@ -57,9 +57,11 @@ export default function FloatingContactWidget() {
 
   return (
     <div
-      style={{ position: 'absolute', bottom: 20, right: 16, zIndex: 9999 }}
-      className="flex flex-col items-end gap-3 pointer-events-none"
+      className="flex flex-col items-end gap-3 pointer-events-none fixed right-5 bottom-5 sm:bottom-5 z-[9999]"
+      style={{ bottom: undefined }}
     >
+      <style>{`.fab-bottom { bottom: 84px; } @media (min-width: 640px) { .fab-bottom { bottom: 20px; } }`}</style>
+      <div className="fab-bottom" style={{ position: 'fixed', right: 20, zIndex: 9999, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 12 }}>
       {/* Popup panel */}
       <div
         ref={panelRef}
