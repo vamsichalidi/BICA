@@ -155,12 +155,12 @@ export default function Home() {
    };
 
   return (
-    <div className="min-h-screen bg-[#F4F4F4]">
+    <div className="min-h-screen bg-[#F4F4F4] w-full">
         {/* Header with Logo */}
         <TopHeader showLogo={true} />
 
         {/* Search Section - Moved to Top */}
-        <div className="bg-[#003A70] px-4 lg:px-6 pb-4 pt-2">
+        <div className="bg-[#003A70] px-4 sm:px-6 pb-4 pt-2">
           <div className="max-w-2xl mx-auto">
             <SearchBar placeholder="Search parts, brands..." />
           </div>
