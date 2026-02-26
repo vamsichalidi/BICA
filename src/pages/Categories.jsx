@@ -84,23 +84,26 @@ export default function Categories() {
 
       <div className="px-4 lg:px-6 py-5 max-w-7xl mx-auto">
         {/* Service Combo - Full Width Featured */}
-        {displayCategories.find(c => c.slug === 'service-combo') && (
-          <Link
-            to={createPageUrl('ProductListing') + `?category=${displayCategories.find(c => c.slug === 'service-combo').id}`}
-            className="bg-gradient-to-r from-[#003A70] to-[#0052a3] rounded-xl p-6 flex items-center justify-between hover:shadow-lg transition-all mb-4"
-          >
-            <div className="flex items-center gap-4">
-              <div className="w-16 h-16 rounded-full bg-[#FFD100] flex items-center justify-center">
-                <Wrench className="w-8 h-8 text-[#003A70]" />
+        {displayCategories.find(c => c.slug === 'service-combo' || c.slug === 'BICA-Service-Plans') && (() => {
+          const sc = displayCategories.find(c => c.slug === 'service-combo' || c.slug === 'BICA-Service-Plans');
+          return (
+            <Link
+              to={createPageUrl('ProductListing') + `?category=${sc.id}`}
+              className="bg-gradient-to-r from-[#003A70] to-[#0052a3] rounded-xl p-6 flex items-center justify-between hover:shadow-lg transition-all mb-4"
+            >
+              <div className="flex items-center gap-4">
+                <div className="w-16 h-16 rounded-full bg-[#FFD100] flex items-center justify-center">
+                  <Wrench className="w-8 h-8 text-[#003A70]" />
+                </div>
+                <div>
+                  <h3 className="text-xl font-bold text-white mb-1">{sc.name}</h3>
+                  <p className="text-sm text-white/80">{sc.description || 'Complete service plans for your vehicle'}</p>
+                </div>
               </div>
-              <div>
-                <h3 className="text-xl font-bold text-white mb-1">Service Combo</h3>
-                <p className="text-sm text-white/80">Complete service packages</p>
-              </div>
-            </div>
-            <ChevronRight className="w-6 h-6 text-white" />
-          </Link>
-        )}
+              <ChevronRight className="w-6 h-6 text-white" />
+            </Link>
+          );
+        })()}
 
         {/* Categories Grid - Responsive */}
         <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
