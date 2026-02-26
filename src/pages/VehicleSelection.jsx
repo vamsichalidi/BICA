@@ -23,6 +23,7 @@ export default function VehicleSelection() {
 
   const urlParams = new URLSearchParams(window.location.search);
   const regFromUrl = urlParams.get('reg');
+  const tabFromUrl = urlParams.get('tab');
 
   useEffect(() => {
     if (regFromUrl) {
