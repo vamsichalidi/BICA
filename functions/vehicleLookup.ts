@@ -51,14 +51,17 @@ function extractVehicleData(data) {
 }
 
 async function callRegCheckAPI(regNormalized) {
-  const url = `https://www.regcheck.org.uk/api/json.aspx/CheckIndia/${encodeURIComponent(regNormalized)}?username=${encodeURIComponent(REGCHECK_USERNAME)}`;
+  const url = `https://www.regcheck.org.uk/api/json.aspx/CheckIndia/${encodeURIComponent(regNormalized)}`;
 
-  const safeUrl = `https://www.regcheck.org.uk/api/json.aspx/CheckIndia/${encodeURIComponent(regNormalized)}?username=[REDACTED]`;
-  // Return debug info alongside data so it appears in response
+  const safeUrl = `https://www.regcheck.org.uk/api/json.aspx/CheckIndia/${encodeURIComponent(regNormalized)}`;
   const debugInfo = {
     url: safeUrl,
     usernameConfigured: REGCHECK_USERNAME ? `YES (len=${REGCHECK_USERNAME.length})` : 'NO',
+    authMethod: 'Basic HTTP Auth'
   };
+
+  // RegCheck uses HTTP Basic Auth: username in Authorization header, empty password
+  const basicAuth = 'Basic ' + btoa(`${REGCHECK_USERNAME}:`);
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 8000);
