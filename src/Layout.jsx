@@ -5,7 +5,20 @@ import ErrorBoundary from './components/ErrorBoundary';
 import DevErrorBanner from './components/DevErrorBanner';
 import FloatingContactWidget from './components/FloatingContactWidget';
 
+// Pages where the widget should be hidden
+const HIDDEN_PAGES = [
+  'AdminDashboard', 'AdminProducts', 'AdminOrders', 'AdminBookings',
+  'AdminSettings', 'AdminUsers', 'AdminGarages', 'AdminPricingRules',
+  'AdminServiceCombos', 'AdminServiceSettings', 'AdminAddOns',
+  'AdminCategories', 'AdminSubCategories', 'AdminBulkUpload',
+  'AdminDataFix', 'AdminDataMigration', 'UnifiedOrderConfirmation',
+  'OrderConfirmation', 'AdminProductForm', 'AdminProductFormWizard',
+  'AdminSubCategory1', 'AdminCategorySetup', 'AdminFixServiceParts',
+  'AdminServiceOrders',
+];
+
 export default function Layout({ children, currentPageName }) {
+  const showWidget = !HIDDEN_PAGES.includes(currentPageName);
 
   return (
     <ErrorBoundary>
