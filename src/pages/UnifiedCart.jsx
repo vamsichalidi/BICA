@@ -100,12 +100,6 @@ export default function UnifiedCart() {
 
   const handleCheckout = async () => {
 
-  //  TRACK BEGIN CHECKOUT
-  window.trackEvent("begin_checkout", {
-    currency: "INR",
-    value: grandTotal
-  });
-
   if (!customerId) {
     toast.error("Please complete a booking first so we can identify you.");
     return;
@@ -113,15 +107,29 @@ export default function UnifiedCart() {
 
   setCheckingOut(true);
 
-  const order = await checkout.mutateAsync().catch(e => {
-    toast.error(e.message);
-    return null;
-  });
+  try {
 
-  setCheckingOut(false);
+    // 🔥 Track checkout AFTER validation
+    window.trackEvent("begin_checkout", {
+      currency: "INR",
+      value: grandTotal
+    });
 
-  if (order) {
-    navigate(createPageUrl(`UnifiedOrderConfirmation?orderId=${order.id}`));
+    const order =
+      typeof checkout === "function"
+        ? await checkout()
+        : await checkout.mutateAsync();
+
+    if (order?.id) {
+      navigate(createPageUrl(`UnifiedOrderConfirmation?orderId=${order.id}`));
+    } else {
+      toast.error("Checkout failed");
+    }
+
+  } catch (e) {
+    toast.error(e?.message || "Checkout error");
+  } finally {
+    setCheckingOut(false);
   }
 };
 
