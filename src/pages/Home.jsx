@@ -162,9 +162,11 @@ export default function Home() {
 
         {/* Search Section */}
         <div className="bg-[#003A70] pb-4 pt-2">
-          <PageContainer>
-            <SearchBar placeholder="Search parts, brands..." />
-          </PageContainer>
+          <div className="flex justify-center px-4">
+            <div className="w-full max-w-md">
+              <SearchBar placeholder="Search parts, brands..." />
+            </div>
+          </div>
         </div>
 
         {/* Active Vehicle Indicator */}
