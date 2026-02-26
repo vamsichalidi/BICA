@@ -86,11 +86,25 @@ async function callRegCheckAPI(regNormalized) {
 
   console.log(`[DEBUG] HTTP status: ${response.status}`);
 
-  const text = await response.text();
+  let text;
+  try {
+    text = await response.text();
+  } catch (readErr) {
+    throw Object.assign(new Error(`Failed to read response body: ${readErr.message}`), { code: 'PARSE_FAILED' });
+  }
   console.log(`[DEBUG] Raw response (first 2000 chars): ${text.substring(0, 2000)}`);
 
   if (response.status === 401 || response.status === 403) {
     throw Object.assign(new Error(`Auth failed: HTTP ${response.status}`), { code: 'AUTH_FAILED' });
+  }
+
+  // RegCheck often returns HTTP 500 for errors — check body for auth errors first
+  if (response.status >= 400) {
+    console.error(`[DEBUG] Non-2xx response ${response.status}: ${text.substring(0, 500)}`);
+    if (text.toLowerCase().includes('invalid username') || text.toLowerCase().includes('unauthori')) {
+      throw Object.assign(new Error(`Auth rejected: ${text.substring(0, 100)}`), { code: 'AUTH_FAILED' });
+    }
+    throw Object.assign(new Error(`HTTP ${response.status}: ${text.substring(0, 100)}`), { code: 'NO_DATA' });
   }
 
   let parsed;
