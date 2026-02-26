@@ -53,10 +53,12 @@ function extractVehicleData(data) {
 async function callRegCheckAPI(regNormalized) {
   const url = `https://www.regcheck.org.uk/api/json.aspx/CheckIndia/${encodeURIComponent(regNormalized)}?username=${encodeURIComponent(REGCHECK_USERNAME)}`;
 
-  // Log URL without the secret value
   const safeUrl = `https://www.regcheck.org.uk/api/json.aspx/CheckIndia/${encodeURIComponent(regNormalized)}?username=[REDACTED]`;
-  console.log(`[DEBUG] Calling RegCheck URL: ${safeUrl}`);
-  console.log(`[DEBUG] Username configured: ${REGCHECK_USERNAME ? 'YES (length=' + REGCHECK_USERNAME.length + ')' : 'NO'}`);
+  // Return debug info alongside data so it appears in response
+  const debugInfo = {
+    url: safeUrl,
+    usernameConfigured: REGCHECK_USERNAME ? `YES (len=${REGCHECK_USERNAME.length})` : 'NO',
+  };
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 8000);
