@@ -69,10 +69,8 @@ async function callRegCheckAPI(regNormalized) {
   } catch (err) {
     clearTimeout(timeout);
     if (err.name === 'AbortError') {
-      throw Object.assign(new Error('Request timed out'), { code: 'TIMEOUT' });
+      throw Object.assign(new Error('Request timed out'), { code: 'TIMEOUT', debugInfo });
     }
-    // Retry once on transient failure
-    console.log(`[DEBUG] First attempt failed (${err.message}), retrying...`);
     const controller2 = new AbortController();
     const timeout2 = setTimeout(() => controller2.abort(), 8000);
     try {
@@ -80,12 +78,13 @@ async function callRegCheckAPI(regNormalized) {
       clearTimeout(timeout2);
     } catch (err2) {
       clearTimeout(timeout2);
-      throw Object.assign(new Error(`API unreachable after retry: ${err2.message}`), { code: 'TIMEOUT' });
+      throw Object.assign(new Error(`API unreachable after retry: ${err2.message}`), { code: 'TIMEOUT', debugInfo });
     }
   } finally {
     clearTimeout(timeout);
   }
 
+  debugInfo.httpStatus = response.status;
   console.log(`[DEBUG] HTTP status: ${response.status}`);
 
   let text;
