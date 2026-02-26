@@ -264,7 +264,7 @@ export default function Home() {
                 </div>
               </div>
             ) : (
-              <div className="bg-gradient-to-br rounded-xl p-5 from-[#003A70]/5 to-[#FFD100]/10 shadow-sm flex flex-col items-center justify-center w-[300px] h-full min-h-[200px]">
+              <div className="bg-gradient-to-br rounded-xl p-5 from-[#003A70]/5 to-[#FFD100]/10 shadow-sm flex flex-col items-center justify-center w-full h-full min-h-[200px]">
                 {vehicleType === 'bike' ? (
                   <Bike className="w-12 h-12 text-[#003A70]/20 mb-2" />
                 ) : (
