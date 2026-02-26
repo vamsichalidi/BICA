@@ -170,88 +170,87 @@ export default function UnifiedCart() {
             </Link>
           </div>
         ) : (
-          <>
-            {/* Services */}
-            {serviceItems.length > 0 && (
-              <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
-                <div className="px-4 py-3 border-b border-gray-100 flex items-center gap-2">
-                  <span className="text-xs font-bold text-[#003A70] uppercase tracking-wider">Service Combos</span>
-                  <span className="text-xs bg-[#003A70]/10 text-[#003A70] px-2 py-0.5 rounded-full">{serviceItems.length}</span>
-                </div>
-                <div className="px-4">
-                  {serviceItems.map(item => (
-                    <ServiceItem
-                      key={item.id}
-                      item={item}
-                      onRemove={(id) => removeItem.mutate(id)}
-                    />
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Parts */}
-            {partItems.length > 0 && (
-              <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
-                <div className="px-4 py-3 border-b border-gray-100 flex items-center gap-2">
-                  <span className="text-xs font-bold text-[#003A70] uppercase tracking-wider">Parts & Accessories</span>
-                  <span className="text-xs bg-[#003A70]/10 text-[#003A70] px-2 py-0.5 rounded-full">{partItems.length}</span>
-                </div>
-                <div className="px-4">
-                  {partItems.map(item => (
-                    <PartItem
-                      key={item.id}
-                      item={item}
-                      onRemove={(id) => removeItem.mutate(id)}
-                      onQtyChange={(id, qty, unitPrice) => updateQty.mutate({ itemId: id, qty, unitPrice })}
-                    />
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Summary */}
-            <div className="bg-white rounded-2xl shadow-sm p-4 space-y-2">
+          <div className="flex flex-col lg:flex-row gap-6 lg:gap-8 lg:items-start">
+            {/* Left: Cart Items */}
+            <div className="flex-1 min-w-0 space-y-4">
+              {/* Services */}
               {serviceItems.length > 0 && (
-                <div className="flex justify-between text-sm text-[#6B6B6B]">
-                  <span>Services subtotal</span>
-                  <span>₹{serviceItems.reduce((s, i) => s + i.lineTotal, 0).toLocaleString('en-IN')}</span>
+                <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
+                  <div className="px-4 py-3 border-b border-gray-100 flex items-center gap-2">
+                    <span className="text-xs font-bold text-[#003A70] uppercase tracking-wider">Service Combos</span>
+                    <span className="text-xs bg-[#003A70]/10 text-[#003A70] px-2 py-0.5 rounded-full">{serviceItems.length}</span>
+                  </div>
+                  <div className="px-4">
+                    {serviceItems.map(item => (
+                      <ServiceItem key={item.id} item={item} onRemove={(id) => removeItem.mutate(id)} />
+                    ))}
+                  </div>
                 </div>
               )}
+
+              {/* Parts */}
               {partItems.length > 0 && (
-                <div className="flex justify-between text-sm text-[#6B6B6B]">
-                  <span>Parts subtotal</span>
-                  <span>₹{partItems.reduce((s, i) => s + i.lineTotal, 0).toLocaleString('en-IN')}</span>
+                <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
+                  <div className="px-4 py-3 border-b border-gray-100 flex items-center gap-2">
+                    <span className="text-xs font-bold text-[#003A70] uppercase tracking-wider">Parts & Accessories</span>
+                    <span className="text-xs bg-[#003A70]/10 text-[#003A70] px-2 py-0.5 rounded-full">{partItems.length}</span>
+                  </div>
+                  <div className="px-4">
+                    {partItems.map(item => (
+                      <PartItem
+                        key={item.id}
+                        item={item}
+                        onRemove={(id) => removeItem.mutate(id)}
+                        onQtyChange={(id, qty, unitPrice) => updateQty.mutate({ itemId: id, qty, unitPrice })}
+                      />
+                    ))}
+                  </div>
                 </div>
               )}
-              <div className="flex justify-between font-bold text-base border-t border-gray-100 pt-2">
-                <span>Total</span>
-                <span className="text-[#003A70]">₹{grandTotal.toLocaleString('en-IN')}</span>
-              </div>
+
+              <Button onClick={() => navigate(createPageUrl('Home'))} variant="outline"
+                className="w-full h-12 border-2 border-[#003A70] text-[#003A70] bg-white hover:bg-[#003A70]/5 font-semibold text-base">
+                Continue Shopping
+              </Button>
             </div>
 
-            <Button
-              onClick={handleCheckout}
-              disabled={checkingOut || items.length === 0}
-              className="w-full h-12 bg-[#FFD100] text-[#003A70] hover:bg-[#e6bc00] font-bold text-base"
-            >
-              {checkingOut ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Processing…</> : `Proceed to Checkout · ₹${grandTotal.toLocaleString('en-IN')}`}
-            </Button>
+            {/* Right: Order Summary (sticky on desktop) */}
+            <div className="w-full lg:w-80 xl:w-96 shrink-0 lg:sticky lg:top-20 space-y-4">
+              <div className="bg-white rounded-2xl shadow-sm p-5 space-y-3">
+                <h2 className="font-bold text-[#1A1A1A] text-base">Order Summary</h2>
+                {serviceItems.length > 0 && (
+                  <div className="flex justify-between text-sm text-[#6B6B6B]">
+                    <span>Services subtotal</span>
+                    <span>₹{serviceItems.reduce((s, i) => s + i.lineTotal, 0).toLocaleString('en-IN')}</span>
+                  </div>
+                )}
+                {partItems.length > 0 && (
+                  <div className="flex justify-between text-sm text-[#6B6B6B]">
+                    <span>Parts subtotal</span>
+                    <span>₹{partItems.reduce((s, i) => s + i.lineTotal, 0).toLocaleString('en-IN')}</span>
+                  </div>
+                )}
+                <div className="flex justify-between font-bold text-base border-t border-gray-100 pt-3">
+                  <span>Total</span>
+                  <span className="text-[#003A70]">₹{grandTotal.toLocaleString('en-IN')}</span>
+                </div>
+              </div>
 
-            <Button
-              onClick={() => navigate(createPageUrl('Home'))}
-              variant="outline"
-              className="w-full h-12 border-2 border-[#003A70] text-[#003A70] bg-white hover:bg-[#003A70]/5 font-semibold text-base mt-3"
-            >
-              Continue Shopping
-            </Button>
+              <Button
+                onClick={handleCheckout}
+                disabled={checkingOut || items.length === 0}
+                className="w-full h-12 bg-[#FFD100] text-[#003A70] hover:bg-[#e6bc00] font-bold text-base"
+              >
+                {checkingOut ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Processing…</> : `Proceed to Checkout · ₹${grandTotal.toLocaleString('en-IN')}`}
+              </Button>
 
-            <p className="text-xs text-center text-[#6B6B6B]">
-              * Payment will be collected after checkout confirmation.
-            </p>
-          </>
+              <p className="text-xs text-center text-[#6B6B6B]">
+                * Payment will be collected after checkout confirmation.
+              </p>
+            </div>
+          </div>
         )}
-      </div>
+      </PageContainer>
     </div>
   );
 }
