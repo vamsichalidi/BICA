@@ -74,11 +74,11 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
       const response = await base44.functions.invoke('vehicleLookup', { reg: cleanedReg });
       const data = response.data;
 
-      if (data.error) {
-        const debugCode = data.debug_code ? ` [${data.debug_code}]` : '';
-        setError(`${data.error}${debugCode}`);
+      // Handle both old {error} and new {ok:false} shapes
+      if (!data || data.ok === false || data.error) {
         setLoading(false);
-        navigate(createPageUrl('VehicleSelection'));
+        setError('Vehicle details not found. Please select manually.');
+        navigate(createPageUrl('VehicleSelection') + '?tab=manual');
         return;
       }
 
