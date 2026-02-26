@@ -6,6 +6,7 @@ import { base44 } from '@/api/base44Client';
 import { Car, Bike, ChevronRight, Phone, Truck, Shield, RotateCcw, Wrench, ShoppingCart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import TopHeader from '@/components/navigation/TopHeader';
+import PageContainer from '@/components/layout/PageContainer';
 import SearchBar from '@/components/search/SearchBar';
 import VehicleRegLookup from '@/components/vehicle/VehicleRegLookup';
 
