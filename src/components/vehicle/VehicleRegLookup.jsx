@@ -75,7 +75,8 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
       const data = response.data;
 
       if (data.error) {
-        setError(data.error);
+        const debugCode = data.debug_code ? ` [${data.debug_code}]` : '';
+        setError(`${data.error}${debugCode}`);
         setLoading(false);
         navigate(createPageUrl('VehicleSelection'));
         return;
