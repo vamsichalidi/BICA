@@ -5,6 +5,7 @@ import { CartProvider } from './components/cart/CartContext';
 import ErrorBoundary from './components/ErrorBoundary';
 import DevErrorBanner from './components/DevErrorBanner';
 import FloatingContactWidget from './components/FloatingContactWidget';
+import BicaFooter from './components/layout/BicaFooter';
 
 // Pages where the widget should be hidden
 const HIDDEN_PAGES = [
