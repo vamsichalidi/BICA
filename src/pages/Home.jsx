@@ -243,33 +243,33 @@ export default function Home() {
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <p className="text-xs text-[#6B6B6B] mb-0.5">Make</p>
-                      <p className="font-bold text-[#003A70] text-sm">{foundVehicle.make}</p>
-                    </div>
-                    <div>
-                      <p className="text-xs text-[#6B6B6B] mb-0.5">Model</p>
-                      <p className="font-bold text-[#003A70] text-sm">{foundVehicle.model}</p>
-                    </div>
-                  </div>
-                  
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <p className="text-xs text-[#6B6B6B] mb-0.5">Year</p>
-                      <p className="font-semibold text-[#1A1A1A] text-sm">{foundVehicle.year}</p>
-                    </div>
-                    <div>
-                     <p className="text-xs text-[#6B6B6B] mb-0.5">Fuel Type</p>
-                     <p className="font-semibold text-[#1A1A1A] text-sm capitalize">{foundVehicle.fuel || foundVehicle.fuel_type}</p>
-                    </div>
-                    </div>
+                      <p className="font-bold text-[#003A70] text-sm">{safeStr(foundVehicle.make)}</p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-[#6B6B6B] mb-0.5">Model</p>
+                        <p className="font-bold text-[#003A70] text-sm">{safeStr(foundVehicle.model)}</p>
+                      </div>
+                      </div>
 
-                    {foundVehicle.engine_cc && (
-                    <div>
-                     <p className="text-xs text-[#6B6B6B] mb-1">Engine Size</p>
-                     <div className="inline-block px-3 py-1 bg-[#FFD100] text-[#003A70] font-bold text-sm rounded">
-                       {foundVehicle.engine_cc} cc
-                     </div>
-                    </div>
-                    )}
+                      <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <p className="text-xs text-[#6B6B6B] mb-0.5">Year</p>
+                        <p className="font-semibold text-[#1A1A1A] text-sm">{safeStr(foundVehicle.year)}</p>
+                      </div>
+                      <div>
+                       <p className="text-xs text-[#6B6B6B] mb-0.5">Fuel Type</p>
+                       <p className="font-semibold text-[#1A1A1A] text-sm capitalize">{safeStr(foundVehicle.fuel || foundVehicle.fuel_type)}</p>
+                      </div>
+                      </div>
+
+                      {foundVehicle.engine_cc && (
+                      <div>
+                       <p className="text-xs text-[#6B6B6B] mb-1">Engine Size</p>
+                       <div className="inline-block px-3 py-1 bg-[#FFD100] text-[#003A70] font-bold text-sm rounded">
+                         {safeStr(foundVehicle.engine_cc)} cc
+                       </div>
+                      </div>
+                      )}
                 </div>
               </div>
             ) : (
