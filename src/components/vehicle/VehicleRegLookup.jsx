@@ -247,15 +247,15 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
                 <div>
                   <p className="text-xs text-[#6B6B6B] mb-1">Vehicle</p>
                   <p className="text-lg font-bold text-[#1A1A1A]">
-                    {pendingVehicle.make} {pendingVehicle.model}
+                    {safeStr(pendingVehicle.make)} {safeStr(pendingVehicle.model)}
                   </p>
                 </div>
-                
+
                 {pendingVehicle.year && (
                   <div>
                     <p className="text-xs text-[#6B6B6B] mb-1">Year</p>
                     <p className="text-base font-semibold text-[#1A1A1A]">
-                      {pendingVehicle.year}
+                      {String(pendingVehicle.year)}
                     </p>
                   </div>
                 )}
