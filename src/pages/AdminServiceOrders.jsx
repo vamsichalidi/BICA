@@ -137,38 +137,9 @@ export default function AdminServiceOrders() {
                     const cust = customerMap[o.customerId];
                     return (
                     <tr key={o.id} className="border-t border-gray-100 hover:bg-[#F4F4F4]/50">
-                      <td className="px-4 py-3 font-mono text-xs font-bold text-[#003A70]">{o.orderNo}</td>
-                      <td className="px-4 py-3 text-xs text-[#6B6B6B]">
-                        {new Date(o.created_date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
-                      </td>
-                      <td className="px-4 py-3 text-sm font-medium text-[#1A1A1A]">{cust?.fullName || '—'}</td>
-                      <td className="px-4 py-3 text-xs text-[#6B6B6B]">{cust?.phone || '—'}</td>
-                      <td className="px-4 py-3 font-bold text-[#003A70]">₹{(o.totalAmount || 0).toLocaleString('en-IN')}</td>
-                      <td className="px-4 py-3">
-                        <select
-                          value={o.paymentStatus}
-                          onChange={e => updateOrder.mutate({ id: o.id, data: { paymentStatus: e.target.value } })}
-                          className={`text-xs px-2 py-1 rounded-full font-medium border-0 cursor-pointer ${PAYMENT_COLORS[o.paymentStatus]}`}
-                        >
-                          {['pending','paid','failed','refunded'].map(s => <option key={s} value={s}>{s}</option>)}
-                        </select>
-                      </td>
-                      <td className="px-4 py-3">
-                        <select
-                          value={o.orderStatus}
-                          onChange={e => updateOrder.mutate({ id: o.id, data: { orderStatus: e.target.value } })}
-                          className={`text-xs px-2 py-1 rounded-full font-medium border-0 cursor-pointer ${ORDER_COLORS[o.orderStatus]}`}
-                        >
-                          {['created','booked','in_progress','completed','cancelled'].map(s => <option key={s} value={s}>{s}</option>)}
-                        </select>
-                      </td>
-                      <td className="px-4 py-3">
-                        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setDetail(o)}>
-                          <Eye className="w-4 h-4" />
-                        </Button>
-                      </td>
+...
                     </tr>
-                  )})}
+                  );})}
                 </tbody>
               </table>
             </div>
