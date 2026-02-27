@@ -38,12 +38,12 @@ export function VehicleProvider({ children }) {
           if (vehicles.length > 0) {
             const vehicle = vehicles[0];
             const vehicleData = {
-              reg_number: vehicle.reg_number,
-              make: vehicle.make,
-              model: vehicle.model,
-              year: vehicle.year,
-              engine_cc: vehicle.engine_cc || 0,
-              fuel: vehicle.fuel
+              reg_number: safeStr(vehicle.reg_number),
+              make: safeStr(vehicle.make),
+              model: safeStr(vehicle.model),
+              year: safeNum(vehicle.year),
+              engine_cc: safeNum(vehicle.engine_cc),
+              fuel: safeStr(vehicle.fuel)
             };
             setSelectedVehicle(vehicleData);
             localStorage.setItem('bica_selected_vehicle', JSON.stringify(vehicleData));
