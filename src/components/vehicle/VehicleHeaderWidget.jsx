@@ -4,6 +4,13 @@ import { createPageUrl } from '@/utils';
 import { useVehicle } from './VehicleContext';
 import { Car, Bike, X } from 'lucide-react';
 
+function safeStr(val) {
+  if (!val) return '';
+  if (typeof val === 'string') return val;
+  if (typeof val === 'object' && val.CurrentTextValue != null) return String(val.CurrentTextValue);
+  return String(val);
+}
+
 export default function VehicleHeaderWidget() {
   const navigate = useNavigate();
   const { selectedVehicle, clearVehicle } = useVehicle();
