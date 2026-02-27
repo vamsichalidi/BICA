@@ -56,10 +56,14 @@ export default function AdminDashboard() {
   const activeProducts = filteredProducts.filter(p => p.is_active).length;
   const lowStockProducts = filteredProducts.filter(p => (p.stock_quantity || 0) < 5);
   const outOfStockProducts = filteredProducts.filter(p => (p.stock_quantity || 0) === 0);
-  const totalRevenue = orders
-    .filter(o => o.status !== 'cancelled')
-    .reduce((sum, order) => sum + (order.total || 0), 0);
-  const pendingOrders = orders.filter(o => o.status === 'pending' || o.status === 'confirmed').length;
+  const customerMap = Object.fromEntries(customers.map(c => [c.id, c]));
+
+  const totalRevenue = unifiedOrders
+    .filter(o => o.orderStatus !== 'cancelled')
+    .reduce((sum, o) => sum + (o.totalAmount || 0), 0);
+  const pendingOrders = unifiedOrders.filter(o =>
+    o.orderStatus === 'created' || o.orderStatus === 'booked'
+  ).length;
 
   const statusConfig = {
     pending: 'bg-yellow-100 text-yellow-800',
