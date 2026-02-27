@@ -200,6 +200,10 @@ export default function QATestRunner({ onResultsUpdate }) {
     { id: 'update_price', label: 'Update Product Price', fn: testUpdateProductPrice },
     { id: 'toggle_visibility', label: 'Toggle Product Visibility', fn: testToggleVisibility },
     { id: 'cleanup', label: 'Cleanup Test Data', fn: testCleanup },
+    { id: 'missing_images', label: 'Products Missing Images', fn: testMissingImages },
+    { id: 'placeholder_fallback', label: 'Placeholder Fallback Working', fn: testPlaceholderFallback },
+    { id: 'storefront_active_only', label: 'Storefront Active Products Only', fn: testStorefrontActiveOnly },
+    { id: 'no_broken_images', label: 'No Broken Image URLs', fn: testNoBrokenImageUrls },
   ];
 
   const runAll = async () => {
