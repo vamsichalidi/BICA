@@ -17,6 +17,13 @@ import ServiceComboPanel from '@/components/service/ServiceComboPanel';
 
 const MOCK_CATEGORIES = [];
 
+function safeStr(val) {
+  if (!val) return '';
+  if (typeof val === 'string') return val;
+  if (typeof val === 'object' && val.CurrentTextValue != null) return String(val.CurrentTextValue);
+  return String(val);
+}
+
 
 const MOCK_PRODUCTS = [
 { id: '1', name: 'Premium Brake Pads Set', brand: 'Brembo', price: 45.99, original_price: 59.99, image_url: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=300&h=300&fit=crop' },
