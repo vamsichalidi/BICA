@@ -4,7 +4,7 @@ import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { 
   LayoutDashboard, Package, FolderTree, Wrench, MapPin, 
-  ShoppingBag, Users, Settings, Menu, X, LogOut, Home, Loader2, ChevronDown
+  ShoppingBag, Users, Settings, Menu, X, LogOut, Home, Loader2, ChevronDown, Shield
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
