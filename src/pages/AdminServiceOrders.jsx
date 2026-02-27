@@ -168,7 +168,7 @@ export default function AdminServiceOrders() {
                         </Button>
                       </td>
                     </tr>
-                  ))}
+                  )})}
                 </tbody>
               </table>
             </div>
