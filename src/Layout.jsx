@@ -18,6 +18,7 @@ const HIDDEN_PAGES = [
   'AdminSubCategory1', 'AdminCategorySetup', 'AdminFixServiceParts',
   'AdminServiceOrders',
   'AdminQADashboard',
+  'AdminProductReadiness',
 ];
 
 export default function Layout({ children, currentPageName }) {
