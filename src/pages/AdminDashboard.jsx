@@ -231,10 +231,10 @@ export default function AdminDashboard() {
             </Link>
           </CardHeader>
           <CardContent>
-            {unifiedOrders.length === 0 ? (
+            {filteredOrders.length === 0 ? (
               <div className="text-center py-8">
                 <ShoppingCart className="w-12 h-12 text-[#6B6B6B] mx-auto mb-3 opacity-30" />
-                <p className="text-[#6B6B6B]">No orders yet</p>
+                <p className="text-[#6B6B6B]">No {vehicleMode} orders yet</p>
               </div>
             ) : (
               <div className="overflow-x-auto">
@@ -250,7 +250,7 @@ export default function AdminDashboard() {
                     </tr>
                   </thead>
                   <tbody>
-                    {unifiedOrders.slice(0, 10).map((o) => {
+                    {filteredOrders.slice(0, 10).map((o) => {
                       const cust = customerMap[o.customerId];
                       return (
                         <tr key={o.id} className="border-b border-gray-100 hover:bg-gray-50">
