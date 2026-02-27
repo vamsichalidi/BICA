@@ -31,17 +31,8 @@ export default function ProductCard({ product, onAddToCart, showFitment = false,
     garage_service: { icon: Wrench, label: 'Garage Service' },
   };
 
-  // Default logo for products missing images
-  const DEFAULT_LOGO_URL = 'https://via.placeholder.com/400x400/003A70/FFD100?text=BICA';
-  
-  // Get image or fallback to default
-  const getImageUrl = (product) => {
-    if (product.image_url && product.image_url !== 'https://via.placeholder.com/400x400/003A70/FFD100?text=BICA') {
-      return product.image_url;
-    }
-    if (product.images?.length > 0) return product.images[0];
-    return DEFAULT_LOGO_URL;
-  };
+  // Use centralized image utility
+  const getImageUrl = (product) => getProductImageUrl(product);
 
   // Get price with fallback
   const getPrice = (product) => {
