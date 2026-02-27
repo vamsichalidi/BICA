@@ -54,7 +54,9 @@ export default function AdminServiceOrders() {
     const matchPayment = filterPayment === 'all' || o.paymentStatus === filterPayment;
     const matchStatus  = filterStatus === 'all'  || o.orderStatus === filterStatus;
     const q = search.toLowerCase();
-    const matchSearch  = !q || [o.orderNo, o.customerId, o.vehicleId].some(v => v?.toLowerCase().includes(q));
+    const cust = customerMap[o.customerId];
+    const custStr = cust ? `${cust.fullName} ${cust.phone} ${cust.email}` : o.customerId;
+    const matchSearch  = !q || [o.orderNo, custStr].some(v => v?.toLowerCase().includes(q));
     return matchPayment && matchStatus && matchSearch;
   });
 
