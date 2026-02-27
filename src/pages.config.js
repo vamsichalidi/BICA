@@ -98,6 +98,7 @@ import VehicleSelection from './pages/VehicleSelection';
 import VehicleTypeLanding from './pages/VehicleTypeLanding';
 import Wishlist from './pages/Wishlist';
 import ShippingPolicy from './pages/ShippingPolicy';
+import RefundPolicy from './pages/RefundPolicy';
 import __Layout from './Layout.jsx';
 
 
@@ -153,6 +154,7 @@ export const PAGES = {
     "VehicleTypeLanding": VehicleTypeLanding,
     "Wishlist": Wishlist,
     "ShippingPolicy": ShippingPolicy,
+    "RefundPolicy": RefundPolicy,
 }
 
 export const pagesConfig = {
