@@ -65,7 +65,9 @@ import AdminPricingRules from './pages/AdminPricingRules';
 import AdminProductCategoryFix from './pages/AdminProductCategoryFix';
 import AdminProductForm from './pages/AdminProductForm';
 import AdminProductFormWizard from './pages/AdminProductFormWizard';
+import AdminProductReadiness from './pages/AdminProductReadiness';
 import AdminProducts from './pages/AdminProducts';
+import AdminQADashboard from './pages/AdminQADashboard';
 import AdminServiceCombos from './pages/AdminServiceCombos';
 import AdminServiceOrders from './pages/AdminServiceOrders';
 import AdminServiceSettings from './pages/AdminServiceSettings';
@@ -99,8 +101,6 @@ import UnifiedOrderConfirmation from './pages/UnifiedOrderConfirmation';
 import VehicleSelection from './pages/VehicleSelection';
 import VehicleTypeLanding from './pages/VehicleTypeLanding';
 import Wishlist from './pages/Wishlist';
-import AdminQADashboard from './pages/AdminQADashboard';
-import AdminProductReadiness from './pages/AdminProductReadiness';
 import __Layout from './Layout.jsx';
 
 
@@ -123,7 +123,9 @@ export const PAGES = {
     "AdminProductCategoryFix": AdminProductCategoryFix,
     "AdminProductForm": AdminProductForm,
     "AdminProductFormWizard": AdminProductFormWizard,
+    "AdminProductReadiness": AdminProductReadiness,
     "AdminProducts": AdminProducts,
+    "AdminQADashboard": AdminQADashboard,
     "AdminServiceCombos": AdminServiceCombos,
     "AdminServiceOrders": AdminServiceOrders,
     "AdminServiceSettings": AdminServiceSettings,
@@ -157,8 +159,6 @@ export const PAGES = {
     "VehicleSelection": VehicleSelection,
     "VehicleTypeLanding": VehicleTypeLanding,
     "Wishlist": Wishlist,
-    "AdminQADashboard": AdminQADashboard,
-    "AdminProductReadiness": AdminProductReadiness,
 }
 
 export const pagesConfig = {

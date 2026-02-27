@@ -12,44 +12,89 @@ export default function VehicleTypeLanding() {
   };
 
   return (
-    <div className="min-h-screen bg-[#003A70] flex flex-col items-center justify-center p-4 sm:p-6 w-full overflow-x-hidden">
-      <div className="w-full max-w-5xl px-4 sm:px-6">
-        {/* Logo */}
-        <div className="text-center mb-16 sm:mb-20 lg:mb-24">
-          <div className="inline-flex items-baseline">
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white">BICA</h1>
-            <span className="text-4xl sm:text-5xl lg:text-6xl font-bold text-[#FFD100]">.</span>
+    <div className="w-full overflow-x-hidden">
+      {/* Hero Section — full viewport, centered */}
+      <section className="min-h-screen bg-[#003A70] flex flex-col items-center justify-center p-4 sm:p-6 w-full">
+        <div className="w-full max-w-5xl px-4 sm:px-6">
+          {/* Logo */}
+          <div className="text-center mb-16 sm:mb-20 lg:mb-24">
+            <div className="inline-flex items-baseline">
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white">BICA</h1>
+              <span className="text-4xl sm:text-5xl lg:text-6xl font-bold text-[#FFD100]">.</span>
+            </div>
+            <p className="text-white/80 text-base sm:text-lg lg:text-xl mt-3">Choose Your Vehicle Type</p>
           </div>
-          <p className="text-white/80 text-base sm:text-lg lg:text-xl mt-3">Choose Your Vehicle Type</p>
-        </div>
 
-        {/* Vehicle Type Options */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6 lg:gap-8 max-w-4xl mx-auto w-full">
-          {/* Car Option */}
-          <button
-            onClick={() => selectVehicleType('car')}
-            className="bg-white rounded-2xl p-6 sm:p-8 lg:p-10 flex flex-col items-center justify-center hover:shadow-2xl transition-all group border-4 border-transparent hover:border-[#FFD100] min-h-[280px] sm:min-h-[320px]"
-          >
-            <div className="w-20 h-20 sm:w-24 sm:h-24 lg:w-28 lg:h-28 rounded-full bg-[#003A70] group-hover:bg-[#FFD100] flex items-center justify-center mb-4 transition-all">
-              <Car className="w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 text-white group-hover:text-[#003A70]" />
-            </div>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#1A1A1A] mb-2">Car</h2>
-            <p className="text-[#6B6B6B] text-center text-sm sm:text-base">Browse parts & accessories for cars</p>
-          </button>
+          {/* Vehicle Type Options */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6 lg:gap-8 max-w-4xl mx-auto w-full">
+            {/* Car Option */}
+            <button
+              onClick={() => selectVehicleType('car')}
+              className="bg-white rounded-2xl p-6 sm:p-8 lg:p-10 flex flex-col items-center justify-center hover:shadow-2xl transition-all group border-4 border-transparent hover:border-[#FFD100] min-h-[280px] sm:min-h-[320px]"
+            >
+              <div className="w-20 h-20 sm:w-24 sm:h-24 lg:w-28 lg:h-28 rounded-full bg-[#003A70] group-hover:bg-[#FFD100] flex items-center justify-center mb-4 transition-all">
+                <Car className="w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 text-white group-hover:text-[#003A70]" />
+              </div>
+              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#1A1A1A] mb-2">Car</h2>
+              <p className="text-[#6B6B6B] text-center text-sm sm:text-base">Browse parts &amp; accessories for cars</p>
+            </button>
 
-          {/* Bike Option */}
-          <button
-            onClick={() => selectVehicleType('bike')}
-            className="bg-white rounded-2xl p-6 sm:p-8 lg:p-10 flex flex-col items-center justify-center hover:shadow-2xl transition-all group border-4 border-transparent hover:border-[#FFD100] min-h-[280px] sm:min-h-[320px]"
-          >
-            <div className="w-20 h-20 sm:w-24 sm:h-24 lg:w-28 lg:h-28 rounded-full bg-[#003A70] group-hover:bg-[#FFD100] flex items-center justify-center mb-4 transition-all">
-              <Bike className="w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 text-white group-hover:text-[#003A70]" />
-            </div>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#1A1A1A] mb-2">Bike</h2>
-            <p className="text-[#6B6B6B] text-center text-sm sm:text-base">Browse parts & accessories for bikes</p>
-          </button>
+            {/* Bike Option */}
+            <button
+              onClick={() => selectVehicleType('bike')}
+              className="bg-white rounded-2xl p-6 sm:p-8 lg:p-10 flex flex-col items-center justify-center hover:shadow-2xl transition-all group border-4 border-transparent hover:border-[#FFD100] min-h-[280px] sm:min-h-[320px]"
+            >
+              <div className="w-20 h-20 sm:w-24 sm:h-24 lg:w-28 lg:h-28 rounded-full bg-[#003A70] group-hover:bg-[#FFD100] flex items-center justify-center mb-4 transition-all">
+                <Bike className="w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 text-white group-hover:text-[#003A70]" />
+              </div>
+              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#1A1A1A] mb-2">Bike</h2>
+              <p className="text-[#6B6B6B] text-center text-sm sm:text-base">Browse parts &amp; accessories for bikes</p>
+            </button>
+          </div>
         </div>
-      </div>
+      </section>
+
+      {/* SEO Content Section — below the fold */}
+      <section className="bg-white py-16 px-4 sm:px-6">
+        <div className="max-w-4xl mx-auto">
+          <h2 className="text-2xl sm:text-3xl font-bold text-[#003A70] mb-4">India's Trusted Car &amp; Bike Service Platform</h2>
+          <p className="text-[#6B6B6B] text-base sm:text-lg mb-8 leading-relaxed">
+            BICA connects you with professional mechanics for car and bike servicing, repairs, and genuine spare parts — all at your doorstep or at a garage near you across India.
+          </p>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 mb-12">
+            <div>
+              <h3 className="text-lg font-semibold text-[#003A70] mb-2">Car Servicing</h3>
+              <p className="text-[#6B6B6B] text-sm leading-relaxed">
+                Complete car service packages — basic, smart, pro-lite and pro — covering oil change, filter replacement, brake inspection, AC check and more.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-lg font-semibold text-[#003A70] mb-2">Bike Servicing</h3>
+              <p className="text-[#6B6B6B] text-sm leading-relaxed">
+                Two-wheeler service plans for all major brands including Honda, Hero, Bajaj, TVS and Royal Enfield — with home pickup available.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-lg font-semibold text-[#003A70] mb-2">Genuine Spare Parts</h3>
+              <p className="text-[#6B6B6B] text-sm leading-relaxed">
+                Order OEM and aftermarket spare parts online for cars and bikes. Fast delivery with fitment guarantee.
+              </p>
+            </div>
+          </div>
+
+          <div className="border-t border-gray-100 pt-8">
+            <h3 className="text-lg font-semibold text-[#003A70] mb-3">Why Choose BICA?</h3>
+            <ul className="list-disc list-inside text-[#6B6B6B] text-sm space-y-2">
+              <li>Transparent pricing — no hidden charges</li>
+              <li>Certified mechanics with warranty on service</li>
+              <li>Home service &amp; garage drop-off options</li>
+              <li>Genuine parts with fitment confirmation</li>
+              <li>Serving customers across major Indian cities</li>
+            </ul>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
