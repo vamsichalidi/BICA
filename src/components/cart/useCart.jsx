@@ -130,6 +130,8 @@ export function useCart(customerId) {
       const items = itemsQuery.data || [];
       if (!items.length) throw new Error('Cart is empty');
       const subtotal = items.reduce((s, i) => s + (i.lineTotal || 0), 0);
+      // Infer vehicle_type from localStorage (set when user picks car/bike)
+      const vehicle_type = (localStorage.getItem('vehicleType') || 'car') === 'bike' ? 'bike' : 'car';
       const order = await base44.entities.UnifiedOrder.create({
         orderNo: generateOrderNo(),
         customerId,
@@ -139,6 +141,7 @@ export function useCart(customerId) {
         paymentStatus: 'pending',
         orderStatus: 'created',
         cartId: cart.id,
+        vehicle_type,
       });
       await Promise.all(items.map(item =>
         base44.entities.OrderItem.create({
