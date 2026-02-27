@@ -40,7 +40,7 @@ export default function AdminServiceOrders() {
   const { data: customers = [] } = useQuery({
     queryKey: ['serviceOrderCustomers'],
     queryFn: () => base44.entities.Customer.list('-created_date', 500),
-    enabled: orders.length > 0,
+    staleTime: 60000,
   });
 
   const customerMap = Object.fromEntries(customers.map(c => [c.id, c]));
