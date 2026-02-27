@@ -45,52 +45,52 @@ export default function BicaFooter() {
   return (
     <div className="w-full">
       {/* Trust Bar */}
-      <div className="bg-[#003A70] py-4 px-4">
+      <div className="bg-[#EAF2FF] py-4 px-4 border-t border-[#d0e4fb]">
         <div className="max-w-6xl mx-auto flex flex-wrap justify-center gap-4 sm:gap-8 lg:gap-12">
           {TRUST_ITEMS.map((item) => (
             <div key={item} className="flex items-center gap-2">
-              <CheckCircle className="w-4 h-4 text-[#FFD100] shrink-0" />
-              <span className="text-white text-sm font-medium">{item}</span>
+              <CheckCircle className="w-4 h-4 text-[#1E5EFF] shrink-0" />
+              <span className="text-[#0F2D4D] text-sm font-medium">{item}</span>
             </div>
           ))}
         </div>
       </div>
 
       {/* Main Footer */}
-      <footer className="bg-[#0D0D0D] text-white">
+      <footer className="bg-[#F4F6F9] border-t border-[#dde3ed]">
         <div className="max-w-6xl mx-auto px-4 py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
 
           {/* Column 1 — About */}
           <div className="space-y-4">
             <div>
-              <h3 className="text-2xl font-extrabold text-[#FFD100] tracking-tight">BICA.</h3>
-              <p className="text-gray-300 text-sm mt-2 leading-relaxed">
+              <h3 className="text-2xl font-extrabold text-[#0F2D4D] tracking-tight">BICA.</h3>
+              <p className="text-[#333333] text-sm mt-2 leading-relaxed">
                 Car & Bike Service + Genuine Parts.<br />
                 Doorstep service, garage service, and selected auto parts online.
               </p>
             </div>
-            <div className="flex items-start gap-2 text-sm text-gray-400">
-              <MapPin className="w-4 h-4 text-[#FFD100] shrink-0 mt-0.5" />
+            <div className="flex items-start gap-2 text-sm text-[#333333]">
+              <MapPin className="w-4 h-4 text-[#1E5EFF] shrink-0 mt-0.5" />
               <div>
-                <span className="text-white font-medium">Serving:</span>{' '}
+                <span className="text-[#0F2D4D] font-semibold">Serving:</span>{' '}
                 {servingCity}, Andhra Pradesh
                 <br />
-                <span className="text-gray-500 text-xs">More cities coming soon.</span>
+                <span className="text-[#888] text-xs">More cities coming soon.</span>
               </div>
             </div>
             <div className="space-y-2">
               <a
                 href="tel:+917306777879"
-                className="flex items-center gap-2 text-sm text-gray-300 hover:text-[#FFD100] transition-colors"
+                className="flex items-center gap-2 text-sm text-[#333333] hover:text-[#1E5EFF] transition-colors"
               >
-                <Phone className="w-4 h-4 text-[#FFD100] shrink-0" />
+                <Phone className="w-4 h-4 text-[#1E5EFF] shrink-0" />
                 +91 7306777879
               </a>
               <a
                 href="mailto:support@bica.co.in"
-                className="flex items-center gap-2 text-sm text-gray-300 hover:text-[#FFD100] transition-colors"
+                className="flex items-center gap-2 text-sm text-[#333333] hover:text-[#1E5EFF] transition-colors"
               >
-                <Mail className="w-4 h-4 text-[#FFD100] shrink-0" />
+                <Mail className="w-4 h-4 text-[#1E5EFF] shrink-0" />
                 support@bica.co.in
               </a>
             </div>
@@ -98,13 +98,13 @@ export default function BicaFooter() {
 
           {/* Column 2 — Quick Links */}
           <div>
-            <h4 className="text-sm font-bold uppercase tracking-widest text-[#FFD100] mb-4">Quick Links</h4>
+            <h4 className="text-xs font-bold uppercase tracking-widest text-[#0F2D4D] mb-4">Quick Links</h4>
             <ul className="space-y-2.5">
               {QUICK_LINKS.map((link) => (
                 <li key={link.label}>
                   <Link
                     to={createPageUrl(link.page)}
-                    className="text-sm text-gray-300 hover:text-white transition-colors"
+                    className="text-sm text-[#1E5EFF] hover:text-[#0040cc] transition-colors"
                   >
                     {link.label}
                   </Link>
@@ -115,23 +115,23 @@ export default function BicaFooter() {
 
           {/* Column 3 — Services */}
           <div>
-            <h4 className="text-sm font-bold uppercase tracking-widest text-[#FFD100] mb-4">Services</h4>
+            <h4 className="text-xs font-bold uppercase tracking-widest text-[#0F2D4D] mb-4">Services</h4>
             <ul className="space-y-2.5">
               {SERVICES.map((service) => (
-                <li key={service} className="text-sm text-gray-300">{service}</li>
+                <li key={service} className="text-sm text-[#333333]">{service}</li>
               ))}
             </ul>
           </div>
 
           {/* Column 4 — Policies */}
           <div>
-            <h4 className="text-sm font-bold uppercase tracking-widest text-[#FFD100] mb-4">Policies & Legal</h4>
+            <h4 className="text-xs font-bold uppercase tracking-widest text-[#0F2D4D] mb-4">Policies & Legal</h4>
             <ul className="space-y-2.5">
               {POLICIES.map((policy) => (
                 <li key={policy.label}>
                   <Link
                     to={createPageUrl(policy.page)}
-                    className="text-sm text-gray-300 hover:text-white transition-colors"
+                    className="text-sm text-[#1E5EFF] hover:text-[#0040cc] transition-colors"
                   >
                     {policy.label}
                   </Link>
@@ -142,9 +142,9 @@ export default function BicaFooter() {
         </div>
 
         {/* Divider + Copyright */}
-        <div className="border-t border-white/10">
+        <div className="border-t border-[#dde3ed]">
           <div className="max-w-6xl mx-auto px-4 py-4 text-center">
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-[#888]">
               © 2026 BICA. All Rights Reserved.
             </p>
           </div>
