@@ -3,6 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { Play, CheckCircle2, XCircle, Loader2, RefreshCw, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { createPageUrl } from '@/utils';
+import { isUsingPlaceholder, DEFAULT_PRODUCT_IMAGE_URL } from '../products/productImageUtils';
 
 const ALL_ROUTES = [
   'Home', 'Categories', 'AllProducts', 'ProductDetails', 'CarServiceCombos',
