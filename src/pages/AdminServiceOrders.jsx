@@ -34,11 +34,19 @@ export default function AdminServiceOrders() {
 
   const { data: orders = [], isLoading } = useQuery({
     queryKey: ['serviceOrders'],
-    queryFn: () => base44.entities.ServiceOrder.list('-created_date', 100),
+    queryFn: () => base44.entities.UnifiedOrder.list('-created_date', 200),
   });
 
+  const { data: customers = [] } = useQuery({
+    queryKey: ['serviceOrderCustomers'],
+    queryFn: () => base44.entities.Customer.list('-created_date', 500),
+    enabled: orders.length > 0,
+  });
+
+  const customerMap = Object.fromEntries(customers.map(c => [c.id, c]));
+
   const updateOrder = useMutation({
-    mutationFn: ({ id, data }) => base44.entities.ServiceOrder.update(id, data),
+    mutationFn: ({ id, data }) => base44.entities.UnifiedOrder.update(id, data),
     onSuccess: () => qc.invalidateQueries(['serviceOrders']),
   });
 
