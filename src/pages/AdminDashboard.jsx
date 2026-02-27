@@ -220,64 +220,22 @@ export default function AdminDashboard() {
           </Card>
         )}
 
-        {/* Recent Orders */}
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle className="text-lg font-semibold">Recent Orders</CardTitle>
-            <Link to={createPageUrl('AdminProducts')} className="text-sm text-[#003A70] font-medium hover:underline">
-              View All
-            </Link>
-          </CardHeader>
-          <CardContent>
-            {orders.length === 0 ? (
-              <div className="text-center py-8">
-                <ShoppingCart className="w-12 h-12 text-[#6B6B6B] mx-auto mb-3 opacity-30" />
-                <p className="text-[#6B6B6B]">No orders yet</p>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {orders.map((order) => (
-                  <div key={order.id} className="flex items-center justify-between p-4 bg-[#F4F4F4] rounded-lg hover:bg-gray-100 transition-colors">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2">
-                        <p className="font-mono font-semibold text-[#003A70]">{order.order_number}</p>
-                        <Badge className={statusConfig[order.status]}>
-                          {order.status}
-                        </Badge>
-                      </div>
-                      <p className="text-xs text-[#6B6B6B] mt-1">
-                        {new Date(order.created_date).toLocaleDateString('en-GB', {
-                          day: 'numeric',
-                          month: 'short',
-                          hour: '2-digit',
-                          minute: '2-digit'
-                        })}
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <p className="font-bold text-[#1A1A1A]">₹{order.total?.toFixed(0)}</p>
-                      <p className="text-xs text-[#6B6B6B]">{order.items?.length || 0} items</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Service Orders */}
+        {/* Recent Orders — from UnifiedOrder (frontend booking flow) */}
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle className="text-lg font-semibold flex items-center gap-2">
               <Wrench className="w-5 h-5 text-[#003A70]" />
-              Service Orders
+              Recent Orders
             </CardTitle>
+            <Link to={createPageUrl('AdminServiceOrders')} className="text-sm text-[#003A70] font-medium hover:underline">
+              View All
+            </Link>
           </CardHeader>
           <CardContent>
-            {serviceOrders.length === 0 ? (
+            {unifiedOrders.length === 0 ? (
               <div className="text-center py-8">
-                <Wrench className="w-12 h-12 text-[#6B6B6B] mx-auto mb-3 opacity-30" />
-                <p className="text-[#6B6B6B]">No service orders yet</p>
+                <ShoppingCart className="w-12 h-12 text-[#6B6B6B] mx-auto mb-3 opacity-30" />
+                <p className="text-[#6B6B6B]">No orders yet</p>
               </div>
             ) : (
               <div className="overflow-x-auto">
@@ -285,49 +243,45 @@ export default function AdminDashboard() {
                   <thead>
                     <tr className="border-b border-gray-200 text-left">
                       <th className="pb-3 pr-4 font-semibold text-[#6B6B6B]">Order No</th>
+                      <th className="pb-3 pr-4 font-semibold text-[#6B6B6B]">Date</th>
                       <th className="pb-3 pr-4 font-semibold text-[#6B6B6B]">Customer</th>
-                      <th className="pb-3 pr-4 font-semibold text-[#6B6B6B]">Vehicle</th>
-                      <th className="pb-3 pr-4 font-semibold text-[#6B6B6B]">Mode</th>
                       <th className="pb-3 pr-4 font-semibold text-[#6B6B6B]">Total</th>
                       <th className="pb-3 pr-4 font-semibold text-[#6B6B6B]">Payment</th>
                       <th className="pb-3 font-semibold text-[#6B6B6B]">Status</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {serviceOrders.map((so) => (
-                      <tr key={so.id} className="border-b border-gray-100 hover:bg-gray-50">
-                        <td className="py-3 pr-4 font-mono font-semibold text-[#003A70]">{so.orderNo}</td>
-                        <td className="py-3 pr-4 text-[#1A1A1A] truncate max-w-[120px]">{so.customerId}</td>
-                        <td className="py-3 pr-4 text-[#6B6B6B] truncate max-w-[120px]">{so.vehicleId}</td>
-                        <td className="py-3 pr-4">
-                          <Badge className={so.serviceMode === 'home' ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-700'}>
-                            {so.serviceMode}
-                          </Badge>
-                        </td>
-                        <td className="py-3 pr-4 font-bold text-[#1A1A1A]">₹{(so.totalAmount || 0).toLocaleString('en-IN')}</td>
-                        <td className="py-3 pr-4">
-                          <Badge className={
-                            so.paymentStatus === 'paid' ? 'bg-green-100 text-green-800' :
-                            so.paymentStatus === 'failed' ? 'bg-red-100 text-red-800' :
-                            so.paymentStatus === 'refunded' ? 'bg-purple-100 text-purple-800' :
-                            'bg-yellow-100 text-yellow-800'
-                          }>
-                            {so.paymentStatus}
-                          </Badge>
-                        </td>
-                        <td className="py-3">
-                          <Badge className={
-                            so.orderStatus === 'completed' ? 'bg-green-100 text-green-800' :
-                            so.orderStatus === 'cancelled' ? 'bg-red-100 text-red-800' :
-                            so.orderStatus === 'in_progress' ? 'bg-blue-100 text-blue-800' :
-                            so.orderStatus === 'booked' ? 'bg-purple-100 text-purple-800' :
-                            'bg-gray-100 text-gray-700'
-                          }>
-                            {so.orderStatus}
-                          </Badge>
-                        </td>
-                      </tr>
-                    ))}
+                    {unifiedOrders.slice(0, 10).map((o) => {
+                      const cust = customerMap[o.customerId];
+                      return (
+                        <tr key={o.id} className="border-b border-gray-100 hover:bg-gray-50">
+                          <td className="py-3 pr-4 font-mono text-xs font-bold text-[#003A70]">{o.orderNo}</td>
+                          <td className="py-3 pr-4 text-xs text-[#6B6B6B]">
+                            {new Date(o.created_date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: '2-digit' })}
+                          </td>
+                          <td className="py-3 pr-4 text-xs text-[#1A1A1A]">
+                            {cust ? `${cust.fullName}${cust.phone ? ' · ' + cust.phone : ''}` : o.customerId?.slice(-8)}
+                          </td>
+                          <td className="py-3 pr-4 font-bold text-[#003A70]">₹{(o.totalAmount || 0).toLocaleString('en-IN')}</td>
+                          <td className="py-3 pr-4">
+                            <Badge className={
+                              o.paymentStatus === 'paid' ? 'bg-green-100 text-green-800' :
+                              o.paymentStatus === 'failed' ? 'bg-red-100 text-red-800' :
+                              'bg-yellow-100 text-yellow-800'
+                            }>{o.paymentStatus}</Badge>
+                          </td>
+                          <td className="py-3">
+                            <Badge className={
+                              o.orderStatus === 'completed' ? 'bg-green-100 text-green-800' :
+                              o.orderStatus === 'cancelled' ? 'bg-red-100 text-red-800' :
+                              o.orderStatus === 'in_progress' ? 'bg-blue-100 text-blue-800' :
+                              o.orderStatus === 'booked' ? 'bg-purple-100 text-purple-800' :
+                              'bg-gray-100 text-gray-700'
+                            }>{o.orderStatus}</Badge>
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
