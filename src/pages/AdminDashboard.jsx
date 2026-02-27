@@ -156,7 +156,7 @@ export default function AdminDashboard() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-3xl font-bold text-green-600">₹{totalRevenue.toFixed(0)}</p>
-                  <p className="text-xs text-[#6B6B6B] mt-1">{orders.length} orders</p>
+                  <p className="text-xs text-[#6B6B6B] mt-1">{unifiedOrders.length} orders</p>
                 </div>
                 <DollarSign className="w-10 h-10 text-green-500 opacity-20" />
               </div>
