@@ -166,6 +166,25 @@ export default function ProductDetails() {
     );
   }
 
+  // Inactive product — show unavailable message
+  if (product.is_active === false) {
+    return (
+      <div className="min-h-screen bg-[#F4F4F4]">
+        <TopHeader title="Product Unavailable" showBack={true} />
+        <div className="px-4 lg:px-6 py-12 max-w-5xl mx-auto">
+          <div className="bg-white rounded-xl p-10 text-center shadow-sm">
+            <img src={DEFAULT_PRODUCT_IMAGE_URL} alt="Unavailable" className="w-32 h-32 mx-auto mb-4 opacity-60" />
+            <p className="text-lg font-bold text-[#1A1A1A]">{product.name}</p>
+            <p className="text-[#6B6B6B] mt-2">This product is currently unavailable.</p>
+            <Button onClick={() => navigate(createPageUrl('ProductListing'))} className="mt-6 bg-[#003A70] hover:bg-[#002855]">
+              Back to Products
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   const primaryImage = getProductImageUrl(product);
   const images = product.images?.length > 0 ? product.images : [primaryImage];
   const hasDiscount = product.original_price && product.original_price > product.price;
