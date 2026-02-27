@@ -49,6 +49,7 @@ const navItems = [
   },
   { name: 'Users', icon: Users, page: 'AdminUsers' },
   { name: 'Settings', icon: Settings, page: 'AdminSettings' },
+  { name: 'QA / Testing', icon: Shield, page: 'AdminQADashboard' },
 ];
 
 export default function AdminLayout({ children, currentPage }) {
