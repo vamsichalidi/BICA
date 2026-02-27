@@ -166,7 +166,8 @@ export default function ProductDetails() {
     );
   }
 
-  const images = product.images?.length > 0 ? product.images : [product.image_url];
+  const primaryImage = getProductImageUrl(product);
+  const images = product.images?.length > 0 ? product.images : [primaryImage];
   const hasDiscount = product.original_price && product.original_price > product.price;
   const discountPercent = hasDiscount 
     ? Math.round((1 - product.price / product.original_price) * 100) 
