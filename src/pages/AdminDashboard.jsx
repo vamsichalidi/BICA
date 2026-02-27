@@ -58,10 +58,16 @@ export default function AdminDashboard() {
   const outOfStockProducts = filteredProducts.filter(p => (p.stock_quantity || 0) === 0);
   const customerMap = Object.fromEntries(customers.map(c => [c.id, c]));
 
-  const totalRevenue = unifiedOrders
+  // Filter orders by vehicle mode; fall back to 'car' for old orders without vehicle_type
+  const filteredOrders = unifiedOrders.filter(o => {
+    const vt = o.vehicle_type || 'car';
+    return vt === vehicleMode;
+  });
+
+  const totalRevenue = filteredOrders
     .filter(o => o.orderStatus !== 'cancelled')
     .reduce((sum, o) => sum + (o.totalAmount || 0), 0);
-  const pendingOrders = unifiedOrders.filter(o =>
+  const pendingOrders = filteredOrders.filter(o =>
     o.orderStatus === 'created' || o.orderStatus === 'booked'
   ).length;
 
