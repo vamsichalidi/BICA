@@ -5,6 +5,10 @@ import { Copy, CheckCircle2, XCircle, Clock, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 const FIX_SUGGESTIONS = {
+  missing_images: 'Go to Admin > Product Readiness and upload images for flagged products.',
+  placeholder_fallback: 'Check productImageUtils.js — DEFAULT_PRODUCT_IMAGE_URL must be a valid data URI or URL.',
+  storefront_active_only: 'Review Admin > Products and deactivate products that should not be visible.',
+  no_broken_images: 'Go to Admin > Products and fix or remove products with invalid image URLs.',
   products_from_db: 'Go to Admin > Products and add at least one active product.',
   combos_from_db: 'Go to Admin > Service Combos and add combo configs + pricing rules.',
   data_validation: 'Fix products/combos with empty names or missing prices in Admin.',
