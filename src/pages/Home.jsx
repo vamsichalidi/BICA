@@ -14,7 +14,6 @@ import CategoryCard from '@/components/products/CategoryCard';
 import OfferBanner from '@/components/home/OfferBanner';
 import PopularProducts from '@/components/home/PopularProducts';
 import ServiceComboPanel from '@/components/service/ServiceComboPanel';
-import CityTrustBadge from '@/components/home/CityTrustBadge';
 import ContactSection from '@/components/home/ContactSection';
 
 const MOCK_CATEGORIES = [];
