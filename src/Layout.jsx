@@ -19,7 +19,6 @@ const HIDDEN_PAGES = [
   'AdminServiceOrders',
   'AdminQADashboard',
   'AdminProductReadiness',
-  'VehicleTypeLanding',
 ];
 
 export default function Layout({ children, currentPageName }) {
