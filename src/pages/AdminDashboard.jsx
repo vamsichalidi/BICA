@@ -30,17 +30,19 @@ export default function AdminDashboard() {
     },
   });
 
-  const { data: orders = [], isLoading: ordersLoading } = useQuery({
-    queryKey: ['adminOrders'],
-    queryFn: () => base44.entities.Order.list('-created_date', 10),
+  const { data: unifiedOrders = [], isLoading: ordersLoading } = useQuery({
+    queryKey: ['adminUnifiedOrders'],
+    queryFn: () => base44.entities.UnifiedOrder.list('-created_date', 50),
   });
 
-  const { data: serviceOrders = [], isLoading: serviceOrdersLoading } = useQuery({
-    queryKey: ['adminServiceOrders'],
-    queryFn: () => base44.entities.ServiceOrder.list('-created_date', 10),
+  // Fetch customers to resolve names
+  const { data: customers = [] } = useQuery({
+    queryKey: ['adminCustomers'],
+    queryFn: () => base44.entities.Customer.list('-created_date', 200),
+    enabled: unifiedOrders.length > 0,
   });
 
-  const isLoading = productsLoading || ordersLoading || serviceOrdersLoading;
+  const isLoading = productsLoading || ordersLoading;
 
   // Filter products by vehicle mode
   const filteredProducts = products.filter(p => {
