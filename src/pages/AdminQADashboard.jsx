@@ -3,10 +3,10 @@ import { base44 } from '@/api/base44Client';
 import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import AdminLayout from '@/components/admin/AdminLayout';
-import QATestRunner from '@/components/qa/QATestRunner';
-import QAManualChecklist from '@/components/qa/QAManualChecklist';
-import QAReportPanel from '@/components/qa/QAReportPanel';
-import QATestModeToggle from '@/components/qa/QATestModeToggle';
+import QATestRunner from '@/components/qa/QATestRunner.jsx';
+import QAManualChecklist from '@/components/qa/QAManualChecklist.jsx';
+import QAReportPanel from '@/components/qa/QAReportPanel.jsx';
+import QATestModeToggle from '@/components/qa/QATestModeToggle.jsx';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Shield, FlaskConical, ClipboardList, FileText } from 'lucide-react';
 
