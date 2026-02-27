@@ -87,8 +87,10 @@ import Privacy from './pages/Privacy';
 import ProductDetails from './pages/ProductDetails';
 import ProductLayoutPreview from './pages/ProductLayoutPreview';
 import ProductListing from './pages/ProductListing';
+import RefundPolicy from './pages/RefundPolicy';
 import SavedVehicles from './pages/SavedVehicles';
 import ServiceParts from './pages/ServiceParts';
+import ShippingPolicy from './pages/ShippingPolicy';
 import SubCategories from './pages/SubCategories';
 import Support from './pages/Support';
 import Terms from './pages/Terms';
@@ -97,8 +99,7 @@ import UnifiedOrderConfirmation from './pages/UnifiedOrderConfirmation';
 import VehicleSelection from './pages/VehicleSelection';
 import VehicleTypeLanding from './pages/VehicleTypeLanding';
 import Wishlist from './pages/Wishlist';
-import ShippingPolicy from './pages/ShippingPolicy';
-import RefundPolicy from './pages/RefundPolicy';
+import AdminQADashboard from './pages/AdminQADashboard';
 import __Layout from './Layout.jsx';
 
 
@@ -143,8 +144,10 @@ export const PAGES = {
     "ProductDetails": ProductDetails,
     "ProductLayoutPreview": ProductLayoutPreview,
     "ProductListing": ProductListing,
+    "RefundPolicy": RefundPolicy,
     "SavedVehicles": SavedVehicles,
     "ServiceParts": ServiceParts,
+    "ShippingPolicy": ShippingPolicy,
     "SubCategories": SubCategories,
     "Support": Support,
     "Terms": Terms,
@@ -153,8 +156,7 @@ export const PAGES = {
     "VehicleSelection": VehicleSelection,
     "VehicleTypeLanding": VehicleTypeLanding,
     "Wishlist": Wishlist,
-    "ShippingPolicy": ShippingPolicy,
-    "RefundPolicy": RefundPolicy,
+    "AdminQADashboard": AdminQADashboard,
 }
 
 export const pagesConfig = {
