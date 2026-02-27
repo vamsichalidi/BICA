@@ -13,6 +13,7 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import TopHeader from '@/components/navigation/TopHeader';
 import Breadcrumb from '@/components/ui/Breadcrumb';
+import { getProductImageUrl, DEFAULT_PRODUCT_IMAGE_URL } from '@/components/products/productImageUtils';
 
 const MOCK_PRODUCT = {
   id: '1',
