@@ -49,7 +49,15 @@ const navItems = [
   },
   { name: 'Users', icon: Users, page: 'AdminUsers' },
   { name: 'Settings', icon: Settings, page: 'AdminSettings' },
-  { name: 'QA / Testing', icon: Shield, page: 'AdminQADashboard' },
+  { 
+    name: 'QA / Testing', 
+    icon: Shield, 
+    page: 'AdminQADashboard',
+    subItems: [
+      { name: 'QA Dashboard', page: 'AdminQADashboard' },
+      { name: 'Product Readiness', page: 'AdminProductReadiness' },
+    ]
+  },
 ];
 
 export default function AdminLayout({ children, currentPage }) {
