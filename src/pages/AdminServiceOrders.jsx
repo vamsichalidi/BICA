@@ -132,20 +132,17 @@ export default function AdminServiceOrders() {
                 </thead>
                 <tbody>
                   {filtered.length === 0 ? (
-                    <tr><td colSpan={9} className="px-4 py-10 text-center text-[#6B6B6B]">No service orders found</td></tr>
-                  ) : filtered.map(o => (
+                    <tr><td colSpan={8} className="px-4 py-10 text-center text-[#6B6B6B]">No service orders found</td></tr>
+                  ) : filtered.map(o => {
+                    const cust = customerMap[o.customerId];
+                    return (
                     <tr key={o.id} className="border-t border-gray-100 hover:bg-[#F4F4F4]/50">
                       <td className="px-4 py-3 font-mono text-xs font-bold text-[#003A70]">{o.orderNo}</td>
                       <td className="px-4 py-3 text-xs text-[#6B6B6B]">
                         {new Date(o.created_date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
                       </td>
-                      <td className="px-4 py-3 text-xs text-[#6B6B6B] max-w-[100px] truncate">{o.customerId}</td>
-                      <td className="px-4 py-3 text-xs text-[#6B6B6B] max-w-[100px] truncate">{o.vehicleId}</td>
-                      <td className="px-4 py-3">
-                        <Badge className={o.serviceMode === 'home' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'}>
-                          {o.serviceMode}
-                        </Badge>
-                      </td>
+                      <td className="px-4 py-3 text-sm font-medium text-[#1A1A1A]">{cust?.fullName || '—'}</td>
+                      <td className="px-4 py-3 text-xs text-[#6B6B6B]">{cust?.phone || '—'}</td>
                       <td className="px-4 py-3 font-bold text-[#003A70]">₹{(o.totalAmount || 0).toLocaleString('en-IN')}</td>
                       <td className="px-4 py-3">
                         <select
