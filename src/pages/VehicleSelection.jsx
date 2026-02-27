@@ -17,13 +17,12 @@ export default function VehicleSelection() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { selectVehicle } = useVehicle();
-  const [foundVehicle, setFoundVehicle] = useState(null);
-  const [activeTab, setActiveTab] = useState(tabFromUrl === 'manual' ? 'manual' : 'registration');
-  const vehicleType = localStorage.getItem('vehicleType') || 'car';
-
   const urlParams = new URLSearchParams(window.location.search);
   const regFromUrl = urlParams.get('reg');
   const tabFromUrl = urlParams.get('tab');
+  const vehicleType = localStorage.getItem('vehicleType') || 'car';
+  const [foundVehicle, setFoundVehicle] = useState(null);
+  const [activeTab, setActiveTab] = useState(tabFromUrl === 'manual' ? 'manual' : 'registration');
 
   useEffect(() => {
     if (regFromUrl) {
