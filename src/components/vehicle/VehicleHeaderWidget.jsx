@@ -20,8 +20,10 @@ export default function VehicleHeaderWidget() {
   }
 
   const VehicleIcon = selectedVehicle.vehicle_type === 'bike' ? Bike : Car;
-  const fuelText = selectedVehicle.fuel_type ? selectedVehicle.fuel_type.charAt(0).toUpperCase() + selectedVehicle.fuel_type.slice(1) : '';
-  const engineText = selectedVehicle.engine_cc ? `${selectedVehicle.engine_cc}cc` : '';
+  const fuelStr = safeStr(selectedVehicle.fuel_type || selectedVehicle.fuel);
+  const fuelText = fuelStr ? fuelStr.charAt(0).toUpperCase() + fuelStr.slice(1) : '';
+  const engineStr = safeStr(selectedVehicle.engine_cc);
+  const engineText = engineStr && engineStr !== '0' ? `${engineStr}cc` : '';
 
   return (
     <div className="bg-[#FFD100] px-4 py-2.5 flex items-center justify-between">
