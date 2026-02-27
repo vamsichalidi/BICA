@@ -53,14 +53,13 @@ function ServiceItem({ item, onRemove }) {
   );
 }
 
+import { DEFAULT_PRODUCT_IMAGE_URL } from '@/components/products/productImageUtils';
+
 function PartItem({ item, onRemove, onQtyChange }) {
+  const cartImg = item.imageUrl && !item.imageUrl.includes('via.placeholder.com') ? item.imageUrl : DEFAULT_PRODUCT_IMAGE_URL;
   return (
     <div className="flex gap-3 py-4 border-b border-gray-100 last:border-0">
-      {item.imageUrl ? (
-        <img src={item.imageUrl} alt={item.title} className="w-12 h-12 object-cover rounded-lg shrink-0 border" />
-      ) : (
-        <div className="w-12 h-12 rounded-lg bg-gray-100 flex items-center justify-center shrink-0 text-xl">🔧</div>
-      )}
+      <img src={cartImg} alt={item.title} className="w-12 h-12 object-contain rounded-lg shrink-0 border bg-[#F4F4F4]" />
       <div className="flex-1 min-w-0">
         <p className="font-semibold text-[#1A1A1A] text-sm leading-tight">{item.title}</p>
         {item.brand && <p className="text-xs text-[#6B6B6B]">{item.brand}</p>}
