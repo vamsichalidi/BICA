@@ -169,12 +169,6 @@ export default function Home() {
         {/* Header with Logo */}
         <TopHeader showLogo={true} />
 
-        {/* Hero */}
-        <HeroSection />
-
-        {/* How BICA Works */}
-        <HowBicaWorks />
-
         {/* City Trust */}
         <CityTrustBadge />
 
