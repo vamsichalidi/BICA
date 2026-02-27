@@ -187,17 +187,16 @@ export default function AdminServiceOrders() {
 
             <div className="p-5 space-y-2 text-sm">
               {[
-                ['Order No',      detail.orderNo],
-                ['Customer ID',   detail.customerId],
-                ['Vehicle ID',    detail.vehicleId],
-                ['Combo ID',      detail.serviceComboId],
-                ['Service Mode',  detail.serviceMode],
-                ['Subtotal',      `₹${(detail.subtotal || 0).toLocaleString('en-IN')}`],
-                ['Home Fee',      `₹${(detail.homeFee || 0).toLocaleString('en-IN')}`],
-                ['Total',         `₹${(detail.totalAmount || 0).toLocaleString('en-IN')}`],
-                ['Currency',      detail.currency],
-                ['Payment',       detail.paymentStatus],
-                ['Status',        detail.orderStatus],
+                ['Order No',     detail.orderNo],
+                ['Customer',     customerMap[detail.customerId]?.fullName || detail.customerId],
+                ['Phone',        customerMap[detail.customerId]?.phone || '—'],
+                ['Email',        customerMap[detail.customerId]?.email || '—'],
+                ['Cart ID',      detail.cartId],
+                ['Subtotal',     `₹${(detail.subtotal || 0).toLocaleString('en-IN')}`],
+                ['Total',        `₹${(detail.totalAmount || 0).toLocaleString('en-IN')}`],
+                ['Currency',     detail.currency],
+                ['Payment',      detail.paymentStatus],
+                ['Status',       detail.orderStatus],
               ].map(([label, value]) => (
                 <div key={label} className="flex gap-4">
                   <span className="text-[#6B6B6B] w-28 shrink-0">{label}</span>
