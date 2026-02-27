@@ -28,7 +28,7 @@ const SERVICES = [
 const POLICIES = [
   { label: 'Terms & Conditions', page: 'Terms' },
   { label: 'Privacy Policy', page: 'Privacy' },
-  { label: 'Refund & Cancellation Policy', page: 'Terms' },
+  { label: 'Refund & Cancellation Policy', page: 'RefundPolicy' },
   { label: 'Shipping Policy', page: 'ShippingPolicy' },
 ];
 
