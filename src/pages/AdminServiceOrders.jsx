@@ -125,7 +125,7 @@ export default function AdminServiceOrders() {
               <table className="w-full text-sm min-w-[800px]">
                 <thead className="bg-[#F4F4F4] border-b">
                   <tr>
-                    {['Order No','Date','Customer ID','Vehicle ID','Mode','Total','Payment','Status',''].map(h => (
+                    {['Order No','Date','Customer','Phone','Total','Payment','Status',''].map(h => (
                       <th key={h} className="text-left px-4 py-3 text-xs font-semibold text-[#6B6B6B]">{h}</th>
                     ))}
                   </tr>
