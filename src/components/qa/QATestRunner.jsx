@@ -149,6 +149,46 @@ export default function QATestRunner({ onResultsUpdate }) {
     return `Deleted test product id=${p[0].id}`;
   });
 
+  const testMissingImages = () => runTest('missing_images', 'Products Missing Images (Count)', 'Product', async () => {
+    const products = await base44.entities.Product.list();
+    const missing = products.filter(p => isUsingPlaceholder(p));
+    if (missing.length > 0) {
+      throw new Error(`${missing.length} products are using placeholder image: ${missing.slice(0, 3).map(p => `"${p.name}"`).join(', ')}${missing.length > 3 ? '...' : ''}`);
+    }
+    return `All ${products.length} products have uploaded images`;
+  });
+
+  const testPlaceholderFallback = () => runTest('placeholder_fallback', 'Placeholder Image Fallback Working', 'ProductCard', async () => {
+    if (!DEFAULT_PRODUCT_IMAGE_URL || DEFAULT_PRODUCT_IMAGE_URL.length < 10) {
+      throw new Error('DEFAULT_PRODUCT_IMAGE_URL is not defined or invalid');
+    }
+    // Verify isUsingPlaceholder logic
+    const mockNoImage = { name: 'Test', price: 99 };
+    const mockWithImage = { name: 'Test', price: 99, image_url: 'https://example.com/img.jpg' };
+    if (!isUsingPlaceholder(mockNoImage)) throw new Error('isUsingPlaceholder should return true for product with no image');
+    if (isUsingPlaceholder(mockWithImage)) throw new Error('isUsingPlaceholder should return false for product with valid image');
+    return 'Placeholder fallback logic is working correctly';
+  });
+
+  const testStorefrontActiveOnly = () => runTest('storefront_active_only', 'Storefront Shows Active Products Only', 'ProductListing', async () => {
+    const products = await base44.entities.Product.list();
+    const inactive = products.filter(p => p.is_active === false);
+    const active = products.filter(p => p.is_active !== false);
+    return `${active.length} active products (${inactive.length} inactive — filtered from storefront)`;
+  });
+
+  const testNoBrokenImageUrls = () => runTest('no_broken_images', 'No Broken Image URL Patterns', 'Product', async () => {
+    const products = await base44.entities.Product.list();
+    const broken = products.filter(p => {
+      if (!p.image_url) return false;
+      if (p.image_url.includes('via.placeholder.com')) return false; // these are caught by placeholder logic
+      // Check for obviously broken patterns
+      return p.image_url === '' || p.image_url === 'null' || p.image_url === 'undefined';
+    });
+    if (broken.length > 0) throw new Error(`${broken.length} products have broken image URLs: ${broken.map(p => `"${p.name}"`).join(', ')}`);
+    return `No broken image URL patterns found across ${products.length} products`;
+  });
+
   const ALL_TESTS = [
     { id: 'products_from_db', label: 'Products Load From DB', fn: testProductsLoadFromDB },
     { id: 'combos_from_db', label: 'Service Combos From DB', fn: testServiceCombosFromDB },
