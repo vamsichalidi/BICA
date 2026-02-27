@@ -168,9 +168,6 @@ export default function Home() {
         {/* Header with Logo */}
         <TopHeader showLogo={true} />
 
-        {/* City Trust */}
-        <CityTrustBadge />
-
         {/* Search Section */}
         <div className="bg-[#003A70] pb-4 pt-4">
           <div className="flex justify-center px-4">
