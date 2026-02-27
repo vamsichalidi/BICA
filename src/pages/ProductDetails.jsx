@@ -157,12 +157,6 @@ export default function ProductDetails() {
   navigate(createPageUrl('UnifiedCart'));
 };
 
-  const images = product.images?.length > 0 ? product.images : [product.image_url];
-  const hasDiscount = product.original_price && product.original_price > product.price;
-  const discountPercent = hasDiscount 
-    ? Math.round((1 - product.price / product.original_price) * 100) 
-    : 0;
-
   if (isLoading || !product) {
     return (
       <div className="min-h-screen bg-[#F4F4F4] flex items-center justify-center">
@@ -170,6 +164,12 @@ export default function ProductDetails() {
       </div>
     );
   }
+
+  const images = product.images?.length > 0 ? product.images : [product.image_url];
+  const hasDiscount = product.original_price && product.original_price > product.price;
+  const discountPercent = hasDiscount 
+    ? Math.round((1 - product.price / product.original_price) * 100) 
+    : 0;
 
   return (
     <div className="min-h-screen bg-[#F4F4F4]">
