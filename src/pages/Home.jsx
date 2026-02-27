@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
-import { Car, Bike, ChevronRight, Phone, Truck, Shield, RotateCcw, Wrench, ShoppingCart } from 'lucide-react';
+import { Car, Bike, ChevronRight, Wrench } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import TopHeader from '@/components/navigation/TopHeader';
 import PageContainer from '@/components/layout/PageContainer';
