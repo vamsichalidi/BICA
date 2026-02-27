@@ -62,14 +62,14 @@ export function VehicleProvider({ children }) {
   }, []);
 
   const selectVehicle = async (vehicle) => {
-    // Normalize vehicle data
+    // Normalize vehicle data - force all fields to plain primitives
     const normalizedVehicle = {
-      reg_number: vehicle.registration || vehicle.reg_number || '',
-      make: vehicle.make || '',
-      model: vehicle.model || '',
-      year: vehicle.year || 0,
-      engine_cc: vehicle.engine_cc || 0,
-      fuel: vehicle.fuel_type || vehicle.fuel || ''
+      reg_number: safeStr(vehicle.registration || vehicle.reg_number),
+      make: safeStr(vehicle.make),
+      model: safeStr(vehicle.model),
+      year: safeNum(vehicle.year),
+      engine_cc: safeNum(vehicle.engine_cc),
+      fuel: safeStr(vehicle.fuel_type || vehicle.fuel)
     };
 
     setSelectedVehicle(normalizedVehicle);
