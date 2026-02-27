@@ -346,75 +346,7 @@ export default function Home() {
           onAddToCart={(product) => addToCartMutation.mutate(product)} />
 
 
-        {/* Quick Links / Features */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <div className="bg-white rounded-xl p-4 flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-[#003A70]/10 flex items-center justify-center shrink-0">
-              <Truck className="w-5 h-5 text-[#003A70]" />
-            </div>
-            <div>
-              <p className="text-sm font-semibold text-[#1A1A1A]">Free Delivery</p>
-              <p className="text-xs text-[#6B6B6B]">Orders over ₹500</p>
-            </div>
-          </div>
-          <div className="bg-white rounded-xl p-4 flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-[#003A70]/10 flex items-center justify-center shrink-0">
-              <RotateCcw className="w-5 h-5 text-[#003A70]" />
-            </div>
-            <div>
-              <p className="text-sm font-semibold text-[#1A1A1A]">Easy Returns</p>
-              <p className="text-xs text-[#6B6B6B]">30 day returns</p>
-            </div>
-          </div>
-          <div className="bg-white rounded-xl p-4 flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-[#003A70]/10 flex items-center justify-center shrink-0">
-              <Shield className="w-5 h-5 text-[#003A70]" />
-            </div>
-            <div>
-              <p className="text-sm font-semibold text-[#1A1A1A]">Guarantee</p>
-              <p className="text-xs text-[#6B6B6B]">Quality assured</p>
-            </div>
-          </div>
-          <div className="bg-white rounded-xl p-4 flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-[#003A70]/10 flex items-center justify-center shrink-0">
-              <Phone className="w-5 h-5 text-[#003A70]" />
-            </div>
-            <div>
-              <p className="text-sm font-semibold text-[#1A1A1A]">Support</p>
-              <p className="text-xs text-[#6B6B6B]">24/7 help</p>
-            </div>
-          </div>
-        </div>
 
-        {/* Footer Links */}
-        <div className="bg-white rounded-xl p-4">
-          <h3 className="font-semibold text-[#1A1A1A] mb-3">Quick Links</h3>
-          <div className="space-y-2">
-            <Link to={createPageUrl('About')} className="flex items-center justify-between py-2 text-[#6B6B6B] hover:text-[#003A70]">
-              <span className="text-sm">About Us</span>
-              <ChevronRight className="w-4 h-4" />
-            </Link>
-            <Link to={createPageUrl('Support')} className="flex items-center justify-between py-2 text-[#6B6B6B] hover:text-[#003A70]">
-              <span className="text-sm">Contact & Support</span>
-              <ChevronRight className="w-4 h-4" />
-            </Link>
-            <Link to={createPageUrl('Terms')} className="flex items-center justify-between py-2 text-[#6B6B6B] hover:text-[#003A70]">
-              <span className="text-sm">Terms & Conditions</span>
-              <ChevronRight className="w-4 h-4" />
-            </Link>
-            <Link to={createPageUrl('Privacy')} className="flex items-center justify-between py-2 text-[#6B6B6B] hover:text-[#003A70]">
-              <span className="text-sm">Privacy Policy</span>
-              <ChevronRight className="w-4 h-4" />
-            </Link>
-          </div>
-        </div>
-
-        {/* Copyright */}
-        <div className="text-center py-4">
-          <p className="text-xs text-[#6B6B6B]">
-            © 2024 BICA. All rights reserved.
-          </p>
-        </div>
       </PageContainer>
     </div>
   );
