@@ -188,8 +188,8 @@ export default function Home() {
                   <div className="flex-1">
                     <p className="text-xs font-semibold text-green-700 uppercase tracking-wide">Selected Vehicle</p>
                     <p className="text-sm font-bold text-[#1A1A1A]">
-                      {foundVehicle.make} {foundVehicle.model} {foundVehicle.year} {foundVehicle.fuel || foundVehicle.fuel_type}
-                      {foundVehicle.engine_cc && ` ${foundVehicle.engine_cc}cc`}
+                      {safeStr(foundVehicle.make)} {safeStr(foundVehicle.model)} {safeStr(foundVehicle.year)} {safeStr(foundVehicle.fuel || foundVehicle.fuel_type)}
+                      {foundVehicle.engine_cc ? ` ${safeStr(foundVehicle.engine_cc)}cc` : ''}
                     </p>
                   </div>
                 </div>
