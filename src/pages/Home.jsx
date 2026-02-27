@@ -358,9 +358,10 @@ export default function Home() {
           title="Popular Products"
           onAddToCart={(product) => addToCartMutation.mutate(product)} />
 
-
-
       </PageContainer>
+
+      {/* Contact Section */}
+      <ContactSection />
     </div>
   );
 }
