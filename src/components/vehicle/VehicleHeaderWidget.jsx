@@ -32,7 +32,7 @@ export default function VehicleHeaderWidget() {
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="font-bold text-[#003A70] truncate">
-              {selectedVehicle.make} {selectedVehicle.model} {selectedVehicle.year}
+              {safeStr(selectedVehicle.make)} {safeStr(selectedVehicle.model)} {safeStr(selectedVehicle.year)}
             </span>
             {fuelText && (
               <span className="text-xs text-[#003A70] opacity-75 shrink-0">
