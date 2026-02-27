@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useCartContext } from '@/components/cart/CartContext';
 import { toast } from 'sonner';
+import { getProductImageUrl } from './productImageUtils';
 
 export default function ProductCard({ product, onAddToCart, showFitment = false, showManualConfirmation = false, variant = 'grid', vehicleId = '' }) {
   const { addPartToCart } = useCartContext();
