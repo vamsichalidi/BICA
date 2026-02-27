@@ -89,10 +89,11 @@ export default function Layout({ children, currentPageName }) {
             }
           `}</style>
           
-          <div className="w-full bg-white min-h-screen relative overflow-x-hidden">
-            <main>
+          <div className="w-full bg-white min-h-screen relative overflow-x-hidden flex flex-col">
+            <main className="flex-1">
               {children}
             </main>
+            {!HIDDEN_PAGES.includes(currentPageName) && <BicaFooter />}
           </div>
           {showWidget && <FloatingContactWidget />}
         </div>
