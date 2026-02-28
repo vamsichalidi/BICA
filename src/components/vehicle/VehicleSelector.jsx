@@ -17,24 +17,74 @@ import {
 } from '@/components/ui/dialog';
 
 const VEHICLE_DATA = {
-  makes: ['Audi', 'BMW', 'Ford', 'Honda', 'Mercedes-Benz', 'Nissan', 'Toyota', 'Volkswagen', 'Volvo'],
+  makes: [
+    "Maruti Suzuki",
+    "Tata Motors",
+    "Mahindra",
+    "Hyundai",
+    "Kia",
+    "Toyota",
+    "Honda",
+    "Renault",
+    "Nissan",
+    "Volkswagen",
+    "Skoda",
+    "MG Motor",
+    "Jeep",
+    "Citroen",
+    "BYD",
+    "Isuzu",
+    "Force Motors",
+    "Mercedes-Benz",
+    "BMW",
+    "Audi",
+    "Volvo",
+    "Jaguar",
+    "Land Rover",
+    "Mini",
+    "Porsche",
+    "Lexus"
+  ],
+
   models: {
-    'Audi': ['A3', 'A4', 'A6', 'Q3', 'Q5', 'Q7'],
-    'BMW': ['1 Series', '2 Series', '3 Series', '5 Series', 'X1', 'X3', 'X5'],
-    'Ford': ['Fiesta', 'Focus', 'Mondeo', 'Kuga', 'Puma', 'Ranger'],
-    'Honda': ['Civic', 'CR-V', 'HR-V', 'Jazz'],
-    'Mercedes-Benz': ['A-Class', 'C-Class', 'E-Class', 'GLA', 'GLC'],
-    'Nissan': ['Juke', 'Qashqai', 'X-Trail', 'Leaf', 'Micra'],
-    'Toyota': ['Yaris', 'Corolla', 'Camry', 'RAV4', 'C-HR', 'Land Cruiser'],
-    'Volkswagen': ['Golf', 'Polo', 'Passat', 'Tiguan', 'T-Roc', 'ID.4'],
-    'Volvo': ['XC40', 'XC60', 'XC90', 'S60', 'V60'],
+    "Maruti Suzuki": ["Alto", "WagonR", "Swift", "Baleno", "Dzire", "Brezza", "Ertiga", "Fronx", "Grand Vitara", "Jimny", "Ciaz"],
+    "Tata Motors": ["Tiago", "Tigor", "Altroz", "Punch", "Nexon", "Harrier", "Safari"],
+    "Mahindra": ["Bolero", "Thar", "Scorpio", "Scorpio-N", "XUV300", "XUV400", "XUV700"],
+    "Hyundai": ["Grand i10 Nios", "i20", "Aura", "Exter", "Venue", "Creta", "Verna", "Alcazar", "Tucson"],
+    "Kia": ["Sonet", "Seltos", "Carens"],
+    "Toyota": ["Glanza", "Urban Cruiser Hyryder", "Innova Crysta", "Innova Hycross", "Fortuner", "Hilux", "Camry"],
+    "Honda": ["Amaze", "City", "Elevate"],
+    "Renault": ["Kwid", "Triber", "Kiger"],
+    "Nissan": ["Magnite", "X-Trail"],
+
+    "Volkswagen": ["Polo", "Vento", "Virtus", "Taigun", "T-Roc", "Tiguan", "Passat"],
+    "Skoda": ["Rapid", "Slavia", "Kushaq", "Octavia", "Superb", "Kodiaq"],
+    "MG Motor": ["Comet", "Astor", "Hector", "Gloster", "ZS EV"],
+    "Jeep": ["Compass", "Meridian", "Wrangler"],
+    "Citroen": ["C3", "C3 Aircross", "C5 Aircross"],
+    "BYD": ["Atto 3", "e6", "Seal"],
+    "Isuzu": ["D-Max", "MU-X"],
+    "Force Motors": ["Gurkha", "Traveller"],
+
+    "Mercedes-Benz": ["A-Class", "C-Class", "E-Class", "GLA", "GLC", "GLE"],
+    "BMW": ["1 Series", "2 Series", "3 Series", "5 Series", "X1", "X3", "X5"],
+    "Audi": ["A3", "A4", "A6", "Q3", "Q5", "Q7"],
+    "Volvo": ["XC40", "XC60", "XC90", "S60", "V60"],
+
+    "Jaguar": ["XE", "XF", "F-Pace", "I-Pace"],
+    "Land Rover": ["Defender", "Discovery Sport", "Discovery", "Range Rover Evoque", "Range Rover Velar", "Range Rover Sport", "Range Rover"],
+    "Mini": ["Cooper", "Countryman", "Clubman"],
+    "Porsche": ["Macan", "Cayenne", "911", "Panamera", "Taycan"],
+    "Lexus": ["ES", "NX", "RX", "LX"]
   },
+
   years: Array.from({ length: 25 }, (_, i) => 2024 - i),
+
   engines: {
-    petrol: ['1.0L Petrol', '1.2L Petrol', '1.4L Petrol', '1.6L Petrol', '2.0L Petrol'],
-    diesel: ['1.5L Diesel', '1.6L Diesel', '2.0L Diesel', '3.0L Diesel'],
-    electric: ['Electric'],
-    hybrid: ['1.8L Hybrid', '2.0L Hybrid', '2.5L Hybrid'],
+    petrol: ["1.0L Petrol", "1.2L Petrol", "1.4L Petrol", "1.6L Petrol", "2.0L Petrol"],
+    diesel: ["1.5L Diesel", "1.6L Diesel", "2.0L Diesel", "3.0L Diesel"],
+    electric: ["Electric"],
+    hybrid: ["1.8L Hybrid", "2.0L Hybrid", "2.5L Hybrid"]
   }
 };
 
