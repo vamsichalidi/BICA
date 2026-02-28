@@ -36,10 +36,10 @@
  *   }
  *
  *   export const pagesConfig = {
- *       mainPage: "Home",
- *       Pages: PAGES,
- *       Layout: __Layout,
- *   };
+    mainPage: "VehicleTypeLanding",
+    Pages: PAGES,
+    Layout: __Layout,
+};
  *
  * To change the main page from HomePage to Dashboard, use find_replace:
  *   Old: mainPage: "HomePage",
