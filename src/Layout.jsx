@@ -33,7 +33,7 @@ export default function Layout({ children, currentPageName }) {
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
-    gtag('config', 'G-2FKVPD7634');
+    gtag('config', 'G-2FKVPTD634');
   `;
   document.head.appendChild(script2);
 }, []);
