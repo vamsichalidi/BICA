@@ -25,7 +25,7 @@ export default function Layout({ children, currentPageName }) {
   useEffect(() => {
   const script1 = document.createElement("script");
   script1.async = true;
-  script1.src = "https://www.googletagmanager.com/gtag/js?id=G-2FKVPD7634";
+  script1.src = "https://www.googletagmanager.com/gtag/js?id=G-2FKVPTD634";
   document.head.appendChild(script1);
 
   const script2 = document.createElement("script");
