@@ -12,7 +12,7 @@ import { Badge } from '@/components/ui/badge';
 import AdminLayout from '@/components/admin/AdminLayout';
 
 export default function AdminDashboard() {
-  const [vehicleMode, setVehicleMode] = useState('car');
+  const [vehicleMode, setVehicleMode] = useState(localStorage.getItem('vehicleMode') || 'car');
 
   const { data: products = [], isLoading: productsLoading } = useQuery({
     queryKey: ['adminProducts', vehicleMode],
