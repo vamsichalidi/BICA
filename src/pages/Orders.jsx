@@ -33,15 +33,17 @@ export default function Orders() {
 
     setSearching(true);
     try {
-      const results = await base44.entities.Order.filter({
-        order_number: orderId.trim(),
-      });
+      const allOrders = await base44.entities.Order.list('-created_date');
 
-      const matched = results.filter(
-        (o) =>
-          o?.shipping_address?.phone === phone.trim() ||
-          o?.phone === phone.trim()
-      );
+      const matched = allOrders.filter(
+  (o) =>
+    o?.order_number === orderId.trim() &&
+    (
+      o?.phone === phone.trim() ||
+      o?.mobileNumber === phone.trim() ||
+      o?.shipping_address?.phone === phone.trim()
+    )
+);
 
       setGuestResults(matched);
     } catch (error) {
