@@ -25,8 +25,18 @@ export default function AdminServiceCombos() {
   }
 });
   const vehicle = localStorage.getItem('vehicleMode') || 'car';
-  
-  const visibleCombos = combos.filter(c =>
+
+const { data: combos = [], isLoading } = useQuery({
+  queryKey: ['serviceComboConfigs', vehicle],
+  queryFn: () => {
+    if (vehicle === 'bike') {
+      return base44.entities.BikeServiceCombo.list();
+    }
+    return base44.entities.ServiceComboConfig.list('sortOrder');
+  }
+});
+
+const visibleCombos = combos.filter(c =>
   (c.vehicleType || 'car') === vehicle
 );
 
