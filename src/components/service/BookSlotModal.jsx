@@ -239,6 +239,38 @@ export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, s
       } else {
         await base44.entities.CartItem.create(cartItemData);
       }
+      await base44.entities.Booking.create({
+  vehicleMake: vehicle?.make || '',
+  vehicleModel: vehicle?.model || '',
+  fuel: vehicle?.fuel || '',
+  engineCC: vehicle?.engineCC || vehicle?.engine_cc || 0,
+
+  comboId: selectedCombo || '',
+  comboName: COMBO_NAMES[selectedCombo] || '',
+
+  serviceMode: serviceMode || '',
+
+  selectedGarageId: serviceMode === 'garage' ? selectedGarage?.id || '' : '',
+  selectedGarageName: serviceMode === 'garage' ? selectedGarage?.name || '' : '',
+
+  userLat: userCoords?.lat || 0,
+  userLng: userCoords?.lng || 0,
+
+  selectedDate: selectedDate || '',
+  selectedTime: selectedTime || '',
+
+  totalPrice: finalTotalPrice || 0,
+
+  name: name || '',
+  mobileNumber: mobile || '',
+
+  vehicleType: isBike ? 'bike' : 'car',
+
+  source: 'website',
+  status: 'pending',
+
+  bookingRef: `WEB-${mobile}-${Date.now()}`
+});
 
       navigate(createPageUrl('UnifiedCart'));
       onClose();
