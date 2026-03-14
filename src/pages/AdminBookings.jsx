@@ -5,7 +5,7 @@ import AdminLayout from '@/components/admin/AdminLayout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { X, Search, Pencil, Car, Bike } from 'lucide-react';
+import { X, Search, Pencil, Car, Bike, Eye, MapPin, Phone } from 'lucide-react';
 
 const STATUS_OPTIONS = [
   { value: 'pending',    label: 'Pending Confirmation', cls: 'bg-amber-100 text-amber-700' },
