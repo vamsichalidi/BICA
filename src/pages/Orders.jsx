@@ -41,24 +41,106 @@ export default function Orders() {
     return (
       <div className="min-h-screen bg-[#F4F4F4]">
         <TopHeader title="My Orders" showBack={true} />
-        <div className="flex flex-col items-center justify-center px-4 py-20">
-          <div className="w-20 h-20 rounded-full bg-[#F4F4F4] flex items-center justify-center mb-4">
-            <Package className="w-10 h-10 text-[#6B6B6B]" />
+
+        <div className="px-4 lg:px-6 py-5 max-w-2xl mx-auto">
+          <div className="bg-white rounded-xl p-5 mb-6">
+            <h2 className="text-lg font-semibold text-[#1A1A1A] mb-2">Track your order</h2>
+            <p className="text-sm text-[#6B6B6B] mb-4">
+              If you ordered without signing in, enter your mobile number and order ID.
+            </p>
+
+            <div className="space-y-3">
+              <input
+                type="text"
+                placeholder="Mobile number"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                className="w-full h-11 rounded-lg border border-gray-300 px-3 text-sm"
+              />
+
+              <input
+                type="text"
+                placeholder="Order ID / Booking ID"
+                value={orderId}
+                onChange={(e) => setOrderId(e.target.value)}
+                className="w-full h-11 rounded-lg border border-gray-300 px-3 text-sm"
+              />
+
+              <button
+                onClick={searchGuestOrders}
+                disabled={searching}
+                className="w-full h-11 bg-[#003A70] text-white font-semibold rounded-lg flex items-center justify-center gap-2 disabled:opacity-60"
+              >
+                {searching ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Search className="w-4 h-4" />
+                )}
+                Find My Order
+              </button>
+            </div>
           </div>
-          <h2 className="text-lg font-semibold text-[#1A1A1A] mb-2">No orders yet</h2>
-          <p className="text-sm text-[#6B6B6B] text-center mb-6">
-            When you place an order, it will appear here
-          </p>
-          <Link to={createPageUrl('Categories')}>
-            <button className="px-6 py-3 bg-[#003A70] text-white font-semibold rounded-lg">
-              Start Shopping
-            </button>
-          </Link>
+
+          {guestResults.length > 0 ? (
+            <div className="space-y-4">
+              {guestResults.map((order) => {
+                const status = statusConfig[order.status] || statusConfig.pending;
+                const StatusIcon = status.icon;
+
+                return (
+                  <Link
+                    key={order.id}
+                    to={createPageUrl('OrderConfirmation') + `?order=${order.order_number}`}
+                    className="block bg-white rounded-xl p-4 hover:shadow-md transition-shadow"
+                  >
+                    <div className="flex items-start justify-between mb-3">
+                      <div>
+                        <p className="font-mono font-bold text-[#003A70]">{order.order_number}</p>
+                        <p className="text-xs text-[#6B6B6B] mt-1">
+                          {new Date(order.created_date).toLocaleDateString('en-GB', {
+                            day: 'numeric',
+                            month: 'short',
+                            year: 'numeric'
+                          })}
+                        </p>
+                      </div>
+                      <Badge className={`${status.color} flex items-center gap-1`}>
+                        <StatusIcon className="w-3 h-3" />
+                        {status.label}
+                      </Badge>
+                    </div>
+
+                    <div className="flex items-center justify-between pt-3 border-t border-gray-100">
+                      <div>
+                        <p className="text-xs text-[#6B6B6B]">{order.items?.length || 0} items</p>
+                        <p className="font-bold text-[#1A1A1A]">₹{order.total?.toFixed(0)}</p>
+                      </div>
+                      <ChevronRight className="w-5 h-5 text-[#6B6B6B]" />
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="flex flex-col items-center justify-center px-4 py-10">
+              <div className="w-20 h-20 rounded-full bg-[#F4F4F4] flex items-center justify-center mb-4">
+                <Package className="w-10 h-10 text-[#6B6B6B]" />
+              </div>
+              <h2 className="text-lg font-semibold text-[#1A1A1A] mb-2">No orders yet</h2>
+              <p className="text-sm text-[#6B6B6B] text-center mb-6">
+                When you place an order, it will appear here
+              </p>
+              <Link to={createPageUrl('Categories')}>
+                <button className="px-6 py-3 bg-[#003A70] text-white font-semibold rounded-lg">
+                  Start Shopping
+                </button>
+              </Link>
+            </div>
+          )}
         </div>
       </div>
     );
   }
-
   return (
     <div className="min-h-screen bg-[#F4F4F4]">
       <TopHeader title="My Orders" showBack={true} />
