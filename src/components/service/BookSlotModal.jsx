@@ -274,31 +274,7 @@ export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, s
 });
 
 
-const message = `Hi ${name || 'Customer'},
 
-Your BICA booking is confirmed.
-
-Service: ${COMBO_NAMES[selectedCombo] || selectedCombo}
-Vehicle: ${isBike ? 'Bike' : 'Car'}
-Date: ${selectedDate}
-Time: ${selectedTime}
-
-Booking ID: ${bookingRef}
-
-Track here:
-https://bica.co.in/orders
-
-- Team BICA`;
-
-window.open(
-  `https://wa.me/91${mobile}?text=${encodeURIComponent(message)}`,
-  '_blank'
-);
-
-window.location.href =
-  `sms:${mobile}?body=${encodeURIComponent(
-    `BICA booking confirmed. Ref: ${bookingRef}. Track: https://bica.co.in/orders`
-  )}`;
 
       navigate(createPageUrl('UnifiedCart'));
       onClose();
