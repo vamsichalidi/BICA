@@ -202,6 +202,29 @@ export default function AdminBookings() {
         )}
       </div>
 
+{/* View Modal */}
+{viewModal && (
+  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+    <div className="bg-white rounded-xl w-full max-w-lg p-6">
+      <h2 className="text-lg font-bold mb-4">Booking Details</h2>
+
+      <p><b>Customer:</b> {viewModal.name}</p>
+      <p><b>Phone:</b> {viewModal.mobileNumber}</p>
+      <p><b>Vehicle:</b> {viewModal.vehicleType}</p>
+      <p><b>Service:</b> {viewModal.comboName || viewModal.comboId}</p>
+      <p><b>Date:</b> {viewModal.selectedDate}</p>
+      <p><b>Time:</b> {viewModal.selectedTime}</p>
+      <p><b>Mode:</b> {viewModal.serviceMode}</p>
+
+      <p><b>Address:</b> {viewModal.homeAddressLine1}</p>
+
+      <div className="mt-4">
+        <Button onClick={() => setViewModal(null)}>Close</Button>
+      </div>
+    </div>
+  </div>
+)}
+
       {/* Edit Modal */}
       {editModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
