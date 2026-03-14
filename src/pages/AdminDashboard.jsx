@@ -89,7 +89,10 @@ export default function AdminDashboard() {
               </div>
               <div className="flex items-center gap-2 bg-gray-100 rounded-lg p-1">
                 <button
-                  onClick={() => setVehicleMode('car')}
+                  onClick={() => {
+  setVehicleMode('car');
+  localStorage.setItem('vehicleMode', 'car');
+}}
                   className={`flex items-center gap-2 px-4 py-2 rounded-md font-medium transition-all ${
                     vehicleMode === 'car'
                       ? 'bg-[#003A70] text-white shadow-sm'
@@ -100,7 +103,10 @@ export default function AdminDashboard() {
                   CAR
                 </button>
                 <button
-                  onClick={() => setVehicleMode('bike')}
+                  onClick={() => {
+  setVehicleMode('bike');
+  localStorage.setItem('vehicleMode', 'bike');
+}}
                   className={`flex items-center gap-2 px-4 py-2 rounded-md font-medium transition-all ${
                     vehicleMode === 'bike'
                       ? 'bg-[#003A70] text-white shadow-sm'
