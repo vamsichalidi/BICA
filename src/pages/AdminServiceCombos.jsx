@@ -15,15 +15,7 @@ export default function AdminServiceCombos() {
   const [form, setForm]   = useState({});
   const [newInclusion, setNewInclusion] = useState('');
 
- const { data: combos = [], isLoading } = useQuery({
-  queryKey: ['serviceComboConfigs', vehicle],
-  queryFn: () => {
-    if (vehicle === 'bike') {
-      return base44.entities.BikeServiceCombo.list();
-    }
-    return base44.entities.ServiceComboConfig.list('sortOrder');
-  }
-});
+
   const vehicle = localStorage.getItem('vehicleMode') || 'car';
 
 const { data: combos = [], isLoading } = useQuery({
@@ -36,9 +28,7 @@ const { data: combos = [], isLoading } = useQuery({
   }
 });
 
-const visibleCombos = combos.filter(c =>
-  (c.vehicleType || 'car') === vehicle
-);
+const visibleCombos = combos;
 
   const save = useMutation({
     mutationFn: (d) => modal?.data?.id
