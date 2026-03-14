@@ -17,14 +17,40 @@ const statusConfig = {
 };
 
 export default function Orders() {
+
   const [phone, setPhone] = useState('');
   const [orderId, setOrderId] = useState('');
   const [guestResults, setGuestResults] = useState([]);
   const [searching, setSearching] = useState(false);
+
   const { data: orders = [], isLoading } = useQuery({
     queryKey: ['orders'],
     queryFn: () => base44.entities.Order.list('-created_date'),
   });
+
+  const searchGuestOrders = async () => {
+    if (!phone.trim() || !orderId.trim()) return;
+
+    setSearching(true);
+    try {
+      const results = await base44.entities.Order.filter({
+        order_number: orderId.trim(),
+      });
+
+      const matched = results.filter(
+        (o) =>
+          o?.shipping_address?.phone === phone.trim() ||
+          o?.phone === phone.trim()
+      );
+
+      setGuestResults(matched);
+    } catch (error) {
+      console.error('Guest order search failed:', error);
+      setGuestResults([]);
+    } finally {
+      setSearching(false);
+    }
+  };
 
   if (isLoading) {
     return (
