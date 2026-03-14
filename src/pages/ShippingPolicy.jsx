@@ -52,7 +52,7 @@ export default function ShippingPolicy() {
           <div>
             <h2 className="font-semibold text-[#1A1A1A] text-lg mb-2">6. Damaged or Missing Items</h2>
             <p className="text-sm text-[#6B6B6B] leading-relaxed">
-              If your order arrives damaged or with missing items, please contact us within 48 hours of delivery at support@bica.co.in or call +91 7306777879. We will arrange a replacement or refund as appropriate.
+              If your order arrives damaged or with missing items, please contact us within 48 hours of delivery at support@bica.co.in or call +91 9000177879. We will arrange a replacement or refund as appropriate.
             </p>
           </div>
 
