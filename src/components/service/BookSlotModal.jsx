@@ -239,6 +239,7 @@ export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, s
       } else {
         await base44.entities.CartItem.create(cartItemData);
       }
+      const bookingRef = `WEB-${mobile}-${Date.now()}`;
       await base44.entities.Booking.create({
   vehicleMake: vehicle?.make || '',
   vehicleModel: vehicle?.model || '',
@@ -271,6 +272,34 @@ export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, s
 
   bookingRef: `WEB-${mobile}-${Date.now()}`
 });
+const bookingRef =
+  `WEB-${mobile}-${Date.now()}`;
+
+const message = `Hi ${name || 'Customer'},
+
+Your BICA booking is confirmed.
+
+Service: ${COMBO_NAMES[selectedCombo] || selectedCombo}
+Vehicle: ${vehicleType}
+Date: ${selectedDate}
+Time: ${selectedTime}
+
+Booking ID: ${bookingRef}
+
+Track here:
+https://bica.co.in/orders
+
+- Team BICA`;
+
+window.open(
+  `https://wa.me/91${mobile}?text=${encodeURIComponent(message)}`,
+  '_blank'
+);
+
+window.location.href =
+  `sms:${mobile}?body=${encodeURIComponent(
+    `BICA booking confirmed. Ref: ${bookingRef}. Track: https://bica.co.in/orders`
+  )}`;
 
       navigate(createPageUrl('UnifiedCart'));
       onClose();
