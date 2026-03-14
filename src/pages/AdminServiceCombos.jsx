@@ -19,7 +19,7 @@ export default function AdminServiceCombos() {
     queryKey: ['serviceComboConfigs'],
     queryFn: () => base44.entities.ServiceComboConfig.list('sortOrder'),
   });
-  const vehicle = 'car';
+  const vehicle = localStorage.getItem('vehicleMode') || 'car';
   
   const visibleCombos = combos.filter(c =>
   (c.vehicleType || 'car') === vehicle || c.vehicleType === 'both'
