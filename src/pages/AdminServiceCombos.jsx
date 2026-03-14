@@ -15,10 +15,15 @@ export default function AdminServiceCombos() {
   const [form, setForm]   = useState({});
   const [newInclusion, setNewInclusion] = useState('');
 
-  const { data: combos = [], isLoading } = useQuery({
-    queryKey: ['serviceComboConfigs'],
-    queryFn: () => base44.entities.ServiceComboConfig.list('sortOrder'),
-  });
+ const { data: combos = [], isLoading } = useQuery({
+  queryKey: ['serviceComboConfigs', vehicle],
+  queryFn: () => {
+    if (vehicle === 'bike') {
+      return base44.entities.BikeServiceCombo.list();
+    }
+    return base44.entities.ServiceComboConfig.list('sortOrder');
+  }
+});
   const vehicle = localStorage.getItem('vehicleMode') || 'car';
   
   const visibleCombos = combos.filter(c =>
