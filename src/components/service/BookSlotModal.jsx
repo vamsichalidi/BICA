@@ -249,10 +249,20 @@ export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, s
   comboId: selectedCombo || '',
   comboName: COMBO_NAMES[selectedCombo] || '',
 
-  serviceMode: serviceMode || '',
+ serviceMode: serviceMode || '',
+
+homeAddressLine1: `${flatNo || ''} ${street || ''}`.trim(),
+homeLandmark: landmark || '',
+homeCity: city || '',
+homePincode: pincode || '',
+
+userLat: userCoords?.lat || null,
+userLng: userCoords?.lng || null,
 
   selectedGarageId: serviceMode === 'garage' ? selectedGarage?.id || '' : '',
   selectedGarageName: serviceMode === 'garage' ? selectedGarage?.name || '' : '',
+  garageAddress: serviceMode === 'garage' ? selectedGarage?.address || '' : '',
+garageArea: serviceMode === 'garage' ? selectedGarage?.area || '' : '',
 
   userLat: userCoords?.lat || 0,
   userLng: userCoords?.lng || 0,
