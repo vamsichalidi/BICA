@@ -279,11 +279,11 @@ const message = `Hi ${name || 'Customer'},
 Your BICA booking is confirmed.
 
 Service: ${COMBO_NAMES[selectedCombo] || selectedCombo}
-Vehicle: ${vehicleType}
+Vehicle: ${isBike ? 'Bike' : 'Car'}
 Date: ${selectedDate}
 Time: ${selectedTime}
 
-Booking ID: WEB-${mobile}-${Date.now()}
+Booking ID: ${bookingRef}
 
 Track here:
 https://bica.co.in/orders
