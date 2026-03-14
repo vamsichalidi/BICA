@@ -8,11 +8,9 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Plus, Pencil, Trash2, X, GripVertical } from 'lucide-react';
 import { toast } from 'sonner';
-import { useVehicle } from '@/context/VehicleProvider';
 
 export default function AdminServiceCombos() {
   const qc = useQueryClient();
-  const { vehicle } = useVehicle();
   const [modal, setModal] = useState(null); // null | { mode: 'add'|'edit', data }
   const [form, setForm]   = useState({});
   const [newInclusion, setNewInclusion] = useState('');
@@ -21,6 +19,8 @@ export default function AdminServiceCombos() {
     queryKey: ['serviceComboConfigs'],
     queryFn: () => base44.entities.ServiceComboConfig.list('sortOrder'),
   });
+  const vehicle = 'car';
+  
   const visibleCombos = combos.filter(c =>
   (c.vehicleType || 'car') === vehicle || c.vehicleType === 'both'
 );
