@@ -31,16 +31,36 @@ const { data: combos = [], isLoading } = useQuery({
 const visibleCombos = combos;
 
   const save = useMutation({
-    mutationFn: (d) => modal?.data?.id
+  mutationFn: (d) => {
+    if (vehicle === 'bike') {
+      return modal?.data?.id
+        ? base44.entities.BikeServiceCombo.update(modal.data.id, d)
+        : base44.entities.BikeServiceCombo.create(d);
+    }
+
+    return modal?.data?.id
       ? base44.entities.ServiceComboConfig.update(modal.data.id, d)
-      : base44.entities.ServiceComboConfig.create(d),
-    onSuccess: () => { qc.invalidateQueries(['serviceComboConfigs']); setModal(null); toast.success('Saved'); },
-  });
+      : base44.entities.ServiceComboConfig.create(d);
+  },
+  onSuccess: () => {
+    qc.invalidateQueries(['serviceComboConfigs', vehicle]);
+    setModal(null);
+    toast.success('Saved');
+  },
+});
 
   const del = useMutation({
-    mutationFn: (id) => base44.entities.ServiceComboConfig.delete(id),
-    onSuccess: () => { qc.invalidateQueries(['serviceComboConfigs']); toast.success('Deleted'); },
-  });
+  mutationFn: (id) => {
+    if (vehicle === 'bike') {
+      return base44.entities.BikeServiceCombo.delete(id);
+    }
+    return base44.entities.ServiceComboConfig.delete(id);
+  },
+  onSuccess: () => {
+    qc.invalidateQueries(['serviceComboConfigs', vehicle]);
+    toast.success('Deleted');
+  },
+});
 
   const openAdd  = () => { setForm({ status: 'active', serviceModeAllowed: 'both', inclusions: [] }); setModal({ mode: 'add' }); };
   const openEdit = (d) => { setForm({ ...d }); setModal({ mode: 'edit', data: d }); };
