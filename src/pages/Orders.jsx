@@ -29,7 +29,7 @@ export default function Orders() {
   });
 
   const searchGuestOrders = async () => {
-  if (!phone.trim() || !orderId.trim()) return;
+if (!phone.trim() && !orderId.trim()) return;
 
   setSearching(true);
   try {
