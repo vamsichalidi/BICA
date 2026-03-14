@@ -26,14 +26,14 @@ export default function AdminPricingRules() {
   queryKey: ['pricingRules', vehicleMode],
   queryFn: () =>
     vehicleMode === 'bike'
-      ? base44.entities.BikePricingRule.list()
+      ? base44.entities.BikeComboTirePrice.list()
       : base44.entities.PricingRule.list(),
 });
 
   const update = useMutation({
   mutationFn: ({ id, price }) =>
     vehicleMode === 'bike'
-      ? base44.entities.BikePricingRule.update(id, { price: parseInt(price) })
+      ? base44.entities.BikeComboTierPrice.update(id, { price: parseInt(price) })
       : base44.entities.PricingRule.update(id, { price: parseInt(price) }),
   onSuccess: () => {
     qc.invalidateQueries(['pricingRules', vehicleMode]);
