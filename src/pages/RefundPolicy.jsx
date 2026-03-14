@@ -44,7 +44,7 @@ export default function RefundPolicy() {
           <div>
             <h2 className="font-semibold text-[#0F2D4D] text-lg mb-2">How to Request a Refund</h2>
             <p className="text-sm text-[#555] leading-relaxed">
-              Contact us at <a href="mailto:support@bica.co.in" className="text-[#1E5EFF]">support@bica.co.in</a> or call <a href="tel:+917306777879" className="text-[#1E5EFF]">+91 7306777879</a> with your order or booking reference number. We aim to respond within 24 hours.
+              Contact us at <a href="mailto:support@bica.co.in" className="text-[#1E5EFF]">support@bica.co.in</a> or call <a href="tel:+919000177879" className="text-[#1E5EFF]">+91 7306777879</a> with your order or booking reference number. We aim to respond within 24 hours.
             </p>
           </div>
         </div>
