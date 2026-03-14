@@ -123,14 +123,14 @@ export default function AdminBookings() {
               <table className="w-full text-sm min-w-[1000px]">
                 <thead className="bg-[#F4F4F4] border-b">
                   <tr>
-                    {['Booking ID','Source','Type','Customer','Phone','Service','Slot','Price','Status','Created',''].map(h => (
+                    {['Booking ID','Source','Type','Customer','Phone','Service','Slot','Price','Status','Created','View','Edit'].map(h => (
                       <th key={h} className="text-left px-3 py-3 text-xs font-semibold text-[#6B6B6B] whitespace-nowrap">{h}</th>
                     ))}
                   </tr>
                 </thead>
                 <tbody>
                   {filtered.length === 0 ? (
-                    <tr><td colSpan={11} className="px-4 py-10 text-center text-[#6B6B6B]">No bookings found</td></tr>
+                    <tr><td colSpan={12} className="px-4 py-10 text-center text-[#6B6B6B]">No bookings found</td></tr>
                   ) : filtered.map(b => (
                     <tr key={b.id} className="border-t border-gray-100 hover:bg-[#F4F4F4]/40 transition-colors">
                       <td className="px-3 py-3 font-mono text-xs font-bold text-[#003A70]">{b.bookingRef || b.id.slice(-8)}</td>
@@ -170,10 +170,26 @@ export default function AdminBookings() {
                         {new Date(b.created_date).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'2-digit' })}
                       </td>
                       <td className="px-3 py-3">
-                        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => openEdit(b)}>
-                          <Pencil className="w-3.5 h-3.5" />
-                        </Button>
-                      </td>
+  <Button
+    variant="ghost"
+    size="icon"
+    className="h-7 w-7"
+    onClick={() => setViewModal(b)}
+  >
+    <Eye className="w-3.5 h-3.5" />
+  </Button>
+</td>
+
+<td className="px-3 py-3">
+  <Button
+    variant="ghost"
+    size="icon"
+    className="h-7 w-7"
+    onClick={() => openEdit(b)}
+  >
+    <Pencil className="w-3.5 h-3.5" />
+  </Button>
+</td>
                     </tr>
                   ))}
                 </tbody>
