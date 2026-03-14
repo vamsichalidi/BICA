@@ -49,7 +49,7 @@ if (!phone.trim() && !orderId.trim()) return;
         o?.mobileNumber === mobile ||
         o?.shipping_address?.phone === mobile;
 
-      return idMatch && phoneMatch;
+      return idMatch || phoneMatch;
     });
 
     // Search service bookings
@@ -66,7 +66,7 @@ if (!phone.trim() && !orderId.trim()) return;
         b?.mobileNumber === mobile ||
         b?.phone === mobile;
 
-      return idMatch && phoneMatch;
+      return idMatch || phoneMatch;
     });
 
     setGuestResults([
