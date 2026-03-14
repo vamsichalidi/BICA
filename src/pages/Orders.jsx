@@ -29,30 +29,57 @@ export default function Orders() {
   });
 
   const searchGuestOrders = async () => {
-    if (!phone.trim() || !orderId.trim()) return;
+  if (!phone.trim() || !orderId.trim()) return;
 
-    setSearching(true);
-    try {
-      const allOrders = await base44.entities.Order.list('-created_date');
+  setSearching(true);
+  try {
+    const ref = orderId.trim();
+    const mobile = phone.trim();
 
-      const matched = allOrders.filter(
-  (o) =>
-    o?.order_number === orderId.trim() &&
-    (
-      o?.phone === phone.trim() ||
-      o?.mobileNumber === phone.trim() ||
-      o?.shipping_address?.phone === phone.trim()
-    )
-);
+    // Search normal orders
+    const allOrders = await base44.entities.Order.list('-created_date');
+    const matchedOrders = allOrders.filter((o) => {
+      const idMatch =
+        o?.order_number === ref ||
+        o?.orderNo === ref ||
+        o?.id === ref;
 
-      setGuestResults(matched);
-    } catch (error) {
-      console.error('Guest order search failed:', error);
-      setGuestResults([]);
-    } finally {
-      setSearching(false);
-    }
-  };
+      const phoneMatch =
+        o?.phone === mobile ||
+        o?.mobileNumber === mobile ||
+        o?.shipping_address?.phone === mobile;
+
+      return idMatch && phoneMatch;
+    });
+
+    // Search service bookings
+    const allBookings = await base44.entities.Booking.list('-created_date');
+    const matchedBookings = allBookings.filter((b) => {
+      const idMatch =
+        b?.bookingRef === ref ||
+        b?.bookingId === ref ||
+        b?.id === ref ||
+        String(b?.bookingRef || '').includes(ref) ||
+        String(b?.id || '').includes(ref);
+
+      const phoneMatch =
+        b?.mobileNumber === mobile ||
+        b?.phone === mobile;
+
+      return idMatch && phoneMatch;
+    });
+
+    setGuestResults([
+      ...matchedOrders.map((o) => ({ ...o, resultType: 'order' })),
+      ...matchedBookings.map((b) => ({ ...b, resultType: 'booking' })),
+    ]);
+  } catch (error) {
+    console.error('Guest search failed:', error);
+    setGuestResults([]);
+  } finally {
+    setSearching(false);
+  }
+};
 
   if (isLoading) {
     return (
