@@ -105,7 +105,7 @@ return idMatch && phoneMatch;
           <div className="bg-white rounded-xl p-5 mb-6">
             <h2 className="text-lg font-semibold text-[#1A1A1A] mb-2">Track your order</h2>
             <p className="text-sm text-[#6B6B6B] mb-4">
-              If you ordered without signing in, enter your mobile number and order ID.
+              Enter your mobile number, booking/order ID, or both to track your order.
             </p>
 
             <div className="space-y-3">
