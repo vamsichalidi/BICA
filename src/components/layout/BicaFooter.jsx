@@ -80,11 +80,11 @@ export default function BicaFooter() {
             </div>
             <div className="space-y-2">
               <a
-                href="tel:+917306777879"
+                href="tel:+919000177879"
                 className="flex items-center gap-2 text-sm text-[#333333] hover:text-[#1E5EFF] transition-colors"
               >
                 <Phone className="w-4 h-4 text-[#1E5EFF] shrink-0" />
-                +91 7306777879
+                +91 9000177879
               </a>
               <a
                 href="mailto:support@bica.co.in"
