@@ -8,9 +8,11 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Plus, Pencil, Trash2, X, GripVertical } from 'lucide-react';
 import { toast } from 'sonner';
+import { useVehicle } from '@/context/VehicleProvider';
 
 export default function AdminServiceCombos() {
   const qc = useQueryClient();
+  const { vehicle } = useVehicle();
   const [modal, setModal] = useState(null); // null | { mode: 'add'|'edit', data }
   const [form, setForm]   = useState({});
   const [newInclusion, setNewInclusion] = useState('');
@@ -19,6 +21,9 @@ export default function AdminServiceCombos() {
     queryKey: ['serviceComboConfigs'],
     queryFn: () => base44.entities.ServiceComboConfig.list('sortOrder'),
   });
+  const visibleCombos = combos.filter(c =>
+  (c.vehicleType || 'car') === vehicle || c.vehicleType === 'both'
+);
 
   const save = useMutation({
     mutationFn: (d) => modal?.data?.id
@@ -52,7 +57,7 @@ export default function AdminServiceCombos() {
 
         {isLoading ? <p className="text-[#6B6B6B]">Loading…</p> : (
           <div className="space-y-3">
-            {combos.map(c => (
+            {visibleCombos.map(c => (
               <div key={c.id} className="bg-white rounded-xl border border-gray-200 p-4 flex items-start gap-4">
                 <GripVertical className="w-5 h-5 text-gray-300 mt-1 shrink-0" />
                 <div className="flex-1 min-w-0">
