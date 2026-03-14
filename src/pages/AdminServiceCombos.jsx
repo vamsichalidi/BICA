@@ -22,7 +22,7 @@ export default function AdminServiceCombos() {
   const vehicle = localStorage.getItem('vehicleMode') || 'car';
   
   const visibleCombos = combos.filter(c =>
-  (c.vehicleType || 'car') === vehicle || c.vehicleType === 'both'
+  (c.vehicleType || 'car') === vehicle
 );
 
   const save = useMutation({
