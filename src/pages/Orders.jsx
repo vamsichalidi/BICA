@@ -17,6 +17,10 @@ const statusConfig = {
 };
 
 export default function Orders() {
+  const [phone, setPhone] = useState('');
+  const [orderId, setOrderId] = useState('');
+  const [guestResults, setGuestResults] = useState([]);
+  const [searching, setSearching] = useState(false);
   const { data: orders = [], isLoading } = useQuery({
     queryKey: ['orders'],
     queryFn: () => base44.entities.Order.list('-created_date'),
