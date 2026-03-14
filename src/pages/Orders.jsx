@@ -137,48 +137,69 @@ export default function Orders() {
           </div>
 
           {guestResults.length > 0 ? (
-            <div className="space-y-4">
-              {guestResults.map((item) => {
-                const isBooking = item.resultType === 'booking';
-                
-                const status = statusConfig[item.status] || statusConfig.pending;
-                const StatusIcon = status.icon;
+  <div className="space-y-4">
+    {guestResults.map((item) => {
+      const isBooking = item.resultType === 'booking';
+      const status = statusConfig[item.status] || statusConfig.pending;
+      const StatusIcon = status.icon;
 
-                return (
-                  <Link
-                    key={order.id}
-                    to={createPageUrl('OrderConfirmation') + `?order=${order.order_number}`}
-                    className="block bg-white rounded-xl p-4 hover:shadow-md transition-shadow"
-                  >
-                    <div className="flex items-start justify-between mb-3">
-                      <div>
-                        <p className="font-mono font-bold text-[#003A70]">{order.order_number}</p>
-                        <p className="text-xs text-[#6B6B6B] mt-1">
-                          {new Date(order.created_date).toLocaleDateString('en-GB', {
-                            day: 'numeric',
-                            month: 'short',
-                            year: 'numeric'
-                          })}
-                        </p>
-                      </div>
-                      <Badge className={`${status.color} flex items-center gap-1`}>
-                        <StatusIcon className="w-3 h-3" />
-                        {status.label}
-                      </Badge>
-                    </div>
-
-                    <div className="flex items-center justify-between pt-3 border-t border-gray-100">
-                      <div>
-                        <p className="text-xs text-[#6B6B6B]">{order.items?.length || 0} items</p>
-                        <p className="font-bold text-[#1A1A1A]">₹{order.total?.toFixed(0)}</p>
-                      </div>
-                      <ChevronRight className="w-5 h-5 text-[#6B6B6B]" />
-                    </div>
-                  </Link>
-                );
-              })}
+      return (
+        <div
+          key={item.id}
+          className="block bg-white rounded-xl p-4 hover:shadow-md transition-shadow"
+        >
+          <div className="flex items-start justify-between mb-3">
+            <div>
+              <p className="font-mono font-bold text-[#003A70]">
+                {isBooking
+                  ? (item.bookingRef || item.bookingId || item.id)
+                  : item.order_number}
+              </p>
+              <p className="text-xs text-[#6B6B6B] mt-1">
+                {new Date(item.created_date).toLocaleDateString('en-GB', {
+                  day: 'numeric',
+                  month: 'short',
+                  year: 'numeric'
+                })}
+              </p>
             </div>
-          ) : (
+            <Badge className={`${status.color} flex items-center gap-1`}>
+              <StatusIcon className="w-3 h-3" />
+              {status.label}
+            </Badge>
+          </div>
+
+          <div className="flex items-center justify-between pt-3 border-t border-gray-100">
+            <div>
+              {isBooking ? (
+                <>
+                  <p className="text-xs text-[#6B6B6B]">Service booking</p>
+                  <p className="text-sm font-semibold text-[#1A1A1A]">
+                    {item.comboName || item.serviceName || 'Booking'}
+                  </p>
+                  <p className="text-xs text-[#6B6B6B]">
+                    {item.selectedDate || '-'} {item.selectedTime ? `• ${item.selectedTime}` : ''}
+                  </p>
+                  <p className="font-bold text-[#1A1A1A]">
+                    ₹{Number(item.totalPrice || 0).toFixed(0)}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="text-xs text-[#6B6B6B]">{item.items?.length || 0} items</p>
+                  <p className="font-bold text-[#1A1A1A]">
+                    ₹{Number(item.total || 0).toFixed(0)}
+                  </p>
+                </>
+              )}
+            </div>
+            <ChevronRight className="w-5 h-5 text-[#6B6B6B]" />
+          </div>
+        </div>
+      );
+    })}
+  </div>
+) : (
             <div className="flex flex-col items-center justify-center px-4 py-10">
               <div className="w-20 h-20 rounded-full bg-[#F4F4F4] flex items-center justify-center mb-4">
                 <Package className="w-10 h-10 text-[#6B6B6B]" />
