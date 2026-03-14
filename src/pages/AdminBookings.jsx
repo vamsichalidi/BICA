@@ -34,6 +34,7 @@ export default function AdminBookings() {
   const [vehicleFilter, setVehicleFilter] = useState('all'); // all | car | bike
   const [search, setSearch]       = useState('');
   const [editModal, setEditModal] = useState(null); // booking being edited
+  const [viewModal, setViewModal] = useState(null);
   const [editForm, setEditForm]   = useState({});
 
   const { data: bookings = [], isLoading } = useQuery({
