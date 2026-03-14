@@ -175,20 +175,27 @@ return idMatch && phoneMatch;
 
           <div className="flex items-center justify-between pt-3 border-t border-gray-100">
             <div>
-              {isBooking ? (
-                <>
-                  <p className="text-xs text-[#6B6B6B]">Service booking</p>
-                  <p className="text-sm font-semibold text-[#1A1A1A]">
-                    {item.comboName || item.serviceName || 'Booking'}
-                  </p>
-                  <p className="text-xs text-[#6B6B6B]">
-                    {item.selectedDate || '-'} {item.selectedTime ? `• ${item.selectedTime}` : ''}
-                  </p>
-                  <p className="font-bold text-[#1A1A1A]">
-                    ₹{Number(item.totalPrice || 0).toFixed(0)}
-                  </p>
-                </>
-              ) : (
+             {isBooking ? (
+  <>
+    <p className="text-xs text-[#6B6B6B]">Service booking</p>
+
+    <p className="text-sm font-semibold text-[#1A1A1A]">
+      {item.comboName || item.serviceName || 'Booking'}
+    </p>
+
+    <p className="text-xs text-[#6B6B6B]">
+      Vehicle: {item.vehicleType || '-'}
+    </p>
+
+    <p className="text-xs text-[#6B6B6B]">
+      {item.selectedDate || '-'} {item.selectedTime ? `• ${item.selectedTime}` : ''}
+    </p>
+
+    <p className="font-bold text-[#1A1A1A]">
+      ₹{Number(item.totalPrice || 0).toFixed(0)}
+    </p>
+  </>
+) : (
                 <>
                   <p className="text-xs text-[#6B6B6B]">{item.items?.length || 0} items</p>
                   <p className="font-bold text-[#1A1A1A]">
