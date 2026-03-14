@@ -272,8 +272,7 @@ export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, s
 
   bookingRef: `WEB-${mobile}-${Date.now()}`
 });
-const bookingRef =
-  `WEB-${mobile}-${Date.now()}`;
+
 
 const message = `Hi ${name || 'Customer'},
 
@@ -284,7 +283,7 @@ Vehicle: ${vehicleType}
 Date: ${selectedDate}
 Time: ${selectedTime}
 
-Booking ID: ${bookingRef}
+Booking ID: WEB-${mobile}-${Date.now()}
 
 Track here:
 https://bica.co.in/orders
