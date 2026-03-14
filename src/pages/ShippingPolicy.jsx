@@ -61,7 +61,7 @@ export default function ShippingPolicy() {
             <p className="text-sm text-[#6B6B6B] leading-relaxed">
               For shipping-related queries:<br />
               Email: support@bica.co.in<br />
-              Phone: +91 7306777879
+              Phone: +91 9000177879
             </p>
           </div>
         </div>
