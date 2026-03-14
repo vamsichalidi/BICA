@@ -216,7 +216,29 @@ export default function AdminBookings() {
       <p><b>Time:</b> {viewModal.selectedTime}</p>
       <p><b>Mode:</b> {viewModal.serviceMode}</p>
 
-      <p><b>Address:</b> {viewModal.homeAddressLine1}</p>
+      <p>
+  <b>Address:</b>{' '}
+  {[
+    viewModal.homeAddressLine1,
+    viewModal.homeLandmark,
+    viewModal.homeCity,
+    viewModal.homePincode
+  ]
+    .filter(Boolean)
+    .join(', ') || 'No address saved'}
+</p>
+{viewModal.userLat && viewModal.userLng ? (
+  <div className="mt-2">
+    <a
+      href={`https://www.google.com/maps?q=${viewModal.userLat},${viewModal.userLng}`}
+      target="_blank"
+      rel="noreferrer"
+      className="text-[#003A70] font-medium hover:underline"
+    >
+      Open Google Maps
+    </a>
+  </div>
+) : null}
 
       <div className="mt-4">
         <Button onClick={() => setViewModal(null)}>Close</Button>
