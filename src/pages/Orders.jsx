@@ -138,8 +138,10 @@ export default function Orders() {
 
           {guestResults.length > 0 ? (
             <div className="space-y-4">
-              {guestResults.map((order) => {
-                const status = statusConfig[order.status] || statusConfig.pending;
+              {guestResults.map((item) => {
+                const isBooking = item.resultType === 'booking';
+                
+                const status = statusConfig[item.status] || statusConfig.pending;
                 const StatusIcon = status.icon;
 
                 return (
