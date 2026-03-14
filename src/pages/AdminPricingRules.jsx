@@ -18,18 +18,29 @@ const COMBOS = ['basic', 'smart', 'proLite', 'pro'];
 
 export default function AdminPricingRules() {
   const qc = useQueryClient();
+  const vehicleMode = localStorage.getItem('vehicleMode') || 'car';
   const [editingId, setEditingId] = useState(null);
   const [editPrice, setEditPrice] = useState('');
 
   const { data: rules = [], isLoading } = useQuery({
-    queryKey: ['pricingRules'],
-    queryFn: () => base44.entities.PricingRule.list(),
-  });
+  queryKey: ['pricingRules', vehicleMode],
+  queryFn: () =>
+    vehicleMode === 'bike'
+      ? base44.entities.BikePricingRule.list()
+      : base44.entities.PricingRule.list(),
+});
 
   const update = useMutation({
-    mutationFn: ({ id, price }) => base44.entities.PricingRule.update(id, { price: parseInt(price) }),
-    onSuccess: () => { qc.invalidateQueries(['pricingRules']); setEditingId(null); toast.success('Price updated'); },
-  });
+  mutationFn: ({ id, price }) =>
+    vehicleMode === 'bike'
+      ? base44.entities.BikePricingRule.update(id, { price: parseInt(price) })
+      : base44.entities.PricingRule.update(id, { price: parseInt(price) }),
+  onSuccess: () => {
+    qc.invalidateQueries(['pricingRules', vehicleMode]);
+    setEditingId(null);
+    toast.success('Price updated');
+  },
+});
 
   const getRule = (comboId, tierName) => rules.find(r => r.comboId === comboId && r.tierName === tierName);
 
@@ -37,7 +48,9 @@ export default function AdminPricingRules() {
     <AdminLayout currentPage="AdminPricingRules">
       <div className="p-6 max-w-4xl">
         <div className="mb-6">
-          <h1 className="text-2xl font-bold text-[#1A1A1A]">Pricing Rules</h1>
+          <h1 className="text-2xl font-bold text-[#1A1A1A]">
+  {vehicleMode === 'bike' ? 'Bike Pricing Rules' : 'Car Pricing Rules'}
+</h1>
           <p className="text-sm text-[#6B6B6B] mt-1">Click any price cell to edit. Home service fee (+₹299) is added on top for Basic & Smart.</p>
         </div>
 
