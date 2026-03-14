@@ -274,11 +274,10 @@ garageArea: serviceMode === 'garage' ? selectedGarage?.area || '' : '',
 
   name: name || '',
   mobileNumber: mobile || '',
-  homeAddressLine1: serviceMode === 'home' ? `${flatNo}, ${street}` : '',
-homeLandmark: landmark || '',
-homeCity: serviceMode === 'home' ? city : '',
-homePincode: serviceMode === 'home' ? pincode : '',
-
+ homeAddressLine1: serviceMode === 'home' ? `${flatNo || ''} ${street || ''}`.trim() : '',
+homeLandmark: serviceMode === 'home' ? (landmark || '') : '',
+homeCity: serviceMode === 'home' ? (city || '') : '',
+homePincode: serviceMode === 'home' ? (pincode || '') : '',
 garageAddress: serviceMode === 'garage' ? selectedGarage?.address || '' : '',
 garageArea: serviceMode === 'garage' ? selectedGarage?.area || '' : '',
 
