@@ -237,98 +237,76 @@ export default function VehicleSelector({ onVehicleSelect, initialData = {} }) {
   const [make, setMake] = useState(initialData.make || '');
   const [model, setModel] = useState(initialData.model || '');
   const [year, setYear] = useState(initialData.year || '');
-  const [engine, setEngine] = useState(initialData.engine || '');
-  const [showMobileConfirm, setShowMobileConfirm] = useState(false);
-  const [pendingVehicle, setPendingVehicle] = useState(null);
+  const [engineVariant, setEngineVariant] = useState(''); // index as string
 
   const availableModels = make ? VEHICLE_DATA.models[make] || [] : [];
-  const allEngines = [...VEHICLE_DATA.engines.petrol, ...VEHICLE_DATA.engines.diesel, ...VEHICLE_DATA.engines.electric, ...VEHICLE_DATA.engines.hybrid];
+  const availableEngines = model ? (VEHICLE_DATA.engineVariants[model] || [{ label: "1.2L Petrol (1197cc)", cc: 1197 }, { label: "1.5L Diesel (1498cc)", cc: 1498 }]) : [];
+  const selectedEngine = engineVariant !== '' ? availableEngines[parseInt(engineVariant)] : null;
 
   const handleSubmit = () => {
-    if (make && model && year && engine) {
+    if (make && model && year && selectedEngine) {
       const vehicleData = {
         make,
         model,
         year: parseInt(year),
-        engine,
-        fuel_type: engine.toLowerCase().includes('diesel') ? 'diesel' : 
-                   engine.toLowerCase().includes('electric') ? 'electric' :
-                   engine.toLowerCase().includes('hybrid') ? 'hybrid' : 'petrol'
+        engine: selectedEngine.label,
+        engine_cc: selectedEngine.cc,
+        fuel_type: selectedEngine.label.toLowerCase().includes('diesel') ? 'diesel' :
+                   selectedEngine.label.toLowerCase().includes('electric') ? 'electric' :
+                   selectedEngine.label.toLowerCase().includes('hybrid') ? 'hybrid' :
+                   selectedEngine.label.toLowerCase().includes('cng') ? 'cng' : 'petrol'
       };
-      
-      // Check if mobile (screen width < 1024px)
-      const isMobile = window.innerWidth < 1024;
-      
-      if (isMobile) {
-        // Show confirmation popup on mobile
-        setPendingVehicle(vehicleData);
-        setShowMobileConfirm(true);
-      } else {
-        // Desktop: proceed directly
-        onVehicleSelect(vehicleData);
-      }
+      onVehicleSelect(vehicleData);
     }
   };
 
-  const handleProceed = () => {
-    setShowMobileConfirm(false);
-    onVehicleSelect(pendingVehicle);
-  };
-
-  const handleDecline = () => {
-    setShowMobileConfirm(false);
-    setPendingVehicle(null);
-  };
-
-  const isComplete = make && model && year && engine;
+  const isComplete = make && model && year && engineVariant !== '';
 
   return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-1 gap-3">
-        <Select value={make} onValueChange={(v) => { setMake(v); setModel(''); }}>
-          <SelectTrigger className="h-12 bg-white border-gray-200 rounded-lg">
-            <SelectValue placeholder="Select Make" />
-          </SelectTrigger>
-          <SelectContent>
-            {VEHICLE_DATA.makes.map((m) => (
-              <SelectItem key={m} value={m}>{m}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+    <div className="space-y-3">
+      <Select value={make} onValueChange={(v) => { setMake(v); setModel(''); setEngineVariant(''); }}>
+        <SelectTrigger className="h-12 bg-white border-gray-200 rounded-lg">
+          <SelectValue placeholder="Select Make" />
+        </SelectTrigger>
+        <SelectContent>
+          {VEHICLE_DATA.makes.map((m) => (
+            <SelectItem key={m} value={m}>{m}</SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
 
-        <Select value={model} onValueChange={setModel} disabled={!make}>
-          <SelectTrigger className="h-12 bg-white border-gray-200 rounded-lg">
-            <SelectValue placeholder="Select Model" />
-          </SelectTrigger>
-          <SelectContent>
-            {availableModels.map((m) => (
-              <SelectItem key={m} value={m}>{m}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+      <Select value={model} onValueChange={(v) => { setModel(v); setEngineVariant(''); }} disabled={!make}>
+        <SelectTrigger className="h-12 bg-white border-gray-200 rounded-lg">
+          <SelectValue placeholder="Select Model" />
+        </SelectTrigger>
+        <SelectContent>
+          {availableModels.map((m) => (
+            <SelectItem key={m} value={m}>{m}</SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
 
-        <Select value={year} onValueChange={setYear} disabled={!model}>
-          <SelectTrigger className="h-12 bg-white border-gray-200 rounded-lg">
-            <SelectValue placeholder="Select Year" />
-          </SelectTrigger>
-          <SelectContent>
-            {VEHICLE_DATA.years.map((y) => (
-              <SelectItem key={y} value={y.toString()}>{y}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+      <Select value={year} onValueChange={setYear} disabled={!model}>
+        <SelectTrigger className="h-12 bg-white border-gray-200 rounded-lg">
+          <SelectValue placeholder="Select Year" />
+        </SelectTrigger>
+        <SelectContent>
+          {VEHICLE_DATA.years.map((y) => (
+            <SelectItem key={y} value={y.toString()}>{y}</SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
 
-        <Select value={engine} onValueChange={setEngine} disabled={!year}>
-          <SelectTrigger className="h-12 bg-white border-gray-200 rounded-lg">
-            <SelectValue placeholder="Select Engine" />
-          </SelectTrigger>
-          <SelectContent>
-            {allEngines.map((e) => (
-              <SelectItem key={e} value={e}>{e}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+      <Select value={engineVariant} onValueChange={setEngineVariant} disabled={!year}>
+        <SelectTrigger className="h-12 bg-white border-gray-200 rounded-lg">
+          <SelectValue placeholder="Select Engine / Variant" />
+        </SelectTrigger>
+        <SelectContent>
+          {availableEngines.map((e, i) => (
+            <SelectItem key={i} value={i.toString()}>{e.label}</SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
 
       <Button
         onClick={handleSubmit}
@@ -338,60 +316,6 @@ export default function VehicleSelector({ onVehicleSelect, initialData = {} }) {
         <Check className="w-5 h-5 mr-2" />
         Confirm Vehicle
       </Button>
-
-      {/* Mobile Confirmation Dialog */}
-      <Dialog open={showMobileConfirm} onOpenChange={setShowMobileConfirm}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle className="text-center">Confirm Vehicle</DialogTitle>
-            <DialogDescription className="text-center">
-              Please verify your vehicle details
-            </DialogDescription>
-          </DialogHeader>
-          
-          {pendingVehicle && (
-            <div className="py-4">
-              <div className="flex justify-center mb-6">
-                <div className="w-16 h-16 rounded-full bg-[#003A70]/10 flex items-center justify-center">
-                  <Car className="w-8 h-8 text-[#003A70]" />
-                </div>
-              </div>
-              
-              <div className="space-y-4 text-center">
-                <div>
-                  <p className="text-xs text-[#6B6B6B] mb-1">Vehicle</p>
-                  <p className="text-lg font-bold text-[#1A1A1A]">
-                    {pendingVehicle.make} {pendingVehicle.model}
-                  </p>
-                </div>
-                
-                <div>
-                  <p className="text-xs text-[#6B6B6B] mb-1">Year</p>
-                  <p className="text-base font-semibold text-[#1A1A1A]">
-                    {pendingVehicle.year}
-                  </p>
-                </div>
-              </div>
-              
-              <div className="flex flex-col gap-3 mt-6">
-                <Button
-                  onClick={handleProceed}
-                  className="h-12 bg-[#003A70] hover:bg-[#002855] text-white font-semibold text-base"
-                >
-                  Proceed
-                </Button>
-                <Button
-                  onClick={handleDecline}
-                  variant="outline"
-                  className="h-12 border-[#003A70] text-[#003A70] font-semibold text-base"
-                >
-                  Decline
-                </Button>
-              </div>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
