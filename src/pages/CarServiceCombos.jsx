@@ -105,6 +105,10 @@ export default function CarServiceCombos() {
     setSelectedAddOns([]);
   };
 
+  if (isLoading) {
+    return <VehicleLoader vehicleType="car" message="Loading service plans..." fullScreen={true} />;
+  }
+
   return (
     <div className="min-h-screen bg-[#F4F4F4]">
       <div className="bg-[#003A70] text-white py-10 px-4 text-center">
@@ -114,7 +118,7 @@ export default function CarServiceCombos() {
         </p>
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 py-8 lg:flex lg:gap-8 lg:items-start">
+      <div className="max-w-6xl mx-auto px-4 py-8 pb-24 lg:flex lg:gap-8 lg:items-start">
         <div className="flex-1 space-y-8">
           <RCLookupSection vehicle={vehicle} onVehicleFound={handleVehicleFound} />
 
