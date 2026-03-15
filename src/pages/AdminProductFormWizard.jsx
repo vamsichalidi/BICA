@@ -69,23 +69,49 @@ export default function AdminProductFormWizard() {
   });
 
   useEffect(() => {
-    if (existingProduct) {
-      // Extract only editable fields, excluding system fields
-      const {
-        id, created_date, updated_date, created_by, created_by_id,
-        entity_name, app_id, is_sample, is_deleted, deleted_date, environment,
-        ...editableData
-      } = existingProduct;
-      // Ensure array fields are never null/undefined
-      setFormData({
-        ...editableData,
-        images: editableData.images || [],
-        delivery_options: editableData.delivery_options || ['home_delivery'],
-        compatible_vehicles: editableData.compatible_vehicles || [],
-        specifications: editableData.specifications || [],
-      });
+    // Wait for both product and categories to be loaded before prefilling
+    if (!existingProduct || categories.length === 0) return;
+
+    console.log('[EditProduct] productId from URL:', productId);
+    console.log('[EditProduct] existingProduct fetched:', existingProduct);
+
+    // Extract only editable fields, excluding system fields
+    const {
+      id, created_date, updated_date, created_by, created_by_id,
+      entity_name, app_id, is_sample, is_deleted, deleted_date, environment,
+      ...editableData
+    } = existingProduct;
+
+    // Derive vehicle_type from category if not stored on product
+    let vehicleType = editableData.vehicle_type || '';
+    if (!vehicleType && editableData.category_id) {
+      const matchedCat = categories.find(c => c.id === editableData.category_id);
+      vehicleType = matchedCat?.vehicle_type || '';
+      console.log('[EditProduct] vehicle_type derived from category:', vehicleType, 'category:', matchedCat?.name);
     }
-  }, [existingProduct]);
+
+    const prefilled = {
+      ...editableData,
+      vehicle_type: vehicleType,
+      images: editableData.images || [],
+      delivery_options: editableData.delivery_options || ['home_delivery'],
+      compatible_vehicles: editableData.compatible_vehicles || [],
+      specifications: editableData.specifications || [],
+      price: editableData.price != null ? String(editableData.price) : '',
+      original_price: editableData.original_price != null ? String(editableData.original_price) : '',
+      stock_quantity: editableData.stock_quantity != null ? String(editableData.stock_quantity) : '',
+    };
+
+    console.log('[EditProduct] Step 1 fields → vehicle_type:', prefilled.vehicle_type, '| category_id:', prefilled.category_id);
+    console.log('[EditProduct] Step 2 fields → name:', prefilled.name, '| product_code:', prefilled.product_code, '| brand:', prefilled.brand);
+    console.log('[EditProduct] Step 3 fields → compatible_vehicles count:', prefilled.compatible_vehicles.length);
+    console.log('[EditProduct] Step 4 fields → price:', prefilled.price, '| stock_quantity:', prefilled.stock_quantity);
+    console.log('[EditProduct] Step 5 fields → image_url:', prefilled.image_url, '| gallery count:', prefilled.images.length);
+    console.log('[EditProduct] Step 6 fields → delivery_options:', prefilled.delivery_options);
+    console.log('[EditProduct] Full prefilled formData:', prefilled);
+
+    setFormData(prefilled);
+  }, [existingProduct, categories]);
 
   const saveProductMutation = useMutation({
     mutationFn: async (data) => {
