@@ -63,18 +63,48 @@ export default function Layout({ children, currentPageName }) {
               font-size: 16px !important;
             }
 
-            html, body, #root {
+            html, body {
               margin: 0;
               padding: 0;
               overflow-x: hidden;
               width: 100%;
+              height: 100%;
+              /* Smooth momentum scrolling on iOS */
+              -webkit-overflow-scrolling: touch;
             }
-            
+
+            #root {
+              margin: 0;
+              padding: 0;
+              overflow-x: hidden;
+              width: 100%;
+              min-height: 100%;
+            }
+
+            /* Prevent body scroll lock after modal/drawer close */
+            body[data-scroll-locked] {
+              overflow: hidden !important;
+            }
+
+            /* Smooth scroll globally */
+            html {
+              scroll-behavior: smooth;
+            }
+
             /* Desktop: Hide bottom nav on large screens */
             @media (min-width: 1024px) {
               .mobile-bottom-nav {
                 display: none;
               }
+            }
+
+            /* Page fade-in animation */
+            @keyframes pageFadeIn {
+              from { opacity: 0; transform: translateY(6px); }
+              to   { opacity: 1; transform: translateY(0); }
+            }
+            .page-enter {
+              animation: pageFadeIn 0.25s ease-out both;
             }
           `}</style>
           
