@@ -4,6 +4,7 @@ import { base44 } from '@/api/base44Client';
 import { Check, Home, Building2, Shield, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import BookSlotModal from '@/components/service/BookSlotModal';
+import VehicleLoader from '@/components/loading/VehicleLoader';
 
 function useBikeServiceData() {
   const { data: combos = [] } = useQuery({
