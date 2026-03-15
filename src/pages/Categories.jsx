@@ -8,6 +8,7 @@ import TopHeader from '@/components/navigation/TopHeader';
 import SearchBar from '@/components/search/SearchBar';
 import VehicleRequiredDialog from '@/components/vehicle/VehicleRequiredDialog';
 import { useVehicle } from '@/components/vehicle/VehicleContext';
+import { CategoryCardSkeleton } from '@/components/loading/ProductCardSkeleton';
 
 const iconMap = {
   'Disc': Disc,
