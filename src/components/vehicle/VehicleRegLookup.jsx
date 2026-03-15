@@ -103,14 +103,19 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
     return 'car';
   };
 
-  const resolveVehicle = (vehicle) => {
+  const resolveVehicle = (vehicle, source = 'saved') => {
     setLoading(false);
-    console.log('[VehicleRegLookup] Resolving vehicle:', vehicle);
+    console.log('[VehicleRegLookup] Resolving vehicle (source=' + source + '):', vehicle);
     const isMobile = window.innerWidth < 1024;
     if (isMobile) {
       setPendingVehicle(vehicle);
+      setPendingVehicleSource(source);
       setShowMobileConfirm(true);
     } else {
+      // On desktop, user "confirms" immediately — save to SavedVehicle if from cache/api
+      if (source === 'cache' || source === 'api') {
+        saveToSavedVehicle(vehicle);
+      }
       selectVehicle(vehicle);
       if (onVehicleFound) onVehicleFound(vehicle);
       else navigate(createPageUrl('ProductListing') + `?reg=${vehicle.registration}`);
