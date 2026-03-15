@@ -177,7 +177,7 @@ export default function Home() {
    };
 
   return (
-    <div className="min-h-screen bg-[#F4F4F4] w-full">
+    <div className="min-h-screen bg-[#F4F4F4] w-full pb-24 lg:pb-0">
         {/* Header with Logo */}
         <TopHeader showLogo={true} />
 
