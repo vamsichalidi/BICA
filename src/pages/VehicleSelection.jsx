@@ -80,10 +80,31 @@ export default function VehicleSelection() {
 
   const handleSaveAndContinue = async () => {
     if (foundVehicle) {
-      const vehicleData = {
-        vehicle_type: vehicleType,
-        ...foundVehicle
-      };
+      const vehicleData = { vehicle_type: vehicleType, ...foundVehicle };
+
+      // Check 5-vehicle limit
+      if (savedVehicles.length >= 5) {
+        const regKey = vehicleData.reg_number || vehicleData.registration;
+        const isDup = savedVehicles.some(v => (v.reg_number || v.registration) && (v.reg_number || v.registration) === regKey);
+        if (!isDup) {
+          alert('You can save up to 5 vehicles only. Please remove a vehicle first.');
+          await selectVehicle(vehicleData); // still select without saving
+          navigate(createPageUrl('Home'));
+          return;
+        }
+      }
+
+      // Dedup by reg number
+      const regKey = vehicleData.reg_number || vehicleData.registration;
+      if (regKey) {
+        const existing = savedVehicles.find(v => (v.reg_number || v.registration) === regKey);
+        if (existing) {
+          await selectVehicle(vehicleData);
+          navigate(createPageUrl('Home'));
+          return;
+        }
+      }
+
       await selectVehicle(vehicleData);
       saveVehicleMutation.mutate(vehicleData);
       navigate(createPageUrl('Home'));
