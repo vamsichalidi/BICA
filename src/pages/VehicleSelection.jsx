@@ -211,7 +211,16 @@ export default function VehicleSelection() {
         {/* Your Vehicles — BELOW */}
         {savedVehicles.length > 0 && (
           <div>
-            <h2 className="text-base font-bold text-[#1A1A1A] mb-3">Your Vehicles</h2>
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-base font-bold text-[#1A1A1A]">Your Vehicles</h2>
+              <span className="text-xs text-[#6B6B6B]">{savedVehicles.length}/5</span>
+            </div>
+            {savedVehicles.length >= 5 && (
+              <div className="flex items-center gap-2 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-3">
+                <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+                <p className="text-xs text-amber-700">You can save up to 5 vehicles only. Remove a vehicle to add a new one.</p>
+              </div>
+            )}
             <div className="space-y-3">
               {savedVehicles.map((vehicle) => (
                 <Card 
@@ -221,41 +230,42 @@ export default function VehicleSelection() {
                   }`}
                   onClick={() => handleSelectVehicle(vehicle)}
                 >
-                  <div className="flex items-start justify-between">
+                  <div className="flex items-start justify-between gap-2">
                     <div className="flex items-start gap-3">
-                      <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
+                      <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${
                         vehicle.is_primary ? 'bg-[#003A70]' : 'bg-[#F4F4F4]'
                       }`}>
-                        <Car className={`w-5 h-5 ${vehicle.is_primary ? 'text-white' : 'text-[#003A70]'}`} />
+                        {vehicle.vehicle_type === 'bike'
+                          ? <Bike className={`w-5 h-5 ${vehicle.is_primary ? 'text-white' : 'text-[#003A70]'}`} />
+                          : <Car className={`w-5 h-5 ${vehicle.is_primary ? 'text-white' : 'text-[#003A70]'}`} />
+                        }
                       </div>
                       <div>
-                        <p className="font-semibold text-[#1A1A1A]">
-                          {vehicle.make} {vehicle.model}
-                        </p>
-                        <p className="text-sm text-[#6B6B6B]">
-                          {vehicle.year} • {vehicle.engine}
-                        </p>
-                        {vehicle.registration && (
-                          <span className="inline-block mt-1 px-2 py-0.5 bg-[#FFD100] text-[#003A70] text-xs font-bold rounded">
-                            {vehicle.registration}
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <p className="font-semibold text-[#1A1A1A]">{vehicle.make} {vehicle.model}</p>
+                          {vehicle.is_primary && <Star className="w-3.5 h-3.5 text-[#FFD100] fill-[#FFD100]" />}
+                        </div>
+                        {(vehicle.reg_number || vehicle.registration) && (
+                          <span className="inline-block mt-1 px-2 py-0.5 bg-[#FFD100] text-[#003A70] text-xs font-bold rounded tracking-wider">
+                            {vehicle.reg_number || vehicle.registration}
                           </span>
                         )}
+                        <p className="text-xs text-[#6B6B6B] mt-1">
+                          {vehicle.year}
+                          {vehicle.fuel && ` • ${vehicle.fuel}`}
+                          {vehicle.engine_cc > 0 && ` • ${vehicle.engine_cc}cc`}
+                        </p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                      {vehicle.is_primary && (
-                        <Star className="w-4 h-4 text-[#FFD100] fill-[#FFD100]" />
-                      )}
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          deleteVehicleMutation.mutate(vehicle.id);
-                        }}
-                        className="p-2 text-[#6B6B6B] hover:text-red-500"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        deleteVehicleMutation.mutate(vehicle.id);
+                      }}
+                      className="p-2 text-[#6B6B6B] hover:text-red-500 shrink-0"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
                   </div>
                 </Card>
               ))}
