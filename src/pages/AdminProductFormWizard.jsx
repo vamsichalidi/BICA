@@ -120,6 +120,8 @@ export default function AdminProductFormWizard() {
 
     setFormData(prefilled);
     setFormDataInitialized(true);
+    // In edit mode, skip the Category step - jump straight to Details
+    setCurrentStep(2);
   }, [existingProduct, categories, isLoadingCategories_q, formDataInitialized]);
 
   const saveProductMutation = useMutation({
