@@ -53,7 +53,7 @@ export default function AdminProductFormWizard() {
   const [uploading, setUploading] = useState(false);
   const [errors, setErrors] = useState({});
 
-  const { data: categories = [] } = useQuery({
+  const { data: categories = [], isLoading: isLoadingCategories_q } = useQuery({
     queryKey: ['categories'],
     queryFn: () => base44.entities.Category.list(),
   });
