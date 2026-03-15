@@ -228,7 +228,9 @@ export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, s
       if (!/^\d{10}$/.test(mobile)) e.mobile = 'Must be 10 digits';
     }
     setErrors(e);
-    return Object.keys(e).length === 0;
+    if (Object.keys(e).length > 0) return false;
+    // Service area availability check (home only)
+    return checkAreaAvailability(pincode, street);
   };
 
   const selectedOilId = selectedOil ?? defaultOil?.id;
