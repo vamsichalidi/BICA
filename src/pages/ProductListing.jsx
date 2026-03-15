@@ -309,10 +309,10 @@ export default function ProductListing() {
       </div>
 
       {/* Products List */}
-      <div className="pb-6 px-4 max-w-7xl mx-auto">
+      <div className="pb-24 px-4 max-w-7xl mx-auto">
         {isLoading ? (
-          <div className="flex items-center justify-center py-12">
-            <Loader2 className="w-8 h-8 animate-spin text-[#003A70]" />
+          <div className="space-y-3">
+            {[...Array(5)].map((_, i) => <ProductCardSkeleton key={i} />)}
           </div>
         ) : filteredProducts.length === 0 ? (
           <div className="bg-white rounded-xl p-8 text-center space-y-4">
