@@ -176,15 +176,15 @@ export default function AdminProducts() {
                     </div>
                   </div>
                   <div className="flex items-center gap-2 mb-3">
-                    {product.vehicle_type && (
-                      <span className={`text-xs px-2 py-1 rounded-full ${
-                        product.vehicle_type === 'car' 
-                          ? 'bg-blue-100 text-blue-800' 
-                          : 'bg-orange-100 text-orange-800'
-                      }`}>
-                        {product.vehicle_type === 'car' ? 'Car' : 'Bike'}
-                      </span>
-                    )}
+                    {(() => {
+                      const vt = getVehicleType(product);
+                      if (!vt) return null;
+                      return (
+                        <span className={`text-xs px-2 py-1 rounded-full ${vt === 'car' ? 'bg-blue-100 text-blue-800' : 'bg-orange-100 text-orange-800'}`}>
+                          {vt === 'car' ? 'Car' : 'Bike'}
+                        </span>
+                      );
+                    })()}
                     {product.stock_quantity !== undefined && product.stock_quantity !== null && (
                       product.stock_quantity > 0 ? (
                         <span className="text-xs px-2 py-1 rounded-full bg-green-100 text-green-800">
