@@ -61,57 +61,65 @@ export default function AdminProductFormWizard() {
   const { data: existingProduct, isLoading: isLoadingProduct } = useQuery({
     queryKey: ['product', productId],
     queryFn: async () => {
-      // list() returns flat field objects; find by id
-      const all = await base44.entities.Product.list('-updated_date', 500);
-      return all.find(p => p.id === productId) || null;
+      console.log('[EditProduct] Fetching product by id:', productId);
+      const results = await base44.entities.Product.filter({ id: productId });
+      const found = results?.[0] || null;
+      console.log('[EditProduct] Product fetched:', found);
+      return found;
     },
     enabled: !!productId,
   });
 
+  const [formDataInitialized, setFormDataInitialized] = useState(false);
+
   useEffect(() => {
-    // Wait for both product and categories to be loaded before prefilling
-    if (!existingProduct || categories.length === 0) return;
+    // Need both product and categories before we can prefill
+    if (!existingProduct || isLoadingCategories_q) return;
+    // Only initialize once
+    if (formDataInitialized) return;
 
-    console.log('[EditProduct] productId from URL:', productId);
-    console.log('[EditProduct] existingProduct fetched:', existingProduct);
-
-    // Extract only editable fields, excluding system fields
-    const {
-      id, created_date, updated_date, created_by, created_by_id,
-      entity_name, app_id, is_sample, is_deleted, deleted_date, environment,
-      ...editableData
-    } = existingProduct;
+    console.log('[EditProduct] Initializing form. Product:', existingProduct, 'Categories loaded:', categories.length);
 
     // Derive vehicle_type from category if not stored on product
-    let vehicleType = editableData.vehicle_type || '';
-    if (!vehicleType && editableData.category_id) {
-      const matchedCat = categories.find(c => c.id === editableData.category_id);
+    let vehicleType = (existingProduct.vehicle_type || '').toLowerCase();
+    if (!vehicleType && existingProduct.category_id) {
+      const matchedCat = categories.find(c => c.id === existingProduct.category_id);
       vehicleType = matchedCat?.vehicle_type || '';
-      console.log('[EditProduct] vehicle_type derived from category:', vehicleType, 'category:', matchedCat?.name);
+      console.log('[EditProduct] Derived vehicle_type from category:', vehicleType, '| category name:', matchedCat?.name);
     }
 
     const prefilled = {
-      ...editableData,
+      name: existingProduct.name || '',
+      product_code: existingProduct.product_code || '',
+      description: existingProduct.description || '',
+      brand: existingProduct.brand || '',
       vehicle_type: vehicleType,
-      images: editableData.images || [],
-      delivery_options: editableData.delivery_options || ['home_delivery'],
-      compatible_vehicles: editableData.compatible_vehicles || [],
-      specifications: editableData.specifications || [],
-      price: editableData.price != null ? String(editableData.price) : '',
-      original_price: editableData.original_price != null ? String(editableData.original_price) : '',
-      stock_quantity: editableData.stock_quantity != null ? String(editableData.stock_quantity) : '',
+      category_id: existingProduct.category_id || '',
+      image_url: existingProduct.image_url || '',
+      images: existingProduct.images || [],
+      stock_quantity: existingProduct.stock_quantity != null ? String(existingProduct.stock_quantity) : '',
+      price: existingProduct.price != null ? String(existingProduct.price) : '',
+      original_price: existingProduct.original_price != null ? String(existingProduct.original_price) : '',
+      is_active: existingProduct.is_active ?? true,
+      is_featured: existingProduct.is_featured ?? false,
+      delivery_options: existingProduct.delivery_options || ['home_delivery'],
+      compatible_vehicles: existingProduct.compatible_vehicles || [],
+      specifications: existingProduct.specifications || [],
+      slug: existingProduct.slug || '',
+      rating: existingProduct.rating,
+      review_count: existingProduct.review_count,
+      delivery_days: existingProduct.delivery_days,
+      fitment_mode: existingProduct.fitment_mode || 'manual_confirmation',
     };
 
-    console.log('[EditProduct] Step 1 fields → vehicle_type:', prefilled.vehicle_type, '| category_id:', prefilled.category_id);
-    console.log('[EditProduct] Step 2 fields → name:', prefilled.name, '| product_code:', prefilled.product_code, '| brand:', prefilled.brand);
-    console.log('[EditProduct] Step 3 fields → compatible_vehicles count:', prefilled.compatible_vehicles.length);
-    console.log('[EditProduct] Step 4 fields → price:', prefilled.price, '| stock_quantity:', prefilled.stock_quantity);
-    console.log('[EditProduct] Step 5 fields → image_url:', prefilled.image_url, '| gallery count:', prefilled.images.length);
-    console.log('[EditProduct] Step 6 fields → delivery_options:', prefilled.delivery_options);
+    console.log('[EditProduct] Step 1 → vehicle_type:', prefilled.vehicle_type, '| category_id:', prefilled.category_id);
+    console.log('[EditProduct] Step 2 → name:', prefilled.name, '| SKU:', prefilled.product_code, '| brand:', prefilled.brand);
+    console.log('[EditProduct] Step 4 → price:', prefilled.price, '| stock:', prefilled.stock_quantity);
     console.log('[EditProduct] Full prefilled formData:', prefilled);
 
     setFormData(prefilled);
-  }, [existingProduct, categories]);
+    setFormDataInitialized(true);
+  }, [existingProduct, categories, isLoadingCategories_q, formDataInitialized]);
 
   const saveProductMutation = useMutation({
     mutationFn: async (data) => {
