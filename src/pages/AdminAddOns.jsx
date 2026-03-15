@@ -11,24 +11,31 @@ import { toast } from 'sonner';
 
 export default function AdminAddOns() {
   const qc = useQueryClient();
+  const vehicleMode = localStorage.getItem('vehicleMode') || 'car';
   const [modal, setModal] = useState(null);
   const [form, setForm]   = useState({});
 
-  const { data: addons = [], isLoading } = useQuery({
-    queryKey: ['addOnConfigs'],
+  const { data: allAddons = [], isLoading } = useQuery({
+    queryKey: ['addOnConfigs', vehicleMode],
     queryFn: () => base44.entities.AddOnConfig.list(),
   });
 
+  // Filter by vehicleType; records without vehicleType fall to 'car'
+  const addons = allAddons.filter(a => (a.vehicleType || 'car') === vehicleMode);
+
   const save = useMutation({
-    mutationFn: (d) => modal?.id
-      ? base44.entities.AddOnConfig.update(modal.id, d)
-      : base44.entities.AddOnConfig.create(d),
-    onSuccess: () => { qc.invalidateQueries(['addOnConfigs']); setModal(null); toast.success('Saved'); },
+    mutationFn: (d) => {
+      const data = { ...d, vehicleType: vehicleMode };
+      return modal?.id
+        ? base44.entities.AddOnConfig.update(modal.id, data)
+        : base44.entities.AddOnConfig.create(data);
+    },
+    onSuccess: () => { qc.invalidateQueries(['addOnConfigs', vehicleMode]); setModal(null); toast.success('Saved'); },
   });
 
   const del = useMutation({
     mutationFn: (id) => base44.entities.AddOnConfig.delete(id),
-    onSuccess: () => { qc.invalidateQueries(['addOnConfigs']); toast.success('Deleted'); },
+    onSuccess: () => { qc.invalidateQueries(['addOnConfigs', vehicleMode]); toast.success('Deleted'); },
   });
 
   const openAdd  = () => { setForm({ priceType:'fixed', status:'active', garageOnly:false, homeAllowed:true, requiresApproval:false }); setModal({ mode:'add' }); };
@@ -38,11 +45,17 @@ export default function AdminAddOns() {
     <AdminLayout currentPage="AdminAddOns">
       <div className="p-6 max-w-4xl">
         <div className="flex justify-between items-center mb-6">
-          <h1 className="text-2xl font-bold text-[#1A1A1A]">Add-Ons</h1>
+          <h1 className="text-2xl font-bold text-[#1A1A1A]">
+            {vehicleMode === 'bike' ? 'Bike Add-Ons' : 'Car Add-Ons'}
+          </h1>
           <Button onClick={openAdd} className="bg-[#003A70] hover:bg-[#002855]"><Plus className="w-4 h-4 mr-2" />Add Add-on</Button>
         </div>
 
-        {isLoading ? <p className="text-[#6B6B6B]">Loading…</p> : (
+        {isLoading ? <p className="text-[#6B6B6B]">Loading…</p> : addons.length === 0 ? (
+          <div className="bg-white rounded-xl border border-gray-200 p-10 text-center text-[#6B6B6B]">
+            No {vehicleMode} add-ons yet. Click "Add Add-on" to create one.
+          </div>
+        ) : (
           <div className="space-y-3">
             {addons.map(a => (
               <div key={a.id} className="bg-white rounded-xl border border-gray-200 p-4 flex items-center gap-4">
