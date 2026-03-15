@@ -22,10 +22,10 @@ function safeStr(val) {
   return String(val);
 }
 
-// Normalize a registration number: uppercase, strip spaces/hyphens
+// Normalize a registration number: uppercase, strip ALL spaces, hyphens, dots
 function normalizeReg(reg) {
   if (!reg) return '';
-  return String(reg).toUpperCase().replace(/[\s\-]/g, '');
+  return String(reg).toUpperCase().replace(/[\s\-\.]/g, '');
 }
 
 export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
