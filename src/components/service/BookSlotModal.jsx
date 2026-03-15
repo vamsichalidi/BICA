@@ -637,7 +637,7 @@ function ModalShell({ children, onClose, title, step, totalSteps }) {
     };
   }, []);
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-[9999] flex items-end md:items-center justify-center">
       <div className="absolute inset-0 bg-black/50" onClick={onClose} />
       <div className="relative bg-white w-full max-w-lg md:rounded-2xl rounded-t-2xl max-h-[92vh] flex flex-col shadow-2xl">
