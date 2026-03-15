@@ -48,9 +48,27 @@ export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, s
   const navigate = useNavigate();
   const isGarage = selectedCombo === 'pro' || !isHomeService;
   const serviceMode = isGarage ? 'garage' : 'home';
+  const vehicleType = isBike ? 'bike' : 'car';
+
+  // Load oil options from OilConfig entity
+  const { data: allOilConfigs = [] } = useQuery({
+    queryKey: ['oilConfigs', vehicleType],
+    queryFn: () => base44.entities.OilConfig.list('sortOrder'),
+  });
+
+  const dbOilOptions = allOilConfigs
+    .filter(o => o.vehicleType === vehicleType && o.enabled !== false)
+    .map(o => ({ id: o.id, label: o.name, note: o.note || '', upgradePrice: o.upgradePrice || 0, isDefault: o.isDefault || false }));
+
+  // Use DB options if available, otherwise fallback
+  const activeOilOptions = dbOilOptions.length > 0
+    ? dbOilOptions
+    : (isBike ? FALLBACK_BIKE_OILS : FALLBACK_CAR_OILS);
+
+  const defaultOil = activeOilOptions.find(o => o.isDefault) || activeOilOptions[0];
 
   const [step, setStep] = useState(1); // 1=address/garage, 2=datetime, 3=oil, 4=confirm
-  const [selectedOil, setSelectedOil] = useState('oem');
+  const [selectedOil, setSelectedOil] = useState(null); // null = not yet set, will use defaultOil
   const [locLoading, setLocLoading] = useState(false);
   const [locError, setLocError] = useState('');
   const [userCoords, setUserCoords] = useState(null);
