@@ -1,19 +1,26 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Car, Bike } from 'lucide-react';
 
 export default function VehicleTypeLanding() {
   const navigate = useNavigate();
+  const [selectedType, setSelectedType] = useState(null);
+  const [isLoading, setIsLoading] = useState(false);
 
   const selectVehicleType = (type) => {
-    const current = localStorage.getItem('vehicleType');
-    if (current && current !== type) {
-      // Clear selected vehicle when switching type
-      localStorage.removeItem('bica_selected_vehicle');
-    }
-    localStorage.setItem('vehicleType', type);
-    navigate(createPageUrl('Home'));
+    setSelectedType(type);
+    setIsLoading(true);
+
+    // Simulate a brief loading moment for UX feedback (200ms)
+    setTimeout(() => {
+      const current = localStorage.getItem('vehicleType');
+      if (current && current !== type) {
+        localStorage.removeItem('bica_selected_vehicle');
+      }
+      localStorage.setItem('vehicleType', type);
+      navigate(createPageUrl('Home'));
+    }, 200);
   };
 
   return (
@@ -35,25 +42,53 @@ export default function VehicleTypeLanding() {
             {/* Car Option */}
             <button
               onClick={() => selectVehicleType('car')}
-              className="bg-white rounded-2xl p-6 sm:p-8 lg:p-10 flex flex-col items-center justify-center hover:shadow-2xl transition-all group border-4 border-transparent hover:border-[#FFD100] min-h-[280px] sm:min-h-[320px]"
+              disabled={isLoading}
+              className={`bg-white rounded-2xl p-6 sm:p-8 lg:p-10 flex flex-col items-center justify-center transition-all group border-4 border-transparent min-h-[280px] sm:min-h-[320px] relative overflow-hidden ${
+                selectedType === 'car'
+                  ? 'shadow-2xl border-[#FFD100] scale-[0.98]'
+                  : 'hover:shadow-2xl hover:border-[#FFD100]'
+              } ${isLoading && selectedType === 'car' ? 'opacity-90' : ''}`}
             >
-              <div className="w-20 h-20 sm:w-24 sm:h-24 lg:w-28 lg:h-28 rounded-full bg-[#003A70] group-hover:bg-[#FFD100] flex items-center justify-center mb-4 transition-all">
-                <Car className="w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 text-white group-hover:text-[#003A70]" />
-              </div>
-              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#1A1A1A] mb-2">Car</h2>
-              <p className="text-[#6B6B6B] text-center text-sm sm:text-base">Browse parts &amp; accessories for cars</p>
+              {selectedType === 'car' && isLoading ? (
+                <div className="flex flex-col items-center justify-center">
+                  <CarLoader />
+                  <p className="text-xs text-[#6B6B6B] mt-4 font-semibold">Loading Car Selection…</p>
+                </div>
+              ) : (
+                <>
+                  <div className="w-20 h-20 sm:w-24 sm:h-24 lg:w-28 lg:h-28 rounded-full bg-[#003A70] group-hover:bg-[#FFD100] flex items-center justify-center mb-4 transition-all">
+                    <Car className="w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 text-white group-hover:text-[#003A70]" />
+                  </div>
+                  <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#1A1A1A] mb-2">Car</h2>
+                  <p className="text-[#6B6B6B] text-center text-sm sm:text-base">Browse parts &amp; accessories for cars</p>
+                </>
+              )}
             </button>
 
             {/* Bike Option */}
             <button
               onClick={() => selectVehicleType('bike')}
-              className="bg-white rounded-2xl p-6 sm:p-8 lg:p-10 flex flex-col items-center justify-center hover:shadow-2xl transition-all group border-4 border-transparent hover:border-[#FFD100] min-h-[280px] sm:min-h-[320px]"
+              disabled={isLoading}
+              className={`bg-white rounded-2xl p-6 sm:p-8 lg:p-10 flex flex-col items-center justify-center transition-all group border-4 border-transparent min-h-[280px] sm:min-h-[320px] relative overflow-hidden ${
+                selectedType === 'bike'
+                  ? 'shadow-2xl border-[#FFD100] scale-[0.98]'
+                  : 'hover:shadow-2xl hover:border-[#FFD100]'
+              } ${isLoading && selectedType === 'bike' ? 'opacity-90' : ''}`}
             >
-              <div className="w-20 h-20 sm:w-24 sm:h-24 lg:w-28 lg:h-28 rounded-full bg-[#003A70] group-hover:bg-[#FFD100] flex items-center justify-center mb-4 transition-all">
-                <Bike className="w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 text-white group-hover:text-[#003A70]" />
-              </div>
-              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#1A1A1A] mb-2">Bike</h2>
-              <p className="text-[#6B6B6B] text-center text-sm sm:text-base">Browse parts &amp; accessories for bikes</p>
+              {selectedType === 'bike' && isLoading ? (
+                <div className="flex flex-col items-center justify-center">
+                  <BikeLoader />
+                  <p className="text-xs text-[#6B6B6B] mt-4 font-semibold">Loading Bike Selection…</p>
+                </div>
+              ) : (
+                <>
+                  <div className="w-20 h-20 sm:w-24 sm:h-24 lg:w-28 lg:h-28 rounded-full bg-[#003A70] group-hover:bg-[#FFD100] flex items-center justify-center mb-4 transition-all">
+                    <Bike className="w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 text-white group-hover:text-[#003A70]" />
+                  </div>
+                  <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#1A1A1A] mb-2">Bike</h2>
+                  <p className="text-[#6B6B6B] text-center text-sm sm:text-base">Browse parts &amp; accessories for bikes</p>
+                </>
+              )}
             </button>
           </div>
         </div>
