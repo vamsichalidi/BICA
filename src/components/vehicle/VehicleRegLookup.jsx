@@ -159,17 +159,16 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
     }
 
     if (lookupCacheMatch) {
-      const d = lookupCacheMatch.data || {};
-      console.log('[VehicleRegLookup] ✅ VehicleLookup cache match! id:', lookupCacheMatch.id, d);
+      console.log('[VehicleRegLookup] ✅ VehicleLookup cache match! id:', lookupCacheMatch.id, lookupCacheMatch);
       const vehicle = {
         registration: cleanedReg,
         reg_number: cleanedReg,
-        make: safeStr(d.make),
-        model: safeStr(d.model),
-        year: d.registration_year,
-        engine_cc: d.engine_cc,
-        fuel: safeStr(d.fuel_type),
-        fuel_type: safeStr(d.fuel_type),
+        make: safeStr(lookupCacheMatch.make),
+        model: safeStr(lookupCacheMatch.model),
+        year: lookupCacheMatch.registration_year,
+        engine_cc: lookupCacheMatch.engine_cc,
+        fuel: safeStr(lookupCacheMatch.fuel_type),
+        fuel_type: safeStr(lookupCacheMatch.fuel_type),
       };
       console.log('[VehicleRegLookup] selectedVehicle set from cache:', vehicle);
       resolveVehicle(vehicle);
