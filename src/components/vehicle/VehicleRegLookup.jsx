@@ -44,18 +44,15 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
   });
 
   const validateRegistration = (reg) => {
-    const cleaned = reg.replace(/\s/g, '');
+    // Normalize first: uppercase, strip spaces and hyphens
+    const cleaned = normalizeReg(reg);
     
-    // Check length (6-10 characters)
-    if (cleaned.length < 6 || cleaned.length > 10) {
-      return 'Please enter a valid registration number (6–10 characters, letters and numbers only).';
+    if (cleaned.length < 4 || cleaned.length > 12) {
+      return 'Please enter a valid registration number.';
     }
-    
-    // Check only letters and numbers
     if (!/^[A-Z0-9]+$/.test(cleaned)) {
-      return 'Please enter a valid registration number (6–10 characters, letters and numbers only).';
+      return 'Please enter a valid registration number (letters and numbers only).';
     }
-    
     return null;
   };
 
