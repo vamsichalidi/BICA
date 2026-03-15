@@ -39,7 +39,11 @@ export default function BikeServiceCombosContent({ vehicle }) {
   const [isHomeService, setIsHomeService] = useState(false); // garage is default
   const [showModal, setShowModal] = useState(false);
 
-  const { combos, tiers, prices, bikeHomeServiceFee } = useBikeServiceData();
+  const { combos, tiers, prices, bikeHomeServiceFee, isLoading } = useBikeServiceData();
+
+  if (isLoading) {
+    return <VehicleLoader vehicleType="bike" message="Loading service plans..." fullScreen={false} />;
+  }
 
   const normalisedVehicle = vehicle ? {
     make:     vehicle.make,
