@@ -205,43 +205,109 @@ export default function AdminBookings() {
 {/* View Modal */}
 {viewModal && (
   <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-    <div className="bg-white rounded-xl w-full max-w-lg p-6">
-      <h2 className="text-lg font-bold mb-4">Booking Details</h2>
+    <div className="bg-white rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
+      {/* Header */}
+      <div className="flex justify-between items-center px-6 py-4 border-b bg-[#003A70]">
+        <div>
+          <h2 className="text-base font-bold text-white">Booking Details</h2>
+          <p className="text-xs text-white/70 mt-0.5">{viewModal.bookingRef || viewModal.id?.slice(-8)}</p>
+        </div>
+        <button onClick={() => setViewModal(null)} className="p-1.5 hover:bg-white/20 rounded-lg">
+          <X className="w-5 h-5 text-white" />
+        </button>
+      </div>
 
-      <p><b>Customer:</b> {viewModal.name}</p>
-      <p><b>Phone:</b> {viewModal.mobileNumber}</p>
-      <p><b>Vehicle:</b> {viewModal.vehicleType}</p>
-      <p><b>Service:</b> {viewModal.comboName || viewModal.comboId}</p>
-      <p><b>Date:</b> {viewModal.selectedDate}</p>
-      <p><b>Time:</b> {viewModal.selectedTime}</p>
-      <p><b>Mode:</b> {viewModal.serviceMode}</p>
+      <div className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+        {/* Customer */}
+        <Section title="Customer">
+          <Row2 label="Name"   value={viewModal.name} />
+          <Row2 label="Phone"  value={viewModal.mobileNumber} />
+        </Section>
 
-      <p>
-  <b>Address:</b>{' '}
-  {[
-    viewModal.homeAddressLine1,
-    viewModal.homeLandmark,
-    viewModal.homeCity,
-    viewModal.homePincode
-  ]
-    .filter(Boolean)
-    .join(', ') || 'No address saved'}
-</p>
-{viewModal.userLat && viewModal.userLng ? (
-  <div className="mt-2">
-    <a
-      href={`https://www.google.com/maps?q=${viewModal.userLat},${viewModal.userLng}`}
-      target="_blank"
-      rel="noreferrer"
-      className="text-[#003A70] font-medium hover:underline"
-    >
-      Open Google Maps
-    </a>
-  </div>
-) : null}
+        {/* Vehicle & Service */}
+        <Section title="Vehicle & Service">
+          <Row2 label="Type"    value={viewModal.vehicleType === 'bike' ? '🏍 Bike' : '🚗 Car'} />
+          <Row2 label="Vehicle" value={[viewModal.vehicleMake, viewModal.vehicleModel].filter(Boolean).join(' ') || '—'} />
+          <Row2 label="Combo"   value={viewModal.comboName || viewModal.comboId || '—'} />
+          <Row2 label="Date"    value={viewModal.selectedDate || '—'} />
+          <Row2 label="Time"    value={viewModal.selectedTime || '—'} />
+          <Row2 label="Mode"    value={
+            <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${viewModal.serviceMode === 'home' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'}`}>
+              {viewModal.serviceMode === 'home' ? '🏠 Home Service' : '🔧 Garage Drop-in'}
+            </span>
+          } />
+        </Section>
 
-      <div className="mt-4">
-        <Button onClick={() => setViewModal(null)}>Close</Button>
+        {/* Location */}
+        {viewModal.serviceMode === 'home' ? (
+          <Section title="Home Service Address">
+            {viewModal.homeAddressLine1 ? (
+              <>
+                <Row2 label="Address"  value={viewModal.homeAddressLine1} />
+                {viewModal.homeLandmark && <Row2 label="Landmark" value={viewModal.homeLandmark} />}
+                {viewModal.homeCity    && <Row2 label="City"     value={viewModal.homeCity} />}
+                {viewModal.homePincode && <Row2 label="Pincode"  value={viewModal.homePincode} />}
+                {viewModal.userLat && viewModal.userLng && (
+                  <Row2 label="Coordinates" value={`${Number(viewModal.userLat).toFixed(5)}, ${Number(viewModal.userLng).toFixed(5)}`} />
+                )}
+              </>
+            ) : (
+              <p className="text-xs text-amber-600">⚠ Address not captured in this booking.</p>
+            )}
+            {/* Maps button */}
+            {(viewModal.googleMapsUrl || viewModal.userLat) && (
+              <a
+                href={viewModal.googleMapsUrl || `https://www.google.com/maps?q=${viewModal.userLat},${viewModal.userLng}`}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-3 flex items-center gap-2 w-full justify-center bg-[#003A70] hover:bg-[#002855] text-white text-sm font-semibold py-2.5 rounded-lg transition-colors"
+              >
+                <MapPin className="w-4 h-4" /> Open in Google Maps
+              </a>
+            )}
+            {!viewModal.googleMapsUrl && !viewModal.userLat && viewModal.homeAddressLine1 && (
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([viewModal.homeAddressLine1, viewModal.homeCity, viewModal.homePincode, 'India'].filter(Boolean).join(', '))}`}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-3 flex items-center gap-2 w-full justify-center bg-[#003A70] hover:bg-[#002855] text-white text-sm font-semibold py-2.5 rounded-lg transition-colors"
+              >
+                <MapPin className="w-4 h-4" /> Search Address in Maps
+              </a>
+            )}
+          </Section>
+        ) : (
+          <Section title="Garage Details">
+            {viewModal.selectedGarageName ? (
+              <>
+                <Row2 label="Garage"  value={viewModal.selectedGarageName} />
+                {viewModal.garageAddress && <Row2 label="Address" value={viewModal.garageAddress} />}
+                {viewModal.garageArea   && <Row2 label="Area"    value={viewModal.garageArea} />}
+              </>
+            ) : (
+              <p className="text-xs text-amber-600">⚠ Garage not captured in this booking.</p>
+            )}
+            {(viewModal.googleMapsUrl || viewModal.garageLat) && (
+              <a
+                href={viewModal.googleMapsUrl || `https://www.google.com/maps?q=${viewModal.garageLat},${viewModal.garageLng}`}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-3 flex items-center gap-2 w-full justify-center bg-[#003A70] hover:bg-[#002855] text-white text-sm font-semibold py-2.5 rounded-lg transition-colors"
+              >
+                <MapPin className="w-4 h-4" /> Open Garage in Google Maps
+              </a>
+            )}
+          </Section>
+        )}
+
+        {/* Price */}
+        <Section title="Pricing">
+          <Row2 label="Total" value={viewModal.totalPrice ? `₹${Number(viewModal.totalPrice).toLocaleString('en-IN')}` : 'TBC'} />
+        </Section>
+      </div>
+
+      <div className="px-6 py-4 border-t bg-[#F4F4F4]">
+        <Button onClick={() => setViewModal(null)} className="w-full h-10 bg-[#003A70] hover:bg-[#002855]">Close</Button>
       </div>
     </div>
   </div>
