@@ -54,12 +54,27 @@ export default function AdminProducts() {
     },
   });
 
+  // Build a category-id → vehicle_type map for products that lack vehicle_type
+  const categoryVehicleMap = React.useMemo(() => {
+    const map = {};
+    categories.forEach(c => { if (c.id && c.vehicle_type) map[c.id] = c.vehicle_type; });
+    return map;
+  }, [categories]);
+
+  // Resolve effective vehicle type: use stored field, fall back to category mapping
+  const getVehicleType = (p) => {
+    const vt = (p.vehicle_type || '').toLowerCase();
+    if (vt === 'car' || vt === 'bike') return vt;
+    // Derive from category
+    return categoryVehicleMap[p.category_id] || '';
+  };
+
   const filteredProducts = products.filter(p => {
     const matchesSearch = !searchQuery || 
       p.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       p.product_code?.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesVehicleType = vehicleTypeFilter === 'all' || p.vehicle_type === vehicleTypeFilter;
-    const matchesCategory = categoryFilter === 'all' || !p.category_id || p.category_id === categoryFilter;
+    const matchesVehicleType = vehicleTypeFilter === 'all' || getVehicleType(p) === vehicleTypeFilter;
+    const matchesCategory = categoryFilter === 'all' || p.category_id === categoryFilter;
     return matchesSearch && matchesVehicleType && matchesCategory;
   });
 
