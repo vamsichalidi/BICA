@@ -197,9 +197,9 @@ export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, s
     return Object.keys(e).length === 0;
   };
 
-  const activeOilOptions = isBike ? BIKE_OIL_OPTIONS : OIL_OPTIONS;
-  const oilOption = activeOilOptions.find(o => o.id === selectedOil) || activeOilOptions[0];
-  const oilUpgradePrice = oilOption.price;
+  const selectedOilId = selectedOil ?? defaultOil?.id;
+  const oilOption = activeOilOptions.find(o => o.id === selectedOilId) || activeOilOptions[0];
+  const oilUpgradePrice = oilOption?.upgradePrice || 0;
   const finalTotalPrice = totalPrice + oilUpgradePrice;
 
   const handleSubmit = async () => {
