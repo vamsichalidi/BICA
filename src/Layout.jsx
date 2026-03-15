@@ -17,6 +17,7 @@ const HIDDEN_PAGES = [
   'OrderConfirmation', 'AdminProductForm', 'AdminProductFormWizard',
   'AdminSubCategory1', 'AdminCategorySetup', 'AdminFixServiceParts',
   'AdminServiceOrders',
+  'AdminOilConfig',
   'AdminQADashboard',
   'AdminProductReadiness',
 ];
