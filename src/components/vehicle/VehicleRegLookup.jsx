@@ -88,16 +88,56 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
     setLoading(true);
     setError('');
 
-    try {
-      const cleanedReg = trimmedReg.toUpperCase().replace(/[\s\-]/g, '');
+    const cleanedReg = normalizeReg(trimmedReg);
+    console.log('[VehicleRegLookup] Searched reg:', trimmedReg);
+    console.log('[VehicleRegLookup] Normalized reg:', cleanedReg);
 
+    // ── STEP 1: Check local saved vehicles first ──
+    const localMatch = savedVehicles.find(v => {
+      const savedReg = normalizeReg(v.reg_number || v.registration || '');
+      return savedReg && savedReg === cleanedReg;
+    });
+
+    if (localMatch) {
+      console.log('[VehicleRegLookup] Local DB match found:', localMatch);
+      const vehicle = {
+        ...localMatch,
+        registration: localMatch.reg_number || localMatch.registration || cleanedReg,
+        reg_number: localMatch.reg_number || localMatch.registration || cleanedReg,
+        make: localMatch.make,
+        model: localMatch.model,
+        year: localMatch.year,
+        engine_cc: localMatch.engine_cc,
+        fuel: localMatch.fuel,
+        fuel_type: localMatch.fuel,
+        vehicle_type: localMatch.vehicle_type,
+      };
+
+      setLoading(false);
+
+      const isMobile = window.innerWidth < 1024;
+      if (isMobile) {
+        setPendingVehicle(vehicle);
+        setShowMobileConfirm(true);
+      } else {
+        selectVehicle(vehicle);
+        if (onVehicleFound) onVehicleFound(vehicle);
+        else navigate(createPageUrl('ProductListing') + `?reg=${vehicle.registration}`);
+      }
+      return;
+    }
+
+    console.log('[VehicleRegLookup] No local DB match — triggering API lookup for:', cleanedReg);
+
+    // ── STEP 2: Fall back to API lookup ──
+    try {
       const response = await base44.functions.invoke('vehicleLookup', { reg: cleanedReg });
       const data = response.data;
 
-      // Handle both old {error} and new {ok:false} shapes
       if (!data || data.ok === false || data.error) {
         setLoading(false);
-        setError('Vehicle details not found. Please select manually.');
+        console.log('[VehicleRegLookup] API returned no result, redirecting to manual select');
+        setError('Vehicle not found. Please select your vehicle manually.');
         navigate(createPageUrl('VehicleSelection') + '?tab=manual');
         return;
       }
@@ -113,25 +153,22 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
         fuel_type: safeStr(data.fuel_type)
       };
 
+      console.log('[VehicleRegLookup] API lookup succeeded:', vehicle);
       setLoading(false);
 
-      // Check if mobile (screen width < 1024px)
       const isMobile = window.innerWidth < 1024;
-
       if (isMobile) {
         setPendingVehicle(vehicle);
         setShowMobileConfirm(true);
       } else {
         selectVehicle(vehicle);
-        if (onVehicleFound) {
-          onVehicleFound(vehicle);
-        } else {
-          navigate(createPageUrl('ProductListing') + `?reg=${vehicle.registration}`);
-        }
+        if (onVehicleFound) onVehicleFound(vehicle);
+        else navigate(createPageUrl('ProductListing') + `?reg=${vehicle.registration}`);
       }
     } catch (err) {
+      console.log('[VehicleRegLookup] API lookup error:', err);
       setLoading(false);
-      setError('Vehicle details not found. Please select manually.');
+      setError('Vehicle not found. Please select your vehicle manually.');
       navigate(createPageUrl('VehicleSelection') + '?tab=manual');
     }
   };
