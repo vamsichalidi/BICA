@@ -33,7 +33,7 @@ export default function Categories() {
   const { selectedVehicle } = useVehicle();
   const [showVehicleDialog, setShowVehicleDialog] = useState(false);
 
-  const { data: categories = [] } = useQuery({
+  const { data: categories = [], isLoading: loadingCategories } = useQuery({
     queryKey: ['allCategories', vehicleType],
     queryFn: () => base44.entities.Category.filter({ vehicle_type: vehicleType }),
   });
