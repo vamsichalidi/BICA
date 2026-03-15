@@ -7,7 +7,7 @@ import BookSlotModal from '@/components/service/BookSlotModal';
 import VehicleLoader from '@/components/loading/VehicleLoader';
 
 function useBikeServiceData() {
-  const { data: combos = [] } = useQuery({
+  const { data: combos = [], isLoading: loadingCombos } = useQuery({
     queryKey: ['bikeServiceCombos'],
     queryFn: () => base44.entities.BikeServiceCombo.filter({ status: 'active' }, 'sortOrder'),
   });
@@ -24,7 +24,7 @@ function useBikeServiceData() {
     queryFn: () => base44.entities.ServiceSettings.list(),
   });
   const bikeHomeServiceFee = settings[0]?.bikeHomeServiceFee ?? 99;
-  return { combos, tiers, prices, bikeHomeServiceFee };
+  return { combos, tiers, prices, bikeHomeServiceFee, isLoading: loadingCombos };
 }
 
 function getBikeTierId(tiers, engineCC) {
