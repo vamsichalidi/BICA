@@ -244,7 +244,7 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
       };
 
       console.log('[VehicleRegLookup] API lookup succeeded:', vehicle);
-      resolveVehicle(vehicle);
+      resolveVehicle(vehicle, 'api');
     } catch (err) {
       console.log('[VehicleRegLookup] API error (backend may be unavailable):', err?.message);
       setLoading(false);
