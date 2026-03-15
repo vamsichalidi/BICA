@@ -306,7 +306,7 @@ export default function AdminProductFormWizard() {
     !formData.vehicle_type || c.vehicle_type === formData.vehicle_type
   );
 
-  // Show spinner until product + categories loaded AND form is initialized
+  // In edit mode: show spinner until product fetched, categories loaded, and form prefilled
   if (productId && (isLoadingProduct || isLoadingCategories_q || !formDataInitialized)) {
     return (
       <AdminLayout currentPage="AdminProducts">
