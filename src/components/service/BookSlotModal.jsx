@@ -401,6 +401,12 @@ export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, s
                 </div>
                 {locError && <p className="text-xs text-red-600 mb-3 flex items-center gap-1"><AlertCircle className="w-3.5 h-3.5" />{locError}</p>}
                 {userCoords && <p className="text-xs text-amber-600 mb-3">📍 Location captured. Please verify and edit fields if needed.</p>}
+                {areaAvailError && (
+                  <div className="flex items-start gap-2 bg-red-50 border border-red-200 rounded-lg px-3 py-2.5 mb-2">
+                    <AlertCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
+                    <p className="text-sm text-red-700 font-medium">{areaAvailError}</p>
+                  </div>
+                )}
 
                 <div className="grid grid-cols-1 gap-3">
                   <Field label="Flat / House No *" value={flatNo} onChange={setFlatNo} error={errors.flatNo} placeholder="e.g. Flat 4B, Plot 12" />
