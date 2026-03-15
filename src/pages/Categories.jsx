@@ -130,6 +130,7 @@ export default function Categories() {
               </Link>
             );
           })}
+          }
         </div>
 
         {/* All Products Link */}
