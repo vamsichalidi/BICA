@@ -40,6 +40,7 @@ export default function Layout({ children, currentPageName }) {
       <DevErrorBanner />
       <CartProvider>
       <VehicleProvider>
+        <ScrollToTop />
         <div className="min-h-screen bg-[#F4F4F4]">
           <style>{`
             :root {
