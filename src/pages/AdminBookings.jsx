@@ -84,7 +84,15 @@ export default function AdminBookings() {
   return (
     <AdminLayout currentPage="AdminBookings">
       <div className="p-6 space-y-5">
-        <h1 className="text-2xl font-bold text-[#1A1A1A]">Bookings</h1>
+        <div className="flex items-center justify-between">
+          <h1 className="text-2xl font-bold text-[#1A1A1A]">Bookings</h1>
+          {unreadCount > 0 && (
+            <div className="bg-green-100 border-2 border-green-300 text-green-700 px-4 py-2 rounded-full text-sm font-semibold flex items-center gap-2">
+              <span className="w-2 h-2 bg-green-600 rounded-full animate-pulse"></span>
+              {unreadCount} new {unreadCount === 1 ? 'booking' : 'bookings'}
+            </div>
+          )}
+        </div>
 
         {/* Source Tabs */}
         <div className="flex gap-1 border-b border-gray-200">

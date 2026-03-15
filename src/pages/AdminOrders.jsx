@@ -51,6 +51,12 @@ export default function AdminOrders() {
             <h1 className="text-2xl lg:text-3xl font-bold text-[#1A1A1A]">Orders</h1>
             <p className="text-[#6B6B6B] text-sm mt-1">{orders.length} total orders</p>
           </div>
+          {unreadCount > 0 && (
+            <div className="bg-green-100 border-2 border-green-300 text-green-700 px-4 py-2 rounded-full text-sm font-semibold flex items-center gap-2">
+              <span className="w-2 h-2 bg-green-600 rounded-full animate-pulse"></span>
+              {unreadCount} new {unreadCount === 1 ? 'order' : 'orders'}
+            </div>
+          )}
         </div>
       </header>
 
