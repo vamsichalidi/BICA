@@ -5,7 +5,25 @@ import AdminLayout from '@/components/admin/AdminLayout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { X, Search, Pencil, Car, Bike, Eye, MapPin, Phone } from 'lucide-react';
+import { X, Search, Pencil, Car, Bike, Eye, MapPin } from 'lucide-react';
+
+function Section({ title, children }) {
+  return (
+    <div>
+      <p className="text-xs font-bold text-[#6B6B6B] uppercase tracking-wide mb-2">{title}</p>
+      <div className="bg-[#F4F4F4] rounded-xl px-4 py-3 space-y-2">{children}</div>
+    </div>
+  );
+}
+
+function Row2({ label, value }) {
+  return (
+    <div className="flex justify-between gap-4 text-sm">
+      <span className="text-[#6B6B6B] shrink-0">{label}</span>
+      <span className="font-medium text-[#1A1A1A] text-right">{value}</span>
+    </div>
+  );
+}
 
 const STATUS_OPTIONS = [
   { value: 'pending',    label: 'Pending Confirmation', cls: 'bg-amber-100 text-amber-700' },
