@@ -70,6 +70,20 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
     return 'car';
   };
 
+  const resolveVehicle = (vehicle) => {
+    setLoading(false);
+    console.log('[VehicleRegLookup] Resolving vehicle:', vehicle);
+    const isMobile = window.innerWidth < 1024;
+    if (isMobile) {
+      setPendingVehicle(vehicle);
+      setShowMobileConfirm(true);
+    } else {
+      selectVehicle(vehicle);
+      if (onVehicleFound) onVehicleFound(vehicle);
+      else navigate(createPageUrl('ProductListing') + `?reg=${vehicle.registration}`);
+    }
+  };
+
   const handleLookup = async (e) => {
     e.preventDefault();
 
@@ -89,54 +103,51 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
     setError('');
 
     const cleanedReg = normalizeReg(trimmedReg);
-    console.log('[VehicleRegLookup] Searched reg:', trimmedReg);
+    console.log('[VehicleRegLookup] Raw entered reg:', trimmedReg);
     console.log('[VehicleRegLookup] Normalized reg:', cleanedReg);
 
-    // ── STEP 1: Check local saved vehicles first ──
-    const localMatch = savedVehicles.find(v => {
+    // ── STEP 1: Fetch saved vehicles FRESH from DB (not stale cache) ──
+    let allSaved = [];
+    try {
+      allSaved = await base44.entities.SavedVehicle.list();
+      console.log('[VehicleRegLookup] Loaded saved vehicles count:', allSaved.length);
+      allSaved.forEach(v => {
+        const r = normalizeReg(v.reg_number || v.registration || '');
+        console.log(`  SavedVehicle id=${v.id} reg="${r}" make=${v.make} model=${v.model}`);
+      });
+    } catch (err) {
+      console.warn('[VehicleRegLookup] Could not load saved vehicles:', err);
+    }
+
+    // ── STEP 2: Match against saved vehicles ──
+    const localMatch = allSaved.find(v => {
       const savedReg = normalizeReg(v.reg_number || v.registration || '');
       return savedReg && savedReg === cleanedReg;
     });
 
     if (localMatch) {
-      console.log('[VehicleRegLookup] Local DB match found:', localMatch);
+      console.log('[VehicleRegLookup] ✅ Local DB match found! id:', localMatch.id, localMatch);
       const vehicle = {
         ...localMatch,
         registration: localMatch.reg_number || localMatch.registration || cleanedReg,
         reg_number: localMatch.reg_number || localMatch.registration || cleanedReg,
-        make: localMatch.make,
-        model: localMatch.model,
-        year: localMatch.year,
-        engine_cc: localMatch.engine_cc,
-        fuel: localMatch.fuel,
-        fuel_type: localMatch.fuel,
-        vehicle_type: localMatch.vehicle_type,
+        fuel_type: localMatch.fuel || localMatch.fuel_type,
       };
-
-      setLoading(false);
-
-      const isMobile = window.innerWidth < 1024;
-      if (isMobile) {
-        setPendingVehicle(vehicle);
-        setShowMobileConfirm(true);
-      } else {
-        selectVehicle(vehicle);
-        if (onVehicleFound) onVehicleFound(vehicle);
-        else navigate(createPageUrl('ProductListing') + `?reg=${vehicle.registration}`);
-      }
+      resolveVehicle(vehicle);
       return;
     }
 
-    console.log('[VehicleRegLookup] No local DB match — triggering API lookup for:', cleanedReg);
+    console.log('[VehicleRegLookup] ❌ No local DB match found. Calling API for:', cleanedReg);
 
-    // ── STEP 2: Fall back to API lookup ──
+    // ── STEP 3: Fall back to API lookup ──
     try {
       const response = await base44.functions.invoke('vehicleLookup', { reg: cleanedReg });
       const data = response.data;
+      console.log('[VehicleRegLookup] API response:', data);
 
       if (!data || data.ok === false || data.error) {
         setLoading(false);
-        console.log('[VehicleRegLookup] API returned no result, redirecting to manual select');
+        console.log('[VehicleRegLookup] API no result → showing manual select error');
         setError('Vehicle not found. Please select your vehicle manually.');
         navigate(createPageUrl('VehicleSelection') + '?tab=manual');
         return;
@@ -150,23 +161,13 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
         year: data.year,
         engine_cc: data.engine_cc,
         fuel: safeStr(data.fuel_type),
-        fuel_type: safeStr(data.fuel_type)
+        fuel_type: safeStr(data.fuel_type),
       };
 
       console.log('[VehicleRegLookup] API lookup succeeded:', vehicle);
-      setLoading(false);
-
-      const isMobile = window.innerWidth < 1024;
-      if (isMobile) {
-        setPendingVehicle(vehicle);
-        setShowMobileConfirm(true);
-      } else {
-        selectVehicle(vehicle);
-        if (onVehicleFound) onVehicleFound(vehicle);
-        else navigate(createPageUrl('ProductListing') + `?reg=${vehicle.registration}`);
-      }
+      resolveVehicle(vehicle);
     } catch (err) {
-      console.log('[VehicleRegLookup] API lookup error:', err);
+      console.log('[VehicleRegLookup] API error (backend may be unavailable):', err?.message);
       setLoading(false);
       setError('Vehicle not found. Please select your vehicle manually.');
       navigate(createPageUrl('VehicleSelection') + '?tab=manual');
