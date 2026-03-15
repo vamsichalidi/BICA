@@ -413,7 +413,7 @@ export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, s
                   <Field label="Street / Area *"   value={street} onChange={setStreet} error={errors.street} placeholder="e.g. MG Road, Kondapur" />
                   <div className="grid grid-cols-2 gap-3">
                     <Field label="City *"    value={city}    onChange={setCity}    error={errors.city}    placeholder="Hyderabad" />
-                    <Field label="Pincode *" value={pincode} onChange={setPincode} error={errors.pincode} placeholder="500081" maxLength={6} />
+                    <Field label="Pincode *" value={pincode} onChange={v => { setPincode(v); setAreaAvailError(''); }} error={errors.pincode} placeholder="500081" maxLength={6} />
                   </div>
                   <Field label="Landmark (optional)" value={landmark} onChange={setLandmark} placeholder="Near metro station" />
                 </div>
