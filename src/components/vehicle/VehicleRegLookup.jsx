@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/dialog';
 import { useVehicle } from './VehicleContext';
 import { base44 } from '@/api/base44Client';
+import { useQuery } from '@tanstack/react-query';
 
 function safeStr(val) {
   if (!val) return '';
