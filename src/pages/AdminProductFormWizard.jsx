@@ -271,6 +271,20 @@ export default function AdminProductFormWizard() {
     !formData.vehicle_type || c.vehicle_type === formData.vehicle_type
   );
 
+  // While loading an existing product, show spinner
+  if (productId && isLoadingProduct) {
+    return (
+      <AdminLayout currentPage="AdminProducts">
+        <div className="flex items-center justify-center min-h-[60vh]">
+          <div className="flex flex-col items-center gap-3 text-[#6B6B6B]">
+            <Loader2 className="w-8 h-8 animate-spin text-[#003A70]" />
+            <p className="text-sm">Loading product data…</p>
+          </div>
+        </div>
+      </AdminLayout>
+    );
+  }
+
   return (
     <AdminLayout currentPage="AdminProducts">
       <header className="bg-white border-b border-gray-200 p-6 lg:p-8">
@@ -282,7 +296,9 @@ export default function AdminProductFormWizard() {
             <h1 className="text-2xl lg:text-3xl font-bold text-[#1A1A1A]">
               {productId ? 'Edit Product' : 'Add New Product'}
             </h1>
-            <p className="text-[#6B6B6B] text-sm mt-1">Step {currentStep} of 7</p>
+            <p className="text-[#6B6B6B] text-sm mt-1">
+              {productId ? `Editing: ${existingProduct?.name || '…'}` : `Step ${currentStep} of 7`}
+            </p>
           </div>
         </div>
       </header>
