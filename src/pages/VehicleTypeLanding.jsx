@@ -138,3 +138,66 @@ export default function VehicleTypeLanding() {
     </div>
   );
 }
+
+// Branded Car Loader
+function CarLoader() {
+  return (
+    <div className="flex flex-col items-center gap-4">
+      <style>{`
+        @keyframes carMove {
+          0% { transform: translateX(-20px); }
+          50% { transform: translateX(20px); }
+          100% { transform: translateX(-20px); }
+        }
+        .car-animate { animation: carMove 1.5s ease-in-out infinite; }
+      `}</style>
+      <svg className="car-animate" width="64" height="40" viewBox="0 0 64 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="8" y="18" width="48" height="12" rx="2" fill="#003A70" />
+        <circle cx="16" cy="32" r="4" fill="#FFD100" />
+        <circle cx="48" cy="32" r="4" fill="#FFD100" />
+        <rect x="20" y="8" width="24" height="10" rx="2" fill="#003A70" opacity="0.7" />
+      </svg>
+      <div className="flex gap-1">
+        <div className="w-2 h-2 rounded-full bg-[#003A70] animate-pulse" style={{ animationDelay: '0s' }} />
+        <div className="w-2 h-2 rounded-full bg-[#003A70] animate-pulse" style={{ animationDelay: '0.2s' }} />
+        <div className="w-2 h-2 rounded-full bg-[#003A70] animate-pulse" style={{ animationDelay: '0.4s' }} />
+      </div>
+    </div>
+  );
+}
+
+// Branded Bike Loader
+function BikeLoader() {
+  return (
+    <div className="flex flex-col items-center gap-4">
+      <style>{`
+        @keyframes bikeMove {
+          0% { transform: translateX(-15px); }
+          50% { transform: translateX(15px); }
+          100% { transform: translateX(-15px); }
+        }
+        .bike-animate { animation: bikeMove 1.5s ease-in-out infinite; }
+        @keyframes wheelSpin {
+          0% { transform: rotate(0deg); }
+          100% { transform: rotate(360deg); }
+        }
+        .wheel-spin { animation: wheelSpin 1s linear infinite; }
+      `}</style>
+      <svg className="bike-animate" width="64" height="40" viewBox="0 0 64 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        {/* Rear wheel */}
+        <circle cx="16" cy="30" r="8" fill="none" stroke="#003A70" strokeWidth="2" className="wheel-spin" />
+        <circle cx="16" cy="30" r="4" fill="#FFD100" />
+        {/* Frame */}
+        <rect x="20" y="12" width="20" height="18" rx="1" fill="#003A70" opacity="0.8" />
+        {/* Front wheel */}
+        <circle cx="48" cy="30" r="8" fill="none" stroke="#003A70" strokeWidth="2" className="wheel-spin" style={{ animationDirection: 'reverse' }} />
+        <circle cx="48" cy="30" r="4" fill="#FFD100" />
+      </svg>
+      <div className="flex gap-1">
+        <div className="w-2 h-2 rounded-full bg-[#003A70] animate-pulse" style={{ animationDelay: '0s' }} />
+        <div className="w-2 h-2 rounded-full bg-[#003A70] animate-pulse" style={{ animationDelay: '0.2s' }} />
+        <div className="w-2 h-2 rounded-full bg-[#003A70] animate-pulse" style={{ animationDelay: '0.4s' }} />
+      </div>
+    </div>
+  );
+}
