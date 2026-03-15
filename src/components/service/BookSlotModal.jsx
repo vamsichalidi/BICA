@@ -51,6 +51,39 @@ export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, s
   const serviceMode = isGarage ? 'garage' : 'home';
   const vehicleType = isBike ? 'bike' : 'car';
 
+  // Load service areas for availability check
+  const { data: serviceAreas = [] } = useQuery({
+    queryKey: ['serviceAreas'],
+    queryFn: () => base44.entities.ServiceArea.filter({ status: 'active' }),
+  });
+
+  // Check if the entered area/pincode is serviceable
+  const [areaAvailError, setAreaAvailError] = useState('');
+  const checkAreaAvailability = (currentPincode, currentStreet) => {
+    if (serviceMode !== 'home') return true; // garage mode — no restriction
+    if (!currentPincode || currentPincode.length < 6) return true; // let Field validation handle it
+    const match = serviceAreas.find(a => a.pincode === currentPincode);
+    if (!match) {
+      setAreaAvailError('BICA service is currently not available in your area.');
+      return false;
+    }
+    // Vehicle type check
+    if (!isBike && !match.carServiceAvailable) {
+      setAreaAvailError('Car service is not available in this area yet.');
+      return false;
+    }
+    if (isBike && !match.bikeServiceAvailable) {
+      setAreaAvailError('Bike service is not available in this area yet.');
+      return false;
+    }
+    if (!match.homeServiceAvailable) {
+      setAreaAvailError('Home service is not available in this area. Please choose garage service.');
+      return false;
+    }
+    setAreaAvailError('');
+    return true;
+  };
+
   // Load oil options from OilConfig entity
   const { data: allOilConfigs = [] } = useQuery({
     queryKey: ['oilConfigs', vehicleType],
