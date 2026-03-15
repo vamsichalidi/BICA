@@ -58,17 +58,32 @@ export default function AdminProductFormWizard() {
     queryFn: () => base44.entities.Category.list(),
   });
 
-  const { data: existingProduct } = useQuery({
+  const { data: existingProduct, isLoading: isLoadingProduct } = useQuery({
     queryKey: ['product', productId],
-    queryFn: () => base44.entities.Product.filter({ id: productId }).then(r => r[0]),
+    queryFn: async () => {
+      // list() returns flat field objects; find by id
+      const all = await base44.entities.Product.list('-updated_date', 500);
+      return all.find(p => p.id === productId) || null;
+    },
     enabled: !!productId,
   });
 
   useEffect(() => {
     if (existingProduct) {
       // Extract only editable fields, excluding system fields
-      const { id, created_date, updated_date, created_by, created_by_id, entity_name, app_id, is_sample, is_deleted, deleted_date, environment, ...editableData } = existingProduct;
-      setFormData(editableData);
+      const {
+        id, created_date, updated_date, created_by, created_by_id,
+        entity_name, app_id, is_sample, is_deleted, deleted_date, environment,
+        ...editableData
+      } = existingProduct;
+      // Ensure array fields are never null/undefined
+      setFormData({
+        ...editableData,
+        images: editableData.images || [],
+        delivery_options: editableData.delivery_options || ['home_delivery'],
+        compatible_vehicles: editableData.compatible_vehicles || [],
+        specifications: editableData.specifications || [],
+      });
     }
   }, [existingProduct]);
 
