@@ -519,14 +519,15 @@ export default function WhatsAppBookingModal({ onClose }) {
                 <div className="flex gap-2">
                   <input
                     value={regInput}
-                    onChange={e => setRegInput(e.target.value.toUpperCase())}
+                    onChange={e => { setRegInput(e.target.value.toUpperCase()); setErrors({}); }}
                     placeholder={vehicleType === 'bike' ? 'e.g. MH12AB1234' : 'e.g. TS09EA1234'}
-                    className="h-11 flex-1 rounded-md border border-input px-3 text-sm bg-white focus:outline-none focus:ring-1 focus:ring-[#003A70] uppercase"
+                    className={`h-11 flex-1 rounded-md border px-3 text-sm bg-white focus:outline-none focus:ring-1 focus:ring-[#003A70] uppercase ${errors.regInput ? 'border-red-500' : 'border-input'}`}
                   />
                   <Button onClick={handleRegLookup} disabled={!regInput.trim() || regLoading} className="h-11 bg-[#003A70] hover:bg-[#002855] px-4">
                     {regLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Fetch'}
                   </Button>
                 </div>
+                {errors.regInput && <p className="text-xs text-red-600">{errors.regInput}</p>}
               </div>
 
               <div className="flex items-center gap-3">
