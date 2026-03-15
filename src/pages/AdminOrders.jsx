@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import AdminLayout from '@/components/admin/AdminLayout';
-import { useAdminOrderRefresh } from '@/components/admin/useAdminOrderRefresh';
+import { useAdminOrderRefresh } from '@/components/admin/useAdminOrderRefresh.jsx';
 
 const statusConfig = {
   pending: { color: 'bg-yellow-100 text-yellow-800', label: 'Pending' },
