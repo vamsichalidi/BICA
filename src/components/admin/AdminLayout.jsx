@@ -45,6 +45,7 @@ const navItems = [
       { name: 'Bookings',        page: 'AdminBookings' },
       { name: 'Service Orders',  page: 'AdminServiceOrders' },
       { name: 'Oil Options',     page: 'AdminOilConfig' },
+      { name: 'Service Areas',   page: 'AdminServiceAreas' },
       { name: 'Settings',        page: 'AdminServiceSettings' },
     ]
   },
