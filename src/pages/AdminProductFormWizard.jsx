@@ -298,8 +298,7 @@ export default function AdminProductFormWizard() {
   );
 
   // While loading an existing product (or categories haven't arrived yet), show spinner
-  const isLoadingCategories = categories.length === 0;
-  if (productId && (isLoadingProduct || (existingProduct && isLoadingCategories))) {
+  if (productId && (isLoadingProduct || isLoadingCategories_q)) {
     return (
       <AdminLayout currentPage="AdminProducts">
         <div className="flex items-center justify-center min-h-[60vh]">
