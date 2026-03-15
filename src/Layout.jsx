@@ -23,6 +23,14 @@ const HIDDEN_PAGES = [
   'AdminProductReadiness',
 ];
 
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [pathname]);
+  return null;
+}
+
 export default function Layout({ children, currentPageName }) {
   
   const showWidget = !HIDDEN_PAGES.includes(currentPageName);
