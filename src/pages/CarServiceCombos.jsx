@@ -70,7 +70,7 @@ export function useServiceData() {
 
   const homeServiceFee = settings[0]?.homeServiceFee ?? 299;
 
-  return { tierPricing, addons, homeServiceFee };
+  return { tierPricing, addons, homeServiceFee, isLoading: loadingPricing };
 }
 
 export default function CarServiceCombos() {
