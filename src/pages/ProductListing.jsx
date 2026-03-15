@@ -309,7 +309,7 @@ export default function ProductListing() {
       </div>
 
       {/* Products List */}
-      <div className="pb-24 px-4 max-w-7xl mx-auto">
+      <div className="px-4 max-w-7xl mx-auto pb-6">
         {isLoading ? (
           <div className="space-y-3">
             {[...Array(5)].map((_, i) => <ProductCardSkeleton key={i} />)}
