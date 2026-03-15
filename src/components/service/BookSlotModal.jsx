@@ -652,7 +652,8 @@ function ModalShell({ children, onClose, title, step, totalSteps }) {
         </div>
         <div className="overflow-y-auto p-5 flex-1">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 
