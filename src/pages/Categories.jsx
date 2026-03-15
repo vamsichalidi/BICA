@@ -108,7 +108,9 @@ export default function Categories() {
 
         {/* Categories Grid - Responsive */}
         <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
-          {displayCategories.filter(c => c.slug !== 'service-combo').map((category) => {
+          {loadingCategories
+            ? [...Array(9)].map((_, i) => <CategoryCardSkeleton key={i} />)
+            : displayCategories.filter(c => c.slug !== 'service-combo').map((category) => {
             const Icon = iconMap[category.icon] || Cog;
             return (
               <Link
