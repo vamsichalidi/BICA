@@ -551,11 +551,11 @@ export default function WhatsAppBookingModal({ onClose }) {
             <div className="space-y-4">
               <div className="bg-[#F4F4F4] rounded-xl p-4 space-y-2 text-sm">
                 <p className="font-bold text-[#1A1A1A] mb-2">Please confirm your vehicle details</p>
-                <Row label="Registration" value={fetchedVehicle.reg} />
+                <Row label="Registration" value={fetchedVehicle.registration} />
                 <Row label="Make" value={fetchedVehicle.make} />
                 <Row label="Model" value={fetchedVehicle.model} />
-                <Row label="Year" value={fetchedVehicle.year} />
-                <Row label="Fuel" value={fetchedVehicle.fuel} />
+                <Row label="Year" value={fetchedVehicle.year || 'N/A'} />
+                <Row label="Fuel" value={fetchedVehicle.fuel || 'N/A'} />
                 <Row label="Engine CC" value={fetchedVehicle.engineCC ? `${fetchedVehicle.engineCC} cc` : 'Not available'} />
               </div>
               <div className="grid grid-cols-2 gap-3">
