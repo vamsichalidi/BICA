@@ -169,10 +169,19 @@ export default function VehicleSelection() {
             <TabsContent value="manual">
               {vehicleType === 'bike' ? (
                 <BikeSelector
-                  onSelect={(vehicle) => {
+                  onSelect={async (vehicle) => {
                     const vehicleData = { vehicle_type: 'bike', ...vehicle };
-                    selectVehicle(vehicleData);
-                    saveVehicleMutation.mutate(vehicleData);
+                    const regKey = vehicleData.reg_number || vehicleData.registration;
+                    const isDup = regKey && savedVehicles.some(v => (v.reg_number || v.registration) === regKey);
+                    if (!isDup && savedVehicles.length >= 5) {
+                      alert('You can save up to 5 vehicles only.');
+                      await selectVehicle(vehicleData);
+                    } else if (!isDup) {
+                      await selectVehicle(vehicleData);
+                      saveVehicleMutation.mutate(vehicleData);
+                    } else {
+                      await selectVehicle(vehicleData);
+                    }
                     navigate(createPageUrl('Home'));
                   }}
                 />
@@ -180,8 +189,17 @@ export default function VehicleSelection() {
                 <VehicleSelector
                   onVehicleSelect={async (vehicle) => {
                     const vehicleData = { vehicle_type: 'car', ...vehicle };
-                    await selectVehicle(vehicleData);
-                    saveVehicleMutation.mutate(vehicleData);
+                    const regKey = vehicleData.reg_number || vehicleData.registration;
+                    const isDup = regKey && savedVehicles.some(v => (v.reg_number || v.registration) === regKey);
+                    if (!isDup && savedVehicles.length >= 5) {
+                      alert('You can save up to 5 vehicles only.');
+                      await selectVehicle(vehicleData);
+                    } else if (!isDup) {
+                      await selectVehicle(vehicleData);
+                      saveVehicleMutation.mutate(vehicleData);
+                    } else {
+                      await selectVehicle(vehicleData);
+                    }
                     navigate(createPageUrl('Home'));
                   }}
                 />
