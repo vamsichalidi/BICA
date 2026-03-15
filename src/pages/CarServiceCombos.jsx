@@ -34,7 +34,7 @@ export const ADDONS = [
 ];
 
 export function useServiceData() {
-  const { data: pricingRules = [] } = useQuery({
+  const { data: pricingRules = [], isLoading: loadingPricing } = useQuery({
     queryKey: ['pricingRules'],
     queryFn: () => base44.entities.PricingRule.list(),
   });
