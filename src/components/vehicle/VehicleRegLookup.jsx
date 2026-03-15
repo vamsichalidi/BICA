@@ -212,7 +212,7 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
         fuel_type: safeStr(lookupCacheMatch.fuel_type),
       };
       console.log('[VehicleRegLookup] selectedVehicle set from cache:', vehicle);
-      resolveVehicle(vehicle);
+      resolveVehicle(vehicle, 'cache');
       return;
     }
 
