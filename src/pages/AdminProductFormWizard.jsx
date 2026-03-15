@@ -62,9 +62,10 @@ export default function AdminProductFormWizard() {
     queryKey: ['product', productId],
     queryFn: async () => {
       console.log('[EditProduct] Fetching product by id:', productId);
-      const results = await base44.entities.Product.filter({ id: productId });
-      const found = results?.[0] || null;
-      console.log('[EditProduct] Product fetched:', found);
+      // Fetch all and find by id - filter() doesn't support system field 'id'
+      const all = await base44.entities.Product.list('-updated_date', 1000);
+      const found = all.find(p => p.id === productId) || null;
+      console.log('[EditProduct] Total products fetched:', all.length, '| Found:', found?.name);
       return found;
     },
     enabled: !!productId,
