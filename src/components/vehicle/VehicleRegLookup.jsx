@@ -141,9 +141,43 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
       return;
     }
 
-    console.log('[VehicleRegLookup] matchedVehicle: NONE — API called: YES for:', cleanedReg);
+    console.log('[VehicleRegLookup] SavedVehicle: no match — checking VehicleLookup cache for:', cleanedReg);
 
-    // ── STEP 3: Fall back to API lookup ──
+    // ── STEP 3: Check VehicleLookup cache table ──
+    let lookupCacheMatch = null;
+    try {
+      const allLookups = await base44.entities.VehicleLookup.list();
+      console.log('[VehicleRegLookup] VehicleLookup cache count:', allLookups.length);
+      lookupCacheMatch = allLookups.find(row => {
+        const storedNorm = normalizeReg(row.data?.registration_normalized || row.data?.registration_raw || '');
+        console.log(`[VehicleRegLookup] VehicleLookup compare stored="${storedNorm}" vs "${cleanedReg}" → ${storedNorm === cleanedReg ? '✅ MATCH' : '❌'}`);
+        return storedNorm.length > 0 && storedNorm === cleanedReg;
+      });
+    } catch (err) {
+      console.warn('[VehicleRegLookup] Could not load VehicleLookup cache:', err);
+    }
+
+    if (lookupCacheMatch) {
+      const d = lookupCacheMatch.data || {};
+      console.log('[VehicleRegLookup] ✅ VehicleLookup cache match! id:', lookupCacheMatch.id, d);
+      const vehicle = {
+        registration: cleanedReg,
+        reg_number: cleanedReg,
+        make: safeStr(d.make),
+        model: safeStr(d.model),
+        year: d.registration_year,
+        engine_cc: d.engine_cc,
+        fuel: safeStr(d.fuel_type),
+        fuel_type: safeStr(d.fuel_type),
+      };
+      console.log('[VehicleRegLookup] selectedVehicle set from cache:', vehicle);
+      resolveVehicle(vehicle);
+      return;
+    }
+
+    console.log('[VehicleRegLookup] VehicleLookup cache: no match — trying backend API for:', cleanedReg);
+
+    // ── STEP 4: Fall back to API lookup ──
     try {
       const response = await base44.functions.invoke('vehicleLookup', { reg: cleanedReg });
       const data = response.data;
