@@ -5,6 +5,19 @@ import { Label } from '@/components/ui/label';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 
+// ── Helper functions (same as VehicleRegLookup) ──
+function safeStr(val) {
+  if (!val) return '';
+  if (typeof val === 'string') return val;
+  if (typeof val === 'object' && val.CurrentTextValue != null) return String(val.CurrentTextValue);
+  return String(val);
+}
+
+function normalizeReg(reg) {
+  if (!reg) return '';
+  return String(reg).toUpperCase().replace(/[\s\-\.]/g, '');
+}
+
 // ── CONFIG ──────────────────────────────────────────────────────────────────
 const BOOKING_NUMBER = '919876543210';
 const CAR_HOME_FEE = 299;
