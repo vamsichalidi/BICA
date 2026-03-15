@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Shield, CheckCircle2 } from 'lucide-react';
+import VehicleLoader from '@/components/loading/VehicleLoader';
+import { ServiceCardSkeleton } from '@/components/loading/ProductCardSkeleton';
 import RCLookupSection from '@/components/service/RCLookupSection';
 import ComboPricingCards from '@/components/service/ComboPricingCards';
 import AddOnsSection from '@/components/service/AddOnsSection';
