@@ -195,16 +195,102 @@ export default function WhatsAppBookingModal({ onClose }) {
     if (r?.lat && r?.lng) { setUserCoords({ lat: r.lat, lng: r.lng }); await fetchGarages(r.lat, r.lng); }
   };
 
-  // Reg lookup
+  // Reg lookup — same logic as VehicleRegLookup component
   const handleRegLookup = async () => {
-    if (!regInput.trim()) return;
+    const trimmedReg = regInput.trim();
+    if (!trimmedReg) return;
+
+    const cleanedReg = normalizeReg(trimmedReg);
+    console.log('[WhatsAppBooking] Reg lookup for:', cleanedReg);
+
     setRegLoading(true);
-    // Simulate API — replace with real VAHAN/RC API call
-    await new Promise(r => setTimeout(r, 1200));
-    const v = MOCK_VEHICLE(regInput.toUpperCase());
-    setFetchedVehicle(v);
-    setShowConfirmVehicle(true);
-    setRegLoading(false);
+    setErrors({});
+
+    try {
+      // STEP 1: Check SavedVehicle
+      let allSaved = [];
+      try {
+        allSaved = await base44.entities.SavedVehicle.list();
+      } catch (err) {
+        console.warn('[WhatsAppBooking] Could not load saved vehicles:', err);
+      }
+
+      const localMatch = allSaved.find(v => {
+        const storedNorm = normalizeReg(v.reg_number || v.registration || '');
+        return storedNorm.length > 0 && storedNorm === cleanedReg;
+      });
+
+      if (localMatch) {
+        console.log('[WhatsAppBooking] ✅ SavedVehicle match');
+        setFetchedVehicle({
+          registration: localMatch.reg_number || localMatch.registration || cleanedReg,
+          make: safeStr(localMatch.make),
+          model: safeStr(localMatch.model),
+          year: localMatch.year,
+          fuel: safeStr(localMatch.fuel || localMatch.fuel_type),
+          engineCC: localMatch.engine_cc,
+        });
+        setShowConfirmVehicle(true);
+        setRegLoading(false);
+        return;
+      }
+
+      // STEP 2: Check VehicleLookup cache
+      let allLookups = [];
+      try {
+        allLookups = await base44.entities.VehicleLookup.list();
+      } catch (err) {
+        console.warn('[WhatsAppBooking] Could not load VehicleLookup cache:', err);
+      }
+
+      const lookupCacheMatch = allLookups.find(row => {
+        const storedNorm = normalizeReg(row.registration_normalized || row.registration_raw || '');
+        return storedNorm.length > 0 && storedNorm === cleanedReg;
+      });
+
+      if (lookupCacheMatch) {
+        console.log('[WhatsAppBooking] ✅ VehicleLookup cache match');
+        setFetchedVehicle({
+          registration: cleanedReg,
+          make: safeStr(lookupCacheMatch.make),
+          model: safeStr(lookupCacheMatch.model),
+          year: lookupCacheMatch.registration_year,
+          fuel: safeStr(lookupCacheMatch.fuel_type),
+          engineCC: lookupCacheMatch.engine_cc,
+        });
+        setShowConfirmVehicle(true);
+        setRegLoading(false);
+        return;
+      }
+
+      // STEP 3: Fall back to API
+      console.log('[WhatsAppBooking] Calling vehicleLookup API for:', cleanedReg);
+      const response = await base44.functions.invoke('vehicleLookup', { reg: cleanedReg });
+      const data = response.data;
+
+      if (!data || data.ok === false || data.error) {
+        console.log('[WhatsAppBooking] API lookup failed');
+        setErrors({ regInput: 'Vehicle not found. Please enter manually.' });
+        setRegLoading(false);
+        return;
+      }
+
+      console.log('[WhatsAppBooking] ✅ API lookup succeeded');
+      setFetchedVehicle({
+        registration: safeStr(data.registration) || cleanedReg,
+        make: safeStr(data.make),
+        model: safeStr(data.model),
+        year: data.year,
+        fuel: safeStr(data.fuel_type),
+        engineCC: data.engine_cc,
+      });
+      setShowConfirmVehicle(true);
+      setRegLoading(false);
+    } catch (err) {
+      console.log('[WhatsAppBooking] API error:', err?.message);
+      setErrors({ regInput: 'Vehicle not found. Please enter manually.' });
+      setRegLoading(false);
+    }
   };
 
   const confirmVehicle = () => {
