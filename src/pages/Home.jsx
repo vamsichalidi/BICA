@@ -15,6 +15,7 @@ import OfferBanner from '@/components/home/OfferBanner';
 import PopularProducts from '@/components/home/PopularProducts';
 import ServiceComboPanel from '@/components/service/ServiceComboPanel';
 import ContactSection from '@/components/home/ContactSection';
+import { CategoryCardSkeleton } from '@/components/loading/ProductCardSkeleton';
 
 const MOCK_CATEGORIES = [];
 
