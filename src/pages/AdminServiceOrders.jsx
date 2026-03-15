@@ -52,13 +52,14 @@ export default function AdminServiceOrders() {
   });
 
   const filtered = orders.filter(o => {
+    const matchVehicle = (o.vehicle_type || 'car') === vehicleMode;
     const matchPayment = filterPayment === 'all' || o.paymentStatus === filterPayment;
     const matchStatus  = filterStatus === 'all'  || o.orderStatus === filterStatus;
     const q = search.toLowerCase();
     const cust = customerMap[o.customerId];
     const custStr = cust ? `${cust.fullName} ${cust.phone} ${cust.email}` : o.customerId;
     const matchSearch  = !q || [o.orderNo, custStr].some(v => v?.toLowerCase().includes(q));
-    return matchPayment && matchStatus && matchSearch;
+    return matchVehicle && matchPayment && matchStatus && matchSearch;
   });
 
   const generateReceipt = async (order) => {
@@ -85,7 +86,9 @@ export default function AdminServiceOrders() {
   return (
     <AdminLayout currentPage="AdminServiceOrders">
       <div className="p-6">
-        <h1 className="text-2xl font-bold text-[#1A1A1A] mb-6">Service Orders</h1>
+        <h1 className="text-2xl font-bold text-[#1A1A1A] mb-6">
+          {vehicleMode === 'bike' ? 'Bike Service Orders' : 'Car Service Orders'}
+        </h1>
 
         {/* Filters */}
         <div className="flex gap-3 mb-6 flex-wrap">
