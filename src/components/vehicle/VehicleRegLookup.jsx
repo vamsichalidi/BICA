@@ -149,7 +149,8 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
       const allLookups = await base44.entities.VehicleLookup.list();
       console.log('[VehicleRegLookup] VehicleLookup cache count:', allLookups.length);
       lookupCacheMatch = allLookups.find(row => {
-        const storedNorm = normalizeReg(row.data?.registration_normalized || row.data?.registration_raw || '');
+        // Fields are flat on the frontend SDK (registration_normalized is top-level, not row.data.*)
+        const storedNorm = normalizeReg(row.registration_normalized || row.registration_raw || '');
         console.log(`[VehicleRegLookup] VehicleLookup compare stored="${storedNorm}" vs "${cleanedReg}" → ${storedNorm === cleanedReg ? '✅ MATCH' : '❌'}`);
         return storedNorm.length > 0 && storedNorm === cleanedReg;
       });
