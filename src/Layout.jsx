@@ -32,7 +32,7 @@ function ScrollToTop() {
 }
 
 export default function Layout({ children, currentPageName }) {
-  
+  const location = useLocation();
   const showWidget = !HIDDEN_PAGES.includes(currentPageName);
 
   return (
