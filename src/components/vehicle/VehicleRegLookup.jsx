@@ -90,6 +90,11 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
       return;
     }
 
+    // Normalize FIRST, then validate on the normalized value
+    const cleanedReg = normalizeReg(trimmedReg);
+    console.log('[VehicleRegLookup] enteredRegistration:', trimmedReg);
+    console.log('[VehicleRegLookup] normalizedRegistration:', cleanedReg);
+
     const validationError = validateRegistration(trimmedReg);
     if (validationError) {
       setError(validationError);
@@ -98,10 +103,6 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
 
     setLoading(true);
     setError('');
-
-    const cleanedReg = normalizeReg(trimmedReg);
-    console.log('[VehicleRegLookup] Raw entered reg:', trimmedReg);
-    console.log('[VehicleRegLookup] Normalized reg:', cleanedReg);
 
     // ── STEP 1: Fetch saved vehicles FRESH from DB (not stale cache) ──
     let allSaved = [];
