@@ -35,7 +35,43 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
   const [error, setError] = useState('');
   const [showMobileConfirm, setShowMobileConfirm] = useState(false);
   const [pendingVehicle, setPendingVehicle] = useState(null);
+  // Track whether the pending/resolved vehicle came from VehicleLookup cache (needs saving)
+  const [pendingVehicleSource, setPendingVehicleSource] = useState(null); // 'cache' | 'api' | 'saved'
   const navigate = useNavigate();
+
+  // Upsert vehicle into SavedVehicle for the current user (duplicate-safe)
+  const saveToSavedVehicle = async (vehicle) => {
+    try {
+      const normReg = normalizeReg(vehicle.registration || vehicle.reg_number || '');
+      if (!normReg) return;
+
+      // Fetch current user's saved vehicles fresh
+      const existing = await base44.entities.SavedVehicle.list();
+      const duplicate = existing.find(v => normalizeReg(v.reg_number || '') === normReg);
+
+      const payload = {
+        reg_number: normReg,
+        make: safeStr(vehicle.make),
+        model: safeStr(vehicle.model),
+        year: vehicle.year || null,
+        fuel: safeStr(vehicle.fuel || vehicle.fuel_type),
+        engine_cc: vehicle.engine_cc || null,
+        is_selected: true,
+      };
+
+      if (duplicate) {
+        // Update existing record with latest data
+        await base44.entities.SavedVehicle.update(duplicate.id, payload);
+        console.log('[VehicleRegLookup] SavedVehicle updated (existing record):', duplicate.id);
+      } else {
+        await base44.entities.SavedVehicle.create(payload);
+        console.log('[VehicleRegLookup] SavedVehicle created for:', normReg);
+      }
+    } catch (err) {
+      // Non-blocking — don't disrupt the user flow
+      console.warn('[VehicleRegLookup] Could not save to SavedVehicle:', err);
+    }
+  };
 
   // Fetch saved vehicles for local DB lookup
   const { data: savedVehicles = [] } = useQuery({
