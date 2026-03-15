@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import AdminLayout from '@/components/admin/AdminLayout';
+import { useAdminOrderRefresh } from '@/components/admin/useAdminOrderRefresh';
 
 const statusConfig = {
   pending: { color: 'bg-yellow-100 text-yellow-800', label: 'Pending' },
@@ -26,6 +27,9 @@ export default function AdminOrders() {
     queryKey: ['adminOrders'],
     queryFn: () => base44.entities.Order.list('-created_date'),
   });
+
+  // Auto-refresh every 60 seconds and detect new orders
+  const { newOrderIds, unreadCount } = useAdminOrderRefresh(['adminOrders'], 'Order');
 
   const updateStatusMutation = useMutation({
     mutationFn: ({ id, status }) => base44.entities.Order.update(id, { status }),
@@ -83,7 +87,11 @@ export default function AdminOrders() {
             {filteredOrders.map((order) => {
               const status = statusConfig[order.status] || statusConfig.pending;
               return (
-                <div key={order.id} className="bg-white rounded-xl p-4 lg:p-6 shadow-sm hover:shadow-md transition-shadow">
+                <div key={order.id} className={`bg-white rounded-xl p-4 lg:p-6 transition-all ${
+                  newOrderIds.has(order.id)
+                    ? 'shadow-lg bg-yellow-50 border-2 border-yellow-300'
+                    : 'shadow-sm hover:shadow-md'
+                }`}>
                   <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-2 flex-wrap">

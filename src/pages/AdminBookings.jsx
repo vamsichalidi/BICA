@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { X, Search, Pencil, Car, Bike, Eye, MapPin } from 'lucide-react';
-import { useAdminOrderRefresh } from '@/hooks/useAdminOrderRefresh';
+import { useAdminOrderRefresh } from '@/components/admin/useAdminOrderRefresh';
 
 function Section({ title, children }) {
   return (
