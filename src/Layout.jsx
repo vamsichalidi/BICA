@@ -26,13 +26,24 @@ const HIDDEN_PAGES = [
 function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
-    // Target all possible scroll containers
-    window.scrollTo(0, 0);
-    document.documentElement.scrollTop = 0;
-    document.body.scrollTop = 0;
-    // Also scroll any overflow containers inside #root
-    const root = document.getElementById('root');
-    if (root) root.scrollTop = 0;
+    // Scroll every possible container immediately and after paint
+    const resetScroll = () => {
+      window.scrollTo(0, 0);
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+      ['root', 'app-scroll', 'main-scroll'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.scrollTop = 0;
+      });
+      // Also scroll any element with overflow scroll/auto
+      document.querySelectorAll('[data-scroll-container]').forEach(el => {
+        el.scrollTop = 0;
+      });
+    };
+    resetScroll();
+    // Re-run after React paints the new page
+    const raf = requestAnimationFrame(resetScroll);
+    return () => cancelAnimationFrame(raf);
   }, [pathname]);
   return null;
 }
