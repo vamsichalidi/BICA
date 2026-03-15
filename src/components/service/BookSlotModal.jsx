@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { X, MapPin, Loader2, AlertCircle, Navigation, Droplets, ShoppingCart } from 'lucide-react';
