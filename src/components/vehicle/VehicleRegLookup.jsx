@@ -22,6 +22,12 @@ function safeStr(val) {
   return String(val);
 }
 
+// Normalize a registration number: uppercase, strip spaces/hyphens
+function normalizeReg(reg) {
+  if (!reg) return '';
+  return String(reg).toUpperCase().replace(/[\s\-]/g, '');
+}
+
 export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
   const { selectVehicle } = useVehicle();
   const [registration, setRegistration] = useState('');
@@ -30,6 +36,12 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
   const [showMobileConfirm, setShowMobileConfirm] = useState(false);
   const [pendingVehicle, setPendingVehicle] = useState(null);
   const navigate = useNavigate();
+
+  // Fetch saved vehicles for local DB lookup
+  const { data: savedVehicles = [] } = useQuery({
+    queryKey: ['savedVehicles'],
+    queryFn: () => base44.entities.SavedVehicle.list(),
+  });
 
   const validateRegistration = (reg) => {
     const cleaned = reg.replace(/\s/g, '');
