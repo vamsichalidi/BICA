@@ -108,34 +108,40 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
     let allSaved = [];
     try {
       allSaved = await base44.entities.SavedVehicle.list();
-      console.log('[VehicleRegLookup] Loaded saved vehicles count:', allSaved.length);
-      allSaved.forEach(v => {
-        const r = normalizeReg(v.reg_number || v.registration || '');
-        console.log(`  SavedVehicle id=${v.id} reg="${r}" make=${v.make} model=${v.model}`);
-      });
+      console.log('[VehicleRegLookup] savedVehicles returned:', allSaved.length, allSaved.map(v => ({
+        id: v.id,
+        reg_stored: v.reg_number || v.registration,
+        reg_normalized: normalizeReg(v.reg_number || v.registration || ''),
+        make: v.make,
+        model: v.model,
+      })));
     } catch (err) {
       console.warn('[VehicleRegLookup] Could not load saved vehicles:', err);
     }
 
-    // ── STEP 2: Match against saved vehicles ──
+    // ── STEP 2: Match against saved vehicles using normalized comparison ──
     const localMatch = allSaved.find(v => {
-      const savedReg = normalizeReg(v.reg_number || v.registration || '');
-      return savedReg && savedReg === cleanedReg;
+      const storedRaw = v.reg_number || v.registration || '';
+      const storedNorm = normalizeReg(storedRaw);
+      console.log(`[VehicleRegLookup] Comparing stored="${storedNorm}" vs searched="${cleanedReg}" → ${storedNorm === cleanedReg ? '✅ MATCH' : '❌'}`);
+      return storedNorm.length > 0 && storedNorm === cleanedReg;
     });
 
     if (localMatch) {
-      console.log('[VehicleRegLookup] ✅ Local DB match found! id:', localMatch.id, localMatch);
+      console.log('[VehicleRegLookup] matchedVehicle id:', localMatch.id, localMatch);
       const vehicle = {
         ...localMatch,
         registration: localMatch.reg_number || localMatch.registration || cleanedReg,
         reg_number: localMatch.reg_number || localMatch.registration || cleanedReg,
         fuel_type: localMatch.fuel || localMatch.fuel_type,
       };
+      console.log('[VehicleRegLookup] selectedVehicle set to:', vehicle);
+      console.log('[VehicleRegLookup] API called: NO (local match used)');
       resolveVehicle(vehicle);
       return;
     }
 
-    console.log('[VehicleRegLookup] ❌ No local DB match found. Calling API for:', cleanedReg);
+    console.log('[VehicleRegLookup] matchedVehicle: NONE — API called: YES for:', cleanedReg);
 
     // ── STEP 3: Fall back to API lookup ──
     try {
