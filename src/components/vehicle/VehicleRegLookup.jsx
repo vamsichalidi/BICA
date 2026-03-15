@@ -178,7 +178,7 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
       };
       console.log('[VehicleRegLookup] selectedVehicle set to:', vehicle);
       console.log('[VehicleRegLookup] API called: NO (local match used)');
-      resolveVehicle(vehicle);
+      resolveVehicle(vehicle, 'saved');
       return;
     }
 
