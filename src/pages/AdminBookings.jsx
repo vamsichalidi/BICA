@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { X, Search, Pencil, Car, Bike, Eye, MapPin } from 'lucide-react';
+import { useAdminOrderRefresh } from '@/hooks/useAdminOrderRefresh';
 
 function Section({ title, children }) {
   return (
@@ -59,6 +60,9 @@ export default function AdminBookings() {
     queryKey: ['bookings'],
     queryFn: () => base44.entities.Booking.list('-created_date', 200),
   });
+
+  // Auto-refresh every 60 seconds and detect new bookings
+  const { newOrderIds, unreadCount } = useAdminOrderRefresh(['bookings'], 'Booking');
 
   const updateBooking = useMutation({
     mutationFn: ({ id, data }) => base44.entities.Booking.update(id, data),
@@ -150,7 +154,11 @@ export default function AdminBookings() {
                   {filtered.length === 0 ? (
                     <tr><td colSpan={12} className="px-4 py-10 text-center text-[#6B6B6B]">No bookings found</td></tr>
                   ) : filtered.map(b => (
-                    <tr key={b.id} className="border-t border-gray-100 hover:bg-[#F4F4F4]/40 transition-colors">
+                    <tr key={b.id} className={`border-t border-gray-100 transition-all ${
+                      newOrderIds.has(b.id)
+                        ? 'bg-yellow-50 hover:bg-yellow-100 shadow-sm'
+                        : 'hover:bg-[#F4F4F4]/40'
+                    }`}>
                       <td className="px-3 py-3 font-mono text-xs font-bold text-[#003A70]">{b.bookingRef || b.id.slice(-8)}</td>
                       <td className="px-3 py-3">
                         <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${b.source === 'whatsapp' ? 'bg-green-100 text-green-700' : 'bg-blue-50 text-blue-700'}`}>
