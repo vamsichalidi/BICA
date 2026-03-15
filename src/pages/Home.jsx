@@ -43,13 +43,25 @@ export default function Home() {
   React.useEffect(() => {
     if (!localStorage.getItem('vehicleType')) {
       navigate(createPageUrl('VehicleTypeLanding'));
+      return;
     }
-    // Load selected vehicle from localStorage
+    // Load selected vehicle from localStorage — only if type matches
     const savedVehicle = localStorage.getItem('bica_selected_vehicle');
     if (savedVehicle) {
-      setFoundVehicle(JSON.parse(savedVehicle));
+      try {
+        const v = JSON.parse(savedVehicle);
+        // If vehicle_type is stored, verify it matches current vehicleType
+        if (!v.vehicle_type || v.vehicle_type === vehicleType) {
+          setFoundVehicle(v);
+        } else {
+          // Mismatch: clear stale vehicle
+          localStorage.removeItem('bica_selected_vehicle');
+        }
+      } catch {
+        localStorage.removeItem('bica_selected_vehicle');
+      }
     }
-  }, [navigate]);
+  }, [navigate, vehicleType]);
 
   const { data: categories = MOCK_CATEGORIES } = useQuery({
     queryKey: ['categories', vehicleType],
@@ -189,21 +201,38 @@ export default function Home() {
                   <div className="flex-1">
                     <p className="text-xs font-semibold text-green-700 uppercase tracking-wide">Selected Vehicle</p>
                     <p className="text-sm font-bold text-[#1A1A1A]">
-                      {safeStr(foundVehicle.make)} {safeStr(foundVehicle.model)} {safeStr(foundVehicle.year)} {safeStr(foundVehicle.fuel || foundVehicle.fuel_type)}
-                      {foundVehicle.engine_cc ? ` ${safeStr(foundVehicle.engine_cc)}cc` : ''}
+                      {safeStr(foundVehicle.make)} {safeStr(foundVehicle.model)} ({safeStr(foundVehicle.year)})
+                      {foundVehicle.engine_cc ? ` • ${safeStr(foundVehicle.engine_cc)}cc` : ''}
                     </p>
+                    {(foundVehicle.reg_number || foundVehicle.registration) && (
+                      <span className="inline-block mt-0.5 px-2 py-0.5 bg-[#FFD100] text-[#003A70] text-xs font-bold rounded">
+                        {safeStr(foundVehicle.reg_number || foundVehicle.registration)}
+                      </span>
+                    )}
                   </div>
                 </div>
-                <button
-                  onClick={() => {
-                    setFoundVehicle(null);
-                    localStorage.removeItem('bica_selected_vehicle');
-                    navigate(createPageUrl('VehicleSelection'));
-                  }}
-                  className="text-sm text-green-700 font-semibold hover:text-green-900 underline"
-                >
-                  Change
-                </button>
+                <div className="flex items-center gap-3 shrink-0">
+                  <button
+                    onClick={() => {
+                      setFoundVehicle(null);
+                      localStorage.removeItem('bica_selected_vehicle');
+                      navigate(createPageUrl('VehicleSelection'));
+                    }}
+                    className="text-sm text-green-700 font-semibold hover:text-green-900 underline"
+                  >
+                    Change
+                  </button>
+                  <button
+                    onClick={() => {
+                      setFoundVehicle(null);
+                      localStorage.removeItem('bica_selected_vehicle');
+                    }}
+                    className="text-sm text-red-600 font-semibold hover:text-red-800 flex items-center gap-0.5"
+                    title="Remove vehicle"
+                  >
+                    ❌
+                  </button>
+                </div>
               </div>
             </PageContainer>
           </div>

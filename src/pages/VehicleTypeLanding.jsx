@@ -7,6 +7,11 @@ export default function VehicleTypeLanding() {
   const navigate = useNavigate();
 
   const selectVehicleType = (type) => {
+    const current = localStorage.getItem('vehicleType');
+    if (current && current !== type) {
+      // Clear selected vehicle when switching type
+      localStorage.removeItem('bica_selected_vehicle');
+    }
     localStorage.setItem('vehicleType', type);
     navigate(createPageUrl('Home'));
   };
