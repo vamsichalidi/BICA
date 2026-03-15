@@ -135,7 +135,7 @@ export default function Layout({ children, currentPageName }) {
             }
           `}</style>
           
-          <div className="w-full bg-white min-h-screen relative overflow-x-hidden flex flex-col">
+          <div id="app-scroll" className="w-full bg-white min-h-screen relative overflow-x-hidden flex flex-col">
             <main key={location.pathname} className={`flex-1 page-enter${!HIDDEN_PAGES.includes(currentPageName) ? ' pb-20 lg:pb-0' : ''}`}>
               {children}
             </main>
