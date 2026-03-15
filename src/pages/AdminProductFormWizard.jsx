@@ -305,8 +305,8 @@ export default function AdminProductFormWizard() {
     !formData.vehicle_type || c.vehicle_type === formData.vehicle_type
   );
 
-  // While loading an existing product (or categories haven't arrived yet), show spinner
-  if (productId && (isLoadingProduct || isLoadingCategories_q)) {
+  // Show spinner until product + categories loaded AND form is initialized
+  if (productId && (isLoadingProduct || isLoadingCategories_q || !formDataInitialized)) {
     return (
       <AdminLayout currentPage="AdminProducts">
         <div className="flex items-center justify-center min-h-[60vh]">
