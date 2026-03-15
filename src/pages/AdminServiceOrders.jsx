@@ -26,6 +26,7 @@ const ORDER_COLORS = {
 
 export default function AdminServiceOrders() {
   const qc = useQueryClient();
+  const vehicleMode = localStorage.getItem('vehicleMode') || 'car';
   const [search, setSearch] = useState('');
   const [filterPayment, setFilterPayment] = useState('all');
   const [filterStatus, setFilterStatus] = useState('all');
@@ -33,7 +34,7 @@ export default function AdminServiceOrders() {
   const [generatingId, setGeneratingId] = useState(null);
 
   const { data: orders = [], isLoading } = useQuery({
-    queryKey: ['serviceOrders'],
+    queryKey: ['serviceOrders', vehicleMode],
     queryFn: () => base44.entities.UnifiedOrder.list('-created_date', 200),
   });
 

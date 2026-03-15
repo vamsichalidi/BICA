@@ -17,18 +17,22 @@ export default function AdminServiceCombos() {
 
 
   const vehicle = localStorage.getItem('vehicleMode') || 'car';
+  const BIKE_COMBO_IDS = ['basic', 'smart', 'pro'];
 
 const { data: combos = [], isLoading } = useQuery({
   queryKey: ['serviceComboConfigs', vehicle],
   queryFn: () => {
     if (vehicle === 'bike') {
-      return base44.entities.BikeServiceCombo.list();
+      return base44.entities.BikeServiceCombo.list('sortOrder');
     }
     return base44.entities.ServiceComboConfig.list('sortOrder');
   }
 });
 
-const visibleCombos = combos;
+// Bike mode: only show basic/smart/pro (no proLite)
+const visibleCombos = vehicle === 'bike'
+  ? combos.filter(c => BIKE_COMBO_IDS.includes(c.comboId))
+  : combos;
 
   const save = useMutation({
   mutationFn: (d) => {
@@ -76,7 +80,9 @@ const visibleCombos = combos;
     <AdminLayout currentPage="AdminServiceCombos">
       <div className="p-6 max-w-4xl">
         <div className="flex justify-between items-center mb-6">
-          <h1 className="text-2xl font-bold text-[#1A1A1A]">Service Combos</h1>
+          <h1 className="text-2xl font-bold text-[#1A1A1A]">
+            {vehicle === 'bike' ? 'Bike Service Combos' : 'Car Service Combos'}
+          </h1>
           <Button onClick={openAdd} className="bg-[#003A70] hover:bg-[#002855]"><Plus className="w-4 h-4 mr-2" />Add Combo</Button>
         </div>
 
