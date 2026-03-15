@@ -172,7 +172,7 @@ export default function CarServiceCombos() {
 
         {selectedCombo && vehicle && (
           <div className="lg:w-80 mt-8 lg:mt-0 shrink-0">
-            <div className="lg:sticky lg:top-4">
+            <div className="lg:sticky lg:top-20">
               <ServicePriceSummary
                 vehicle={vehicle}
                 selectedCombo={selectedCombo}
