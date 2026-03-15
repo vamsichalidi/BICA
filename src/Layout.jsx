@@ -119,7 +119,7 @@ export default function Layout({ children, currentPageName }) {
           `}</style>
           
           <div className="w-full bg-white min-h-screen relative overflow-x-hidden flex flex-col">
-            <main className="flex-1 page-enter">
+            <main className={`flex-1 page-enter${!HIDDEN_PAGES.includes(currentPageName) ? ' pb-20 lg:pb-0' : ''}`}>
               {children}
             </main>
             {!HIDDEN_PAGES.includes(currentPageName) && <BicaFooter />}
