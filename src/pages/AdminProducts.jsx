@@ -55,7 +55,7 @@ export default function AdminProducts() {
   });
 
   // Build a category-id → vehicle_type map for products that lack vehicle_type
-  const categoryVehicleMap = React.useMemo(() => {
+  const categoryVehicleMap = useMemo(() => {
     const map = {};
     categories.forEach(c => { if (c.id && c.vehicle_type) map[c.id] = c.vehicle_type; });
     return map;
