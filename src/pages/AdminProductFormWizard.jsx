@@ -71,7 +71,7 @@ export default function AdminProductFormWizard() {
     enabled: !!productId,
   });
 
-  const [formDataInitialized, setFormDataInitialized] = useState(false);
+  const [formDataInitialized, setFormDataInitialized] = useState(!productId); // true if creating new
 
   useEffect(() => {
     // Need both product and categories before we can prefill
