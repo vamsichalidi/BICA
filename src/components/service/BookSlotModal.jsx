@@ -618,16 +618,21 @@ export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, s
 
 function ModalShell({ children, onClose, title, step, totalSteps }) {
   React.useEffect(() => {
-    // Lock background scroll when modal opens
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    // Also lock the app-scroll container
+    // Lock scroll using scroll position trick (avoids layout shift)
+    const scrollY = window.scrollY;
     const appScroll = document.getElementById('app-scroll');
-    const prevAppScroll = appScroll ? appScroll.style.overflow : '';
-    if (appScroll) appScroll.style.overflow = 'hidden';
+    const prevAppScrollY = appScroll ? appScroll.scrollTop : 0;
+
+    document.body.style.position = 'fixed';
+    document.body.style.top = `-${scrollY}px`;
+    document.body.style.width = '100%';
+
     return () => {
-      document.body.style.overflow = prev;
-      if (appScroll) appScroll.style.overflow = prevAppScroll;
+      document.body.style.position = '';
+      document.body.style.top = '';
+      document.body.style.width = '';
+      window.scrollTo(0, scrollY);
+      if (appScroll) appScroll.scrollTop = prevAppScrollY;
     };
   }, []);
 
