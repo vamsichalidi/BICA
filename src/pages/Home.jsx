@@ -64,7 +64,7 @@ export default function Home() {
     }
   }, [navigate, vehicleType]);
 
-  const { data: categories = MOCK_CATEGORIES } = useQuery({
+  const { data: categories = MOCK_CATEGORIES, isLoading: loadingCategories } = useQuery({
     queryKey: ['categories', vehicleType],
     queryFn: async () => {
       const cats = await base44.entities.Category.filter({ vehicle_type: vehicleType });
