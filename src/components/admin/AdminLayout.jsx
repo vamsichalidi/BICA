@@ -157,13 +157,14 @@ export default function AdminLayout({ children, currentPage }) {
             const Icon = item.icon;
             const isActive = currentPage === item.page || item.subItems?.some(sub => sub.page === currentPage);
             const isExpanded = expandedItem === item.name;
+            const showNewBadge = item.name === 'Service' && (currentPage === 'AdminBookings' || currentPage === 'AdminServiceOrders');
 
             if (item.subItems) {
               return (
                 <div key={item.name}>
                   <button
                     onClick={() => setExpandedItem(isExpanded ? null : item.name)}
-                    className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-lg transition-colors ${
+                    className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-lg transition-colors relative ${
                       isActive 
                         ? 'bg-[#003A70] text-white' 
                         : 'text-[#6B6B6B] hover:bg-[#F4F4F4]'
@@ -171,6 +172,11 @@ export default function AdminLayout({ children, currentPage }) {
                   >
                     <Icon className="w-5 h-5" />
                     <span className="text-sm font-medium flex-1 text-left">{item.name}</span>
+                    {showNewBadge && (
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 bg-red-500 text-white text-xs px-2 py-0.5 rounded-full font-semibold">
+                        NEW
+                      </span>
+                    )}
                     <ChevronDown className={`w-4 h-4 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
                   </button>
                   {isExpanded && (
