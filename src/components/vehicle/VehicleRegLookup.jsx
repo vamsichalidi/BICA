@@ -255,7 +255,10 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
 
   const handleProceed = async () => {
     setShowMobileConfirm(false);
-    // Always save to VehicleContext
+    // If vehicle came from VehicleLookup cache or API, save it to SavedVehicle now
+    if (pendingVehicleSource === 'cache' || pendingVehicleSource === 'api') {
+      await saveToSavedVehicle(pendingVehicle);
+    }
     await selectVehicle(pendingVehicle);
     if (onVehicleFound) {
       onVehicleFound(pendingVehicle);
