@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
+import { useQuery } from '@tanstack/react-query';
 import { X, MapPin, Loader2, AlertCircle, Navigation, Droplets, ShoppingCart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -7,15 +8,15 @@ import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { getOrCreateCart } from '@/components/cart/useCart';
 
-const OIL_OPTIONS = [
-  { id: 'oem',     label: 'OEM-Spec Fully Synthetic', note: 'Included in combo', price: 0 },
-  { id: 'idemitsu', label: 'Upgrade to Idemitsu',     note: 'Enhanced engine protection', price: 300 },
-  { id: 'castrol',  label: 'Upgrade to Castrol',       note: 'Premium performance formula', price: 500 },
+// Fallback oil options in case OilConfig is not yet populated
+const FALLBACK_CAR_OILS = [
+  { id: 'oem',      label: 'OEM-Spec Fully Synthetic',     note: 'Included in service plan', upgradePrice: 0, isDefault: true },
+  { id: 'idemitsu', label: 'Upgrade to Idemitsu Synthetic', note: 'Enhanced engine protection', upgradePrice: 300, isDefault: false },
+  { id: 'castrol',  label: 'Upgrade to Castrol Premium',    note: 'Premium performance formula', upgradePrice: 500, isDefault: false },
 ];
-
-const BIKE_OIL_OPTIONS = [
-  { id: 'oem',     label: 'OEM-Spec Fully Synthetic', note: 'Included in combo', price: 0 },
-  { id: 'premium', label: 'Upgrade to Premium Performance Oil', note: 'Enhanced protection for your bike', price: 200 },
+const FALLBACK_BIKE_OILS = [
+  { id: 'oem',     label: 'OEM-Spec Fully Synthetic',          note: 'Included in service plan',            upgradePrice: 0,   isDefault: true },
+  { id: 'premium', label: 'Upgrade to Premium Performance Oil', note: 'Enhanced protection for your bike', upgradePrice: 200, isDefault: false },
 ];
 
 const ADDON_GROUPS = [
