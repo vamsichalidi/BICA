@@ -521,21 +521,21 @@ garageArea: !isHomeService ? selectedGarage?.area || '' : '',
                   key={oil.id}
                   onClick={() => setSelectedOil(oil.id)}
                   className={`w-full flex items-start gap-3 p-4 rounded-xl border-2 transition-all text-left ${
-                    selectedOil === oil.id
+                    selectedOilId === oil.id
                       ? 'border-[#003A70] bg-[#003A70]/5'
                       : 'border-gray-200 hover:border-gray-300'
                   }`}
                 >
                   <div className={`mt-0.5 w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${
-                    selectedOil === oil.id ? 'border-[#003A70]' : 'border-gray-400'
+                    selectedOilId === oil.id ? 'border-[#003A70]' : 'border-gray-400'
                   }`}>
-                    {selectedOil === oil.id && <div className="w-2 h-2 rounded-full bg-[#003A70]" />}
+                    {selectedOilId === oil.id && <div className="w-2 h-2 rounded-full bg-[#003A70]" />}
                   </div>
                   <div className="flex-1">
                     <div className="flex justify-between items-center">
                       <span className="font-semibold text-sm text-[#1A1A1A]">{oil.label}</span>
-                      {oil.price > 0 ? (
-                        <span className="text-sm font-bold text-[#003A70]">+₹{oil.price}</span>
+                      {oil.upgradePrice > 0 ? (
+                        <span className="text-sm font-bold text-[#003A70]">+₹{oil.upgradePrice}</span>
                       ) : (
                         <span className="text-xs text-green-600 font-semibold bg-green-50 px-2 py-0.5 rounded-full">Included</span>
                       )}
