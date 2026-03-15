@@ -19,6 +19,8 @@ import FilterDrawer from '@/components/products/FilterDrawer';
 import VehicleRequiredDialog from '@/components/vehicle/VehicleRequiredDialog';
 import { useVehicle } from '@/components/vehicle/VehicleContext';
 import { createPageUrl } from '@/utils';
+import VehicleLoader from '@/components/loading/VehicleLoader';
+import { ProductCardSkeleton } from '@/components/loading/ProductCardSkeleton';
 
 const MOCK_PRODUCTS = [
   { id: '1', name: 'Premium Brake Pads Set - Front', brand: 'Brembo', price: 45.99, original_price: 59.99, image_url: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=300&h=300&fit=crop', stock_quantity: 15 },
