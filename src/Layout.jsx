@@ -1,5 +1,6 @@
 import React from 'react';
 import { useEffect } from "react";
+import { useLocation } from 'react-router-dom';
 import { VehicleProvider } from './components/vehicle/VehicleContext';
 import { CartProvider } from './components/cart/CartContext';
 import ErrorBoundary from './components/ErrorBoundary';
