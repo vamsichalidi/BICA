@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import ReactDOM from 'react-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import AdminLayout from '@/components/admin/AdminLayout';
@@ -237,7 +238,7 @@ export default function AdminBookings() {
       </div>
 
 {/* View Modal */}
-{viewModal && (
+{viewModal && ReactDOM.createPortal(
   <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
     <div className="bg-white rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
       {/* Header */}
@@ -344,11 +345,12 @@ export default function AdminBookings() {
         <Button onClick={() => setViewModal(null)} className="w-full h-10 bg-[#003A70] hover:bg-[#002855]">Close</Button>
       </div>
     </div>
-  </div>
+  </div>,
+  document.body
 )}
 
       {/* Edit Modal */}
-      {editModal && (
+      {editModal && ReactDOM.createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="bg-white rounded-2xl w-full max-w-md shadow-2xl">
             <div className="flex justify-between items-center p-5 border-b">
@@ -428,7 +430,8 @@ export default function AdminBookings() {
               </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </AdminLayout>
   );
