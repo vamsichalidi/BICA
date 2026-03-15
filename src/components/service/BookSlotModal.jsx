@@ -258,55 +258,70 @@ export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, s
       } else {
         await base44.entities.CartItem.create(cartItemData);
       }
-      const bookingRef = `WEB-${mobile}-${Date.now()}`;
-      await base44.entities.Booking.create({
-  vehicleMake: vehicle?.make || '',
-  vehicleModel: vehicle?.model || '',
-  fuel: vehicle?.fuel || '',
-  engineCC: vehicle?.engineCC || vehicle?.engine_cc || 0,
+      // Build Google Maps URL
+      let googleMapsUrl = '';
+      if (serviceMode === 'home') {
+        if (userCoords?.lat && userCoords?.lng) {
+          googleMapsUrl = `https://www.google.com/maps?q=${userCoords.lat},${userCoords.lng}`;
+        } else {
+          const addr = encodeURIComponent(`${flatNo} ${street} ${city} ${pincode} India`);
+          googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${addr}`;
+        }
+      } else if (serviceMode === 'garage' && selectedGarage) {
+        if (selectedGarage.latitude && selectedGarage.longitude) {
+          googleMapsUrl = `https://www.google.com/maps?q=${selectedGarage.latitude},${selectedGarage.longitude}`;
+        } else {
+          const addr = encodeURIComponent(`${selectedGarage.name} ${selectedGarage.address} India`);
+          googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${addr}`;
+        }
+      }
 
-  comboId: selectedCombo || '',
-  comboName: COMBO_NAMES[selectedCombo] || '',
+      const bookingPayload = {
+        vehicleMake: vehicle?.make || '',
+        vehicleModel: vehicle?.model || '',
+        fuel: vehicle?.fuel || '',
+        engineCC: vehicle?.engineCC || vehicle?.engine_cc || 0,
+        vehicleType: isBike ? 'bike' : 'car',
 
- serviceMode: serviceMode || '',
+        comboId: selectedCombo || '',
+        comboName: COMBO_NAMES[selectedCombo] || '',
+        serviceMode,
 
-homeAddressLine1: `${flatNo || ''} ${street || ''}`.trim(),
-homeLandmark: landmark || '',
-homeCity: city || '',
-homePincode: pincode || '',
+        // Home address fields (only populated for home service)
+        homeAddressLine1: serviceMode === 'home' ? `${flatNo || ''} ${street || ''}`.trim() : '',
+        homeLandmark: serviceMode === 'home' ? (landmark || '') : '',
+        homeCity: serviceMode === 'home' ? city : '',
+        homePincode: serviceMode === 'home' ? pincode : '',
 
-userLat: userCoords?.lat || null,
-userLng: userCoords?.lng || null,
+        // User coordinates (home service)
+        userLat: serviceMode === 'home' ? (userCoords?.lat || null) : null,
+        userLng: serviceMode === 'home' ? (userCoords?.lng || null) : null,
 
-  selectedGarageId: serviceMode === 'garage' ? selectedGarage?.id || '' : '',
-  selectedGarageName: serviceMode === 'garage' ? selectedGarage?.name || '' : '',
-  garageAddress: serviceMode === 'garage' ? selectedGarage?.address || '' : '',
-garageArea: serviceMode === 'garage' ? selectedGarage?.area || '' : '',
+        // Garage fields (only populated for garage service)
+        selectedGarageId: serviceMode === 'garage' ? (selectedGarage?.id || '') : '',
+        selectedGarageName: serviceMode === 'garage' ? (selectedGarage?.name || '') : '',
+        garageAddress: serviceMode === 'garage' ? (selectedGarage?.address || '') : '',
+        garageArea: serviceMode === 'garage' ? (selectedGarage?.area || '') : '',
+        garageLat: serviceMode === 'garage' ? (selectedGarage?.latitude || null) : null,
+        garageLng: serviceMode === 'garage' ? (selectedGarage?.longitude || null) : null,
 
-  userLat: userCoords?.lat || 0,
-  userLng: userCoords?.lng || 0,
+        // Google Maps navigation URL
+        googleMapsUrl,
 
-  selectedDate: selectedDate || '',
-  selectedTime: selectedTime || '',
+        selectedDate: selectedDate || '',
+        selectedTime: selectedTime || '',
+        totalPrice: finalTotalPrice || 0,
 
-  totalPrice: finalTotalPrice || 0,
+        name: name || '',
+        mobileNumber: mobile || '',
 
-  name: name || '',
-  mobileNumber: mobile || '',
- homeAddressLine1: isHomeService ? `${flatNo || ''} ${street || ''}`.trim() : '',
-homeLandmark: isHomeService ? (landmark || '') : '',
-homeCity: isHomeService ? (city || '') : '',
-homePincode: isHomeService ? (pincode || '') : '',
-garageAddress: !isHomeService ? selectedGarage?.address || '' : '',
-garageArea: !isHomeService ? selectedGarage?.area || '' : '',
+        source: 'website',
+        status: 'pending',
+        bookingRef: `WEB-${mobile}-${Date.now()}`,
+      };
 
-  vehicleType: isBike ? 'bike' : 'car',
-
-  source: 'website',
-  status: 'pending',
-
-  bookingRef: `WEB-${mobile}-${Date.now()}`
-});
+      console.log('[BookSlotModal] Booking payload:', JSON.stringify(bookingPayload, null, 2));
+      await base44.entities.Booking.create(bookingPayload);
 
 
 
