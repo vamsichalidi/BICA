@@ -79,7 +79,7 @@ export default function CarServiceCombos() {
   const [isHomeService, setIsHomeService]   = useState(true);
   const [selectedAddOns, setSelectedAddOns] = useState([]);
 
-  const { tierPricing, addons, homeServiceFee } = useServiceData();
+  const { tierPricing, addons, homeServiceFee, isLoading } = useServiceData();
   const tier = vehicle ? getTier(vehicle.engineCC) : null;
 
   const getComboPrice = (key) => {
