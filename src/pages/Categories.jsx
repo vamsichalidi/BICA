@@ -111,25 +111,25 @@ export default function Categories() {
           {loadingCategories
             ? [...Array(9)].map((_, i) => <CategoryCardSkeleton key={i} />)
             : displayCategories.filter(c => c.slug !== 'service-combo').map((category) => {
-            const Icon = iconMap[category.icon] || Cog;
-            return (
-              <Link
-                key={category.id}
-                to={(category.slug === 'service-parts-car' || category.slug === 'service-parts-bike') 
-                  ? createPageUrl('ServiceParts')
-                  : createPageUrl('SubCategories') + `?slug=${category.slug}`}
-                onClick={(e) => handleCategoryClick(category, e)}
-                className="bg-white rounded-xl p-4 flex flex-col items-center text-center hover:shadow-md transition-all group border border-gray-100 hover:border-[#003A70]"
-              >
-                <div className="w-14 h-14 rounded-full bg-[#F4F4F4] group-hover:bg-[#003A70]/10 flex items-center justify-center mb-3 transition-colors">
-                  <Icon className="w-7 h-7 text-[#003A70]" />
-                </div>
-                <h3 className="text-sm font-semibold text-[#1A1A1A] leading-tight">
-                  {category.name}
-                </h3>
-              </Link>
-            );
-          })}
+                const Icon = iconMap[category.icon] || Cog;
+                return (
+                  <Link
+                    key={category.id}
+                    to={(category.slug === 'service-parts-car' || category.slug === 'service-parts-bike') 
+                      ? createPageUrl('ServiceParts')
+                      : createPageUrl('SubCategories') + `?slug=${category.slug}`}
+                    onClick={(e) => handleCategoryClick(category, e)}
+                    className="bg-white rounded-xl p-4 flex flex-col items-center text-center hover:shadow-md transition-all group border border-gray-100 hover:border-[#003A70]"
+                  >
+                    <div className="w-14 h-14 rounded-full bg-[#F4F4F4] group-hover:bg-[#003A70]/10 flex items-center justify-center mb-3 transition-colors">
+                      <Icon className="w-7 h-7 text-[#003A70]" />
+                    </div>
+                    <h3 className="text-sm font-semibold text-[#1A1A1A] leading-tight">
+                      {category.name}
+                    </h3>
+                  </Link>
+                );
+              })
           }
         </div>
 
