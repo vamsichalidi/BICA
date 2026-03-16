@@ -18,61 +18,60 @@ export default function LaunchingSoonPlaceholder({ categoryName }) {
   const navigate = useNavigate();
 
   return (
-    <div className="flex items-center justify-center min-h-[60vh] px-4">
-      <div className="bg-white rounded-2xl shadow-lg p-8 max-w-md w-full text-center border border-gray-100">
-        {/* Icon */}
-        <div className="w-20 h-20 rounded-full bg-[#FFD100] flex items-center justify-center mx-auto mb-6">
-          <Wrench className="w-10 h-10 text-[#003A70]" />
+    <div className="flex items-center justify-center px-4 py-4">
+      <div className="bg-white rounded-2xl shadow-lg p-5 max-w-sm w-full text-center border border-gray-100">
+        {/* Icon + Title row */}
+        <div className="flex items-center justify-center gap-3 mb-2">
+          <div className="w-12 h-12 rounded-full bg-[#FFD100] flex items-center justify-center flex-shrink-0">
+            <Wrench className="w-6 h-6 text-[#003A70]" />
+          </div>
+          <div className="text-left">
+            <h2 className="text-lg font-bold text-[#003A70] leading-tight">BICA Parts Store</h2>
+            <div className="inline-block bg-[#FFD100] text-[#003A70] font-bold text-xs px-3 py-0.5 rounded-full mt-1">
+              Launching Soon
+            </div>
+          </div>
         </div>
 
-        {/* Title */}
-        <h2 className="text-2xl font-bold text-[#003A70] mb-2">
-          BICA Parts Store
-        </h2>
-        <div className="inline-block bg-[#FFD100] text-[#003A70] font-bold text-sm px-4 py-1 rounded-full mb-5">
-          Launching Soon
-        </div>
-
-        {/* Message */}
-        <p className="text-[#6B6B6B] text-sm leading-relaxed mb-4">
+        <p className="text-[#6B6B6B] text-xs leading-relaxed mb-3">
           We are preparing genuine OEM-grade parts for both cars and bikes.
         </p>
 
-        {/* Parts list */}
-        <div className="bg-[#F4F4F4] rounded-xl p-4 text-left mb-6">
-          <p className="text-xs font-semibold text-[#003A70] uppercase tracking-wide mb-3">
+        {/* Parts list - 2 columns to save vertical space */}
+        <div className="bg-[#F4F4F4] rounded-xl p-3 text-left mb-3">
+          <p className="text-xs font-semibold text-[#003A70] uppercase tracking-wide mb-2">
             Soon available parts include:
           </p>
-          <ul className="space-y-1.5">
+          <div className="grid grid-cols-2 gap-x-2 gap-y-1">
             {PARTS_LIST.map((part) => (
-              <li key={part} className="flex items-center gap-2 text-sm text-[#1A1A1A]">
+              <div key={part} className="flex items-center gap-1.5 text-xs text-[#1A1A1A]">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#FFD100] flex-shrink-0" />
                 {part}
-              </li>
+              </div>
             ))}
-          </ul>
+          </div>
         </div>
 
-        <p className="text-sm text-[#6B6B6B] mb-6">
+        <p className="text-xs text-[#6B6B6B] mb-4">
           For now you can book professional doorstep service with BICA mechanics.
         </p>
 
         {/* Buttons */}
-        <div className="flex flex-col gap-3">
+        <div className="flex gap-2">
           <Button
             onClick={() => navigate(createPageUrl('CarServiceCombos'))}
-            className="w-full bg-[#003A70] hover:bg-[#002855] text-white h-12 text-base font-semibold"
+            className="flex-1 bg-[#003A70] hover:bg-[#002855] text-white h-10 text-sm font-semibold"
           >
-            <Wrench className="w-4 h-4 mr-2" />
+            <Wrench className="w-3.5 h-3.5 mr-1.5" />
             Book Service
           </Button>
           <Button
             variant="outline"
             onClick={() => navigate(createPageUrl('Categories'))}
-            className="w-full h-12 border-[#003A70] text-[#003A70] hover:bg-[#003A70]/5 font-medium"
+            className="flex-1 h-10 border-[#003A70] text-[#003A70] hover:bg-[#003A70]/5 text-sm"
           >
-            Browse Other Categories
-            <ChevronRight className="w-4 h-4 ml-1" />
+            Categories
+            <ChevronRight className="w-3.5 h-3.5 ml-1" />
           </Button>
         </div>
       </div>
