@@ -20,6 +20,7 @@ import VehicleRequiredDialog from '@/components/vehicle/VehicleRequiredDialog';
 import { useVehicle } from '@/components/vehicle/VehicleContext';
 import { createPageUrl } from '@/utils';
 import VehicleLoader from '@/components/loading/VehicleLoader';
+import LaunchingSoonPlaceholder from '@/components/products/LaunchingSoonPlaceholder';
 import { ProductCardSkeleton } from '@/components/loading/ProductCardSkeleton';
 
 const MOCK_PRODUCTS = [

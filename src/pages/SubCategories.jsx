@@ -11,6 +11,7 @@ import VehicleRequiredDialog from '@/components/vehicle/VehicleRequiredDialog';
 import FitmentRequiredModal from '@/components/products/FitmentRequiredModal';
 import { useVehicle } from '@/components/vehicle/VehicleContext';
 import { Button } from '@/components/ui/button';
+import LaunchingSoonPlaceholder from '@/components/products/LaunchingSoonPlaceholder';
 
 const iconMap = {
   'Disc': Disc,
