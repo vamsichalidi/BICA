@@ -316,30 +316,7 @@ export default function ProductListing() {
             {[...Array(5)].map((_, i) => <ProductCardSkeleton key={i} />)}
           </div>
         ) : filteredProducts.length === 0 ? (
-          <div className="bg-white rounded-xl p-8 text-center space-y-4">
-            <p className="text-[#1A1A1A] font-semibold text-lg">No products found</p>
-            {selectedVehicle ? (
-              <>
-                <p className="text-[#6B6B6B]">We couldn't find parts that fit your {selectedVehicle.make} {selectedVehicle.model} ({selectedVehicle.year})</p>
-                <Button
-                  onClick={() => navigate(createPageUrl('VehicleSelection'))}
-                  className="bg-[#003A70] hover:bg-[#002855]"
-                >
-                  Change Vehicle
-                </Button>
-              </>
-            ) : (
-              <>
-                <p className="text-[#6B6B6B]">No products available in this category</p>
-                <Button
-                  onClick={() => navigate(createPageUrl('Categories'))}
-                  className="bg-[#003A70] hover:bg-[#002855]"
-                >
-                  Browse Categories
-                </Button>
-              </>
-            )}
-          </div>
+          <LaunchingSoonPlaceholder />
         ) : (
           <div className="space-y-3">
             {filteredProducts.map((product) => (

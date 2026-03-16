@@ -473,18 +473,9 @@ export default function SubCategories() {
           </>
         )}
 
-        {/* No Products Message - Only show if vehicle selected, no subcategories, and truly 0 products */}
+        {/* Launching Soon - Only show if vehicle selected, no subcategories, and truly 0 products */}
         {!hasSubcategories && selectedVehicle && products.length === 0 && !productsLoading && (
-          <div className="bg-white rounded-xl p-8 text-center space-y-3">
-            <p className="text-[#1A1A1A] font-semibold text-lg">No products in this category</p>
-            <p className="text-[#6B6B6B]">There are currently no products available in {categoryName}</p>
-            <Button
-              onClick={() => navigate(createPageUrl('Categories'))}
-              className="bg-[#003A70] hover:bg-[#002855] mt-4"
-            >
-              Browse Other Categories
-            </Button>
-          </div>
+          <LaunchingSoonPlaceholder categoryName={categoryName} />
         )}
       </div>
 
