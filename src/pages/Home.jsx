@@ -331,7 +331,7 @@ export default function Home() {
                 <h3 className="text-lg font-bold text-white mb-0.5">
                   BICA Service Plans
                 </h3>
-                <p className="text-sm text-white/80">
+                <p className="hidden sm:block text-sm text-white/80">
                   Choose your service plan &amp; book now
                 </p>
               </div>
