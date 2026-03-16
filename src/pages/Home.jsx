@@ -322,7 +322,12 @@ export default function Home() {
         {/* Service Combo Banner */}
         <div className="rounded-xl overflow-hidden">
           <button
-            onClick={() => setServiceComboOpen(o => !o)}
+            onClick={() => {
+              setServiceComboOpen(true);
+              setTimeout(() => {
+                servicePlanRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }, 50);
+            }}
             className="w-full bg-gradient-to-r from-[#003A70] to-[#0052a3] rounded-xl p-4 flex items-center justify-between hover:shadow-lg transition-all">
             <div className="flex items-center gap-4">
               <div className="w-14 h-14 rounded-full bg-[#FFD100] flex items-center justify-center shrink-0">
@@ -339,13 +344,15 @@ export default function Home() {
             </div>
             <div className="flex items-center gap-1.5 bg-[#FFD100] text-[#003A70] font-bold text-sm px-3 py-2 rounded-lg shrink-0">
               Book Now
-              <ChevronRight className={`w-4 h-4 transition-transform ${serviceComboOpen ? 'rotate-90' : ''}`} />
+              <ChevronRight className="w-4 h-4" />
             </div>
           </button>
 
-          {serviceComboOpen && (
-            <ServiceComboPanel vehicle={foundVehicle} />
-          )}
+          <div ref={servicePlanRef}>
+            {serviceComboOpen && (
+              <ServiceComboPanel vehicle={foundVehicle} />
+            )}
+          </div>
         </div>
 
         {/* Categories Grid */}
