@@ -40,6 +40,7 @@ export default function Home() {
   const vehicleType = localStorage.getItem('vehicleType') || 'car';
   const [foundVehicle, setFoundVehicle] = useState(null);
   const [serviceComboOpen, setServiceComboOpen] = useState(false);
+  const servicePlanRef = React.useRef(null);
 
   React.useEffect(() => {
     if (!localStorage.getItem('vehicleType')) {
