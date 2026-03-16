@@ -329,14 +329,17 @@ export default function Home() {
               </div>
               <div className="text-left">
                 <h3 className="text-lg font-bold text-white mb-0.5">
-                  {serviceComboCategory?.name || 'BICA Service Plans'}
+                  BICA Service Plans
                 </h3>
-                <p className="text-sm text-white/90">
-                  {serviceComboCategory?.description || 'Complete service plans for your vehicle'}
+                <p className="text-sm text-white/80">
+                  Choose your service plan &amp; book now
                 </p>
               </div>
             </div>
-            <ChevronRight className={`w-6 h-6 text-white shrink-0 transition-transform ${serviceComboOpen ? 'rotate-90' : ''}`} />
+            <div className="flex items-center gap-1.5 bg-[#FFD100] text-[#003A70] font-bold text-sm px-3 py-2 rounded-lg shrink-0">
+              Book Now
+              <ChevronRight className={`w-4 h-4 transition-transform ${serviceComboOpen ? 'rotate-90' : ''}`} />
+            </div>
           </button>
 
           {serviceComboOpen && (
