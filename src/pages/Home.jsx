@@ -207,40 +207,29 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Service Combo Banner */}
-        <div className="rounded-xl overflow-hidden">
-          <button
-            onClick={() => {
-              setServiceComboOpen(true);
-              setTimeout(() => {
-                servicePlanRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              }, 50);
-            }}
-            className="w-full bg-gradient-to-r from-[#003A70] to-[#0052a3] rounded-xl p-4 flex items-center justify-between gap-3 hover:shadow-lg transition-all">
+        {/* Service Plans Section — always visible */}
+        <div ref={servicePlanRef} className="rounded-xl overflow-hidden">
+          {/* Banner header with Book Now CTA */}
+          <div className="bg-gradient-to-r from-[#003A70] to-[#0052a3] rounded-t-xl p-4 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-11 h-11 rounded-full bg-[#FFD100] flex items-center justify-center shrink-0">
                 <Wrench className="w-6 h-6 text-[#003A70]" />
               </div>
               <div className="text-left min-w-0">
-                <h3 className="text-base sm:text-lg font-bold text-white mb-0.5 truncate">
-                  BICA Service Plans
-                </h3>
-                <p className="hidden sm:block text-sm text-white/80 truncate">
-                  Choose your service plan &amp; book now
-                </p>
+                <h3 className="text-base sm:text-lg font-bold text-white mb-0.5 truncate">BICA Service Plans</h3>
+                <p className="hidden sm:block text-sm text-white/80 truncate">Choose your plan &amp; book now</p>
               </div>
             </div>
-            <div className="flex items-center gap-1.5 bg-[#FFD100] text-[#003A70] font-bold text-xs sm:text-sm px-2.5 sm:px-3 py-2 rounded-lg shrink-0">
+            <button
+              onClick={() => servicePlanRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+              className="flex items-center gap-1.5 bg-[#FFD100] text-[#003A70] font-bold text-xs sm:text-sm px-2.5 sm:px-3 py-2 rounded-lg shrink-0 hover:bg-[#e6bc00] transition-colors"
+            >
               Book Now
               <ChevronRight className="w-4 h-4" />
-            </div>
-          </button>
-
-          <div ref={servicePlanRef}>
-            {serviceComboOpen && (
-              <ServiceComboPanel vehicle={selectedVehicle} />
-            )}
+            </button>
           </div>
+
+          <ServiceComboPanel vehicle={selectedVehicle} />
         </div>
 
         {/* Categories Grid */}
