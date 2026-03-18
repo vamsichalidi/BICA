@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import TopHeader from '@/components/navigation/TopHeader';
+import { useNavigate } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import RCLookupSection from '@/components/service/RCLookupSection';
 import BikeServiceCombosContent from '@/components/service/BikeServiceCombosContent';
 import { useVehicle } from '@/components/vehicle/VehicleContext';
 
 export default function BikeServiceCombos() {
+  const navigate = useNavigate();
   const [vehicle, setVehicle] = useState(null);
   const { selectedVehicle } = useVehicle();
 
