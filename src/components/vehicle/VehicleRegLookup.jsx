@@ -369,7 +369,12 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
         </Button>
       </div>
 
-      {error && (
+      {loading && (
+        <p className="text-sm text-[#003A70] font-medium flex items-center gap-2">
+          <Loader2 className="w-3.5 h-3.5 animate-spin" /> Fetching vehicle details…
+        </p>
+      )}
+      {error && !loading && (
         <p className="text-red-500 text-sm">{error}</p>
       )}
 
@@ -423,9 +428,10 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
               <div className="flex flex-col gap-3 mt-6">
                 <Button
                   onClick={handleProceed}
+                  disabled={proceeding}
                   className="h-12 bg-[#003A70] hover:bg-[#002855] text-white font-semibold text-base"
                 >
-                  Proceed
+                  {proceeding ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Confirming…</> : 'Confirm Vehicle'}
                 </Button>
                 <Button
                   onClick={handleDecline}
