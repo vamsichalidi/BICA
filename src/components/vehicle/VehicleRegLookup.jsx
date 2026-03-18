@@ -291,7 +291,8 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
               setError('');
             }}
             placeholder="MH01AB1234"
-            className="h-12 pl-12 pr-4 rounded-lg bg-[#FFD100] border-2 border-[#1A1A1A] text-[#1A1A1A] font-bold text-lg tracking-wider placeholder:text-[#1A1A1A]/50 uppercase text-center"
+            className="h-12 pl-12 pr-4 rounded-lg bg-white border border-[#D1D5DB] text-black font-bold text-lg tracking-widest placeholder:text-gray-400 uppercase text-center"
+            style={{ boxShadow: '0 1px 3px rgba(0,0,0,0.08)' }}
             maxLength={10}
             required
           />
@@ -324,7 +325,8 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
               setError('');
             }}
             placeholder="MH01AB1234"
-            className="h-12 pl-12 pr-4 rounded-lg bg-[#FFD100] border-2 border-[#1A1A1A] text-[#1A1A1A] font-bold text-lg tracking-wider placeholder:text-[#1A1A1A]/50 uppercase text-center"
+            className="h-12 pl-12 pr-4 rounded-lg bg-white border border-[#D1D5DB] text-black font-bold text-lg tracking-widest placeholder:text-gray-400 uppercase text-center"
+            style={{ boxShadow: '0 1px 3px rgba(0,0,0,0.08)' }}
             maxLength={10}
             required
           />
