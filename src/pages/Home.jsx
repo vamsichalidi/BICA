@@ -29,11 +29,7 @@ function safeStr(val) {
 }
 
 
-const MOCK_PRODUCTS = [
-{ id: '1', name: 'Premium Brake Pads Set', brand: 'Brembo', price: 45.99, original_price: 59.99, image_url: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=300&h=300&fit=crop' },
-{ id: '2', name: 'Car Battery 12V 60Ah', brand: 'Bosch', price: 89.99, image_url: 'https://images.unsplash.com/photo-1620714223084-8fcacc6dfd8d?w=300&h=300&fit=crop' },
-{ id: '3', name: 'Oil Filter Premium', brand: 'Mann', price: 12.99, original_price: 16.99, image_url: 'https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?w=300&h=300&fit=crop' },
-{ id: '4', name: 'Air Filter Performance', brand: 'K&N', price: 34.99, image_url: 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=300&h=300&fit=crop' }];
+
 
 
 export default function Home() {
