@@ -47,6 +47,7 @@
  *
  * The mainPage value must match a key in the PAGES object exactly.
  */
+import LaunchReadinessReport from './pages/LaunchReadinessReport';
 import About from './pages/About';
 import Account from './pages/Account';
 import Addresses from './pages/Addresses';
