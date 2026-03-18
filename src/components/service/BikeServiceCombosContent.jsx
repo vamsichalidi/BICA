@@ -144,13 +144,17 @@ export default function BikeServiceCombosContent({ vehicle }) {
                       <p className="text-xs text-[#6B6B6B] mt-0.5">Pricing depends on vehicle type &amp; engine CC</p>
                     </div>
                   )}
-                  <p className="text-xs mt-1 font-medium">
-                    {isHomeService
-                      ? <span className="text-[#6B6B6B]">Incl. home service (+₹{bikeHomeServiceFee})</span>
-                      : <span className="text-[#6B6B6B]">Garage / drop-in price</span>}
-                  </p>
-                  {isProHome && (
-                    <p className="text-xs text-amber-600 mt-1">Some services may be limited at home.</p>
+                  {price != null && (
+                    <>
+                      <p className="text-xs mt-1 font-medium">
+                        {isHomeService
+                          ? <span className="text-[#6B6B6B]">Incl. home service (+₹{bikeHomeServiceFee})</span>
+                          : <span className="text-[#6B6B6B]">Garage / drop-in price</span>}
+                      </p>
+                      {isProHome && (
+                        <p className="text-xs text-amber-600 mt-1">Some services may be limited at home.</p>
+                      )}
+                    </>
                   )}
                 </div>
 

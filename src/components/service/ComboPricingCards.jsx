@@ -111,19 +111,21 @@ export default function ComboPricingCards({
                       <p className="text-xs text-[#6B6B6B] mt-0.5">Pricing depends on vehicle type &amp; engine CC</p>
                     </div>
                   )}
-                  <p className="text-xs mt-1 font-medium">
-                    {garageOnly ? (
-                      <span className="flex items-center gap-1 text-[#003A70]">
-                        <Building2 className="w-3 h-3" /> Garage Service Only
-                      </span>
-                    ) : homeIncluded ? (
-                      <span className="text-green-600">Home service included</span>
-                    ) : isHomeService ? (
-                      <span className="text-[#6B6B6B]">Incl. home service (+₹{homeServiceFee})</span>
-                    ) : (
-                      <span className="text-[#6B6B6B]">Garage / drop-in price</span>
-                    )}
-                  </p>
+                  {price != null && (
+                    <p className="text-xs mt-1 font-medium">
+                      {garageOnly ? (
+                        <span className="flex items-center gap-1 text-[#003A70]">
+                          <Building2 className="w-3 h-3" /> Garage Service Only
+                        </span>
+                      ) : homeIncluded ? (
+                        <span className="text-green-600">Home service included</span>
+                      ) : isHomeService ? (
+                        <span className="text-[#6B6B6B]">Incl. home service (+₹{homeServiceFee})</span>
+                      ) : (
+                        <span className="text-[#6B6B6B]">Garage / drop-in price</span>
+                      )}
+                    </p>
+                  )}
                 </div>
 
                 <ul className="space-y-2 mb-6 flex-1">
