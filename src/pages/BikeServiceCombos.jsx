@@ -25,6 +25,7 @@ export default function BikeServiceCombos() {
 
   const handleVehicleFound = (v) => {
     setVehicle(v);
+    // Reset plan selection when vehicle changes
   };
 
   return (
