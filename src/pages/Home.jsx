@@ -101,66 +101,10 @@ export default function Home() {
   const displayCategories = categories.slice(0, 9);
   const displayProducts = products;
 
-  const handleVehicleFound = async (vehicle) => {
-     setFoundVehicle(vehicle);
-     // Store vehicle in localStorage for consistency
-     localStorage.setItem('bica_selected_vehicle', JSON.stringify(vehicle));
-
-     // Auto-confirm: Save vehicle to database and ensure fitment exists for demo
-     try {
-       const existingVehicles = await base44.entities.SavedVehicle.list();
-       const alreadySaved = existingVehicles.some(v => 
-         v.make === vehicle.make && 
-         v.model === vehicle.model && 
-         v.year === vehicle.year
-       );
-
-       if (!alreadySaved) {
-         await base44.entities.SavedVehicle.create({
-           registration: vehicle.registration,
-           make: vehicle.make,
-           model: vehicle.model,
-           year: vehicle.year,
-           fuel_type: vehicle.fuel_type,
-           is_primary: existingVehicles.length === 0
-         });
-       }
-
-       // For demo vehicle (Mahindra Thar 2025), ensure fitment exists
-       if (vehicle.make === 'Mahindra' && vehicle.model === 'Thar' && vehicle.year === 2025) {
-         const fitments = await base44.entities.Fitment.list();
-         const fitmentExists = fitments.some(f => 
-           f.Make === 'Mahindra' && 
-           f.Model === 'Thar' && 
-           f.YearFrom <= 2025 && 
-           f.YearTo >= 2025 &&
-           f.FuelType === 'Diesel'
-         );
-
-         if (!fitmentExists) {
-           // Find an oil filter product to create fitment
-           const products = await base44.entities.Product.list();
-           const oilFilterProduct = products.find(p => p.product_code && p.product_code.startsWith('BICA-OF-'));
-
-           if (oilFilterProduct) {
-             await base44.entities.Fitment.create({
-               SKU: oilFilterProduct.product_code,
-               Make: 'Mahindra',
-               Model: 'Thar',
-               YearFrom: 2024,
-               YearTo: 2026,
-               FuelType: 'Diesel'
-             });
-           }
-         }
-       }
-
-       // Refresh featured products for confirmed vehicle
-       queryClient.invalidateQueries({ queryKey: ['featuredProducts'] });
-     } catch (error) {
-       console.error('Error saving vehicle:', error);
-     }
-   };
+  const handleVehicleFound = (vehicle) => {
+    selectVehicle(vehicle);
+    queryClient.invalidateQueries({ queryKey: ['featuredProducts'] });
+  };
 
   return (
     <div className="min-h-screen bg-[#F4F4F4] w-full overflow-x-hidden">
