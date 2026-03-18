@@ -78,7 +78,7 @@ export default function ComboPricingCards({
           return (
             <div
               key={combo.comboId}
-              onClick={() => setSelectedCombo(combo.comboId)}
+              onClick={() => setSelectedCombo(isSelected ? null : combo.comboId)}
               className={`bg-white rounded-2xl border-2 transition-all cursor-pointer relative overflow-hidden flex flex-col ${
                 isSelected
                   ? 'border-[#003A70] shadow-xl'
