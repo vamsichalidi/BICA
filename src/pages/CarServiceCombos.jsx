@@ -118,6 +118,7 @@ export default function CarServiceCombos() {
     setSelectedAddOns(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
 
   const handleVehicleFound = (v) => {
+    // Fully replace vehicle — clears combo/addons so plans update correctly
     setVehicle(v);
     setSelectedCombo(null);
     setSelectedAddOns([]);
