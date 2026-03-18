@@ -4,6 +4,7 @@ import { createPageUrl } from '@/utils';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Car, Bike, ChevronRight, Wrench } from 'lucide-react';
+import NumberPlate from '@/components/vehicle/NumberPlate';
 import { Button } from '@/components/ui/button';
 import TopHeader from '@/components/navigation/TopHeader';
 import PageContainer from '@/components/layout/PageContainer';
@@ -207,9 +208,7 @@ export default function Home() {
                       {foundVehicle.engine_cc ? ` • ${safeStr(foundVehicle.engine_cc)}cc` : ''}
                     </p>
                     {(foundVehicle.reg_number || foundVehicle.registration) && (
-                      <span className="inline-block mt-0.5 px-2 py-0.5 bg-[#FFD100] text-[#003A70] text-xs font-bold rounded">
-                        {safeStr(foundVehicle.reg_number || foundVehicle.registration)}
-                      </span>
+                      <NumberPlate registration={safeStr(foundVehicle.reg_number || foundVehicle.registration)} className="mt-0.5" />
                     )}
                   </div>
                 </div>
