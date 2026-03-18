@@ -77,6 +77,7 @@ import AdminSubCategory1 from './pages/AdminSubCategory1';
 import AdminUsers from './pages/AdminUsers';
 import AllProducts from './pages/AllProducts';
 import AllProductsList from './pages/AllProductsList';
+import BikeServiceCombos from './pages/BikeServiceCombos';
 import CarServiceCombos from './pages/CarServiceCombos';
 import Cart from './pages/Cart';
 import Categories from './pages/Categories';
