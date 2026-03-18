@@ -9,12 +9,14 @@ export default function NumberPlate({ registration, className = '' }) {
 
   return (
     <span
-      className={`inline-flex items-stretch overflow-hidden ${className}`}
+      className={`inline-flex items-stretch overflow-hidden max-w-full ${className}`}
       style={{
         background: '#FFFFFF',
         border: '3.5px solid #111111',
         borderRadius: '5px',
         boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.15)',
+        flexShrink: 1,
+        minWidth: 0,
       }}
     >
       {/* IND strip */}
@@ -57,15 +59,19 @@ export default function NumberPlate({ registration, className = '' }) {
         style={{
           display: 'flex',
           alignItems: 'center',
-          padding: '4px 10px',
+          padding: '4px 8px',
           background: '#FFFFFF',
           color: '#000000',
           fontWeight: '900',
-          fontSize: '15px',
-          letterSpacing: '0.12em',
+          fontSize: '14px',
+          letterSpacing: '0.08em',
           fontFamily: '"Arial Black", "Franklin Gothic Heavy", "Impact", Arial, sans-serif',
           textTransform: 'uppercase',
           lineHeight: 1,
+          whiteSpace: 'nowrap',
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+          minWidth: 0,
         }}
       >
         {registration}

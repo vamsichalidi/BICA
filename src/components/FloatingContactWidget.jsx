@@ -66,8 +66,8 @@ export default function FloatingContactWidget() {
         aria-label="BICA Help popup"
         style={{
           position: 'fixed',
-          right: 20,
-          bottom: 90,
+          right: 16,
+          bottom: 'calc(env(safe-area-inset-bottom, 0px) + 148px)',
           zIndex: 9999,
           width: 'min(300px, calc(100vw - 40px))',
           transition: 'opacity 180ms ease, transform 180ms ease',
@@ -133,10 +133,10 @@ export default function FloatingContactWidget() {
 
       {bookingModalOpen && <WhatsAppBookingModal onClose={() => setBookingModalOpen(false)} />}
 
-      {/* FAB — always fixed bottom-right */}
+      {/* FAB — always fixed bottom-right, lifted above mobile bottom nav */}
       <div
         className="group"
-        style={{ position: 'fixed', right: 20, bottom: 20, zIndex: 9999 }}
+        style={{ position: 'fixed', right: 16, bottom: 'calc(env(safe-area-inset-bottom, 0px) + 80px)', zIndex: 9999 }}
       >
         {/* Tooltip */}
         <span
