@@ -2,6 +2,20 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ── Global overflow guard ── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+html, body, #root {
+  overflow-x: hidden;
+  width: 100%;
+}
+img, video, canvas, svg {
+  max-width: 100%;
+  height: auto;
+}
+
 @layer base {
   :root {
     --background: 0 0% 100%;

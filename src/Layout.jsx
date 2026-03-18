@@ -59,7 +59,7 @@ export default function Layout({ children, currentPageName }) {
       <CartProvider>
       <VehicleProvider>
         <ScrollToTop />
-        <div className="min-h-screen bg-[#F4F4F4]">
+        <div className="min-h-screen bg-[#F4F4F4] overflow-x-hidden w-full">
           <style>{`
             :root {
               --bica-blue: #003A70;
@@ -137,7 +137,7 @@ export default function Layout({ children, currentPageName }) {
           `}</style>
           
           <TopProgressBar />
-        <div id="app-scroll" className="w-full bg-white min-h-screen relative overflow-x-hidden flex flex-col">
+        <div id="app-scroll" className="w-full bg-white min-h-screen relative overflow-x-hidden flex flex-col max-w-full">
             <main key={location.pathname} className={`flex-1 page-enter${!HIDDEN_PAGES.includes(currentPageName) ? ' pb-20 lg:pb-0' : ''}`}>
               {children}
             </main>
