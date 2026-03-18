@@ -246,7 +246,7 @@ export default function Home() {
           {/* Left: Vehicle Lookup */}
           <div className="bg-white rounded-xl p-4 shadow-sm">
             <h2 className="text-base font-bold text-[#1A1A1A] mb-2.5">
-              Find Parts for Your Vehicle
+              Find Your Vehicle
             </h2>
             <VehicleRegLookup onVehicleFound={handleVehicleFound} />
 

@@ -298,18 +298,18 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
               setRegistration(value);
               setError('');
             }}
-            placeholder="MH01AB1234"
+            placeholder="AP16AB1234"
             className="h-12 pl-12 pr-4 bg-white text-black uppercase text-center placeholder:text-gray-400"
             style={{
               border: '3.5px solid #111111',
               borderRadius: '5px',
               fontWeight: '900',
-              fontSize: '18px',
-              letterSpacing: '0.12em',
+              fontSize: '16px',
+              letterSpacing: '0.08em',
               fontFamily: '"Arial Black", "Franklin Gothic Heavy", Impact, Arial, sans-serif',
               boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.08)',
             }}
-            maxLength={10}
+            maxLength={11}
             required
           />
         </div>
@@ -341,18 +341,18 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
               setRegistration(value);
               setError('');
             }}
-            placeholder="MH01AB1234"
+            placeholder="AP16AB1234"
             className="h-12 pl-12 pr-4 bg-white text-black uppercase text-center placeholder:text-gray-400"
             style={{
               border: '3.5px solid #111111',
               borderRadius: '5px',
               fontWeight: '900',
-              fontSize: '18px',
-              letterSpacing: '0.12em',
+              fontSize: '16px',
+              letterSpacing: '0.08em',
               fontFamily: '"Arial Black", "Franklin Gothic Heavy", Impact, Arial, sans-serif',
               boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.08)',
             }}
-            maxLength={10}
+            maxLength={11}
             required
           />
         </div>
