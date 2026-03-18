@@ -111,7 +111,7 @@ export default function BikeServiceCombosContent({ vehicle }) {
           return (
             <div
               key={combo.comboId}
-              onClick={() => setSelectedCombo(combo.comboId)}
+              onClick={() => setSelectedCombo(isSelected ? null : combo.comboId)}
               className={`bg-white rounded-2xl border-2 transition-all cursor-pointer relative overflow-hidden flex flex-col ${
                 isSelected
                   ? 'border-[#003A70] shadow-xl'
@@ -136,9 +136,14 @@ export default function BikeServiceCombosContent({ vehicle }) {
 
                 <div className="mb-5">
                   <div className="flex items-baseline gap-2">
-                    <span className="text-3xl font-bold text-[#003A70]">
-                      {price != null ? `₹${price.toLocaleString('en-IN')}` : '—'}
-                    </span>
+                    {price != null ? (
+                      <span className="text-3xl font-bold text-[#003A70]">₹{price.toLocaleString('en-IN')}</span>
+                    ) : (
+                      <div className="space-y-1">
+                        <p className="text-sm font-semibold text-[#003A70]">Enter your vehicle number to see exact price</p>
+                        <p className="text-xs text-[#6B6B6B]">Pricing depends on vehicle type &amp; engine CC</p>
+                      </div>
+                    )}
                   </div>
                   <p className="text-xs mt-1 font-medium">
                     {isHomeService
@@ -160,7 +165,7 @@ export default function BikeServiceCombosContent({ vehicle }) {
                 </ul>
 
                 <Button
-                  onClick={e => { e.stopPropagation(); setSelectedCombo(combo.comboId); }}
+                  onClick={e => { e.stopPropagation(); setSelectedCombo(isSelected ? null : combo.comboId); }}
                   className={`w-full h-11 font-semibold mt-auto ${
                     isSelected
                       ? 'bg-[#003A70] text-white hover:bg-[#002855]'
