@@ -232,6 +232,12 @@ export default function BikeServiceCombosContent({ vehicle }) {
           <p className="text-xs text-white/40 text-center mt-4">
             *Final price confirmed after inspection.
           </p>
+          <button
+            onClick={() => setSelectedCombo(null)}
+            className="w-full text-xs text-white/50 hover:text-white/80 mt-2 py-1 transition-colors"
+          >
+            Cancel Selection
+          </button>
         </div>
       )}
 
