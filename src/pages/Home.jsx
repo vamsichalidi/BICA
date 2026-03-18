@@ -179,7 +179,7 @@ export default function Home() {
    };
 
   return (
-    <div className="min-h-screen bg-[#F4F4F4] w-full">
+    <div className="min-h-screen bg-[#F4F4F4] w-full overflow-x-hidden">
         {/* Header with Logo */}
         <TopHeader showLogo={true} />
 
@@ -196,14 +196,14 @@ export default function Home() {
         {foundVehicle && (
           <div className="bg-green-50 border-b border-green-200 py-3">
             <PageContainer>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <div className="flex items-center gap-3 min-w-0 flex-1">
                   <div className="w-8 h-8 rounded-full bg-green-600 flex items-center justify-center shrink-0">
                     <Car className="w-4 h-4 text-white" />
                   </div>
-                  <div className="flex-1">
+                  <div className="min-w-0 flex-1">
                     <p className="text-xs font-semibold text-green-700 uppercase tracking-wide">Selected Vehicle</p>
-                    <p className="text-sm font-bold text-[#1A1A1A]">
+                    <p className="text-sm font-bold text-[#1A1A1A] truncate">
                       {safeStr(foundVehicle.make)} {safeStr(foundVehicle.model)} ({safeStr(foundVehicle.year)})
                       {foundVehicle.engine_cc ? ` • ${safeStr(foundVehicle.engine_cc)}cc` : ''}
                     </p>
@@ -240,9 +240,9 @@ export default function Home() {
         )}
 
       {/* Main Content */}
-      <PageContainer className="py-6 sm:py-10 lg:py-14 space-y-8 sm:space-y-10 lg:space-y-14">
+      <PageContainer className="py-6 sm:py-8 lg:py-10 space-y-6 sm:space-y-8 lg:space-y-10">
         {/* Vehicle Lookup Section - Split Layout for Desktop */}
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-4 lg:items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-4 lg:items-stretch">
           {/* Left: Vehicle Lookup */}
           <div className="bg-white rounded-xl p-4 shadow-sm">
             <h2 className="text-base font-bold text-[#1A1A1A] mb-2.5">
@@ -269,7 +269,7 @@ export default function Home() {
           {/* Right: Vehicle Details (Desktop/Tablet only) */}
           <div className="hidden lg:flex lg:justify-end">
             {foundVehicle ? (
-              <div className="bg-white rounded-xl p-4 shadow-sm w-[300px] h-full flex flex-col justify-center">
+              <div className="bg-white rounded-xl p-4 shadow-sm w-full h-full flex flex-col justify-center">
                 <div className="space-y-4">
                   <div className="grid grid-cols-2 gap-3">
                     <div>
@@ -304,7 +304,7 @@ export default function Home() {
                 </div>
               </div>
             ) : (
-              <div className="bg-gradient-to-br rounded-xl p-5 from-[#003A70]/5 to-[#FFD100]/10 shadow-sm flex flex-col items-center justify-center w-[300px] h-full min-h-[200px]">
+              <div className="bg-gradient-to-br rounded-xl p-5 from-[#003A70]/5 to-[#FFD100]/10 shadow-sm flex flex-col items-center justify-center w-full h-full min-h-[200px]">
                 {vehicleType === 'bike' ? (
                   <Bike className="w-12 h-12 text-[#003A70]/20 mb-2" />
                 ) : (
