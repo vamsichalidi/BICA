@@ -7,6 +7,7 @@ import ErrorBoundary from './components/ErrorBoundary';
 import DevErrorBanner from './components/DevErrorBanner';
 import FloatingContactWidget from './components/FloatingContactWidget';
 import BicaFooter from './components/layout/BicaFooter';
+import TopProgressBar from './components/ui/TopProgressBar';
 
 // Pages where the widget should be hidden
 const HIDDEN_PAGES = [
@@ -135,7 +136,8 @@ export default function Layout({ children, currentPageName }) {
             }
           `}</style>
           
-          <div id="app-scroll" className="w-full bg-white min-h-screen relative overflow-x-hidden flex flex-col">
+          <TopProgressBar />
+        <div id="app-scroll" className="w-full bg-white min-h-screen relative overflow-x-hidden flex flex-col">
             <main key={location.pathname} className={`flex-1 page-enter${!HIDDEN_PAGES.includes(currentPageName) ? ' pb-20 lg:pb-0' : ''}`}>
               {children}
             </main>
