@@ -1,33 +1,72 @@
 import React from 'react';
 
 /**
- * Renders a realistic Indian private vehicle number plate badge.
- * White background, black text, dark-blue IND strip on the left.
+ * Realistic Indian private vehicle number plate.
+ * White plate, thick black border, dark-blue IND strip, bold black registration text.
  */
 export default function NumberPlate({ registration, className = '' }) {
   if (!registration) return null;
 
   return (
     <span
-      className={`inline-flex items-stretch overflow-hidden rounded-md ${className}`}
+      className={`inline-flex items-stretch overflow-hidden ${className}`}
       style={{
-        border: '1px solid #D1D5DB',
-        boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
-        borderRadius: '6px',
+        background: '#FFFFFF',
+        border: '3.5px solid #111111',
+        borderRadius: '5px',
+        boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.15)',
       }}
     >
       {/* IND strip */}
       <span
-        className="flex items-center justify-center px-1.5 shrink-0"
-        style={{ background: '#1E3A8A', minWidth: '28px' }}
+        className="flex flex-col items-center justify-center shrink-0"
+        style={{
+          background: '#003580',
+          minWidth: '26px',
+          padding: '2px 4px',
+          borderRight: '2px solid #111111',
+        }}
       >
-        <span className="text-white font-bold text-[9px] tracking-wide leading-none">IND</span>
+        {/* Small emblem dot */}
+        <span
+          style={{
+            width: '8px',
+            height: '8px',
+            background: '#FFD700',
+            borderRadius: '50%',
+            marginBottom: '2px',
+            display: 'block',
+          }}
+        />
+        <span
+          style={{
+            color: '#FFFFFF',
+            fontWeight: '900',
+            fontSize: '8px',
+            letterSpacing: '0.05em',
+            lineHeight: 1,
+            fontFamily: 'Arial Black, Arial, sans-serif',
+          }}
+        >
+          IND
+        </span>
       </span>
 
       {/* Registration number */}
       <span
-        className="flex items-center px-2.5 py-1 bg-white text-black font-bold tracking-widest text-sm"
-        style={{ letterSpacing: '0.1em' }}
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          padding: '4px 10px',
+          background: '#FFFFFF',
+          color: '#000000',
+          fontWeight: '900',
+          fontSize: '15px',
+          letterSpacing: '0.12em',
+          fontFamily: '"Arial Black", "Franklin Gothic Heavy", "Impact", Arial, sans-serif',
+          textTransform: 'uppercase',
+          lineHeight: 1,
+        }}
       >
         {registration}
       </span>
