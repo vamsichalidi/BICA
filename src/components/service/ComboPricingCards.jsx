@@ -4,10 +4,24 @@ import { Button } from '@/components/ui/button';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 
+function ComboCardSkeleton() {
+  return (
+    <div className="bg-white rounded-2xl border-2 border-gray-100 p-6 animate-pulse">
+      <div className="h-5 bg-gray-200 rounded w-2/3 mb-2" />
+      <div className="h-3 bg-gray-100 rounded w-1/2 mb-5" />
+      <div className="h-8 bg-gray-200 rounded w-1/3 mb-4" />
+      <div className="space-y-2 mb-6">
+        {[1,2,3,4].map(i => <div key={i} className="h-3 bg-gray-100 rounded w-full" />)}
+      </div>
+      <div className="h-10 bg-gray-200 rounded-xl w-full" />
+    </div>
+  );
+}
+
 export default function ComboPricingCards({
   tier, isHomeService, setIsHomeService, selectedCombo, setSelectedCombo, getComboPrice, homeServiceFee = 299,
 }) {
-  const { data: combos = [] } = useQuery({
+  const { data: combos = [], isLoading } = useQuery({
     queryKey: ['serviceComboConfigs'],
     queryFn: () => base44.entities.ServiceComboConfig.filter({ status: 'active' }, 'sortOrder'),
   });
@@ -45,7 +59,9 @@ export default function ComboPricingCards({
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        {combos.map((combo) => {
+        {isLoading ? (
+          [1,2,3,4].map(i => <ComboCardSkeleton key={i} />)
+        ) : combos.map((combo) => {
           const price = getComboPrice(combo.comboId);
           const isSelected = selectedCombo === combo.comboId;
           const garageOnly = combo.serviceModeAllowed === 'garage';
