@@ -34,7 +34,7 @@ export default function VehicleTypeLanding() {
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white">BICA</h1>
               <span className="text-4xl sm:text-5xl lg:text-6xl font-bold text-[#FFD100]">.</span>
             </div>
-            <p className="text-white/80 text-base sm:text-lg lg:text-xl mt-3">Choose Your Vehicle Type</p>
+            <p className="text-white/80 text-base sm:text-lg lg:text-xl mt-3">Choose Your Vehicle to Continue</p>
           </div>
 
           {/* Vehicle Type Options */}
@@ -60,7 +60,7 @@ export default function VehicleTypeLanding() {
                     <Car className="w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 text-white group-hover:text-[#003A70]" />
                   </div>
                   <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#1A1A1A] mb-2">Car</h2>
-                  <p className="text-[#6B6B6B] text-center text-sm sm:text-base">Browse parts &amp; accessories for cars</p>
+                  <p className="text-[#6B6B6B] text-center text-sm sm:text-base">Book service for your car</p>
                 </>
               )}
             </button>
@@ -86,7 +86,7 @@ export default function VehicleTypeLanding() {
                     <Bike className="w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 text-white group-hover:text-[#003A70]" />
                   </div>
                   <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#1A1A1A] mb-2">Bike</h2>
-                  <p className="text-[#6B6B6B] text-center text-sm sm:text-base">Browse parts &amp; accessories for bikes</p>
+                  <p className="text-[#6B6B6B] text-center text-sm sm:text-base">Book service for your bike</p>
                 </>
               )}
             </button>
