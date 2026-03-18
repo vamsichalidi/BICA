@@ -37,6 +37,7 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
   const [error, setError] = useState('');
   const [showMobileConfirm, setShowMobileConfirm] = useState(false);
   const [pendingVehicle, setPendingVehicle] = useState(null);
+  const [proceeding, setProceeding] = useState(false);
   // Track whether the pending/resolved vehicle came from VehicleLookup cache (needs saving)
   const [pendingVehicleSource, setPendingVehicleSource] = useState(null); // 'cache' | 'api' | 'saved'
   const navigate = useNavigate();
@@ -230,6 +231,7 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
 
       if (!data || data.ok === false || data.error) {
         setLoading(false);
+        toast.error('Vehicle not found. Redirecting to manual selection…', { id: 'vehicle-lookup' });
         console.log('[VehicleRegLookup] API no result → showing manual select error');
         setError('Vehicle not found. Please select your vehicle manually.');
         navigate(createPageUrl('VehicleSelection') + '?tab=manual');
@@ -259,12 +261,13 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
   };
 
   const handleProceed = async () => {
-    setShowMobileConfirm(false);
-    // If vehicle came from VehicleLookup cache or API, save it to SavedVehicle now
+    setProceeding(true);
     if (pendingVehicleSource === 'cache' || pendingVehicleSource === 'api') {
       await saveToSavedVehicle(pendingVehicle);
     }
     await selectVehicle(pendingVehicle);
+    setShowMobileConfirm(false);
+    setProceeding(false);
     if (onVehicleFound) {
       onVehicleFound(pendingVehicle);
     } else {
