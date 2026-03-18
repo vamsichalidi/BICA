@@ -42,9 +42,9 @@ export default function Home() {
   const vehicleType = localStorage.getItem('vehicleType') || 'car';
   const { selectedVehicle, selectVehicle, clearVehicle } = useVehicle();
   const [serviceComboOpen, setServiceComboOpen] = useState(false);
-  const servicePlanRef = React.useRef(null);
+  const servicePlanRef = useRef(null);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (!localStorage.getItem('vehicleType')) {
       navigate(createPageUrl('VehicleTypeLanding'));
     }
