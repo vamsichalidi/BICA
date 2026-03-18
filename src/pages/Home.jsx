@@ -269,7 +269,7 @@ export default function Home() {
 
           <div ref={servicePlanRef}>
             {serviceComboOpen && (
-              <ServiceComboPanel vehicle={foundVehicle} />
+              <ServiceComboPanel vehicle={selectedVehicle} />
             )}
           </div>
         </div>
