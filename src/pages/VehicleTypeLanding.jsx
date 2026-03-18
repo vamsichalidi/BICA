@@ -2,9 +2,11 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Car, Bike } from 'lucide-react';
+import { useVehicle } from '@/components/vehicle/VehicleContext';
 
 export default function VehicleTypeLanding() {
   const navigate = useNavigate();
+  const { clearVehicle } = useVehicle();
   const [selectedType, setSelectedType] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -12,11 +14,11 @@ export default function VehicleTypeLanding() {
     setSelectedType(type);
     setIsLoading(true);
 
-    // Simulate a brief loading moment for UX feedback (200ms)
-    setTimeout(() => {
+    setTimeout(async () => {
       const current = localStorage.getItem('vehicleType');
       if (current && current !== type) {
-        localStorage.removeItem('bica_selected_vehicle');
+        // Clear vehicle context + localStorage when switching type
+        await clearVehicle();
       }
       localStorage.setItem('vehicleType', type);
       navigate(createPageUrl('Home'));
