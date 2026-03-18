@@ -59,9 +59,9 @@ export default function ComboPricingCards({
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        {isLoading ? (
-          [1,2,3,4].map(i => <ComboCardSkeleton key={i} />)
-        ) : combos.map((combo) => { // eslint-disable-line
+        {isLoading
+          ? [1,2,3,4].map(i => <ComboCardSkeleton key={i} />)
+          : combos.map((combo) => {
           const price = getComboPrice(combo.comboId);
           const isSelected = selectedCombo === combo.comboId;
           const garageOnly = combo.serviceModeAllowed === 'garage';
