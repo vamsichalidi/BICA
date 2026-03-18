@@ -274,8 +274,7 @@ export default function Home() {
         {/* Popular Products */}
         <PopularProducts
           products={displayProducts}
-          title="Popular Products"
-          onAddToCart={(product) => addToCartMutation.mutate(product)} />
+          title="Popular Products" />
 
       </PageContainer>
 
