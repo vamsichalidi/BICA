@@ -135,16 +135,15 @@ export default function BikeServiceCombosContent({ vehicle }) {
                 </div>
 
                 <div className="mb-5">
-                  <div className="flex items-baseline gap-2">
-                    {price != null ? (
-                      <span className="text-3xl font-bold text-[#003A70]">₹{price.toLocaleString('en-IN')}</span>
-                    ) : (
-                      <div className="space-y-1">
-                        <p className="text-sm font-semibold text-[#003A70]">Enter your vehicle number to see exact price</p>
-                        <p className="text-xs text-[#6B6B6B]">Pricing depends on vehicle type &amp; engine CC</p>
-                      </div>
-                    )}
-                  </div>
+                  {price != null ? (
+                    <span className="text-3xl font-bold text-[#003A70]">₹{price.toLocaleString('en-IN')}</span>
+                  ) : (
+                    <div>
+                      <span className="text-3xl font-bold text-[#003A70] tracking-widest">₹ — — —</span>
+                      <p className="text-xs font-medium text-[#003A70] mt-1">Enter your vehicle number to see exact price</p>
+                      <p className="text-xs text-[#6B6B6B] mt-0.5">Pricing depends on vehicle type &amp; engine CC</p>
+                    </div>
+                  )}
                   <p className="text-xs mt-1 font-medium">
                     {isHomeService
                       ? <span className="text-[#6B6B6B]">Incl. home service (+₹{bikeHomeServiceFee})</span>
