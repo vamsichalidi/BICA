@@ -45,16 +45,6 @@ export default function CarServiceCombosContent({ vehicle }) {
   const toggleAddOn = (id) =>
     setSelectedAddOns(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
 
-  if (!normalisedVehicle || !normalisedVehicle.engineCC) {
-    return (
-      <div className="mt-4 p-4 bg-[#003A70]/5 rounded-xl border border-[#003A70]/10 text-center">
-        <p className="text-sm text-[#6B6B6B]">
-          Select your vehicle above to see service combo prices.
-        </p>
-      </div>
-    );
-  }
-
   return (
     <div className="mt-4 space-y-6">
       <ComboPricingCards
