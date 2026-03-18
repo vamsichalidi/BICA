@@ -327,21 +327,21 @@ export default function Home() {
                 servicePlanRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
               }, 50);
             }}
-            className="w-full bg-gradient-to-r from-[#003A70] to-[#0052a3] rounded-xl p-4 flex items-center justify-between hover:shadow-lg transition-all">
-            <div className="flex items-center gap-4">
-              <div className="w-14 h-14 rounded-full bg-[#FFD100] flex items-center justify-center shrink-0">
-                <Wrench className="w-7 h-7 text-[#003A70]" />
+            className="w-full bg-gradient-to-r from-[#003A70] to-[#0052a3] rounded-xl p-4 flex items-center justify-between gap-3 hover:shadow-lg transition-all">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-11 h-11 rounded-full bg-[#FFD100] flex items-center justify-center shrink-0">
+                <Wrench className="w-6 h-6 text-[#003A70]" />
               </div>
-              <div className="text-left">
-                <h3 className="text-lg font-bold text-white mb-0.5">
+              <div className="text-left min-w-0">
+                <h3 className="text-base sm:text-lg font-bold text-white mb-0.5 truncate">
                   BICA Service Plans
                 </h3>
-                <p className="hidden sm:block text-sm text-white/80">
+                <p className="hidden sm:block text-sm text-white/80 truncate">
                   Choose your service plan &amp; book now
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-1.5 bg-[#FFD100] text-[#003A70] font-bold text-sm px-3 py-2 rounded-lg shrink-0">
+            <div className="flex items-center gap-1.5 bg-[#FFD100] text-[#003A70] font-bold text-xs sm:text-sm px-2.5 sm:px-3 py-2 rounded-lg shrink-0">
               Book Now
               <ChevronRight className="w-4 h-4" />
             </div>
