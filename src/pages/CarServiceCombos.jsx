@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useNavigate } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { useVehicle } from '@/components/vehicle/VehicleContext';
+import { ArrowLeft } from 'lucide-react';
 import { Shield, CheckCircle2 } from 'lucide-react';
 import VehicleLoader from '@/components/loading/VehicleLoader';
 import { ServiceCardSkeleton } from '@/components/loading/ProductCardSkeleton';
