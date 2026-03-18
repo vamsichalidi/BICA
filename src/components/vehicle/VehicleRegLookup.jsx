@@ -107,6 +107,7 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
 
   const resolveVehicle = (vehicle, source = 'saved') => {
     setLoading(false);
+    toast.success('Vehicle details loaded!', { id: 'vehicle-lookup' });
     console.log('[VehicleRegLookup] Resolving vehicle (source=' + source + '):', vehicle);
     const isMobile = window.innerWidth < 1024;
     if (isMobile) {
@@ -146,6 +147,7 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
 
     setLoading(true);
     setError('');
+    toast.loading('Fetching vehicle details…', { id: 'vehicle-lookup' });
 
     // ── STEP 1: Fetch saved vehicles FRESH from DB (not stale cache) ──
     let allSaved = [];
@@ -250,6 +252,7 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
     } catch (err) {
       console.log('[VehicleRegLookup] API error (backend may be unavailable):', err?.message);
       setLoading(false);
+      toast.dismiss('vehicle-lookup');
       setError('Vehicle not found. Please select your vehicle manually.');
       navigate(createPageUrl('VehicleSelection') + '?tab=manual');
     }
