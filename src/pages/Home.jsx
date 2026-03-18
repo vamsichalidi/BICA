@@ -68,32 +68,6 @@ export default function Home() {
     queryFn: () => base44.entities.Product.filter({ is_featured: true, vehicle_type: vehicleType })
   });
 
-  const { data: cartItems = [] } = useQuery({
-    queryKey: ['cartItems'],
-    queryFn: () => base44.entities.CartItem.list()
-  });
-
-  const addToCartMutation = useMutation({
-    mutationFn: async (product) => {
-      const existingItems = await base44.entities.CartItem.filter({ product_id: product.id });
-      if (existingItems.length > 0) {
-        return base44.entities.CartItem.update(existingItems[0].id, {
-          quantity: existingItems[0].quantity + 1
-        });
-      }
-      return base44.entities.CartItem.create({
-        product_id: product.id,
-        product_name: product.name,
-        product_image: product.image_url,
-        price: product.price,
-        quantity: 1
-      });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['cartItems'] });
-    }
-  });
-
   const displayCategories = categories.slice(0, 9);
   const displayProducts = products;
 
