@@ -279,8 +279,9 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
       {/* Mobile Layout - Input + Arrow Button side by side */}
       <div className="flex gap-2 sm:hidden">
         <div className="relative flex-1">
-          <div className="absolute left-0 top-0 bottom-0 w-10 bg-[#1E3A8A] rounded-l-lg flex items-center justify-center">
-            <span className="text-white font-bold text-xs">IND</span>
+          <div className="absolute left-0 top-0 bottom-0 w-10 flex flex-col items-center justify-center shrink-0" style={{ background: '#003580', borderRight: '2px solid #111111', borderRadius: '4px 0 0 4px' }}>
+            <span style={{ width: '8px', height: '8px', background: '#FFD700', borderRadius: '50%', display: 'block', marginBottom: '2px' }} />
+            <span className="text-white font-black text-[8px] tracking-wide leading-none" style={{ fontFamily: 'Arial Black, Arial, sans-serif' }}>IND</span>
           </div>
           <Input
             type="text"
@@ -291,8 +292,16 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
               setError('');
             }}
             placeholder="MH01AB1234"
-            className="h-12 pl-12 pr-4 rounded-lg bg-white border border-[#D1D5DB] text-black font-bold text-lg tracking-widest placeholder:text-gray-400 uppercase text-center"
-            style={{ boxShadow: '0 1px 3px rgba(0,0,0,0.08)' }}
+            className="h-12 pl-12 pr-4 bg-white text-black uppercase text-center placeholder:text-gray-400"
+            style={{
+              border: '3.5px solid #111111',
+              borderRadius: '5px',
+              fontWeight: '900',
+              fontSize: '18px',
+              letterSpacing: '0.12em',
+              fontFamily: '"Arial Black", "Franklin Gothic Heavy", Impact, Arial, sans-serif',
+              boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.08)',
+            }}
             maxLength={10}
             required
           />
@@ -313,8 +322,9 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
       {/* Tablet/Desktop Layout - Standard button below or beside */}
       <div className={`hidden sm:flex gap-2 ${compact ? "" : "flex-col sm:flex-row"}`}>
         <div className="relative flex-1">
-          <div className="absolute left-0 top-0 bottom-0 w-10 bg-[#1E3A8A] rounded-l-lg flex items-center justify-center">
-            <span className="text-white font-bold text-xs">IND</span>
+          <div className="absolute left-0 top-0 bottom-0 w-10 flex flex-col items-center justify-center shrink-0" style={{ background: '#003580', borderRight: '2px solid #111111', borderRadius: '4px 0 0 4px' }}>
+            <span style={{ width: '8px', height: '8px', background: '#FFD700', borderRadius: '50%', display: 'block', marginBottom: '2px' }} />
+            <span className="text-white font-black text-[8px] tracking-wide leading-none" style={{ fontFamily: 'Arial Black, Arial, sans-serif' }}>IND</span>
           </div>
           <Input
             type="text"
@@ -325,8 +335,16 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
               setError('');
             }}
             placeholder="MH01AB1234"
-            className="h-12 pl-12 pr-4 rounded-lg bg-white border border-[#D1D5DB] text-black font-bold text-lg tracking-widest placeholder:text-gray-400 uppercase text-center"
-            style={{ boxShadow: '0 1px 3px rgba(0,0,0,0.08)' }}
+            className="h-12 pl-12 pr-4 bg-white text-black uppercase text-center placeholder:text-gray-400"
+            style={{
+              border: '3.5px solid #111111',
+              borderRadius: '5px',
+              fontWeight: '900',
+              fontSize: '18px',
+              letterSpacing: '0.12em',
+              fontFamily: '"Arial Black", "Franklin Gothic Heavy", Impact, Arial, sans-serif',
+              boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.08)',
+            }}
             maxLength={10}
             required
           />
