@@ -279,8 +279,8 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
       {/* Mobile Layout - Input + Arrow Button side by side */}
       <div className="flex gap-2 sm:hidden">
         <div className="relative flex-1">
-          <div className="absolute left-0 top-0 bottom-0 w-10 bg-[#003A70] rounded-l-lg flex items-center justify-center">
-            <span className="text-[#FFD100] font-bold text-xs">IND</span>
+          <div className="absolute left-0 top-0 bottom-0 w-10 bg-[#1E3A8A] rounded-l-lg flex items-center justify-center">
+            <span className="text-white font-bold text-xs">IND</span>
           </div>
           <Input
             type="text"
@@ -313,8 +313,8 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
       {/* Tablet/Desktop Layout - Standard button below or beside */}
       <div className={`hidden sm:flex gap-2 ${compact ? "" : "flex-col sm:flex-row"}`}>
         <div className="relative flex-1">
-          <div className="absolute left-0 top-0 bottom-0 w-10 bg-[#003A70] rounded-l-lg flex items-center justify-center">
-            <span className="text-[#FFD100] font-bold text-xs">IND</span>
+          <div className="absolute left-0 top-0 bottom-0 w-10 bg-[#1E3A8A] rounded-l-lg flex items-center justify-center">
+            <span className="text-white font-bold text-xs">IND</span>
           </div>
           <Input
             type="text"
