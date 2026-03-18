@@ -32,9 +32,13 @@ export default function ComboPricingCards({
       <div className="flex items-center justify-between mb-5 flex-wrap gap-3">
         <div>
           <h2 className="text-xl font-bold text-[#1A1A1A]">Choose Your Service</h2>
-          <p className="text-xs text-[#6B6B6B] mt-0.5">
-            Pricing Tier <span className="font-bold text-[#003A70]">{tier}</span> · auto-calculated from your engine CC
-          </p>
+          {tier ? (
+            <p className="text-xs text-[#6B6B6B] mt-0.5">
+              Pricing Tier <span className="font-bold text-[#003A70]">{tier}</span> · auto-calculated from your engine CC
+            </p>
+          ) : (
+            <p className="text-xs text-[#6B6B6B] mt-0.5">Enter your vehicle registration to unlock exact pricing</p>
+          )}
         </div>
 
         {/* Home / Garage toggle */}

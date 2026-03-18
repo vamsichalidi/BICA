@@ -37,7 +37,6 @@ export default function Home() {
   const queryClient = useQueryClient();
   const vehicleType = localStorage.getItem('vehicleType') || 'car';
   const { selectedVehicle, selectVehicle, clearVehicle } = useVehicle();
-  const [serviceComboOpen, setServiceComboOpen] = useState(false);
   const servicePlanRef = useRef(null);
 
   useEffect(() => {
