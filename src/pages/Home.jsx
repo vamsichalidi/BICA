@@ -40,32 +40,15 @@ export default function Home() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const vehicleType = localStorage.getItem('vehicleType') || 'car';
-  const [foundVehicle, setFoundVehicle] = useState(null);
+  const { selectedVehicle, selectVehicle, clearVehicle } = useVehicle();
   const [serviceComboOpen, setServiceComboOpen] = useState(false);
   const servicePlanRef = React.useRef(null);
 
   React.useEffect(() => {
     if (!localStorage.getItem('vehicleType')) {
       navigate(createPageUrl('VehicleTypeLanding'));
-      return;
     }
-    // Load selected vehicle from localStorage — only if type matches
-    const savedVehicle = localStorage.getItem('bica_selected_vehicle');
-    if (savedVehicle) {
-      try {
-        const v = JSON.parse(savedVehicle);
-        // If vehicle_type is stored, verify it matches current vehicleType
-        if (!v.vehicle_type || v.vehicle_type === vehicleType) {
-          setFoundVehicle(v);
-        } else {
-          // Mismatch: clear stale vehicle
-          localStorage.removeItem('bica_selected_vehicle');
-        }
-      } catch {
-        localStorage.removeItem('bica_selected_vehicle');
-      }
-    }
-  }, [navigate, vehicleType]);
+  }, [navigate]);
 
   const { data: categories = MOCK_CATEGORIES, isLoading: loadingCategories } = useQuery({
     queryKey: ['categories', vehicleType],
