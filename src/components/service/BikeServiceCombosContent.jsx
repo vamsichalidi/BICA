@@ -67,8 +67,9 @@ export default function BikeServiceCombosContent({ vehicle }) {
 
   if (!normalisedVehicle || !normalisedVehicle.engineCC) {
     return (
-      <div className="mt-4 p-4 bg-[#003A70]/5 rounded-xl border border-[#003A70]/10 text-center">
-        <p className="text-sm text-[#6B6B6B]">Select your vehicle above to see service combo prices.</p>
+      <div className="mt-4 p-6 bg-white rounded-2xl border border-gray-200 text-center space-y-2">
+        <p className="text-lg font-semibold text-[#003A70]">Enter your vehicle number to see service plans</p>
+        <p className="text-sm text-[#6B6B6B]">Service plans depend on your vehicle type and engine CC</p>
       </div>
     );
   }
