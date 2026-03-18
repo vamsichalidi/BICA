@@ -54,7 +54,7 @@ export default function BikeServiceCombos() {
             <p className="text-sm text-[#6B6B6B]">Service plans depend on your vehicle type and engine CC</p>
           </div>
         ) : (
-          <BikeServiceCombosContent vehicle={vehicle} />
+          <BikeServiceCombosContent key={vehicle?.engineCC} vehicle={vehicle} />
         )}
       </div>
     </div>
