@@ -12,6 +12,7 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import { useVehicle } from './VehicleContext';
+import NumberPlate from './NumberPlate';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 
