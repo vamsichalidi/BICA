@@ -184,7 +184,7 @@ export default function Home() {
         <TopHeader showLogo={true} />
 
         {/* Search Section */}
-        <div className="bg-[#003A70] pb-4 pt-4">
+        <div className="bg-[#003A70] pb-3 pt-3">
           <div className="flex justify-center px-4">
             <div className="w-full max-w-2xl">
               <SearchBar placeholder="Search parts, brands..." />
