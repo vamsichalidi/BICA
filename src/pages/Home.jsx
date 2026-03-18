@@ -121,7 +121,7 @@ export default function Home() {
         </div>
 
         {/* Active Vehicle Indicator */}
-        {foundVehicle && (
+        {selectedVehicle && (
           <div className="bg-green-50 border-b border-green-200 py-3">
             <PageContainer>
               <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -132,30 +132,24 @@ export default function Home() {
                   <div className="min-w-0 flex-1">
                     <p className="text-xs font-semibold text-green-700 uppercase tracking-wide">Selected Vehicle</p>
                     <p className="text-sm font-bold text-[#1A1A1A] truncate">
-                      {safeStr(foundVehicle.make)} {safeStr(foundVehicle.model)} ({safeStr(foundVehicle.year)})
-                      {foundVehicle.engine_cc ? ` • ${safeStr(foundVehicle.engine_cc)}cc` : ''}
+                      {safeStr(selectedVehicle.make)} {safeStr(selectedVehicle.model)}
+                      {selectedVehicle.year ? ` (${safeStr(selectedVehicle.year)})` : ''}
+                      {selectedVehicle.engine_cc ? ` • ${safeStr(selectedVehicle.engine_cc)}cc` : ''}
                     </p>
-                    {(foundVehicle.reg_number || foundVehicle.registration) && (
-                      <NumberPlate registration={safeStr(foundVehicle.reg_number || foundVehicle.registration)} className="mt-0.5" />
+                    {(selectedVehicle.reg_number || selectedVehicle.registration) && (
+                      <NumberPlate registration={safeStr(selectedVehicle.reg_number || selectedVehicle.registration)} className="mt-0.5" />
                     )}
                   </div>
                 </div>
                 <div className="flex items-center gap-3 shrink-0">
                   <button
-                    onClick={() => {
-                      setFoundVehicle(null);
-                      localStorage.removeItem('bica_selected_vehicle');
-                      navigate(createPageUrl('VehicleSelection'));
-                    }}
+                    onClick={() => navigate(createPageUrl('VehicleSelection'))}
                     className="text-sm text-green-700 font-semibold hover:text-green-900 underline"
                   >
                     Change
                   </button>
                   <button
-                    onClick={() => {
-                      setFoundVehicle(null);
-                      localStorage.removeItem('bica_selected_vehicle');
-                    }}
+                    onClick={() => clearVehicle()}
                     className="text-sm text-red-600 font-semibold hover:text-red-800 flex items-center gap-0.5"
                     title="Remove vehicle"
                   >
