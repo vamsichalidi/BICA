@@ -85,32 +85,27 @@ export default function Categories() {
 
       <div className="px-4 lg:px-6 py-5 max-w-7xl mx-auto">
         {/* Service Combo - Full Width Featured */}
-        {displayCategories.find(c => c.slug === 'service-combo' || c.slug === 'BICA-Service-Plans') && (() => {
-          const sc = displayCategories.find(c => c.slug === 'service-combo' || c.slug === 'BICA-Service-Plans');
-          return (
-            <Link
-              to={createPageUrl('ProductListing') + `?category=${sc.id}`}
-              className="bg-gradient-to-r from-[#003A70] to-[#0052a3] rounded-xl p-6 flex items-center justify-between hover:shadow-lg transition-all mb-4"
-            >
-              <div className="flex items-center gap-4">
-                <div className="w-16 h-16 rounded-full bg-[#FFD100] flex items-center justify-center">
-                  <Wrench className="w-8 h-8 text-[#003A70]" />
-                </div>
-                <div>
-                  <h3 className="text-xl font-bold text-white mb-1">{sc.name}</h3>
-                  <p className="text-sm text-white/80">{sc.description || 'Complete service plans for your vehicle'}</p>
-                </div>
-              </div>
-              <ChevronRight className="w-6 h-6 text-white" />
-            </Link>
-          );
-        })()}
+        <Link
+          to={createPageUrl(vehicleType === 'bike' ? 'BikeServiceCombos' : 'CarServiceCombos')}
+          className="bg-gradient-to-r from-[#003A70] to-[#0052a3] rounded-xl p-6 flex items-center justify-between hover:shadow-lg transition-all mb-4"
+        >
+          <div className="flex items-center gap-4">
+            <div className="w-16 h-16 rounded-full bg-[#FFD100] flex items-center justify-center shrink-0">
+              <Wrench className="w-8 h-8 text-[#003A70]" />
+            </div>
+            <div>
+              <h3 className="text-xl font-bold text-white mb-1">BICA Service Plans</h3>
+              <p className="text-sm text-white/80">Complete service plans for your {vehicleType}</p>
+            </div>
+          </div>
+          <ChevronRight className="w-6 h-6 text-white shrink-0" />
+        </Link>
 
         {/* Categories Grid - Responsive */}
         <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
           {loadingCategories
             ? [...Array(9)].map((_, i) => <CategoryCardSkeleton key={i} />)
-            : displayCategories.filter(c => c.slug !== 'service-combo').map((category) => {
+            : displayCategories.filter(c => c.slug !== 'service-combo' && c.slug !== 'BICA-Service-Plans').map((category) => {
                 const Icon = iconMap[category.icon] || Cog;
                 return (
                   <Link

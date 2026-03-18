@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
+import { useVehicle } from '@/components/vehicle/VehicleContext';
 import { Shield, CheckCircle2 } from 'lucide-react';
 import VehicleLoader from '@/components/loading/VehicleLoader';
 import { ServiceCardSkeleton } from '@/components/loading/ProductCardSkeleton';
@@ -79,7 +80,21 @@ export default function CarServiceCombos() {
   const [isHomeService, setIsHomeService]   = useState(true);
   const [selectedAddOns, setSelectedAddOns] = useState([]);
 
+  const { selectedVehicle } = useVehicle();
   const { tierPricing, addons, homeServiceFee, isLoading } = useServiceData();
+
+  // Pre-populate from selected vehicle if available
+  useEffect(() => {
+    if (selectedVehicle && selectedVehicle.engine_cc && !vehicle) {
+      setVehicle({
+        engineCC: selectedVehicle.engine_cc,
+        make: selectedVehicle.make,
+        model: selectedVehicle.model,
+        reg: selectedVehicle.reg_number,
+        fuel: selectedVehicle.fuel,
+      });
+    }
+  }, [selectedVehicle]);
   const tier = vehicle ? getTier(vehicle.engineCC) : null;
 
   const getComboPrice = (key) => {
@@ -164,8 +179,9 @@ export default function CarServiceCombos() {
               )}
             </>
           ) : !vehicle ? (
-            <div className="bg-white rounded-2xl p-10 text-center border border-gray-200">
-              <p className="text-[#6B6B6B]">Enter your car registration number above to see personalised service prices.</p>
+            <div className="bg-white rounded-2xl p-10 text-center border border-gray-200 space-y-3">
+              <p className="text-lg font-semibold text-[#003A70]">Enter your vehicle number to see service plans</p>
+              <p className="text-sm text-[#6B6B6B]">Service plans depend on your vehicle type and engine CC</p>
             </div>
           ) : null}
         </div>
