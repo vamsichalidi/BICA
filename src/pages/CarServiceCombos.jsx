@@ -130,11 +130,19 @@ export default function CarServiceCombos() {
 
   return (
     <div className="min-h-screen bg-[#F4F4F4]">
-      <div className="bg-[#003A70] text-white py-10 px-4 text-center">
-        <h1 className="text-2xl md:text-4xl font-bold mb-2">Car Service Combos</h1>
-        <p className="text-[#FFD100] text-sm md:text-base font-medium">
-          Transparent pricing · Genuine synthetic oils · Certified technicians
-        </p>
+      <div className="bg-[#003A70] text-white px-4 pt-4 pb-8">
+        <button
+          onClick={() => navigate(-1)}
+          className="flex items-center gap-1.5 text-white/70 hover:text-white text-sm font-medium mb-4 transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" /> Back
+        </button>
+        <div className="text-center">
+          <h1 className="text-2xl md:text-4xl font-bold mb-2">Car Service Plans</h1>
+          <p className="text-[#FFD100] text-sm md:text-base font-medium">
+            Transparent pricing · Genuine synthetic oils · Certified technicians
+          </p>
+        </div>
       </div>
 
       <div className="max-w-6xl mx-auto px-4 py-8 pb-24 lg:flex lg:gap-8 lg:items-start">
