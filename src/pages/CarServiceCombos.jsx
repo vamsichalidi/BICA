@@ -77,6 +77,7 @@ export function useServiceData() {
 }
 
 export default function CarServiceCombos() {
+  const navigate = useNavigate();
   const [vehicle, setVehicle]               = useState(null);
   const [selectedCombo, setSelectedCombo]   = useState(null);
   const [isHomeService, setIsHomeService]   = useState(true);
