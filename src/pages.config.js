@@ -107,6 +107,7 @@ import __Layout from './Layout.jsx';
 
 
 export const PAGES = {
+    "LaunchReadinessReport": LaunchReadinessReport,
     "About": About,
     "Account": Account,
     "Addresses": Addresses,
