@@ -15,6 +15,7 @@ import { useVehicle } from './VehicleContext';
 import NumberPlate from './NumberPlate';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
+import { toast } from 'sonner';
 
 function safeStr(val) {
   if (!val) return '';

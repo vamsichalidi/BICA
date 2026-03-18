@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { Heart, Check, ShoppingCart, Star, Home, MapPin, Wrench } from 'lucide-react';
+import { Heart, Check, ShoppingCart, Star, Home, MapPin, Wrench, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useCartContext } from '@/components/cart/CartContext';
