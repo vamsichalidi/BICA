@@ -12,6 +12,7 @@ import VehicleRegLookup from '@/components/vehicle/VehicleRegLookup';
 import VehicleSelector from '@/components/vehicle/VehicleSelector';
 import BikeSelector from '@/components/vehicle/BikeSelector';
 import { useVehicle } from '@/components/vehicle/VehicleContext';
+import NumberPlate from '@/components/vehicle/NumberPlate';
 
 export default function VehicleSelection() {
   const navigate = useNavigate();
@@ -246,9 +247,7 @@ export default function VehicleSelection() {
                           {vehicle.is_primary && <Star className="w-3.5 h-3.5 text-[#FFD100] fill-[#FFD100]" />}
                         </div>
                         {(vehicle.reg_number || vehicle.registration) && (
-                          <span className="inline-block mt-1 px-2 py-0.5 bg-[#FFD100] text-[#003A70] text-xs font-bold rounded tracking-wider">
-                            {vehicle.reg_number || vehicle.registration}
-                          </span>
+                          <NumberPlate registration={vehicle.reg_number || vehicle.registration} className="mt-1" />
                         )}
                         <p className="text-xs text-[#6B6B6B] mt-1">
                           {vehicle.year}
