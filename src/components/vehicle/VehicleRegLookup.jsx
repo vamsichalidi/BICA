@@ -374,9 +374,7 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
                 {pendingVehicle.registration && (
                   <div>
                     <p className="text-xs text-[#6B6B6B] mb-1">Registration</p>
-                    <div className="inline-block px-4 py-2 bg-[#FFD100] text-[#003A70] font-bold text-lg rounded">
-                      {pendingVehicle.registration}
-                    </div>
+                    <NumberPlate registration={pendingVehicle.registration} className="text-base" />
                   </div>
                 )}
                 

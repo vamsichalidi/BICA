@@ -101,9 +101,7 @@ export default function SavedVehicles() {
                         )}
                       </div>
                       {(vehicle.reg_number || vehicle.registration) && (
-                        <span className="inline-block mt-1 px-2 py-0.5 bg-[#FFD100] text-[#003A70] text-xs font-bold rounded tracking-wider">
-                          {vehicle.reg_number || vehicle.registration}
-                        </span>
+                        <NumberPlate registration={vehicle.reg_number || vehicle.registration} className="mt-1" />
                       )}
                       <p className="text-sm text-[#6B6B6B] mt-1">
                         {vehicle.year}
