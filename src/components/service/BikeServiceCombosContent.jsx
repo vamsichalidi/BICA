@@ -65,15 +65,6 @@ export default function BikeServiceCombosContent({ vehicle }) {
   const selectedComboObj = combos.find(c => c.comboId === selectedCombo);
   const comboPrice = selectedCombo ? getComboPrice(selectedCombo) : 0;
 
-  if (!normalisedVehicle || !normalisedVehicle.engineCC) {
-    return (
-      <div className="mt-4 p-6 bg-white rounded-2xl border border-gray-200 text-center space-y-2">
-        <p className="text-lg font-semibold text-[#003A70]">Enter your vehicle number to see service plans</p>
-        <p className="text-sm text-[#6B6B6B]">Service plans depend on your vehicle type and engine CC</p>
-      </div>
-    );
-  }
-
   return (
     <div className="mt-4 space-y-6">
       {/* Header row - same style as car */}
@@ -83,7 +74,7 @@ export default function BikeServiceCombosContent({ vehicle }) {
           <p className="text-xs text-[#6B6B6B] mt-0.5">
             {tierName
               ? <><span className="font-bold text-[#003A70]">{tierName}</span> · based on your engine CC</>
-              : 'Based on your engine CC'}
+              : 'Enter your vehicle registration to unlock exact pricing'}
           </p>
         </div>
         {/* Home / Garage toggle - same as car */}
