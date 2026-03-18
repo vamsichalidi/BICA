@@ -136,6 +136,7 @@ export const PAGES = {
     "AdminUsers": AdminUsers,
     "AllProducts": AllProducts,
     "AllProductsList": AllProductsList,
+    "BikeServiceCombos": BikeServiceCombos,
     "CarServiceCombos": CarServiceCombos,
     "Cart": Cart,
     "Categories": Categories,
