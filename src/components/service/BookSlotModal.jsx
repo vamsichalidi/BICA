@@ -2,12 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
-import { X, MapPin, Loader2, AlertCircle, Navigation, Droplets, ShoppingCart } from 'lucide-react';
+import { X, MapPin, Loader2, AlertCircle, Navigation, Droplets, ShoppingCart, Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { getOrCreateCart } from '@/components/cart/useCart';
+import { useBookingSchedule } from '@/lib/useBookingSchedule';
 
 // Fallback oil options in case OilConfig is not yet populated
 const FALLBACK_CAR_OILS = [
@@ -27,7 +28,7 @@ const ADDON_GROUPS = [
   { group: 'Garage Only',    keys: ['wheel', 'alignment', 'tyre', 'tire'] },
 ];
 
-const TIME_SLOTS = ['08:00 AM','09:00 AM','10:00 AM','11:00 AM','12:00 PM','01:00 PM','02:00 PM','03:00 PM','04:00 PM','05:00 PM','06:00 PM','07:00 PM','08:00 PM'];
+// Slots are now computed dynamically from ScheduleSettings via useBookingSchedule hook
 
 const COMBO_NAMES = { basic: 'Basic', smart: 'Smart', proLite: 'Pro Lite', pro: 'Pro' };
 
@@ -50,6 +51,7 @@ export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, s
   const isGarage = selectedCombo === 'pro' || !isHomeService;
   const serviceMode = isGarage ? 'garage' : 'home';
   const vehicleType = isBike ? 'bike' : 'car';
+  const { getAvailableDates, getSlotsForDate, getNextAvailableInfo } = useBookingSchedule();
 
   // Load service areas for availability check
   const { data: serviceAreas = [] } = useQuery({
@@ -371,12 +373,8 @@ export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, s
     }
   };
 
-  // Generate next 14 days
-  const today = new Date();
-  const dates = Array.from({ length: 14 }, (_, i) => {
-    const d = new Date(today); d.setDate(today.getDate() + i + 1);
-    return d.toISOString().split('T')[0];
-  });
+  // Dynamic dates from schedule settings
+  const dates = getAvailableDates(21);
 
   return (
     <ModalShell onClose={onClose} title="Book Service Slot" step={step} totalSteps={4}>
@@ -536,19 +534,41 @@ export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, s
             <p className="font-semibold text-[#1A1A1A] mb-2">Select Time</p>
             {!selectedDate ? (
               <p className="text-xs text-[#6B6B6B] italic">Select a date to see available time slots.</p>
-            ) : (
-              <div className="grid grid-cols-3 gap-2">
-                {TIME_SLOTS.map(t => (
-                  <button
-                    key={t}
-                    onClick={() => setSelectedTime(t)}
-                    className={`py-2.5 rounded-lg border text-xs font-medium transition-all ${selectedTime === t ? 'bg-[#003A70] text-white border-[#003A70]' : 'border-gray-200 text-[#1A1A1A] hover:border-[#003A70]'}`}
-                  >
-                    {t}
-                  </button>
-                ))}
-              </div>
-            )}
+            ) : (() => {
+              const { slots, reason } = getSlotsForDate(selectedDate);
+              const nextInfo = getNextAvailableInfo();
+              if (slots.length === 0) {
+                return (
+                  <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-start gap-3">
+                    <Info className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                    <div className="text-sm">
+                      {reason === 'no_same_day' && <p className="font-semibold text-amber-800">Same-day bookings are not available.</p>}
+                      {reason === 'no_slots_today' && <p className="font-semibold text-amber-800">No more slots available today.</p>}
+                      {reason === 'closed_day' && <p className="font-semibold text-amber-800">We are closed on this day.</p>}
+                      {reason === 'holiday' && <p className="font-semibold text-amber-800">This is a holiday / closed date.</p>}
+                      {nextInfo && (
+                        <p className="text-amber-700 mt-1">
+                          Earliest available: <span className="font-semibold">{nextInfo.date} at {nextInfo.firstSlot}</span>
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                );
+              }
+              return (
+                <div className="grid grid-cols-3 gap-2">
+                  {slots.map(t => (
+                    <button
+                      key={t}
+                      onClick={() => setSelectedTime(t)}
+                      className={`py-2.5 rounded-lg border text-xs font-medium transition-all ${selectedTime === t ? 'bg-[#003A70] text-white border-[#003A70]' : 'border-gray-200 text-[#1A1A1A] hover:border-[#003A70]'}`}
+                    >
+                      {t}
+                    </button>
+                  ))}
+                </div>
+              );
+            })()}
           </div>
           <div className="flex gap-3">
             <Button variant="outline" onClick={() => setStep(1)} className="flex-1 h-12">← Back</Button>
