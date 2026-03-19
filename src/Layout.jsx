@@ -22,6 +22,7 @@ const HIDDEN_PAGES = [
   'AdminOilConfig',
   'AdminQADashboard',
   'AdminProductReadiness',
+  'AdminBookingSchedule',
 ];
 
 function ScrollToTop() {
