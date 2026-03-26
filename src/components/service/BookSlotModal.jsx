@@ -341,9 +341,10 @@ export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, s
       let googleMapsUrl = '';
       if (serviceMode === 'home') {
         if (userCoords?.lat && userCoords?.lng) {
+          // Precise coordinate link — preferred for navigation accuracy
           googleMapsUrl = `https://www.google.com/maps?q=${userCoords.lat},${userCoords.lng}`;
         } else {
-          const addr = encodeURIComponent(`${flatNo} ${street} ${city} ${pincode} India`);
+          const addr = encodeURIComponent([flatNo, street, city, pincode, 'India'].filter(Boolean).join(', '));
           googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${addr}`;
         }
       } else if (serviceMode === 'garage' && selectedGarage) {

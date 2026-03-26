@@ -283,33 +283,35 @@ export default function AdminBookings() {
                 {viewModal.homeCity    && <Row2 label="City"     value={viewModal.homeCity} />}
                 {viewModal.homePincode && <Row2 label="Pincode"  value={viewModal.homePincode} />}
                 {viewModal.userLat && viewModal.userLng && (
-                  <Row2 label="Coordinates" value={`${Number(viewModal.userLat).toFixed(5)}, ${Number(viewModal.userLng).toFixed(5)}`} />
+                  <div className="flex justify-between items-center text-sm">
+                    <span className="text-[#6B6B6B] shrink-0">Coordinates</span>
+                    <span className="font-mono text-xs text-[#003A70] font-semibold bg-blue-50 px-2 py-0.5 rounded cursor-pointer select-all"
+                      title="Click to copy"
+                      onClick={() => navigator.clipboard?.writeText(`${viewModal.userLat},${viewModal.userLng}`)}
+                    >
+                      📍 {Number(viewModal.userLat).toFixed(5)}, {Number(viewModal.userLng).toFixed(5)}
+                    </span>
+                  </div>
                 )}
               </>
             ) : (
               <p className="text-xs text-amber-600">⚠ Address not captured in this booking.</p>
             )}
-            {/* Maps button */}
-            {(viewModal.googleMapsUrl || viewModal.userLat) && (
-              <a
-                href={viewModal.googleMapsUrl || `https://www.google.com/maps?q=${viewModal.userLat},${viewModal.userLng}`}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-3 flex items-center gap-2 w-full justify-center bg-[#003A70] hover:bg-[#002855] text-white text-sm font-semibold py-2.5 rounded-lg transition-colors"
-              >
-                <MapPin className="w-4 h-4" /> Open in Google Maps
-              </a>
-            )}
-            {!viewModal.googleMapsUrl && !viewModal.userLat && viewModal.homeAddressLine1 && (
-              <a
-                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([viewModal.homeAddressLine1, viewModal.homeCity, viewModal.homePincode, 'India'].filter(Boolean).join(', '))}`}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-3 flex items-center gap-2 w-full justify-center bg-[#003A70] hover:bg-[#002855] text-white text-sm font-semibold py-2.5 rounded-lg transition-colors"
-              >
-                <MapPin className="w-4 h-4" /> Search Address in Maps
-              </a>
-            )}
+            {/* Maps button — prefer lat/lng for precision, fallback to address search */}
+            <a
+              href={
+                viewModal.userLat && viewModal.userLng
+                  ? `https://www.google.com/maps?q=${viewModal.userLat},${viewModal.userLng}`
+                  : viewModal.googleMapsUrl
+                  || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([viewModal.homeAddressLine1, viewModal.homeCity, viewModal.homePincode, 'India'].filter(Boolean).join(', '))}`
+              }
+              target="_blank"
+              rel="noreferrer"
+              className="mt-3 flex items-center gap-2 w-full justify-center bg-[#003A70] hover:bg-[#002855] text-white text-sm font-semibold py-2.5 rounded-lg transition-colors"
+            >
+              <MapPin className="w-4 h-4" />
+              {viewModal.userLat && viewModal.userLng ? 'Open Exact Location in Maps' : 'Search Address in Maps'}
+            </a>
           </Section>
         ) : (
           <Section title="Garage Details">
