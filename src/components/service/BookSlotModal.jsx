@@ -107,6 +107,7 @@ export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, s
   const [selectedOil, setSelectedOil] = useState(null); // null = not yet set, will use defaultOil
   const [locLoading, setLocLoading] = useState(false);
   const [locError, setLocError] = useState('');
+  const [locSuccess, setLocSuccess] = useState('');
   const [userCoords, setUserCoords] = useState(null);
 
   // Home address fields
@@ -134,9 +135,51 @@ export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, s
   // Cart submit
   const [submitting, setSubmitting] = useState(false);
 
-  const requestGeolocation = async (onSuccess) => {
+  const reverseGeocode = async (lat, lng) => {
+    // Use Google Geocoding API (no key needed for basic reverse geocoding via Nominatim as fallback)
+    // Primary: Google Maps Geocoding API
+    try {
+      const res = await fetch(
+        `https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}&key=AIzaSyD-9tSrke72PouQMnMX-a7eZSW0jkFMBWY`
+      );
+      const data = await res.json();
+      if (data.status === 'OK' && data.results.length > 0) {
+        const components = data.results[0].address_components;
+        const get = (type) => components.find(c => c.types.includes(type))?.long_name || '';
+        const streetNum  = get('street_number');
+        const route      = get('route');
+        const sublocal   = get('sublocality_level_1') || get('sublocality') || get('neighborhood');
+        const cityVal    = get('locality') || get('administrative_area_level_2');
+        const pincodeVal = get('postal_code');
+        return {
+          street: [route, sublocal].filter(Boolean).join(', '),
+          city: cityVal,
+          pincode: pincodeVal,
+        };
+      }
+    } catch (_) { /* fall through to Nominatim */ }
+
+    // Fallback: OpenStreetMap Nominatim (free, no key)
+    const nomRes = await fetch(
+      `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`,
+      { headers: { 'Accept-Language': 'en' } }
+    );
+    const nom = await nomRes.json();
+    if (nom?.address) {
+      const a = nom.address;
+      return {
+        street: [a.road, a.suburb || a.neighbourhood || a.residential].filter(Boolean).join(', '),
+        city: a.city || a.town || a.village || a.county || '',
+        pincode: a.postcode || '',
+      };
+    }
+    return null;
+  };
+
+  const requestGeolocation = (onSuccess) => {
     setLocLoading(true);
     setLocError('');
+    setLocSuccess('');
     if (!navigator.geolocation) {
       setLocError('Geolocation is not supported by your browser.');
       setLocLoading(false);
@@ -149,31 +192,29 @@ export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, s
         await onSuccess(lat, lng);
         setLocLoading(false);
       },
-      () => {
-        setLocError('Location access denied. Please enter address manually.');
+      (err) => {
+        if (err.code === 1) {
+          setLocError('Location permission denied. Please enter address manually.');
+        } else {
+          setLocError('Could not get location. Please enter address manually.');
+        }
         setLocLoading(false);
-      }
+      },
+      { timeout: 10000, maximumAge: 60000 }
     );
   };
 
   // Reverse geocode for home address
   const handleUseLocationHome = () => {
     requestGeolocation(async (lat, lng) => {
-      const res = await base44.integrations.Core.InvokeLLM({
-        prompt: `Reverse geocode these coordinates: latitude ${lat}, longitude ${lng} in India. Return address components.`,
-        add_context_from_internet: true,
-        response_json_schema: {
-          type: 'object',
-          properties: { flatNo: {type:'string'}, street: {type:'string'}, city: {type:'string'}, pincode: {type:'string'} }
-        }
-      });
-      if (res) {
-        if (res.flatNo)  setFlatNo(res.flatNo);
-        if (res.street)  setStreet(res.street);
-        if (res.city)    setCity(res.city);
-        if (res.pincode) setPincode(res.pincode);
+      const addr = await reverseGeocode(lat, lng);
+      if (addr) {
+        if (addr.street)  setStreet(addr.street);
+        if (addr.city)    setCity(addr.city);
+        if (addr.pincode) { setPincode(addr.pincode); setAreaAvailError(''); }
+        setLocSuccess('Location detected successfully. Please verify and add your flat/house number.');
       } else {
-        setLocError('Unable to fetch full address. Please fill manually.');
+        setLocError('Could not detect full address. Please fill in manually.');
       }
     });
   };
@@ -397,8 +438,19 @@ export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, s
                     Use Current Location
                   </Button>
                 </div>
-                {locError && <p className="text-xs text-red-600 mb-3 flex items-center gap-1"><AlertCircle className="w-3.5 h-3.5" />{locError}</p>}
-                {userCoords && <p className="text-xs text-amber-600 mb-3">📍 Location captured. Please verify and edit fields if needed.</p>}
+                {locLoading && (
+                  <div className="flex items-center gap-2 text-xs text-[#003A70] mb-3 bg-blue-50 border border-blue-200 rounded-lg px-3 py-2">
+                    <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+                    <span>Getting your location…</span>
+                  </div>
+                )}
+                {locSuccess && !locLoading && (
+                  <div className="flex items-center gap-2 text-xs text-green-700 mb-3 bg-green-50 border border-green-200 rounded-lg px-3 py-2">
+                    <MapPin className="w-3.5 h-3.5 shrink-0" />
+                    <span>{locSuccess}</span>
+                  </div>
+                )}
+                {locError && !locLoading && <p className="text-xs text-red-600 mb-3 flex items-center gap-1"><AlertCircle className="w-3.5 h-3.5" />{locError}</p>}
                 {areaAvailError && (
                   <div className="flex items-start gap-2 bg-red-50 border border-red-200 rounded-lg px-3 py-2.5 mb-2">
                     <AlertCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
