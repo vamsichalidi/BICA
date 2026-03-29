@@ -61,30 +61,47 @@ export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, s
 
   // Check if the entered area/pincode is serviceable
   const [areaAvailError, setAreaAvailError] = useState('');
-  const checkAreaAvailability = (currentPincode, currentStreet) => {
+  const [areaAvailSuccess, setAreaAvailSuccess] = useState('');
+
+  const checkAreaAvailability = (currentPincode) => {
     if (serviceMode !== 'home') return true; // garage mode — no restriction
-    if (!currentPincode || currentPincode.length < 6) return true; // let Field validation handle it
+    if (!currentPincode || currentPincode.length < 6) {
+      setAreaAvailError('');
+      setAreaAvailSuccess('');
+      return true; // let Field validation handle format
+    }
     const match = serviceAreas.find(a => a.pincode === currentPincode);
     if (!match) {
-      setAreaAvailError('BICA service is currently not available in your area.');
+      setAreaAvailError('Service not available in your area yet. We\'re expanding soon!');
+      setAreaAvailSuccess('');
       return false;
     }
-    // Vehicle type check
     if (!isBike && !match.carServiceAvailable) {
       setAreaAvailError('Car service is not available in this area yet.');
+      setAreaAvailSuccess('');
       return false;
     }
     if (isBike && !match.bikeServiceAvailable) {
       setAreaAvailError('Bike service is not available in this area yet.');
+      setAreaAvailSuccess('');
       return false;
     }
     if (!match.homeServiceAvailable) {
       setAreaAvailError('Home service is not available in this area. Please choose garage service.');
+      setAreaAvailSuccess('');
       return false;
     }
     setAreaAvailError('');
+    setAreaAvailSuccess(`Service available in ${match.areaName}, ${match.city} ✓`);
     return true;
   };
+
+  // Real-time pincode validation
+  useEffect(() => {
+    if (serviceMode === 'home' && serviceAreas.length > 0) {
+      checkAreaAvailability(pincode);
+    }
+  }, [pincode, serviceAreas]);
 
   // Load oil options from OilConfig entity
   const { data: allOilConfigs = [] } = useQuery({
@@ -211,8 +228,11 @@ export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, s
       if (addr) {
         if (addr.street)  setStreet(addr.street);
         if (addr.city)    setCity(addr.city);
-        if (addr.pincode) { setPincode(addr.pincode); setAreaAvailError(''); }
-        setLocSuccess('Location detected successfully. Please verify and add your flat/house number.');
+        if (addr.pincode) {
+          setPincode(addr.pincode);
+          // checkAreaAvailability will be triggered by the pincode useEffect
+        }
+        setLocSuccess('Location detected. Please verify and add your flat/house number.');
       } else {
         setLocError('Could not detect full address. Please fill in manually.');
       }
@@ -273,7 +293,7 @@ export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, s
     setErrors(e);
     if (Object.keys(e).length > 0) return false;
     // Service area availability check (home only)
-    return checkAreaAvailability(pincode, street);
+    return checkAreaAvailability(pincode);
   };
 
   const selectedOilId = selectedOil ?? defaultOil?.id;
@@ -458,13 +478,19 @@ export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, s
                     <p className="text-sm text-red-700 font-medium">{areaAvailError}</p>
                   </div>
                 )}
+                {areaAvailSuccess && !areaAvailError && (
+                  <div className="flex items-center gap-2 bg-green-50 border border-green-200 rounded-lg px-3 py-2.5 mb-2">
+                    <MapPin className="w-4 h-4 text-green-600 shrink-0" />
+                    <p className="text-sm text-green-700 font-medium">{areaAvailSuccess}</p>
+                  </div>
+                )}
 
                 <div className="grid grid-cols-1 gap-3">
                   <Field label="Flat / House No *" value={flatNo} onChange={setFlatNo} error={errors.flatNo} placeholder="e.g. Flat 4B, Plot 12" />
                   <Field label="Street / Area *"   value={street} onChange={setStreet} error={errors.street} placeholder="e.g. MG Road, Kondapur" />
                   <div className="grid grid-cols-2 gap-3">
                     <Field label="City *"    value={city}    onChange={setCity}    error={errors.city}    placeholder="Hyderabad" />
-                    <Field label="Pincode *" value={pincode} onChange={v => { setPincode(v); setAreaAvailError(''); }} error={errors.pincode} placeholder="500081" maxLength={6} />
+                    <Field label="Pincode *" value={pincode} onChange={v => setPincode(v.replace(/\D/g,'').slice(0,6))} error={errors.pincode} placeholder="500081" maxLength={6} />
                   </div>
                   <Field label="Landmark (optional)" value={landmark} onChange={setLandmark} placeholder="Near metro station" />
                 </div>
