@@ -96,12 +96,7 @@ export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, s
     return true;
   };
 
-  // Real-time pincode validation
-  useEffect(() => {
-    if (serviceMode === 'home' && serviceAreas.length > 0) {
-      checkAreaAvailability(pincode);
-    }
-  }, [pincode, serviceAreas]);
+
 
   // Load oil options from OilConfig entity
   const { data: allOilConfigs = [] } = useQuery({
@@ -148,6 +143,13 @@ export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, s
   // DateTime
   const [selectedDate, setSelectedDate] = useState('');
   const [selectedTime, setSelectedTime] = useState('');
+
+  // Real-time pincode validation
+  useEffect(() => {
+    if (serviceMode === 'home' && serviceAreas.length > 0) {
+      checkAreaAvailability(pincode);
+    }
+  }, [pincode, serviceAreas]);
 
   // Cart submit
   const [submitting, setSubmitting] = useState(false);
