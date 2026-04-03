@@ -498,10 +498,10 @@ export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, s
 
                 <div className="grid grid-cols-1 gap-3">
                   <Field label="Flat / House No *" value={flatNo} onChange={setFlatNo} error={errors.flatNo} placeholder="e.g. Flat 4B, Plot 12" />
-                  <Field label="Street / Area *"   value={street} onChange={setStreet} error={errors.street} placeholder="e.g. MG Road, Kondapur" />
+                  <Field label="Street / Area *"   value={street} onChange={setStreet} error={errors.street} placeholder="e.g. MG Road" />
                   <div className="grid grid-cols-2 gap-3">
-                    <Field label="City *"    value={city}    onChange={setCity}    error={errors.city}    placeholder="Hyderabad" />
-                    <Field label="Pincode *" value={pincode} onChange={v => setPincode(v.replace(/\D/g,'').slice(0,6))} error={errors.pincode} placeholder="500081" maxLength={6} />
+                    <Field label="City *"    value={city}    onChange={setCity}    error={errors.city}    placeholder="Vijayawada" />
+                    <Field label="Pincode *" value={pincode} onChange={v => setPincode(v.replace(/\D/g,'').slice(0,6))} error={errors.pincode} placeholder="520001" maxLength={6} />
                   </div>
                   <Field label="Landmark (optional)" value={landmark} onChange={setLandmark} placeholder="Near metro station" />
                 </div>
