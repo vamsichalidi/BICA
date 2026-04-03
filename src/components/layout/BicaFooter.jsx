@@ -87,7 +87,7 @@ export default function BicaFooter() {
                 +91 9000177879
               </a>
               <a
-                href="mailto:support@bica.co.in"
+                href="mailto:info@bica.co.in"
                 className="flex items-center gap-2 text-sm text-[#333333] hover:text-[#1E5EFF] transition-colors"
               >
                 <Mail className="w-4 h-4 text-[#1E5EFF] shrink-0" />
