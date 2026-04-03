@@ -19,8 +19,8 @@ export default function AdminSettings() {
   const [settings, setSettings] = useState({
     storeName: 'BICA Auto Parts',
     storeEmail: 'info@bica.co.in',
-    storePhone: '+91 98765 43210',
-    storeAddress: 'Mumbai, India',
+    storePhone: '+91 9000177879',
+    storeAddress: 'Vijayawada, India',
     freeShippingThreshold: 500,
     standardShippingFee: 50,
     expressShippingFee: 150,
