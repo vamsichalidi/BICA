@@ -9,8 +9,10 @@ function safeStr(val) {
 }
 
 function safeNum(val) {
-  if (!val) return 0;
+  if (!val && val !== 0) return 0;
   if (typeof val === 'object' && val.CurrentTextValue != null) return Number(val.CurrentTextValue) || 0;
+  // Strip non-numeric characters (e.g. "1197cc" → 1197)
+  if (typeof val === 'string') return parseInt(val.replace(/[^0-9.]/g, ''), 10) || 0;
   return Number(val) || 0;
 }
 
