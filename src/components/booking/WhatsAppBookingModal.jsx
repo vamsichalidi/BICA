@@ -723,7 +723,7 @@ export default function WhatsAppBookingModal({ onClose }) {
               <div className="space-y-3 border-t pt-3">
                 <p className="font-semibold text-sm text-[#1A1A1A]">Your Details</p>
                 <BookingField label="Full Name *" value={name} onChange={setName} placeholder="Enter your full name" error={errors.name} />
-                <BookingField label="Mobile Number *" value={mobile} onChange={v => setMobile(v.replace(/\D/g,'').slice(0,10))} placeholder="9876543210" error={errors.mobile} />
+                <BookingField label="Mobile Number *" value={mobile} onChange={v => setMobile(v.replace(/\D/g,'').slice(0,10))} placeholder="Enter mobile number" error={errors.mobile} />
               </div>
 
               <div className="flex gap-3">
