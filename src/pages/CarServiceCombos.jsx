@@ -14,6 +14,7 @@ import ServicePriceSummary from '@/components/service/ServicePriceSummary';
 
 export const getTier = (cc) => {
   const n = parseInt(cc);
+  if (!n || n <= 0) return null; // no valid CC → no tier
   if (n <= 1200) return 'A';
   if (n <= 1500) return 'B';
   if (n <= 2000) return 'C';
@@ -86,11 +87,12 @@ export default function CarServiceCombos() {
   const { selectedVehicle } = useVehicle();
   const { tierPricing, addons, homeServiceFee, isLoading } = useServiceData();
 
-  // Pre-populate from selected vehicle if available
+  // Pre-populate from selected vehicle if available (only when engine_cc is valid)
   useEffect(() => {
-    if (selectedVehicle && selectedVehicle.engine_cc && !vehicle) {
+    const cc = Number(selectedVehicle?.engine_cc);
+    if (selectedVehicle && cc > 0 && !vehicle) {
       setVehicle({
-        engineCC: selectedVehicle.engine_cc,
+        engineCC: cc,
         make: selectedVehicle.make,
         model: selectedVehicle.model,
         reg: selectedVehicle.reg_number,

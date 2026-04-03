@@ -19,14 +19,15 @@ export default function CarServiceCombosContent({ vehicle }) {
   const { tierPricing, addons, homeServiceFee } = useServiceData();
 
   // Normalise field names from Home vehicle vs CarServiceCombos vehicle
+  const rawCC = Number(vehicle?.engineCC || vehicle?.engine_cc);
   const normalisedVehicle = vehicle ? {
     make:     vehicle.make,
     model:    vehicle.model,
     fuel:     vehicle.fuel || vehicle.fuel_type,
-    engineCC: vehicle.engineCC || vehicle.engine_cc,
+    engineCC: rawCC > 0 ? rawCC : null,
   } : null;
 
-  const tier = normalisedVehicle ? getTier(normalisedVehicle.engineCC) : null;
+  const tier = normalisedVehicle?.engineCC ? getTier(normalisedVehicle.engineCC) : null;
 
   const getComboPrice = (key) => {
     if (!tier) return null;
