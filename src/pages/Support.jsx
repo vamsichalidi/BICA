@@ -68,7 +68,7 @@ export default function Support() {
             </a>
             
             <a 
-              href="mailto:support@bica.com"
+              href="mailto:info@bica.co.in"
               className="flex items-center gap-3 p-3 bg-[#F4F4F4] rounded-lg hover:bg-gray-200 transition-colors"
             >
               <div className="w-10 h-10 rounded-full bg-[#003A70] flex items-center justify-center">
@@ -76,7 +76,7 @@ export default function Support() {
               </div>
               <div>
                 <p className="font-medium text-[#1A1A1A]">Email Us</p>
-                <p className="text-sm text-[#6B6B6B]">support@bica.com</p>
+                <p className="text-sm text-[#6B6B6B]">info@bica.co.in</p>
               </div>
             </a>
             
