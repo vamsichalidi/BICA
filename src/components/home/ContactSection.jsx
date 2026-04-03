@@ -15,7 +15,7 @@ export default function ContactSection() {
           </div>
           <div className="flex items-center justify-center gap-2 text-[#333]">
             <Mail className="w-4 h-4 text-[#1E5EFF] shrink-0" />
-            <span>support@bica.co.in</span>
+            <span>info@bica.co.in</span>
           </div>
           <div className="flex items-center justify-center gap-2 text-[#333]">
             <MessageCircle className="w-4 h-4 text-[#25D366] shrink-0" />
