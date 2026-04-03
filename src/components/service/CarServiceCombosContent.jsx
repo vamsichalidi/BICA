@@ -29,12 +29,13 @@ export default function CarServiceCombosContent({ vehicle }) {
 
   const tier = normalisedVehicle?.engineCC ? getTier(normalisedVehicle.engineCC) : null;
 
+  // Pro is garage-only. Basic, Smart, ProLite include home fee when home service selected.
+  const GARAGE_ONLY_COMBOS = ['pro'];
   const getComboPrice = (key) => {
     if (!tier) return null;
     const base = tierPricing[key]?.[tier];
     if (!base) return null;
-    if (key === 'pro')     return base;
-    if (key === 'proLite') return base;
+    if (GARAGE_ONLY_COMBOS.includes(key)) return base;
     return base + (isHomeService ? homeServiceFee : 0);
   };
 
