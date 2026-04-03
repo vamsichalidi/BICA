@@ -21,12 +21,12 @@ export const getTier = (cc) => {
   return 'D';
 };
 
-// Fallback static pricing (used if DB not loaded yet)
+// Fallback static pricing (used if DB not loaded yet) — must match DB PricingRule values
 export const TIER_PRICING = {
-  basic:   { A: 1999, B: 2299, C: 2599, D: 2999 },
-  smart:   { A: 2999, B: 3299, C: 3599, D: 3999 },
-  proLite: { A: 3499, B: 3799, C: 4099, D: 4499 },
-  pro:     { A: 4999, B: 5499, C: 5999, D: 6999 },
+  basic:   { A: 2199, B: 2399, C: 2699, D: 3099 },
+  smart:   { A: 3199, B: 3599, C: 3799, D: 4199 },
+  proLite: { A: 3899, B: 4299, C: 4599, D: 4999 },
+  pro:     { A: 5499, B: 5999, C: 6299, D: 6999 },
 };
 
 export const ADDONS = [
