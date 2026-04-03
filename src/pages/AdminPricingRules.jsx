@@ -75,24 +75,17 @@ export default function AdminPricingRules() {
           </h1>
           <p className="text-sm text-[#6B6B6B] mt-1">
             {vehicleMode === 'bike'
-              ? 'Click any price cell to edit garage price. Home addon fee (+₹100) is added on top.'
-              : 'Click any price cell to edit. Home service fee (+₹299) is added on top for Basic & Smart.'}
+              ? 'Click any price cell to edit garage price. Home addon fee (+₹100) is added on top for home bookings.'
+              : 'Click any price cell to edit. These are base (garage) prices — home service fee is applied dynamically from Service Settings.'}
           </p>
         </div>
 
-        <div className="bg-[#FFD100]/20 border border-[#FFD100] rounded-xl p-4 mb-6 text-sm">
-          {vehicleMode === 'bike' ? (
-            <>
-              <p className="font-semibold text-[#003A70]">Home Add-on Fee: +₹100</p>
-              <p className="text-[#6B6B6B] text-xs mt-0.5">Applied for home service bookings. Prices shown are garage prices.</p>
-            </>
-          ) : (
-            <>
-              <p className="font-semibold text-[#003A70]">Home Service Fee: +₹299</p>
-              <p className="text-[#6B6B6B] text-xs mt-0.5">Applied automatically for Basic & Smart in Home mode. Manage in Service Settings.</p>
-            </>
-          )}
-        </div>
+        {vehicleMode === 'bike' && (
+          <div className="bg-[#FFD100]/20 border border-[#FFD100] rounded-xl p-4 mb-6 text-sm">
+            <p className="font-semibold text-[#003A70]">Home Add-on Fee: +₹100</p>
+            <p className="text-[#6B6B6B] text-xs mt-0.5">Applied for home service bookings. Prices shown are garage prices.</p>
+          </div>
+        )}
 
         {isLoading ? <p className="text-[#6B6B6B]">Loading…</p> : (
           <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
