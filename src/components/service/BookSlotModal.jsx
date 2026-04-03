@@ -133,6 +133,15 @@ export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, s
   const [whatsapp, setWhatsapp] = useState(true);
   const [errors, setErrors]     = useState({});
 
+  // Auto-fill from logged-in user profile
+  useEffect(() => {
+    base44.auth.me().then(user => {
+      if (!user) return;
+      if (user.full_name) setName(user.full_name);
+      if (user.phone)     setMobile(user.phone.replace(/\D/g,'').slice(0,10));
+    }).catch(() => {});
+  }, []);
+
   // Garage
   const [garageSearchPincode, setGarageSearchPincode] = useState('');
   const [garages, setGarages]       = useState([]);
@@ -501,8 +510,11 @@ export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, s
               <div>
                 <p className="font-semibold text-[#1A1A1A] mb-3">Your Details</p>
                 <div className="grid grid-cols-1 gap-3">
-                  <Field label="Full Name *"      value={name}   onChange={setName}   error={errors.name}   placeholder="Ravi Kumar" />
-                  <Field label="Mobile Number *"  value={mobile} onChange={v => setMobile(v.replace(/\D/g,'').slice(0,10))} error={errors.mobile} placeholder="9876543210" />
+                  <Field label="Full Name *"      value={name}   onChange={setName}   error={errors.name}   placeholder="Enter your full name" />
+                  <div>
+                    <Field label="Mobile Number *"  value={mobile} onChange={v => setMobile(v.replace(/\D/g,'').slice(0,10))} error={errors.mobile} placeholder="Enter mobile number" />
+                    {!errors.mobile && <p className="text-xs text-[#6B6B6B] mt-1">We'll send booking updates on this number</p>}
+                  </div>
                   <label className="flex items-center gap-3 cursor-pointer">
                     <div
                       onClick={() => setWhatsapp(w => !w)}
@@ -583,8 +595,11 @@ export default function BookSlotModal({ vehicle, selectedCombo, isHomeService, s
               {/* Customer details */}
               <div className="border-t pt-4 space-y-3">
                 <p className="font-semibold text-[#1A1A1A] text-sm">Your Details</p>
-                <Field label="Full Name *"     value={name}   onChange={setName}   error={errors.name}   placeholder="Ravi Kumar" />
-                <Field label="Mobile Number *" value={mobile} onChange={v => setMobile(v.replace(/\D/g,'').slice(0,10))} error={errors.mobile} placeholder="9876543210" />
+                <Field label="Full Name *"     value={name}   onChange={setName}   error={errors.name}   placeholder="Enter your full name" />
+                <div>
+                  <Field label="Mobile Number *" value={mobile} onChange={v => setMobile(v.replace(/\D/g,'').slice(0,10))} error={errors.mobile} placeholder="Enter mobile number" />
+                  {!errors.mobile && <p className="text-xs text-[#6B6B6B] mt-1">We'll send booking updates on this number</p>}
+                </div>
                 <label className="flex items-center gap-3 cursor-pointer">
                   <div onClick={() => setWhatsapp(w => !w)} className={`w-10 h-6 rounded-full transition-colors flex items-center px-1 ${whatsapp ? 'bg-green-500' : 'bg-gray-300'}`}>
                     <div className={`w-4 h-4 rounded-full bg-white shadow transition-transform ${whatsapp ? 'translate-x-4' : 'translate-x-0'}`} />
