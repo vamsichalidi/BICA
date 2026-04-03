@@ -18,7 +18,7 @@ export default function AdminSettings() {
   const queryClient = useQueryClient();
   const [settings, setSettings] = useState({
     storeName: 'BICA Auto Parts',
-    storeEmail: 'support@bica.com',
+    storeEmail: 'info@bica.co.in',
     storePhone: '+91 98765 43210',
     storeAddress: 'Mumbai, India',
     freeShippingThreshold: 500,
