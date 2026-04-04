@@ -3,7 +3,6 @@ import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { useVehicle } from '@/components/vehicle/VehicleContext';
-import { useToast } from '@/components/ui/use-toast';
 import { ArrowLeft } from 'lucide-react';
 import { Shield, CheckCircle2 } from 'lucide-react';
 import VehicleLoader from '@/components/loading/VehicleLoader';
@@ -12,6 +11,7 @@ import RCLookupSection from '@/components/service/RCLookupSection';
 import ComboPricingCards from '@/components/service/ComboPricingCards';
 import AddOnsSection from '@/components/service/AddOnsSection';
 import ServicePriceSummary from '@/components/service/ServicePriceSummary';
+import BikeServiceCombosContent from '@/components/service/BikeServiceCombosContent';
 
 export const getTier = (cc) => {
   const n = parseInt(cc);
@@ -81,43 +81,37 @@ export function useServiceData() {
 export default function CarServiceCombos() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { toast } = useToast();
+  const { selectedVehicle } = useVehicle();
+  const { tierPricing, addons, homeServiceFee, isLoading } = useServiceData();
+
+  // Single source of truth: vehicle data + detected type
   const [vehicle, setVehicle]               = useState(null);
+  const [detectedType, setDetectedType]     = useState('car'); // 'car' | 'bike'
   const [selectedCombo, setSelectedCombo]   = useState(null);
   const [isHomeService, setIsHomeService]   = useState(true);
   const [selectedAddOns, setSelectedAddOns] = useState([]);
 
-  const { selectedVehicle } = useVehicle();
-  const { tierPricing, addons, homeServiceFee, isLoading } = useServiceData();
-
-  // Accept prefilled vehicle from BikeServiceCombos type-switch (auto-redirect)
+  // Accept prefilled vehicle from navigation state (coming from BikeServiceCombos)
   useEffect(() => {
-    if (location.state?.prefilledVehicle && !vehicle) {
-      setVehicle(location.state.prefilledVehicle);
-      toast({
-        title: '🚗 Detected as Car',
-        description: 'Switched to Car service plans automatically.',
-        duration: 3000,
-      });
+    if (location.state?.prefilledVehicle) {
+      const v = location.state.prefilledVehicle;
+      setVehicle(v);
+      setDetectedType(v.vehicleType || 'car');
+      setSelectedCombo(null);
+      setSelectedAddOns([]);
     }
-  }, [location.state]);
+  }, []); // only on mount
 
-  // Pre-populate from selected vehicle if available (only when engine_cc is valid)
+  // Pre-populate from saved vehicle context
   useEffect(() => {
     const cc = Number(selectedVehicle?.engine_cc);
     if (selectedVehicle && cc > 0 && !vehicle) {
-      setVehicle({
-        engineCC: cc,
-        make: selectedVehicle.make,
-        model: selectedVehicle.model,
-        reg: selectedVehicle.reg_number,
-        fuel: selectedVehicle.fuel,
-      });
+      setVehicle({ engineCC: cc, make: selectedVehicle.make, model: selectedVehicle.model, reg: selectedVehicle.reg_number, fuel: selectedVehicle.fuel });
     }
   }, [selectedVehicle]);
-  const tier = vehicle ? getTier(vehicle.engineCC) : null;
 
-  // Pro is garage-only (no home fee). Basic, Smart, ProLite include home fee when home service selected.
+  const tier = vehicle && detectedType === 'car' ? getTier(vehicle.engineCC) : null;
+
   const GARAGE_ONLY_COMBOS = ['pro'];
   const getComboPrice = (key) => {
     if (!tier) return null;
@@ -128,28 +122,52 @@ export default function CarServiceCombos() {
   };
 
   const selectedAddOnItems = addons.filter(a => selectedAddOns.includes(a.id));
-  const addOnsTotal  = selectedAddOnItems.reduce((s, a) => s + a.price, 0);
-  const comboPrice   = selectedCombo ? getComboPrice(selectedCombo) : 0;
-  const totalPrice   = comboPrice + addOnsTotal;
+  const addOnsTotal = selectedAddOnItems.reduce((s, a) => s + a.price, 0);
+  const comboPrice  = selectedCombo ? getComboPrice(selectedCombo) : 0;
+  const totalPrice  = comboPrice + addOnsTotal;
 
   const toggleAddOn = (id) =>
     setSelectedAddOns(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
 
+  // Called by RCLookupSection when vehicle found with matching type
   const handleVehicleFound = (v) => {
     setVehicle(v);
+    setDetectedType(v.vehicleType || 'car');
     setSelectedCombo(null);
     setSelectedAddOns([]);
   };
 
-  const handleSwitchType = (detectedType, detectedVehicle) => {
-    if (detectedType === 'bike') {
-      // Pass vehicle data via navigation state so BikeServiceCombos can pre-fill
-      navigate('/BikeServiceCombos', { state: { prefilledVehicle: detectedVehicle } });
-    }
+  // Called by RCLookupSection on type mismatch — update state directly, no navigation
+  const handleSwitchType = (newType, newVehicle) => {
+    setVehicle(newVehicle);
+    setDetectedType(newType);
+    setSelectedCombo(null);
+    setSelectedAddOns([]);
   };
 
   if (isLoading) {
     return <VehicleLoader vehicleType="car" message="Loading service plans..." fullScreen={true} />;
+  }
+
+  // If vehicle detected as bike, render bike plans inline
+  if (detectedType === 'bike' && vehicle) {
+    return (
+      <div className="min-h-screen bg-[#F4F4F4]">
+        <div className="bg-[#003A70] text-white px-4 pt-4 pb-8">
+          <button onClick={() => navigate(-1)} className="flex items-center gap-1.5 text-white/70 hover:text-white text-sm font-medium mb-4 transition-colors">
+            <ArrowLeft className="w-4 h-4" /> Back
+          </button>
+          <div className="text-center">
+            <h1 className="text-2xl md:text-4xl font-bold mb-2">🏍️ Bike Service Plans</h1>
+            <p className="text-[#FFD100] text-sm md:text-base font-medium">Transparent pricing · Genuine synthetic oils · Certified technicians</p>
+          </div>
+        </div>
+        <div className="max-w-4xl mx-auto px-4 py-8 pb-24">
+          <RCLookupSection vehicle={vehicle} onVehicleFound={handleVehicleFound} currentType="bike" onSwitchType={handleSwitchType} />
+          <BikeServiceCombosContent key={vehicle.engineCC} vehicle={vehicle} />
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -162,7 +180,7 @@ export default function CarServiceCombos() {
           <ArrowLeft className="w-4 h-4" /> Back
         </button>
         <div className="text-center">
-          <h1 className="text-2xl md:text-4xl font-bold mb-2">Car Service Plans</h1>
+          <h1 className="text-2xl md:text-4xl font-bold mb-2">🚗 Car Service Plans</h1>
           <p className="text-[#FFD100] text-sm md:text-base font-medium">
             Transparent pricing · Genuine synthetic oils · Certified technicians
           </p>
@@ -184,7 +202,6 @@ export default function CarServiceCombos() {
                 getComboPrice={getComboPrice}
                 homeServiceFee={homeServiceFee}
               />
-
               <div className="bg-white border border-[#003A70]/20 rounded-2xl p-6">
                 <h3 className="font-bold text-[#003A70] mb-4 flex items-center gap-2 text-sm">
                   <Shield className="w-5 h-5 text-[#FFD100]" />
@@ -203,7 +220,6 @@ export default function CarServiceCombos() {
                   ))}
                 </div>
               </div>
-
               {selectedCombo && (
                 <AddOnsSection
                   addOns={addons}
