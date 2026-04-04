@@ -170,21 +170,30 @@ If engine CC cannot be determined, set engineCC to 0.`,
     // ── STEP 4: LLM with retry ──
     let result = null;
     let lastErr = null;
+    const minLoadStart = Date.now();
 
     for (let attempt = 1; attempt <= 2; attempt++) {
       try {
         if (attempt === 2) setLoadingMsg('Retrying…');
-        result = await callLLM(clean);
+        const res = await callLLM(clean);
+        // Treat null/empty/missing `found` field as a soft failure → retry
+        if (!res || res.found === undefined || res.found === null) {
+          throw new Error('EMPTY_RESPONSE');
+        }
+        result = res;
         lastErr = null;
         break;
       } catch (err) {
         lastErr = err;
         if (attempt === 1) {
-          // small pause before retry
-          await new Promise(r => setTimeout(r, 800));
+          await new Promise(r => setTimeout(r, 1000));
         }
       }
     }
+
+    // Enforce minimum 1.5s loading time to prevent flicker
+    const elapsed = Date.now() - minLoadStart;
+    if (elapsed < 1500) await new Promise(r => setTimeout(r, 1500 - elapsed));
 
     setLoading(false);
 
