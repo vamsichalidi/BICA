@@ -119,12 +119,23 @@ For vehicleType: use "bike" for motorcycles/scooters, "car" for all four-wheeler
     setShowManual(false);
     setPartialVehicle(null);
 
+    // Helper: handle a found result (checks type mismatch)
+    const handleFound = (result) => {
+      const detectedType = (result.vehicleType || 'car').toLowerCase() === 'bike' ? 'bike' : 'car';
+      const found = { ...result, vehicleType: detectedType };
+      if (onSwitchType && detectedType !== currentType) {
+        onSwitchType(detectedType, found);
+      } else {
+        onVehicleFound(found);
+      }
+    };
+
     // ── STEP 1: In-memory session cache ──
     if (lookupCache[clean]) {
       const cached = lookupCache[clean];
       setLoading(false);
       if (cached.engineCC) {
-        onVehicleFound(cached);
+        handleFound(cached);
       } else {
         setPartialVehicle(cached);
         setCCMissing(true);
@@ -146,7 +157,7 @@ For vehicleType: use "bike" for motorcycles/scooters, "car" for all four-wheeler
         };
         lookupCache[clean] = result;
         setLoading(false);
-        onVehicleFound(result);
+        handleFound(result);
         return;
       }
     } catch (_) {}
@@ -165,7 +176,7 @@ For vehicleType: use "bike" for motorcycles/scooters, "car" for all four-wheeler
         };
         lookupCache[clean] = result;
         setLoading(false);
-        onVehicleFound(result);
+        handleFound(result);
         return;
       }
     } catch (_) {}
