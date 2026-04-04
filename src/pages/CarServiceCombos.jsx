@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { useVehicle } from '@/components/vehicle/VehicleContext';
 import { ArrowLeft } from 'lucide-react';
@@ -79,6 +79,7 @@ export function useServiceData() {
 
 export default function CarServiceCombos() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [vehicle, setVehicle]               = useState(null);
   const [selectedCombo, setSelectedCombo]   = useState(null);
   const [isHomeService, setIsHomeService]   = useState(true);
@@ -86,6 +87,13 @@ export default function CarServiceCombos() {
 
   const { selectedVehicle } = useVehicle();
   const { tierPricing, addons, homeServiceFee, isLoading } = useServiceData();
+
+  // Accept prefilled vehicle from BikeServiceCombos type-switch
+  useEffect(() => {
+    if (location.state?.prefilledVehicle && !vehicle) {
+      setVehicle(location.state.prefilledVehicle);
+    }
+  }, [location.state]);
 
   // Pre-populate from selected vehicle if available (only when engine_cc is valid)
   useEffect(() => {
@@ -121,10 +129,16 @@ export default function CarServiceCombos() {
     setSelectedAddOns(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
 
   const handleVehicleFound = (v) => {
-    // Fully replace vehicle — clears combo/addons so plans update correctly
     setVehicle(v);
     setSelectedCombo(null);
     setSelectedAddOns([]);
+  };
+
+  const handleSwitchType = (detectedType, detectedVehicle) => {
+    if (detectedType === 'bike') {
+      // Pass vehicle data via navigation state so BikeServiceCombos can pre-fill
+      navigate('/BikeServiceCombos', { state: { prefilledVehicle: detectedVehicle } });
+    }
   };
 
   if (isLoading) {
@@ -150,7 +164,7 @@ export default function CarServiceCombos() {
 
       <div className="max-w-6xl mx-auto px-4 py-8 pb-24 lg:flex lg:gap-8 lg:items-start">
         <div className="flex-1 space-y-8">
-          <RCLookupSection vehicle={vehicle} onVehicleFound={handleVehicleFound} />
+          <RCLookupSection vehicle={vehicle} onVehicleFound={handleVehicleFound} currentType="car" onSwitchType={handleSwitchType} />
 
           {vehicle && tier ? (
             <>

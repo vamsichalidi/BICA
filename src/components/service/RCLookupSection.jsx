@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
-import { Search, Loader2, Car, AlertCircle, Info, CheckCircle2, RotateCcw } from 'lucide-react';
+import { Search, Loader2, Car, AlertCircle, Info, CheckCircle2, RotateCcw, ArrowRightLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -53,7 +53,8 @@ async function fetchWithTimeout(promise, ms) {
   }
 }
 
-export default function RCLookupSection({ vehicle, onVehicleFound }) {
+// currentType: 'car' | 'bike' — which page the user is on
+export default function RCLookupSection({ vehicle, onVehicleFound, currentType = 'car', onSwitchType }) {
   const [regNumber, setRegNumber]           = useState('');
   const [loading, setLoading]               = useState(false);
   const [loadingMsg, setLoadingMsg]         = useState('Fetching vehicle details…');
@@ -63,6 +64,7 @@ export default function RCLookupSection({ vehicle, onVehicleFound }) {
   const [partialVehicle, setPartialVehicle] = useState(null);
   const [manualCC, setManualCC]             = useState('');
   const [manual, setManual]                 = useState({ vehicleType: 'car', make: '', model: '', fuel: 'Petrol', engineCC: '' });
+  const [detectedTypeBanner, setDetectedTypeBanner] = useState(null); // { detectedType, vehicle }
   const debounceRef = useRef(null);
 
   const handleChange = () => {
@@ -73,25 +75,28 @@ export default function RCLookupSection({ vehicle, onVehicleFound }) {
     setCCMissing(false);
     setPartialVehicle(null);
     setManualCC('');
+    setDetectedTypeBanner(null);
   };
 
   const callLLM = async (clean) => {
     return fetchWithTimeout(
       base44.integrations.Core.InvokeLLM({
         prompt: `Look up the Indian vehicle registration number: ${clean}.
-Return ONLY the vehicle specifications — manufacturer/make, model name, fuel type (Petrol/Diesel/CNG/Electric/Hybrid), and engine cubic capacity in cc.
+Return ONLY the vehicle specifications — vehicleType (car or bike), manufacturer/make, model name, fuel type (Petrol/Diesel/CNG/Electric/Hybrid), and engine cubic capacity in cc.
 Do NOT include any owner name, address, or personal information whatsoever.
 If the registration format is clearly invalid or unrecognisable, set found=false.
-If engine CC cannot be determined, set engineCC to 0.`,
+If engine CC cannot be determined, set engineCC to 0.
+For vehicleType: use "bike" for motorcycles/scooters, "car" for all four-wheelers.`,
         add_context_from_internet: true,
         response_json_schema: {
           type: 'object',
           properties: {
-            found:    { type: 'boolean' },
-            make:     { type: 'string' },
-            model:    { type: 'string' },
-            fuel:     { type: 'string' },
-            engineCC: { type: 'number' },
+            found:       { type: 'boolean' },
+            vehicleType: { type: 'string' },
+            make:        { type: 'string' },
+            model:       { type: 'string' },
+            fuel:        { type: 'string' },
+            engineCC:    { type: 'number' },
           },
         },
       }),
@@ -217,7 +222,8 @@ If engine CC cannot be determined, set engineCC to 0.`,
       setPartialVehicle(partial);
       setCCMissing(true);
     } else {
-      const found = { ...result, regNumber: clean };
+      const detectedType = (result.vehicleType || 'car').toLowerCase() === 'bike' ? 'bike' : 'car';
+      const found = { ...result, vehicleType: detectedType, regNumber: clean };
       lookupCache[clean] = found;
       // Save to VehicleLookup DB cache for future sessions
       base44.entities.VehicleLookup.create({
@@ -228,7 +234,13 @@ If engine CC cannot be determined, set engineCC to 0.`,
         fuel_type: found.fuel,
         engine_cc: found.engineCC,
       }).catch(() => {});
-      onVehicleFound(found);
+
+      // Type mismatch → show banner; let user confirm or switch
+      if (onSwitchType && detectedType !== currentType) {
+        setDetectedTypeBanner({ detectedType, vehicle: found });
+      } else {
+        onVehicleFound(found);
+      }
     }
   };
 
@@ -353,6 +365,36 @@ If engine CC cannot be determined, set engineCC to 0.`,
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
           <div className="flex-1">
             <p className="text-sm">{error}</p>
+          </div>
+        </div>
+      )}
+
+      {/* Vehicle type mismatch banner */}
+      {detectedTypeBanner && !loading && (
+        <div className="bg-amber-50 border border-amber-300 rounded-xl p-4 space-y-3">
+          <div className="flex items-start gap-2">
+            <ArrowRightLeft className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+            <p className="text-sm font-semibold text-amber-800">
+              Detected as {detectedTypeBanner.detectedType === 'bike' ? '🏍️ Bike' : '🚗 Car'} — switching automatically.
+            </p>
+          </div>
+          <p className="text-xs text-amber-700 pl-6">
+            {detectedTypeBanner.vehicle.make} {detectedTypeBanner.vehicle.model} · {detectedTypeBanner.vehicle.fuel} · {detectedTypeBanner.vehicle.engineCC}cc
+          </p>
+          <div className="flex gap-2 pl-6">
+            <Button
+              onClick={() => { onSwitchType(detectedTypeBanner.detectedType, detectedTypeBanner.vehicle); setDetectedTypeBanner(null); }}
+              className="h-9 bg-[#003A70] hover:bg-[#002855] text-sm font-semibold"
+            >
+              Switch to {detectedTypeBanner.detectedType === 'bike' ? 'Bike' : 'Car'} Plans →
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => { onVehicleFound(detectedTypeBanner.vehicle); setDetectedTypeBanner(null); }}
+              className="h-9 text-sm"
+            >
+              Continue Anyway
+            </Button>
           </div>
         </div>
       )}

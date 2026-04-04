@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import RCLookupSection from '@/components/service/RCLookupSection';
 import BikeServiceCombosContent from '@/components/service/BikeServiceCombosContent';
@@ -7,8 +7,16 @@ import { useVehicle } from '@/components/vehicle/VehicleContext';
 
 export default function BikeServiceCombos() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [vehicle, setVehicle] = useState(null);
   const { selectedVehicle } = useVehicle();
+
+  // Accept prefilled vehicle from CarServiceCombos type-switch
+  useEffect(() => {
+    if (location.state?.prefilledVehicle && !vehicle) {
+      setVehicle(location.state.prefilledVehicle);
+    }
+  }, [location.state]);
 
   // Pre-populate from selected vehicle if it's a bike with engine CC
   useEffect(() => {
@@ -25,7 +33,12 @@ export default function BikeServiceCombos() {
 
   const handleVehicleFound = (v) => {
     setVehicle(v);
-    // Reset plan selection when vehicle changes
+  };
+
+  const handleSwitchType = (detectedType, detectedVehicle) => {
+    if (detectedType === 'car') {
+      navigate('/CarServiceCombos', { state: { prefilledVehicle: detectedVehicle } });
+    }
   };
 
   return (
@@ -46,7 +59,7 @@ export default function BikeServiceCombos() {
       </div>
 
       <div className="max-w-4xl mx-auto px-4 py-8 pb-24">
-        <RCLookupSection vehicle={vehicle} onVehicleFound={handleVehicleFound} />
+        <RCLookupSection vehicle={vehicle} onVehicleFound={handleVehicleFound} currentType="bike" onSwitchType={handleSwitchType} />
 
         {!vehicle ? (
           <div className="mt-6 bg-white rounded-2xl p-10 text-center border border-gray-200 space-y-3">
