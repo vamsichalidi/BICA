@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
-import { Search, Loader2, Car, AlertCircle, Info, CheckCircle2 } from 'lucide-react';
+import { Search, Loader2, Car, AlertCircle, Info, CheckCircle2, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -11,7 +11,16 @@ const CAR_MAKES = [
   'Volkswagen','Skoda','Renault','Nissan','MG','Jeep','Citroen','Ford',
   'Datsun','Isuzu','Mercedes-Benz','BMW','Audi',
 ];
+const BIKE_MAKES = [
+  'Hero','Honda','Bajaj','TVS','Royal Enfield','Yamaha','Suzuki','KTM','Jawa','Triumph',
+];
 const FUEL_TYPES = ['Petrol','Diesel','CNG','Electric','Hybrid'];
+
+// Regex: Indian vehicle number e.g. AP09AB1234, MH12DE1433, KA01AB123
+const INDIAN_REG_REGEX = /^[A-Z]{2}[0-9]{1,2}[A-Z]{1,3}[0-9]{1,4}$/;
+
+// In-memory cache to avoid duplicate API calls within the same session
+const lookupCache = {};
 
 function normalizeReg(reg) {
   if (!reg) return '';
@@ -25,15 +34,36 @@ function safeStr(val) {
   return String(val);
 }
 
+function isValidIndianReg(reg) {
+  return INDIAN_REG_REGEX.test(reg);
+}
+
+async function fetchWithTimeout(promise, ms) {
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error('TIMEOUT')), ms);
+  });
+  try {
+    const result = await Promise.race([promise, timeout]);
+    clearTimeout(timer);
+    return result;
+  } catch (err) {
+    clearTimeout(timer);
+    throw err;
+  }
+}
+
 export default function RCLookupSection({ vehicle, onVehicleFound }) {
   const [regNumber, setRegNumber]           = useState('');
   const [loading, setLoading]               = useState(false);
+  const [loadingMsg, setLoadingMsg]         = useState('Fetching vehicle details…');
   const [error, setError]                   = useState(null);
   const [showManual, setShowManual]         = useState(false);
   const [ccMissing, setCCMissing]           = useState(false);
   const [partialVehicle, setPartialVehicle] = useState(null);
   const [manualCC, setManualCC]             = useState('');
-  const [manual, setManual]                 = useState({ make: '', model: '', fuel: 'Petrol', engineCC: '' });
+  const [manual, setManual]                 = useState({ vehicleType: 'car', make: '', model: '', fuel: 'Petrol', engineCC: '' });
+  const debounceRef = useRef(null);
 
   const handleChange = () => {
     onVehicleFound(null);
@@ -45,56 +75,9 @@ export default function RCLookupSection({ vehicle, onVehicleFound }) {
     setManualCC('');
   };
 
-  const fetchVehicle = async () => {
-    const clean = normalizeReg(regNumber);
-    if (!clean || clean.length < 4) {
-      setError('Please enter a valid registration number.');
-      return;
-    }
-
-    setLoading(true);
-    setError(null);
-    setCCMissing(false);
-    setShowManual(false);
-    setPartialVehicle(null);
-
-    // ── STEP 1: Check SavedVehicle table ──
-    try {
-      const saved = await base44.entities.SavedVehicle.list();
-      const match = saved.find(v => normalizeReg(v.reg_number || '') === clean);
-      if (match && match.engine_cc) {
-        setLoading(false);
-        onVehicleFound({
-          make: safeStr(match.make),
-          model: safeStr(match.model),
-          fuel: safeStr(match.fuel),
-          engineCC: match.engine_cc,
-          regNumber: clean,
-        });
-        return;
-      }
-    } catch (_) {}
-
-    // ── STEP 2: Check VehicleLookup cache ──
-    try {
-      const lookups = await base44.entities.VehicleLookup.list();
-      const cacheMatch = lookups.find(r => normalizeReg(r.registration_normalized || r.registration_raw || '') === clean);
-      if (cacheMatch && cacheMatch.engine_cc) {
-        setLoading(false);
-        onVehicleFound({
-          make: safeStr(cacheMatch.make),
-          model: safeStr(cacheMatch.model),
-          fuel: safeStr(cacheMatch.fuel_type),
-          engineCC: cacheMatch.engine_cc,
-          regNumber: clean,
-        });
-        return;
-      }
-    } catch (_) {}
-
-    // ── STEP 3: LLM fallback with internet context ──
-    try {
-      const result = await base44.integrations.Core.InvokeLLM({
+  const callLLM = async (clean) => {
+    return fetchWithTimeout(
+      base44.integrations.Core.InvokeLLM({
         prompt: `Look up the Indian vehicle registration number: ${clean}.
 Return ONLY the vehicle specifications — manufacturer/make, model name, fuel type (Petrol/Diesel/CNG/Electric/Hybrid), and engine cubic capacity in cc.
 Do NOT include any owner name, address, or personal information whatsoever.
@@ -111,29 +94,156 @@ If engine CC cannot be determined, set engineCC to 0.`,
             engineCC: { type: 'number' },
           },
         },
-      });
+      }),
+      4000 // 4 second timeout
+    );
+  };
 
+  const fetchVehicle = async (regOverride) => {
+    const raw = regOverride || regNumber;
+    const clean = normalizeReg(raw);
+
+    // Format validation
+    if (!clean || !isValidIndianReg(clean)) {
+      setError('Please enter a valid vehicle number (e.g. AP09AB1234)');
+      return;
+    }
+
+    setLoading(true);
+    setLoadingMsg('Fetching vehicle details…');
+    setError(null);
+    setCCMissing(false);
+    setShowManual(false);
+    setPartialVehicle(null);
+
+    // ── STEP 1: In-memory session cache ──
+    if (lookupCache[clean]) {
+      const cached = lookupCache[clean];
       setLoading(false);
-
-      if (!result.found) {
-        setError("We couldn't fetch your vehicle details. Please re-check the registration number or enter details manually.");
-        setShowManual(true);
-      } else if (!result.engineCC || result.engineCC === 0) {
-        setPartialVehicle(result);
-        setCCMissing(true);
+      if (cached.engineCC) {
+        onVehicleFound(cached);
       } else {
-        onVehicleFound({ ...result, regNumber: clean });
+        setPartialVehicle(cached);
+        setCCMissing(true);
       }
-    } catch (_) {
-      setLoading(false);
-      setError("We couldn't fetch your vehicle details. Please re-check the registration number or enter details manually.");
+      return;
+    }
+
+    // ── STEP 2: Check SavedVehicle table ──
+    try {
+      const saved = await base44.entities.SavedVehicle.list();
+      const match = saved.find(v => normalizeReg(v.reg_number || '') === clean);
+      if (match && match.engine_cc) {
+        const result = {
+          make: safeStr(match.make),
+          model: safeStr(match.model),
+          fuel: safeStr(match.fuel),
+          engineCC: match.engine_cc,
+          regNumber: clean,
+        };
+        lookupCache[clean] = result;
+        setLoading(false);
+        onVehicleFound(result);
+        return;
+      }
+    } catch (_) {}
+
+    // ── STEP 3: Check VehicleLookup cache ──
+    try {
+      const lookups = await base44.entities.VehicleLookup.list();
+      const cacheMatch = lookups.find(r => normalizeReg(r.registration_normalized || r.registration_raw || '') === clean);
+      if (cacheMatch && cacheMatch.engine_cc) {
+        const result = {
+          make: safeStr(cacheMatch.make),
+          model: safeStr(cacheMatch.model),
+          fuel: safeStr(cacheMatch.fuel_type),
+          engineCC: cacheMatch.engine_cc,
+          regNumber: clean,
+        };
+        lookupCache[clean] = result;
+        setLoading(false);
+        onVehicleFound(result);
+        return;
+      }
+    } catch (_) {}
+
+    // ── STEP 4: LLM with retry ──
+    let result = null;
+    let lastErr = null;
+
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        if (attempt === 2) setLoadingMsg('Retrying…');
+        result = await callLLM(clean);
+        lastErr = null;
+        break;
+      } catch (err) {
+        lastErr = err;
+        if (attempt === 1) {
+          // small pause before retry
+          await new Promise(r => setTimeout(r, 800));
+        }
+      }
+    }
+
+    setLoading(false);
+
+    if (lastErr) {
+      const isTimeout = lastErr.message === 'TIMEOUT';
+      setError(
+        isTimeout
+          ? "Request timed out. Couldn't fetch vehicle details. Please enter manually."
+          : "Couldn't fetch vehicle details. Please enter manually."
+      );
       setShowManual(true);
+      return;
+    }
+
+    if (!result || !result.found) {
+      setError("Couldn't fetch vehicle details. Please enter manually.");
+      setShowManual(true);
+    } else if (!result.engineCC || result.engineCC === 0) {
+      const partial = { ...result, regNumber: clean };
+      lookupCache[clean] = partial;
+      setPartialVehicle(partial);
+      setCCMissing(true);
+    } else {
+      const found = { ...result, regNumber: clean };
+      lookupCache[clean] = found;
+      // Save to VehicleLookup DB cache for future sessions
+      base44.entities.VehicleLookup.create({
+        registration_raw: regNumber,
+        registration_normalized: clean,
+        make: found.make,
+        model: found.model,
+        fuel_type: found.fuel,
+        engine_cc: found.engineCC,
+      }).catch(() => {});
+      onVehicleFound(found);
     }
   };
 
+  // Debounce: auto-trigger once input looks complete (10+ chars) — optional, but avoids needing button press
+  const handleInputChange = (e) => {
+    const val = e.target.value.replace(/\s+/g, '').toUpperCase();
+    setRegNumber(val);
+    setError(null);
+
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+
+    const clean = normalizeReg(val);
+    if (isValidIndianReg(clean)) {
+      debounceRef.current = setTimeout(() => fetchVehicle(val), 500);
+    }
+  };
+
+  useEffect(() => () => { if (debounceRef.current) clearTimeout(debounceRef.current); }, []);
+
   const handleCCConfirm = () => {
     if (!manualCC) return;
-    onVehicleFound({ ...partialVehicle, engineCC: parseInt(manualCC), regNumber: normalizeReg(regNumber) });
+    const result = { ...partialVehicle, engineCC: parseInt(manualCC) };
+    lookupCache[partialVehicle.regNumber] = result;
+    onVehicleFound(result);
     setCCMissing(false);
   };
 
@@ -148,6 +258,8 @@ If engine CC cannot be determined, set engineCC to 0.`,
     });
     setShowManual(false);
   };
+
+  const makeOptions = manual.vehicleType === 'bike' ? BIKE_MAKES : CAR_MAKES;
 
   // ── Vehicle already found — show summary card ──
   if (vehicle) {
@@ -200,43 +312,44 @@ If engine CC cannot be determined, set engineCC to 0.`,
       <div className="flex gap-3">
         <Input
           value={regNumber}
-          onChange={e => {
-            setRegNumber(e.target.value.replace(/\s+/g, '').toUpperCase());
-            setError(null);
-          }}
-          placeholder="AP16AB1234"
+          onChange={handleInputChange}
+          placeholder="AP09AB1234"
           onKeyDown={e => e.key === 'Enter' && fetchVehicle()}
           className="h-12 text-lg font-bold tracking-widest flex-1"
           maxLength={11}
+          disabled={loading}
         />
         <Button
-          onClick={fetchVehicle}
+          onClick={() => fetchVehicle()}
           disabled={loading || !regNumber.trim()}
           className="h-12 bg-[#003A70] hover:bg-[#002855] px-4 sm:px-5 shrink-0"
         >
           {loading
-            ? <><Loader2 className="w-4 h-4 animate-spin mr-2" />Fetching…</>
+            ? <Loader2 className="w-4 h-4 animate-spin" />
             : <><Search className="w-4 h-4 mr-2" /><span className="hidden sm:inline">Fetch Details</span><span className="sm:hidden">Fetch</span></>}
         </Button>
       </div>
 
+      {/* Loading state */}
       {loading && (
-        <div className="text-center py-2 text-[#003A70]">
-          <p className="text-sm font-medium flex items-center justify-center gap-2">
-            <Loader2 className="w-4 h-4 animate-spin" /> Fetching vehicle details…
-          </p>
+        <div className="flex items-center gap-2 bg-blue-50 border border-blue-200 rounded-xl px-4 py-3 text-[#003A70]">
+          <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+          <p className="text-sm font-medium">{loadingMsg}</p>
         </div>
       )}
 
+      {/* Error */}
       {error && !loading && (
         <div className="flex items-start gap-2 bg-red-50 border border-red-200 rounded-xl p-4 text-red-700">
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-          <p className="text-sm">{error}</p>
+          <div className="flex-1">
+            <p className="text-sm">{error}</p>
+          </div>
         </div>
       )}
 
       {/* CC missing — partial vehicle found */}
-      {ccMissing && partialVehicle && (
+      {ccMissing && partialVehicle && !loading && (
         <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-3">
           <p className="text-sm font-semibold text-amber-800">
             Found your vehicle but couldn't determine engine CC. Please enter it:
@@ -260,16 +373,34 @@ If engine CC cannot be determined, set engineCC to 0.`,
       )}
 
       {/* Manual entry form */}
-      {showManual && (
+      {showManual && !loading && (
         <div className="border border-gray-200 rounded-xl p-5 space-y-4">
           <p className="font-semibold text-[#1A1A1A]">Enter Vehicle Details Manually</p>
+
+          {/* Vehicle type toggle */}
+          <div className="flex gap-2">
+            {['car', 'bike'].map(type => (
+              <button
+                key={type}
+                onClick={() => setManual(p => ({ ...p, vehicleType: type, make: '' }))}
+                className={`flex-1 py-2 rounded-lg border-2 text-sm font-semibold capitalize transition-all ${
+                  manual.vehicleType === type
+                    ? 'border-[#003A70] bg-[#003A70]/5 text-[#003A70]'
+                    : 'border-gray-200 text-[#6B6B6B] hover:border-gray-300'
+                }`}
+              >
+                {type === 'car' ? '🚗' : '🏍️'} {type === 'car' ? 'Car' : 'Bike'}
+              </button>
+            ))}
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <Label>Make</Label>
+              <Label>Brand / Make</Label>
               <Select value={manual.make} onValueChange={v => setManual(p => ({ ...p, make: v }))}>
-                <SelectTrigger className="mt-1 h-10"><SelectValue placeholder="Select make" /></SelectTrigger>
+                <SelectTrigger className="mt-1 h-10"><SelectValue placeholder="Select brand" /></SelectTrigger>
                 <SelectContent>
-                  {CAR_MAKES.map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}
+                  {makeOptions.map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
