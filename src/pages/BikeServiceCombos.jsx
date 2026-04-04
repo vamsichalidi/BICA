@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
+import { useToast } from '@/components/ui/use-toast';
 import RCLookupSection from '@/components/service/RCLookupSection';
 import BikeServiceCombosContent from '@/components/service/BikeServiceCombosContent';
 import { useVehicle } from '@/components/vehicle/VehicleContext';
@@ -8,13 +9,19 @@ import { useVehicle } from '@/components/vehicle/VehicleContext';
 export default function BikeServiceCombos() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { toast } = useToast();
   const [vehicle, setVehicle] = useState(null);
   const { selectedVehicle } = useVehicle();
 
-  // Accept prefilled vehicle from CarServiceCombos type-switch
+  // Accept prefilled vehicle from CarServiceCombos type-switch (auto-redirect)
   useEffect(() => {
     if (location.state?.prefilledVehicle && !vehicle) {
       setVehicle(location.state.prefilledVehicle);
+      toast({
+        title: '🏍️ Detected as Bike',
+        description: 'Switched to Bike service plans automatically.',
+        duration: 3000,
+      });
     }
   }, [location.state]);
 

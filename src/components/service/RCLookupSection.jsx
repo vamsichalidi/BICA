@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
-import { Search, Loader2, Car, AlertCircle, Info, CheckCircle2, RotateCcw, ArrowRightLeft } from 'lucide-react';
+import { Search, Loader2, AlertCircle, Info, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -64,7 +64,6 @@ export default function RCLookupSection({ vehicle, onVehicleFound, currentType =
   const [partialVehicle, setPartialVehicle] = useState(null);
   const [manualCC, setManualCC]             = useState('');
   const [manual, setManual]                 = useState({ vehicleType: 'car', make: '', model: '', fuel: 'Petrol', engineCC: '' });
-  const [detectedTypeBanner, setDetectedTypeBanner] = useState(null); // { detectedType, vehicle }
   const debounceRef = useRef(null);
 
   const handleChange = () => {
@@ -75,7 +74,6 @@ export default function RCLookupSection({ vehicle, onVehicleFound, currentType =
     setCCMissing(false);
     setPartialVehicle(null);
     setManualCC('');
-    setDetectedTypeBanner(null);
   };
 
   const callLLM = async (clean) => {
@@ -235,9 +233,9 @@ For vehicleType: use "bike" for motorcycles/scooters, "car" for all four-wheeler
         engine_cc: found.engineCC,
       }).catch(() => {});
 
-      // Type mismatch → show banner; let user confirm or switch
+      // Type mismatch → auto-redirect immediately, no banner needed
       if (onSwitchType && detectedType !== currentType) {
-        setDetectedTypeBanner({ detectedType, vehicle: found });
+        onSwitchType(detectedType, found);
       } else {
         onVehicleFound(found);
       }
@@ -365,36 +363,6 @@ For vehicleType: use "bike" for motorcycles/scooters, "car" for all four-wheeler
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
           <div className="flex-1">
             <p className="text-sm">{error}</p>
-          </div>
-        </div>
-      )}
-
-      {/* Vehicle type mismatch banner */}
-      {detectedTypeBanner && !loading && (
-        <div className="bg-amber-50 border border-amber-300 rounded-xl p-4 space-y-3">
-          <div className="flex items-start gap-2">
-            <ArrowRightLeft className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-            <p className="text-sm font-semibold text-amber-800">
-              Detected as {detectedTypeBanner.detectedType === 'bike' ? '🏍️ Bike' : '🚗 Car'} — switching automatically.
-            </p>
-          </div>
-          <p className="text-xs text-amber-700 pl-6">
-            {detectedTypeBanner.vehicle.make} {detectedTypeBanner.vehicle.model} · {detectedTypeBanner.vehicle.fuel} · {detectedTypeBanner.vehicle.engineCC}cc
-          </p>
-          <div className="flex gap-2 pl-6">
-            <Button
-              onClick={() => { onSwitchType(detectedTypeBanner.detectedType, detectedTypeBanner.vehicle); setDetectedTypeBanner(null); }}
-              className="h-9 bg-[#003A70] hover:bg-[#002855] text-sm font-semibold"
-            >
-              Switch to {detectedTypeBanner.detectedType === 'bike' ? 'Bike' : 'Car'} Plans →
-            </Button>
-            <Button
-              variant="outline"
-              onClick={() => { onVehicleFound(detectedTypeBanner.vehicle); setDetectedTypeBanner(null); }}
-              className="h-9 text-sm"
-            >
-              Continue Anyway
-            </Button>
           </div>
         </div>
       )}

@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { useVehicle } from '@/components/vehicle/VehicleContext';
+import { useToast } from '@/components/ui/use-toast';
 import { ArrowLeft } from 'lucide-react';
 import { Shield, CheckCircle2 } from 'lucide-react';
 import VehicleLoader from '@/components/loading/VehicleLoader';
@@ -80,6 +81,7 @@ export function useServiceData() {
 export default function CarServiceCombos() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { toast } = useToast();
   const [vehicle, setVehicle]               = useState(null);
   const [selectedCombo, setSelectedCombo]   = useState(null);
   const [isHomeService, setIsHomeService]   = useState(true);
@@ -88,10 +90,15 @@ export default function CarServiceCombos() {
   const { selectedVehicle } = useVehicle();
   const { tierPricing, addons, homeServiceFee, isLoading } = useServiceData();
 
-  // Accept prefilled vehicle from BikeServiceCombos type-switch
+  // Accept prefilled vehicle from BikeServiceCombos type-switch (auto-redirect)
   useEffect(() => {
     if (location.state?.prefilledVehicle && !vehicle) {
       setVehicle(location.state.prefilledVehicle);
+      toast({
+        title: '🚗 Detected as Car',
+        description: 'Switched to Car service plans automatically.',
+        duration: 3000,
+      });
     }
   }, [location.state]);
 
