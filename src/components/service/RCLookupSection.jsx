@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
-import { Search, Loader2, AlertCircle, Info, CheckCircle2 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Search, Loader2, AlertCircle, Info, CheckCircle2, AlertTriangle, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -55,6 +56,7 @@ async function fetchWithTimeout(promise, ms) {
 
 // currentType: 'car' | 'bike' — which page the user is on
 export default function RCLookupSection({ vehicle, onVehicleFound, currentType = 'car', onSwitchType }) {
+  const navigate = useNavigate();
   const [regNumber, setRegNumber]           = useState('');
   const [loading, setLoading]               = useState(false);
   const [loadingMsg, setLoadingMsg]         = useState('Fetching vehicle details…');
@@ -64,6 +66,7 @@ export default function RCLookupSection({ vehicle, onVehicleFound, currentType =
   const [partialVehicle, setPartialVehicle] = useState(null);
   const [manualCC, setManualCC]             = useState('');
   const [manual, setManual]                 = useState({ vehicleType: 'car', make: '', model: '', fuel: 'Petrol', engineCC: '' });
+  const [typeMismatch, setTypeMismatch]     = useState(null); // { detectedType, vehicle }
   const debounceRef = useRef(null);
 
   const handleChange = () => {
@@ -74,6 +77,7 @@ export default function RCLookupSection({ vehicle, onVehicleFound, currentType =
     setCCMissing(false);
     setPartialVehicle(null);
     setManualCC('');
+    setTypeMismatch(null);
   };
 
   const callLLM = async (clean) => {
@@ -119,13 +123,14 @@ For vehicleType: use "bike" for motorcycles/scooters, "car" for all four-wheeler
     setShowManual(false);
     setPartialVehicle(null);
 
-    // Helper: handle a found result (checks type mismatch)
+    // Helper: handle a found result (shows banner on type mismatch, no auto-switch)
     const handleFound = (result) => {
       const detectedType = (result.vehicleType || 'car').toLowerCase() === 'bike' ? 'bike' : 'car';
       const found = { ...result, vehicleType: detectedType };
-      if (onSwitchType && detectedType !== currentType) {
-        onSwitchType(detectedType, found);
+      if (detectedType !== currentType) {
+        setTypeMismatch({ detectedType, vehicle: found });
       } else {
+        setTypeMismatch(null);
         onVehicleFound(found);
       }
     };
@@ -244,10 +249,11 @@ For vehicleType: use "bike" for motorcycles/scooters, "car" for all four-wheeler
         engine_cc: found.engineCC,
       }).catch(() => {});
 
-      // Type mismatch → auto-redirect immediately, no banner needed
-      if (onSwitchType && detectedType !== currentType) {
-        onSwitchType(detectedType, found);
+      // Type mismatch → show warning banner, no auto-switch
+      if (detectedType !== currentType) {
+        setTypeMismatch({ detectedType, vehicle: found });
       } else {
+        setTypeMismatch(null);
         onVehicleFound(found);
       }
     }
@@ -462,7 +468,34 @@ For vehicleType: use "bike" for motorcycles/scooters, "car" for all four-wheeler
         </div>
       )}
 
-      {!showManual && !ccMissing && !loading && (
+      {/* Type mismatch warning banner */}
+      {typeMismatch && !loading && (
+        <div className="bg-amber-50 border border-amber-300 rounded-xl p-4 space-y-3">
+          <div className="flex items-start gap-2">
+            <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+            <div>
+              <p className="text-sm font-semibold text-amber-800">
+                This looks like a {typeMismatch.detectedType === 'bike' ? 'Bike' : 'Car'}. You are in the wrong section.
+              </p>
+              <p className="text-xs text-amber-700 mt-0.5">
+                {typeMismatch.vehicle.make} {typeMismatch.vehicle.model} · {typeMismatch.vehicle.engineCC} cc
+              </p>
+            </div>
+          </div>
+          <Button
+            onClick={() => {
+              const dest = typeMismatch.detectedType === 'bike' ? '/BikeServiceCombos' : '/CarServiceCombos';
+              navigate(dest, { state: { prefilledVehicle: typeMismatch.vehicle } });
+            }}
+            className="w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold h-10 flex items-center justify-center gap-2"
+          >
+            Switch to {typeMismatch.detectedType === 'bike' ? 'Bike' : 'Car'} Services
+            <ArrowRight className="w-4 h-4" />
+          </Button>
+        </div>
+      )}
+
+      {!showManual && !ccMissing && !loading && !typeMismatch && (
         <button onClick={() => setShowManual(true)} className="text-sm text-[#003A70] underline font-medium">
           Enter vehicle details manually instead
         </button>
