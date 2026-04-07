@@ -23,6 +23,14 @@ nav, button, a, [role="button"], .select-none-ui {
   user-select: none;
   -webkit-user-select: none;
 }
+
+/* Suppress iOS tap flash on all interactive elements */
+*, *::before, *::after {
+  -webkit-tap-highlight-color: transparent;
+}
+button, a, [role="button"], [tabindex], input, select, textarea {
+  touch-action: manipulation;
+}
 img, video, canvas, svg {
   max-width: 100%;
   height: auto;

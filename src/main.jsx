@@ -2,6 +2,12 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from '@/App.jsx'
 import '@/index.css'
+import { useSystemTheme } from '@/hooks/useSystemTheme'
+
+function Root() {
+  useSystemTheme();
+  return <App />;
+}
 
 // Google Analytics 4 (GA4) - BICA
 (function loadGA() {
@@ -33,5 +39,5 @@ window.trackEvent = function(name, params = {}) {
 };
 
 ReactDOM.createRoot(document.getElementById('root')).render(
-  <App />
+  <Root />
 )
