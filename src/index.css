@@ -10,6 +10,18 @@
 html, body, #root {
   overflow-x: hidden;
   width: 100%;
+  overscroll-behavior-y: none;
+}
+
+/* iOS safe area support */
+.safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+
+/* Global user-select none for nav & UI elements */
+nav, button, a, [role="button"], .select-none-ui {
+  user-select: none;
+  -webkit-user-select: none;
 }
 img, video, canvas, svg {
   max-width: 100%;

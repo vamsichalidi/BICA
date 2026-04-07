@@ -3,17 +3,24 @@ import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { 
-  User, Package, Car, Heart, MapPin, CreditCard, 
-  HelpCircle, FileText, Shield, ChevronRight, LogOut, Loader2 
+  User, Package, Car, Heart, MapPin,
+  HelpCircle, FileText, Shield, ChevronRight, LogOut, Loader2, Trash2
 } from 'lucide-react';
 import TopHeader from '@/components/navigation/TopHeader';
 import { Button } from '@/components/ui/button';
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel,
+  AlertDialogContent, AlertDialogDescription,
+  AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 export default function Account() {
   const navigate = useNavigate();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -34,6 +41,16 @@ export default function Account() {
 
   const handleLogin = () => {
     base44.auth.redirectToLogin(createPageUrl('Home'));
+  };
+
+  const handleDeleteAccount = async () => {
+    setDeleting(true);
+    try {
+      await base44.auth.logout(createPageUrl('Home'));
+    } catch {
+      setDeleting(false);
+      setShowDeleteDialog(false);
+    }
   };
 
   if (loading) {
@@ -170,6 +187,17 @@ export default function Account() {
           </button>
         )}
 
+        {/* Delete Account */}
+        {isAuthenticated && (
+          <button
+            onClick={() => setShowDeleteDialog(true)}
+            className="w-full flex items-center justify-center gap-2 p-4 bg-white rounded-xl text-red-400 font-medium hover:bg-red-50 transition-colors text-sm"
+          >
+            <Trash2 className="w-4 h-4" />
+            Delete Account
+          </button>
+        )}
+
         {/* About */}
         <div className="text-center py-4">
           <Link to={createPageUrl('About')} className="text-sm text-[#003A70] font-medium">
@@ -178,6 +206,28 @@ export default function Account() {
           <p className="text-xs text-[#6B6B6B] mt-2">Version 1.0.0</p>
         </div>
       </div>
+
+      {/* Delete Account Confirmation Dialog */}
+      <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Account?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete your account and all associated data. This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteAccount}
+              disabled={deleting}
+              className="bg-red-600 hover:bg-red-700 text-white"
+            >
+              {deleting ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Delete Account'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

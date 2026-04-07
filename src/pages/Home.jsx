@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import PullToRefresh from '@/components/ui/PullToRefresh';
 import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -75,6 +76,10 @@ export default function Home() {
     queryClient.invalidateQueries({ queryKey: ['featuredProducts'] });
   };
 
+  const handleRefresh = async () => {
+    await queryClient.invalidateQueries();
+  };
+
   return (
     <div className="min-h-screen bg-[#F4F4F4] w-full overflow-x-hidden">
         {/* Header with Logo */}
@@ -130,6 +135,8 @@ export default function Home() {
           </div>
         )}
 
+      {/* Pull to Refresh wraps main content */}
+      <PullToRefresh onRefresh={handleRefresh}>
       {/* Main Content */}
       <PageContainer className="py-6 sm:py-8 lg:py-10 space-y-6 sm:space-y-8 lg:space-y-10">
         {/* Vehicle Lookup Section - Split Layout for Desktop */}
@@ -268,6 +275,7 @@ export default function Home() {
 
       {/* Contact Section */}
       <ContactSection />
+      </PullToRefresh>
     </div>
   );
 }

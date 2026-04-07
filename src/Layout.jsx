@@ -100,6 +100,7 @@ export default function Layout({ children, currentPageName }) {
               height: 100%;
               /* Smooth momentum scrolling on iOS */
               -webkit-overflow-scrolling: touch;
+              overscroll-behavior-y: none;
             }
 
             #root {
@@ -127,13 +128,13 @@ export default function Layout({ children, currentPageName }) {
               }
             }
 
-            /* Page fade-in animation */
-            @keyframes pageFadeIn {
-              from { opacity: 0; transform: translateY(6px); }
-              to   { opacity: 1; transform: translateY(0); }
+            /* Page slide-in animation (horizontal, native-feel) */
+            @keyframes pageSlideIn {
+              from { opacity: 0; transform: translateX(18px); }
+              to   { opacity: 1; transform: translateX(0); }
             }
             .page-enter {
-              animation: pageFadeIn 0.25s ease-out both;
+              animation: pageSlideIn 0.22s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
             }
           `}</style>
           

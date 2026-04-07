@@ -17,9 +17,16 @@ export default function Wishlist() {
 
   const removeFromWishlistMutation = useMutation({
     mutationFn: (id) => base44.entities.WishlistItem.delete(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['wishlist'] });
-    }
+    onMutate: async (id) => {
+      await queryClient.cancelQueries({ queryKey: ['wishlist'] });
+      const previous = queryClient.getQueryData(['wishlist']);
+      queryClient.setQueryData(['wishlist'], (old = []) => old.filter(item => item.id !== id));
+      return { previous };
+    },
+    onError: (_err, _vars, ctx) => {
+      if (ctx?.previous) queryClient.setQueryData(['wishlist'], ctx.previous);
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['wishlist'] }),
   });
 
   const addToCartMutation = useMutation({

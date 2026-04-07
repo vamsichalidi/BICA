@@ -18,21 +18,37 @@ export default function Cart() {
 
   const updateQuantityMutation = useMutation({
     mutationFn: ({ id, quantity }) => {
-      if (quantity <= 0) {
-        return base44.entities.CartItem.delete(id);
-      }
+      if (quantity <= 0) return base44.entities.CartItem.delete(id);
       return base44.entities.CartItem.update(id, { quantity });
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['cartItems'] });
-    }
+    onMutate: async ({ id, quantity }) => {
+      await queryClient.cancelQueries({ queryKey: ['cartItems'] });
+      const previous = queryClient.getQueryData(['cartItems']);
+      queryClient.setQueryData(['cartItems'], (old = []) =>
+        quantity <= 0
+          ? old.filter(item => item.id !== id)
+          : old.map(item => item.id === id ? { ...item, quantity } : item)
+      );
+      return { previous };
+    },
+    onError: (_err, _vars, ctx) => {
+      if (ctx?.previous) queryClient.setQueryData(['cartItems'], ctx.previous);
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['cartItems'] }),
   });
 
   const removeItemMutation = useMutation({
     mutationFn: (id) => base44.entities.CartItem.delete(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['cartItems'] });
-    }
+    onMutate: async (id) => {
+      await queryClient.cancelQueries({ queryKey: ['cartItems'] });
+      const previous = queryClient.getQueryData(['cartItems']);
+      queryClient.setQueryData(['cartItems'], (old = []) => old.filter(item => item.id !== id));
+      return { previous };
+    },
+    onError: (_err, _vars, ctx) => {
+      if (ctx?.previous) queryClient.setQueryData(['cartItems'], ctx.previous);
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['cartItems'] }),
   });
 
   const subtotal = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
