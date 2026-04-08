@@ -17,10 +17,10 @@ export default function AppMore() {
   }, []);
 
   const menuItems = [
-    { icon: Package,    label: 'My Orders',         action: () => navigate('/Orders') },
-    { icon: HelpCircle, label: 'Help & Support',     action: () => navigate('/Support') },
-    { icon: FileText,   label: 'Terms & Conditions', action: () => navigate('/Terms') },
-    { icon: Shield,     label: 'Privacy Policy',     action: () => navigate('/Privacy') },
+    { icon: Package,    label: 'My Orders',         action: () => navigate('/app/orders') },
+    { icon: HelpCircle, label: 'Help & Support',     action: () => navigate('/app/help') },
+    { icon: FileText,   label: 'Terms & Conditions', action: () => navigate('/app/terms') },
+    { icon: Shield,     label: 'Privacy Policy',     action: () => navigate('/app/privacy') },
   ];
 
   return (
@@ -82,7 +82,7 @@ export default function AppMore() {
         {isAuth && (
           <div className="bg-white rounded-2xl overflow-hidden shadow-sm divide-y divide-gray-50">
             <button
-              onClick={() => navigate('/Account')}
+              onClick={() => navigate('/app/account')}
               className="w-full flex items-center justify-between px-4 py-4 active:bg-gray-50 transition-colors"
             >
               <div className="flex items-center gap-3">
