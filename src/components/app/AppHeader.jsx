@@ -18,7 +18,7 @@ export default function AppHeader({ title, showBack, showSearch = false, right =
 
   return (
     <header className="sticky top-0 z-40 bg-[#003A70]" style={{ boxShadow: '0 2px 12px rgba(0,58,112,0.18)' }}>
-      <div className="flex items-center h-14 px-4 gap-3">
+      <div className="flex items-center h-14 px-4 gap-3" style={{ marginTop: 0 }}>
 
         {/* Left: back button OR BICA logo */}
         {displayBack ? (

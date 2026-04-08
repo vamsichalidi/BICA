@@ -17,7 +17,6 @@ export default function AppBottomNav() {
     <nav
       className="w-full bg-white border-t border-gray-100"
       style={{
-        paddingBottom: 'env(safe-area-inset-bottom)',
         boxShadow: '0 -4px 24px rgba(0,58,112,0.10)',
       }}
     >

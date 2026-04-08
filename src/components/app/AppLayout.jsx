@@ -76,6 +76,9 @@ export default function AppLayout({ children }) {
           min-height: 100dvh;
           box-shadow: 0 0 40px rgba(0,0,0,0.15);
           overflow-x: hidden;
+          /* Safe area insets for notch/gesture bar */
+          padding-top: env(safe-area-inset-top);
+          padding-bottom: env(safe-area-inset-bottom);
         }
         @media (max-width: 480px) {
           .app-shell-outer { background: #F4F4F4; }
@@ -124,7 +127,7 @@ export default function AppLayout({ children }) {
 
       <div className="app-shell-outer">
         <div className="app-shell-inner">
-          <main className={`app-main ${hideNav ? '' : 'pb-[72px]'}`}>
+          <main className={`app-main ${hideNav ? '' : 'pb-[80px]'}`}>
 
             {/* Keep-alive tab slots */}
             <KeepAlive
