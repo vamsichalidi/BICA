@@ -1,15 +1,57 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
-import { Car, Bike, CheckCircle2, ChevronRight, Wrench } from 'lucide-react';
+import { Car, Bike, CheckCircle2, ChevronRight, Package } from 'lucide-react';
 import AppHeader from '@/components/app/AppHeader';
+
+function ComboCard({ combo, onClick }) {
+  return (
+    <button
+      onClick={onClick}
+      className="w-full bg-white rounded-2xl p-4 shadow-sm text-left active:scale-[0.98] transition-transform border border-transparent active:border-[#003A70]/10"
+    >
+      <div className="flex items-start justify-between">
+        <div className="flex-1 pr-3">
+          <div className="flex items-center gap-2 mb-1.5">
+            <span className="font-extrabold text-[#1A1A1A] text-sm">{combo.name}</span>
+            {combo.badge && (
+              <span className="text-[10px] bg-[#FFD100] text-[#003A70] font-extrabold px-2 py-0.5 rounded-full">
+                {combo.badge}
+              </span>
+            )}
+          </div>
+          {combo.description && (
+            <p className="text-xs text-gray-500 mb-2 leading-relaxed">{combo.description}</p>
+          )}
+          <div className="space-y-1">
+            {combo.inclusions?.slice(0, 4).map((inc, i) => (
+              <div key={i} className="flex items-center gap-1.5 text-xs text-gray-600">
+                <CheckCircle2 size={11} color="#10B981" strokeWidth={2.5} />
+                <span>{inc}</span>
+              </div>
+            ))}
+            {(combo.inclusions?.length ?? 0) > 4 && (
+              <p className="text-xs text-[#003A70] font-semibold mt-0.5">
+                +{combo.inclusions.length - 4} more included
+              </p>
+            )}
+          </div>
+        </div>
+        <div className="w-8 h-8 rounded-full bg-[#003A70]/8 flex items-center justify-center shrink-0 mt-0.5">
+          <ChevronRight size={15} color="#003A70" />
+        </div>
+      </div>
+    </button>
+  );
+}
 
 export default function AppServices() {
   const navigate = useNavigate();
+  const [tab, setTab] = useState('car');
 
   const { data: carCombos = [] } = useQuery({
-    queryKey: ['serviceComboConfigs-car'],
+    queryKey: ['serviceComboConfigs-active'],
     queryFn: () => base44.entities.ServiceComboConfig.filter({ status: 'active' }),
   });
 
@@ -22,111 +64,73 @@ export default function AppServices() {
   const sortedBike = [...bikeCombos].sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99));
 
   return (
-    <div className="min-h-screen bg-[#F5F6FA]">
+    <div className="min-h-screen bg-[#F4F4F4]">
       <AppHeader title="Services" />
 
-      <div className="px-4 py-5 space-y-6">
+      {/* Tab switcher */}
+      <div className="bg-white border-b border-gray-100 px-4 py-3">
+        <div className="flex bg-[#F4F4F4] rounded-2xl p-1 gap-1">
+          {[
+            { key: 'car',  label: 'Car Service',  Icon: Car  },
+            { key: 'bike', label: 'Bike Service', Icon: Bike },
+          ].map(({ key, label, Icon }) => (
+            <button
+              key={key}
+              onClick={() => setTab(key)}
+              className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold transition-all"
+              style={{
+                background: tab === key ? '#003A70' : 'transparent',
+                color: tab === key ? 'white' : '#6B7280',
+              }}
+            >
+              <Icon size={15} />
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
 
-        {/* Car Services */}
-        <section>
-          <div className="flex items-center gap-2 mb-3">
-            <Car size={18} color="#0B3D91" />
-            <h2 className="font-bold text-[#1A1A1A] text-base">Car Service Plans</h2>
-          </div>
-          <div className="space-y-3">
+      <div className="px-4 py-5 space-y-3">
+        {tab === 'car' && (
+          <>
             {sortedCar.map(combo => (
-              <button
-                key={combo.id}
-                onClick={() => navigate('/CarServiceCombos')}
-                className="w-full bg-white rounded-2xl p-4 shadow-sm text-left active:scale-95 transition-transform"
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="font-bold text-[#1A1A1A]">{combo.name}</span>
-                      {combo.badge && (
-                        <span className="text-xs bg-[#FFD100] text-[#0B3D91] font-bold px-2 py-0.5 rounded-full">{combo.badge}</span>
-                      )}
-                    </div>
-                    {combo.description && (
-                      <p className="text-xs text-gray-500 mb-2">{combo.description}</p>
-                    )}
-                    {combo.inclusions?.slice(0, 3).map((inc, i) => (
-                      <div key={i} className="flex items-center gap-1.5 text-xs text-gray-600">
-                        <CheckCircle2 size={12} color="#10B981" />
-                        <span>{inc}</span>
-                      </div>
-                    ))}
-                    {(combo.inclusions?.length ?? 0) > 3 && (
-                      <p className="text-xs text-[#0B3D91] font-medium mt-1">+{combo.inclusions.length - 3} more included</p>
-                    )}
-                  </div>
-                  <ChevronRight size={18} color="#9CA3AF" className="ml-3 shrink-0" />
-                </div>
-              </button>
+              <ComboCard key={combo.id} combo={combo} onClick={() => navigate('/CarServiceCombos')} />
             ))}
             <button
               onClick={() => navigate('/CarServiceCombos')}
-              className="w-full bg-[#0B3D91] text-white font-bold py-3.5 rounded-2xl active:scale-95 transition-transform"
+              className="w-full bg-[#003A70] text-white font-extrabold py-4 rounded-2xl active:scale-95 transition-transform mt-1"
             >
-              View Car Pricing →
+              View Pricing & Book →
             </button>
-          </div>
-        </section>
+          </>
+        )}
 
-        {/* Bike Services */}
-        <section>
-          <div className="flex items-center gap-2 mb-3">
-            <Bike size={18} color="#0B3D91" />
-            <h2 className="font-bold text-[#1A1A1A] text-base">Bike Service Plans</h2>
-          </div>
-          <div className="space-y-3">
+        {tab === 'bike' && (
+          <>
             {sortedBike.map(combo => (
-              <button
-                key={combo.id}
-                onClick={() => navigate('/BikeServiceCombos')}
-                className="w-full bg-white rounded-2xl p-4 shadow-sm text-left active:scale-95 transition-transform"
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="font-bold text-[#1A1A1A]">{combo.name}</span>
-                      {combo.badge && (
-                        <span className="text-xs bg-[#FFD100] text-[#0B3D91] font-bold px-2 py-0.5 rounded-full">{combo.badge}</span>
-                      )}
-                    </div>
-                    {combo.inclusions?.slice(0, 3).map((inc, i) => (
-                      <div key={i} className="flex items-center gap-1.5 text-xs text-gray-600">
-                        <CheckCircle2 size={12} color="#10B981" />
-                        <span>{inc}</span>
-                      </div>
-                    ))}
-                  </div>
-                  <ChevronRight size={18} color="#9CA3AF" className="ml-3 shrink-0" />
-                </div>
-              </button>
+              <ComboCard key={combo.id} combo={combo} onClick={() => navigate('/BikeServiceCombos')} />
             ))}
             <button
               onClick={() => navigate('/BikeServiceCombos')}
-              className="w-full bg-[#0B3D91] text-white font-bold py-3.5 rounded-2xl active:scale-95 transition-transform"
+              className="w-full bg-[#003A70] text-white font-extrabold py-4 rounded-2xl active:scale-95 transition-transform mt-1"
             >
-              View Bike Pricing →
+              View Pricing & Book →
             </button>
-          </div>
-        </section>
+          </>
+        )}
 
-        {/* Parts */}
+        {/* Parts banner */}
         <button
           onClick={() => navigate('/AllProducts')}
-          className="w-full bg-white rounded-2xl p-4 shadow-sm flex items-center justify-between active:scale-95 transition-transform"
+          className="w-full bg-white rounded-2xl p-4 shadow-sm flex items-center justify-between active:scale-[0.98] transition-transform border-l-4 border-[#FFD100]"
         >
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#EEF2FF] flex items-center justify-center">
-              <Wrench size={20} color="#0B3D91" />
+            <div className="w-10 h-10 rounded-xl bg-[#003A70] flex items-center justify-center">
+              <Package size={18} color="#FFD100" />
             </div>
             <div className="text-left">
-              <p className="font-bold text-[#1A1A1A] text-sm">Genuine Parts Shop</p>
-              <p className="text-xs text-gray-500">OEM & aftermarket parts</p>
+              <p className="font-extrabold text-[#1A1A1A] text-sm">Genuine Parts Shop</p>
+              <p className="text-xs text-gray-500 mt-0.5">OEM & aftermarket parts</p>
             </div>
           </div>
           <ChevronRight size={18} color="#9CA3AF" />

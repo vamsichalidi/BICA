@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
-import { User, FileText, Shield, HelpCircle, LogOut, ChevronRight, Package } from 'lucide-react';
+import { User, FileText, Shield, HelpCircle, LogOut, ChevronRight, Package, Settings } from 'lucide-react';
 import AppHeader from '@/components/app/AppHeader';
 
 export default function AppMore() {
@@ -17,38 +17,41 @@ export default function AppMore() {
   }, []);
 
   const menuItems = [
-    { icon: Package,    label: 'My Orders',        action: () => navigate('/Orders') },
-    { icon: HelpCircle, label: 'Help & Support',    action: () => navigate('/Support') },
-    { icon: FileText,   label: 'Terms & Conditions',action: () => navigate('/Terms') },
-    { icon: Shield,     label: 'Privacy Policy',    action: () => navigate('/Privacy') },
+    { icon: Package,    label: 'My Orders',         action: () => navigate('/Orders') },
+    { icon: HelpCircle, label: 'Help & Support',     action: () => navigate('/Support') },
+    { icon: FileText,   label: 'Terms & Conditions', action: () => navigate('/Terms') },
+    { icon: Shield,     label: 'Privacy Policy',     action: () => navigate('/Privacy') },
   ];
 
   return (
-    <div className="min-h-screen bg-[#F5F6FA]">
+    <div className="min-h-screen bg-[#F4F4F4]">
       <AppHeader title="More" />
 
       <div className="px-4 py-5 space-y-4">
+
         {/* Profile card */}
-        <div className="bg-white rounded-2xl p-5 shadow-sm">
+        <div className="bg-[#003A70] rounded-2xl p-5">
           {isAuth && user ? (
             <div className="flex items-center gap-4">
-              <div className="w-14 h-14 rounded-full bg-[#0B3D91] flex items-center justify-center">
-                <User size={24} color="white" />
+              <div className="w-14 h-14 rounded-full bg-[#FFD100] flex items-center justify-center shrink-0">
+                <span className="text-[#003A70] font-extrabold text-lg">
+                  {user.full_name?.charAt(0)?.toUpperCase() || 'U'}
+                </span>
               </div>
-              <div>
-                <p className="font-extrabold text-[#1A1A1A] text-base">{user.full_name}</p>
-                <p className="text-sm text-gray-500">{user.email}</p>
+              <div className="flex-1 min-w-0">
+                <p className="font-extrabold text-white text-base truncate">{user.full_name}</p>
+                <p className="text-white/60 text-sm truncate">{user.email}</p>
               </div>
             </div>
           ) : (
             <div className="flex items-center justify-between">
               <div>
-                <p className="font-bold text-[#1A1A1A]">Welcome to BICA</p>
-                <p className="text-sm text-gray-500">Sign in to manage your account</p>
+                <p className="font-extrabold text-white text-base">Welcome to BICA</p>
+                <p className="text-white/60 text-sm mt-0.5">Sign in to manage your account</p>
               </div>
               <button
                 onClick={() => base44.auth.redirectToLogin('/app/more')}
-                className="bg-[#0B3D91] text-white font-bold text-sm px-4 py-2 rounded-xl active:scale-95 transition-transform"
+                className="bg-[#FFD100] text-[#003A70] font-extrabold text-sm px-4 py-2.5 rounded-xl active:scale-95 transition-transform"
               >
                 Sign In
               </button>
@@ -56,8 +59,8 @@ export default function AppMore() {
           )}
         </div>
 
-        {/* Menu */}
-        <div className="bg-white rounded-2xl overflow-hidden shadow-sm divide-y divide-gray-100">
+        {/* Menu items */}
+        <div className="bg-white rounded-2xl overflow-hidden shadow-sm divide-y divide-gray-50">
           {menuItems.map(({ icon: Icon, label, action }) => (
             <button
               key={label}
@@ -65,38 +68,44 @@ export default function AppMore() {
               className="w-full flex items-center justify-between px-4 py-4 active:bg-gray-50 transition-colors"
             >
               <div className="flex items-center gap-3">
-                <Icon size={18} color="#6B7280" />
-                <span className="text-sm font-medium text-[#1A1A1A]">{label}</span>
+                <div className="w-8 h-8 rounded-lg bg-[#F4F4F4] flex items-center justify-center">
+                  <Icon size={16} color="#003A70" />
+                </div>
+                <span className="text-sm font-semibold text-[#1A1A1A]">{label}</span>
               </div>
-              <ChevronRight size={16} color="#D1D5DB" />
+              <ChevronRight size={15} color="#D1D5DB" />
             </button>
           ))}
         </div>
 
         {/* Account actions */}
         {isAuth && (
-          <div className="space-y-2">
+          <div className="bg-white rounded-2xl overflow-hidden shadow-sm divide-y divide-gray-50">
             <button
               onClick={() => navigate('/Account')}
-              className="w-full bg-white rounded-2xl px-4 py-4 flex items-center justify-between shadow-sm active:bg-gray-50"
+              className="w-full flex items-center justify-between px-4 py-4 active:bg-gray-50 transition-colors"
             >
               <div className="flex items-center gap-3">
-                <User size={18} color="#6B7280" />
-                <span className="text-sm font-medium text-[#1A1A1A]">Account Settings</span>
+                <div className="w-8 h-8 rounded-lg bg-[#F4F4F4] flex items-center justify-center">
+                  <Settings size={16} color="#003A70" />
+                </div>
+                <span className="text-sm font-semibold text-[#1A1A1A]">Account Settings</span>
               </div>
-              <ChevronRight size={16} color="#D1D5DB" />
+              <ChevronRight size={15} color="#D1D5DB" />
             </button>
             <button
               onClick={() => base44.auth.logout('/app/home')}
-              className="w-full bg-white rounded-2xl px-4 py-4 flex items-center justify-center gap-2 text-red-500 font-medium shadow-sm active:bg-red-50"
+              className="w-full flex items-center gap-3 px-4 py-4 active:bg-red-50 transition-colors"
             >
-              <LogOut size={16} />
-              Sign Out
+              <div className="w-8 h-8 rounded-lg bg-red-50 flex items-center justify-center">
+                <LogOut size={16} color="#DC2626" />
+              </div>
+              <span className="text-sm font-semibold text-red-500">Sign Out</span>
             </button>
           </div>
         )}
 
-        <p className="text-center text-xs text-gray-400 py-2">BICA App · Version 1.0.0</p>
+        <p className="text-center text-xs text-gray-400 py-2">BICA · v1.0.0</p>
       </div>
     </div>
   );
