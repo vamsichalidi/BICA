@@ -130,28 +130,28 @@ export default function VehicleLookupCard({ vehicleType = 'car', onVehicleFound 
         <p className="text-xs text-[#6B6B6B] mt-0.5">We use your vehicle number to show exact pricing</p>
       </div>
 
-      <div className="relative flex items-center" style={{ width: '100%', marginBottom: 12 }}>
-        <input
-          value={reg}
-          onChange={handleRegChange}
-          placeholder="e.g. AP16AB1234"
-          maxLength={11}
-          disabled={loading}
-          className="flex-1 rounded-2xl border-2 border-gray-200 focus:border-[#003A70] px-4 text-base font-extrabold tracking-widest outline-none bg-white transition-colors"
-          style={{ fontSize: 16, height: 52, boxSizing: 'border-box' }}
-        />
-        <button
-          onClick={() => doLookup()}
-          disabled={loading || !reg.trim()}
-          className="ml-2 flex-shrink-0 w-13 h-13 rounded-xl bg-[#003A70] text-white font-extrabold flex items-center justify-center disabled:opacity-40 active:scale-[0.92] transition-transform"
-          style={{ boxShadow: '0 2px 8px rgba(0,58,112,0.25)' }}
-        >
-          {loading
-            ? <Loader2 size={18} className="animate-spin" />
-            : '→'
-          }
-        </button>
-      </div>
+      <div className="flex items-center gap-2 mb-3">
+         <input
+           value={reg}
+           onChange={handleRegChange}
+           placeholder="e.g. AP16AB1234"
+           maxLength={11}
+           disabled={loading}
+           className="flex-1 rounded-2xl border-2 border-gray-200 focus:border-[#003A70] px-4 text-base font-extrabold tracking-widest outline-none bg-white transition-colors"
+           style={{ fontSize: 16, height: 52, boxSizing: 'border-box' }}
+         />
+         <button
+           onClick={() => doLookup()}
+           disabled={loading || !reg.trim()}
+           className="shrink-0 w-13 h-13 rounded-xl bg-[#003A70] text-white font-extrabold flex items-center justify-center disabled:opacity-40 active:scale-[0.92] transition-transform"
+           style={{ boxShadow: '0 2px 8px rgba(0,58,112,0.25)' }}
+         >
+           {loading
+             ? <Loader2 size={18} className="animate-spin" />
+             : '→'
+           }
+         </button>
+       </div>
 
       {error && (
         <div className="text-red-600 text-xs bg-red-50 border border-red-100 rounded-xl px-3 py-2.5">{error}</div>
