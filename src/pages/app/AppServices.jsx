@@ -107,13 +107,17 @@ export default function AppServices() {
         {tab === 'car' && (
           <>
             {sortedCar.map(combo => (
-              <ComboCard key={combo.id} combo={combo} onClick={() => navigate('/CarServiceCombos')} />
+              <ComboCard
+                key={combo.id}
+                combo={combo}
+                onClick={() => navigate(`/app/plan-details?id=${combo.id}&type=car`)}
+              />
             ))}
             <button
-              onClick={() => navigate('/CarServiceCombos')}
+              onClick={() => navigate('/app/booking')}
               className="w-full bg-[#003A70] text-white font-extrabold py-4 rounded-2xl active:scale-95 transition-transform mt-1"
             >
-              View Pricing & Book →
+              Book Car Service →
             </button>
           </>
         )}
@@ -121,20 +125,24 @@ export default function AppServices() {
         {tab === 'bike' && (
           <>
             {sortedBike.map(combo => (
-              <ComboCard key={combo.id} combo={combo} onClick={() => navigate('/BikeServiceCombos')} />
+              <ComboCard
+                key={combo.id}
+                combo={combo}
+                onClick={() => navigate(`/app/plan-details?id=${combo.id}&type=bike`)}
+              />
             ))}
             <button
-              onClick={() => navigate('/BikeServiceCombos')}
+              onClick={() => navigate('/app/booking')}
               className="w-full bg-[#003A70] text-white font-extrabold py-4 rounded-2xl active:scale-95 transition-transform mt-1"
             >
-              View Pricing & Book →
+              Book Bike Service →
             </button>
           </>
         )}
 
         {/* Parts banner */}
         <button
-          onClick={() => navigate('/AllProducts')}
+          onClick={() => navigate('/app/categories')}
           className="w-full bg-white rounded-2xl p-4 shadow-sm flex items-center justify-between active:scale-[0.98] transition-transform border-l-4 border-[#FFD100]"
         >
           <div className="flex items-center gap-3">
