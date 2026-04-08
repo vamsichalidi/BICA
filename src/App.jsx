@@ -13,6 +13,9 @@ import AdminOilConfig from './pages/AdminOilConfig';
 import AdminServiceAreas from './pages/AdminServiceAreas';
 import AdminBookingSchedule from './pages/AdminBookingSchedule';
 
+// Website pages
+import WebsiteHome from './pages/WebsiteHome';
+
 // App (mobile) pages
 import AppLayout from './components/app/AppLayout';
 import AppHome from './pages/app/AppHome';
@@ -77,11 +80,7 @@ const AuthenticatedApp = () => {
   return (
     <RouteGuard>
       <Routes>
-        <Route path="/" element={
-          <LayoutWrapper currentPageName={mainPageKey}>
-            <MainPage />
-          </LayoutWrapper>
-        } />
+        <Route path="/" element={<WebsiteHome />} />
         {Object.entries(Pages).map(([path, Page]) => (
           <Route
             key={path}
