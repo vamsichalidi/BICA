@@ -68,6 +68,10 @@ export default function AppBooking() {
   const [selectedDate, setSelectedDate] = useState('');
   const [selectedTime, setSelectedTime] = useState('');
 
+  // location
+  const [geoLoading, setGeoLoading] = useState(false);
+  const [geoError, setGeoError]     = useState('');
+
   // submit
   const [submitting, setSubmitting] = useState(false);
   const [bookingRef, setBookingRef] = useState('');
@@ -171,6 +175,56 @@ export default function AppBooking() {
   };
 
   useEffect(() => () => { if (debounceRef.current) clearTimeout(debounceRef.current); }, []);
+
+  const useCurrentLocation = () => {
+    if (!navigator.geolocation) {
+      setGeoError('Geolocation is not supported by your browser.');
+      return;
+    }
+    setGeoLoading(true);
+    setGeoError('');
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const { latitude, longitude } = pos.coords;
+        console.log('[GPS] Got coords:', latitude, longitude);
+        try {
+          const url = `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`;
+          const res = await fetch(url, { headers: { 'Accept-Language': 'en' } });
+          const data = await res.json();
+          console.log('[GPS] Reverse geocode:', data);
+          const addr = data.address || {};
+          const road     = addr.road || addr.neighbourhood || addr.suburb || '';
+          const city     = addr.city || addr.town || addr.village || addr.county || '';
+          const pincode  = addr.postcode || '';
+          const state    = addr.state || '';
+          setAddress(p => ({
+            ...p,
+            street: road || `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`,
+            city:   city || p.city,
+            pincode: pincode || p.pincode,
+          }));
+        } catch (err) {
+          console.error('[GPS] Reverse geocode failed:', err);
+          // Still fill coords as fallback
+          setAddress(p => ({
+            ...p,
+            street: `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`,
+          }));
+        }
+        setGeoLoading(false);
+      },
+      (err) => {
+        console.error('[GPS] Permission denied or error:', err);
+        setGeoError(
+          err.code === 1
+            ? 'Location permission denied. Please allow access and try again.'
+            : 'Unable to get your location. Please enter manually.'
+        );
+        setGeoLoading(false);
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+    );
+  };
 
   const handleSubmit = async () => {
     setSubmitting(true);
@@ -489,6 +543,22 @@ export default function AppBooking() {
 
             {isHome && (
               <>
+                {/* GPS auto-fill */}
+                <button
+                  type="button"
+                  onClick={useCurrentLocation}
+                  disabled={geoLoading}
+                  className="w-full flex items-center justify-center gap-2 border-2 border-dashed border-[#003A70]/40 text-[#003A70] font-semibold py-3 rounded-2xl active:scale-[0.97] transition-transform text-sm disabled:opacity-50"
+                >
+                  {geoLoading
+                    ? <><Loader2 size={16} className="animate-spin" /> Detecting location…</>
+                    : <>📍 Use Current Location</>
+                  }
+                </button>
+                {geoError && (
+                  <p className="text-xs text-red-500 -mt-1 px-1">{geoError}</p>
+                )}
+
                 <FieldInput
                   placeholder="Flat / House No. *"
                   value={address.flat}
