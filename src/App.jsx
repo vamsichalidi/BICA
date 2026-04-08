@@ -3,6 +3,7 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
 import NavigationTracker from '@/lib/NavigationTracker'
 import AppStandaloneGate from '@/components/AppStandaloneGate'
+import DomainRouter from '@/components/DomainRouter'
 import { pagesConfig } from './pages.config'
 import { BrowserRouter as Router, Route, Routes, Navigate, useLocation } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
@@ -42,25 +43,10 @@ const LayoutWrapper = ({ children, currentPageName }) => Layout ?
   <Layout currentPageName={currentPageName}>{children}</Layout>
   : <>{children}</>;
 
-// Route guard to prevent navigation outside /app/* for mobile users
+// Route guard for admin and special pages
 function RouteGuard({ children }) {
-  const location = useLocation();
-  
-  // If trying to access a non-app route and it's not a special page, redirect to app
-  const isAppRoute = location.pathname.startsWith('/app');
-  const isSpecialPage = ['/AdminDashboard', '/AdminProducts', '/AdminOrders', '/AdminBookings', 
-                         '/AdminSettings', '/AdminUsers', '/AdminGarages', '/AdminPricingRules',
-                         '/AdminServiceCombos', '/AdminServiceSettings', '/AdminAddOns',
-                         '/AdminCategories', '/AdminSubCategories', '/AdminBulkUpload',
-                         '/AdminDataFix', '/AdminDataMigration', '/UnifiedOrderConfirmation',
-                         '/AdminOilConfig', '/AdminServiceAreas', '/AdminBookingSchedule']
-                         .some(p => location.pathname.includes(p));
-  
-  // Redirect website users to app home if they somehow get to website routes
-  if (!isAppRoute && !isSpecialPage && location.pathname !== '/' && !location.pathname.includes('Admin')) {
-    return <Navigate to="/app/home" replace />;
-  }
-  
+  // Domain routing handles /app vs website separation
+  // This guard just preserves admin/special page access
   return children;
 }
 
@@ -147,8 +133,10 @@ function App() {
       <AuthProvider>
       <QueryClientProvider client={queryClientInstance}>
         <Router>
-          <NavigationTracker />
-          <AuthenticatedApp />
+          <DomainRouter>
+            <NavigationTracker />
+            <AuthenticatedApp />
+          </DomainRouter>
         </Router>
         <Toaster />
       </QueryClientProvider>
