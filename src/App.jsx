@@ -30,6 +30,8 @@ import AppHelp from './pages/app/AppHelp';
 import AppTerms from './pages/app/AppTerms';
 import AppPrivacy from './pages/app/AppPrivacy';
 import AppAccount from './pages/app/AppAccount';
+import AppWishlist from './pages/app/AppWishlist';
+import AppAddresses from './pages/app/AppAddresses';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -127,6 +129,8 @@ const AuthenticatedApp = () => {
         <Route path="/app/terms" element={<AppLayout><AppTerms /></AppLayout>} />
         <Route path="/app/privacy" element={<AppLayout><AppPrivacy /></AppLayout>} />
         <Route path="/app/account" element={<AppLayout><AppAccount /></AppLayout>} />
+        <Route path="/app/wishlist" element={<AppLayout><AppWishlist /></AppLayout>} />
+        <Route path="/app/addresses" element={<AppLayout><AppAddresses /></AppLayout>} />
 
         <Route path="*" element={<PageNotFound />} />
       </Routes>
