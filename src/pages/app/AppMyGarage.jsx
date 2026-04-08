@@ -27,7 +27,13 @@ const PAST     = ['completed', 'cancelled'];
 function DeleteConfirmModal({ vehicle, onConfirm, onCancel, deleting }) {
   return (
     <div className="fixed inset-0 bg-black/40 z-40 flex items-end pointer-events-none">
-      <div className="w-full bg-white rounded-t-3xl flex flex-col max-h-[70vh] pointer-events-auto" style={{ marginBottom: '80px' }}>
+      <div className="w-full bg-white rounded-t-3xl flex flex-col pointer-events-auto" style={{ 
+        bottom: 0,
+        maxHeight: '75vh',
+        overflowY: 'auto',
+        paddingBottom: 'calc(90px + env(safe-area-inset-bottom))',
+        transform: 'translateY(-20px)'
+      }}>
         {/* Scrollable Content */}
         <div className="flex-1 overflow-y-auto px-6 pt-6 pb-4">
           <div className="w-10 h-1 bg-gray-200 rounded-full mx-auto mb-5" />
