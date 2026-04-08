@@ -39,13 +39,14 @@ export function shouldRedirect(currentPathname, domain) {
     return null;
   }
   
-  // App domain: redirect non-/app paths to /app/home
+  // App domain: redirect non-/app paths to /app/home (except "/")
   if (domain === 'app') {
-    if (!currentPathname.startsWith('/app') && currentPathname !== '/') {
-      return '/app/home';
-    }
-    // Also redirect bare "/" to "/app/home" on app domain
+    // "/" is primary entry point - load directly without redirect
     if (currentPathname === '/') {
+      return null;
+    }
+    // Other non-app paths redirect to /app/home
+    if (!currentPathname.startsWith('/app')) {
       return '/app/home';
     }
   }
