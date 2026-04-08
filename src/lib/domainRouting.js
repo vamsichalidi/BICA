@@ -1,51 +1,46 @@
 /**
  * Domain routing utilities for separating website and app traffic
  * Root domain (bica.co.in) → Website only
- * App subdomain (app.bica.co.in) → App only
+ * App subdomain (app.bica.co.in) → App only (/app/*)
  */
 
 export function detectDomain() {
+  if (typeof window === 'undefined') return 'website';
+  
   const hostname = window.location.hostname;
   
-  // Check if it's the app subdomain
+  // App subdomain: app.bica.co.in, app.localhost, etc.
   if (hostname.startsWith('app.')) {
     return 'app';
   }
   
-  // Check if it's localhost (dev/preview) - default to app for testing
+  // localhost/127.0.0.1 (dev/preview) - check for /app path
   if (hostname === 'localhost' || hostname === '127.0.0.1') {
-    return 'app'; // Default to app for local dev
+    // Let path determine behavior: if /app path, treat as app domain
+    const isAppPath = window.location.pathname.startsWith('/app');
+    return isAppPath ? 'app' : 'website';
   }
   
-  // Otherwise, it's the root/website domain
+  // Root/website domain
   return 'website';
 }
 
-export function getRedirectTarget(currentPathname, domain) {
-  const isAppPath = currentPathname.startsWith('/app');
+export function shouldRedirect(currentPathname, domain) {
+  // Website domain: no redirects, show website normally
+  if (domain === 'website') {
+    return null;
+  }
   
+  // App domain: only redirect if NOT on /app path
   if (domain === 'app') {
-    // App subdomain: all non-app paths redirect to /app/home
-    if (!isAppPath && currentPathname !== '/') {
+    if (!currentPathname.startsWith('/app')) {
       return '/app/home';
-    }
-    if (currentPathname === '/') {
-      return '/app/home';
-    }
-  } else {
-    // Website domain: all /app paths redirect to /
-    if (isAppPath) {
-      return '/';
     }
   }
   
-  return null; // No redirect needed
+  return null;
 }
 
 export function isAppDomain() {
   return detectDomain() === 'app';
-}
-
-export function isWebsiteDomain() {
-  return detectDomain() === 'website';
 }
