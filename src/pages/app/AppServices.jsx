@@ -111,7 +111,7 @@ export default function AppServices() {
         </div>
       </div>
 
-      <div className="px-4 py-5 space-y-4">
+      <div className="px-4 py-5 space-y-4" style={{ width: '100%', boxSizing: 'border-box' }}>
 
         {/* ── Vehicle Lookup Card ── */}
         <VehicleLookupCard

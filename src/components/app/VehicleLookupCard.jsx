@@ -124,21 +124,21 @@ export default function VehicleLookupCard({ vehicleType = 'car', onVehicleFound 
 
   // ── Lookup form ──
   return (
-    <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 space-y-4">
+    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 space-y-4" style={{ width: '100%', padding: '16px' }}>
       <div>
         <p className="font-extrabold text-[#1A1A1A] text-sm">Enter Your Vehicle</p>
         <p className="text-xs text-[#6B6B6B] mt-0.5">We use your vehicle number to show exact pricing</p>
       </div>
 
-      <div className="relative">
+      <div className="relative" style={{ width: '100%', marginBottom: 12 }}>
         <input
           value={reg}
           onChange={handleRegChange}
           placeholder="e.g. AP16AB1234"
           maxLength={11}
           disabled={loading}
-          className="w-full h-13 rounded-2xl border-2 border-gray-200 focus:border-[#003A70] px-4 text-base font-extrabold tracking-widest outline-none bg-white transition-colors pr-12"
-          style={{ fontSize: 16 }}
+          className="rounded-2xl border-2 border-gray-200 focus:border-[#003A70] px-4 text-base font-extrabold tracking-widest outline-none bg-white transition-colors pr-12"
+          style={{ fontSize: 16, width: '100%', display: 'block', height: 52, boxSizing: 'border-box' }}
         />
         {loading && <Loader2 size={18} className="absolute right-4 top-1/2 -translate-y-1/2 animate-spin text-[#003A70]" />}
       </div>
@@ -150,7 +150,8 @@ export default function VehicleLookupCard({ vehicleType = 'car', onVehicleFound 
       <button
         onClick={() => doLookup()}
         disabled={loading || !reg.trim()}
-        className="w-full bg-[#003A70] text-white font-extrabold py-3.5 rounded-2xl flex items-center justify-center gap-2 disabled:opacity-40 active:scale-[0.97] transition-transform"
+        className="bg-[#003A70] text-white font-extrabold py-3.5 rounded-2xl flex items-center justify-center gap-2 disabled:opacity-40 active:scale-[0.97] transition-transform"
+        style={{ width: '100%', display: 'block', boxSizing: 'border-box' }}
       >
         {loading
           ? <><Loader2 size={16} className="animate-spin" /> Fetching details…</>
