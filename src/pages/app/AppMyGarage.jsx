@@ -27,28 +27,36 @@ const PAST     = ['completed', 'cancelled'];
 function DeleteConfirmModal({ vehicle, onConfirm, onCancel, deleting }) {
   return (
     <div className="fixed inset-0 bg-black/40 z-50 flex items-end">
-      <div className="w-full bg-white rounded-t-3xl p-6 pb-10">
-        <div className="w-10 h-1 bg-gray-200 rounded-full mx-auto mb-5" />
-        <p className="font-extrabold text-[#1A1A1A] text-base text-center mb-1">Delete Vehicle?</p>
-        <p className="text-gray-500 text-sm text-center mb-6 leading-relaxed">
-          Are you sure you want to remove{' '}
-          <span className="font-bold text-[#1A1A1A]">{vehicle.make} {vehicle.model}</span>?
-        </p>
-        <div className="grid grid-cols-2 gap-3">
-          <button
-            onClick={onCancel}
-            className="py-3.5 rounded-2xl bg-[#F4F4F4] text-[#1A1A1A] font-bold text-sm active:scale-95 transition-transform"
-          >
-            Cancel
-          </button>
-          <button
-            onClick={onConfirm}
-            disabled={deleting}
-            className="py-3.5 rounded-2xl bg-[#E53935] text-white font-extrabold text-sm active:scale-95 transition-transform flex items-center justify-center gap-2 disabled:opacity-60"
-          >
-            {deleting ? <Loader2 size={16} className="animate-spin" /> : null}
-            Delete
-          </button>
+      <div className="w-full bg-white rounded-t-3xl flex flex-col max-h-[90vh] overflow-hidden">
+        {/* Scrollable Content */}
+        <div className="flex-1 overflow-y-auto px-6 pt-6">
+          <div className="w-10 h-1 bg-gray-200 rounded-full mx-auto mb-5" />
+          <p className="font-extrabold text-[#1A1A1A] text-base text-center mb-1">Delete Vehicle?</p>
+          <p className="text-gray-500 text-sm text-center leading-relaxed">
+            Are you sure you want to remove{' '}
+            <span className="font-bold text-[#1A1A1A]">{vehicle.make} {vehicle.model}</span>?
+          </p>
+        </div>
+
+        {/* Sticky Footer with Buttons */}
+        <div className="sticky bottom-0 bg-white border-t border-gray-100 px-6 py-4 safe-area-bottom">
+          <div className="grid grid-cols-2 gap-3">
+            <button
+              onClick={onCancel}
+              disabled={deleting}
+              className="py-3.5 rounded-2xl bg-[#F4F4F4] text-[#1A1A1A] font-bold text-sm active:scale-95 transition-transform disabled:opacity-60"
+            >
+              Cancel
+            </button>
+            <button
+              onClick={onConfirm}
+              disabled={deleting}
+              className="py-3.5 rounded-2xl bg-[#E53935] text-white font-extrabold text-sm active:scale-95 transition-transform flex items-center justify-center gap-2 disabled:opacity-60"
+            >
+              {deleting ? <Loader2 size={16} className="animate-spin" /> : null}
+              Delete
+            </button>
+          </div>
         </div>
       </div>
     </div>
