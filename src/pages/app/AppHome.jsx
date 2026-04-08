@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { Car, Bike, Home, ShieldCheck, Wrench, CheckCircle2, ChevronRight, Phone, Settings, Zap, Lightbulb, Package, Droplets, Wind } from 'lucide-react';
+import { useAppVehicleType } from '@/lib/useAppVehicleType';
 import AppHeader from '@/components/app/AppHeader';
 
 const WHY_BICA = [
@@ -14,6 +15,7 @@ const WHY_BICA = [
 export default function AppHome() {
   const navigate = useNavigate();
   const [user, setUser] = useState(null);
+  const { setVehicleType } = useAppVehicleType();
 
   useEffect(() => {
     base44.auth.isAuthenticated().then(auth => {
@@ -62,7 +64,7 @@ export default function AppHome() {
           <h2 className="text-[#1A1A1A] font-extrabold text-base mb-3">What are you servicing?</h2>
           <div className="grid grid-cols-2 gap-3">
             <button
-              onClick={() => navigate('/app/services')}
+              onClick={() => { setVehicleType('car'); navigate('/app/services'); }}
               className="bg-[#003A70] rounded-2xl p-5 flex flex-col items-start gap-3 active:scale-[0.97] transition-transform shadow-sm"
             >
               <div className="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center">
@@ -74,7 +76,7 @@ export default function AppHome() {
               </div>
             </button>
             <button
-              onClick={() => navigate('/app/services')}
+              onClick={() => { setVehicleType('bike'); navigate('/app/services'); }}
               className="bg-[#FFD100] rounded-2xl p-5 flex flex-col items-start gap-3 active:scale-[0.97] transition-transform shadow-sm"
             >
               <div className="w-11 h-11 rounded-xl bg-[#003A70]/20 flex items-center justify-center">
