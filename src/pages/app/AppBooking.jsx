@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
-import { Search, Loader2, CheckCircle2, ChevronLeft, Car, Bike, Phone, CalendarCheck } from 'lucide-react';
+import { Search, Loader2, CheckCircle2, ChevronLeft, Car, Bike, Phone, CalendarCheck, MapPin, AlertCircle, Navigation } from 'lucide-react';
 import { TIER_PRICING, getTier } from '@/pages/CarServiceCombos';
 
 function normalizeReg(r) { return String(r || '').toUpperCase().replace(/[\s\-.]/g, ''); }
@@ -68,9 +68,12 @@ export default function AppBooking() {
   const [selectedDate, setSelectedDate] = useState('');
   const [selectedTime, setSelectedTime] = useState('');
 
-  // location
-  const [geoLoading, setGeoLoading] = useState(false);
-  const [geoError, setGeoError]     = useState('');
+  // location + serviceability
+  const [geoLoading, setGeoLoading]     = useState(false);
+  const [geoError, setGeoError]         = useState('');
+  const [geoSuccess, setGeoSuccess]     = useState('');
+  const [areaError, setAreaError]       = useState('');
+  const [areaSuccess, setAreaSuccess]   = useState('');
 
   // submit
   const [submitting, setSubmitting] = useState(false);
@@ -85,6 +88,10 @@ export default function AppBooking() {
   const { data: pricingRules = [] } = useQuery({
     queryKey: ['pricingRules'],
     queryFn: () => base44.entities.PricingRule.list(),
+  });
+  const { data: serviceAreas = [] } = useQuery({
+    queryKey: ['serviceAreas'],
+    queryFn: () => base44.entities.ServiceArea.filter({ status: 'active' }),
   });
 
   const tier = vehicle ? getTier(vehicle.engineCC) : null;
@@ -176,6 +183,65 @@ export default function AppBooking() {
 
   useEffect(() => () => { if (debounceRef.current) clearTimeout(debounceRef.current); }, []);
 
+  // Check pincode against ServiceArea — same logic as BookSlotModal
+  const checkAreaAvailability = (pin) => {
+    if (!pin || pin.length < 6) { setAreaError(''); setAreaSuccess(''); return; }
+    const match = serviceAreas.find(a => a.pincode === pin);
+    if (!match) {
+      setAreaError("Service not available in your area yet. We're expanding soon!");
+      setAreaSuccess('');
+    } else if (!match.homeServiceAvailable) {
+      setAreaError('Home service is not available in this area. Please choose garage service.');
+      setAreaSuccess('');
+    } else {
+      setAreaError('');
+      setAreaSuccess(`Service available in ${match.areaName}, ${match.city} ✓`);
+    }
+  };
+
+  // Re-check whenever pincode changes
+  useEffect(() => {
+    if (isHome && serviceAreas.length > 0) checkAreaAvailability(address.pincode);
+  }, [address.pincode, serviceAreas]);
+
+  const reverseGeocode = async (lat, lng) => {
+    // Primary: Google Maps Geocoding (same key as website)
+    try {
+      const res = await fetch(
+        `https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}&key=AIzaSyD-9tSrke72PouQMnMX-a7eZSW0jkFMBWY`
+      );
+      const data = await res.json();
+      if (data.status === 'OK' && data.results.length > 0) {
+        const components = data.results[0].address_components;
+        const get = (type) => components.find(c => c.types.includes(type))?.long_name || '';
+        const route    = get('route');
+        const sublocal = get('sublocality_level_1') || get('sublocality') || get('neighborhood');
+        return {
+          street:  [route, sublocal].filter(Boolean).join(', '),
+          city:    get('locality') || get('administrative_area_level_2'),
+          pincode: get('postal_code'),
+        };
+      }
+    } catch (_) {}
+    // Fallback: Nominatim
+    try {
+      const nom = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`,
+        { headers: { 'Accept-Language': 'en' } }
+      );
+      const data = await nom.json();
+      if (data?.address) {
+        const a = data.address;
+        return {
+          street:  [a.road, a.suburb || a.neighbourhood || a.residential].filter(Boolean).join(', '),
+          city:    a.city || a.town || a.village || a.county || '',
+          pincode: a.postcode || '',
+        };
+      }
+    } catch (_) {}
+    return null;
+  };
+
   const useCurrentLocation = () => {
     if (!navigator.geolocation) {
       setGeoError('Geolocation is not supported by your browser.');
@@ -183,46 +249,35 @@ export default function AppBooking() {
     }
     setGeoLoading(true);
     setGeoError('');
+    setGeoSuccess('');
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
-        const { latitude, longitude } = pos.coords;
-        console.log('[GPS] Got coords:', latitude, longitude);
-        try {
-          const url = `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`;
-          const res = await fetch(url, { headers: { 'Accept-Language': 'en' } });
-          const data = await res.json();
-          console.log('[GPS] Reverse geocode:', data);
-          const addr = data.address || {};
-          const road     = addr.road || addr.neighbourhood || addr.suburb || '';
-          const city     = addr.city || addr.town || addr.village || addr.county || '';
-          const pincode  = addr.postcode || '';
-          const state    = addr.state || '';
+        const { latitude: lat, longitude: lng } = pos.coords;
+        console.log('[GPS] Coords:', lat, lng);
+        const addr = await reverseGeocode(lat, lng);
+        if (addr) {
           setAddress(p => ({
             ...p,
-            street: road || `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`,
-            city:   city || p.city,
-            pincode: pincode || p.pincode,
+            street:  addr.street  || p.street,
+            city:    addr.city    || p.city,
+            pincode: addr.pincode || p.pincode,
           }));
-        } catch (err) {
-          console.error('[GPS] Reverse geocode failed:', err);
-          // Still fill coords as fallback
-          setAddress(p => ({
-            ...p,
-            street: `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`,
-          }));
+          setGeoSuccess('Location detected. Please verify and add your flat/house number.');
+          // checkAreaAvailability is triggered by the pincode useEffect
+        } else {
+          setGeoError('Could not detect full address. Please fill in manually.');
         }
         setGeoLoading(false);
       },
       (err) => {
-        console.error('[GPS] Permission denied or error:', err);
         setGeoError(
           err.code === 1
-            ? 'Location permission denied. Please allow access and try again.'
-            : 'Unable to get your location. Please enter manually.'
+            ? 'Location permission denied. Please enter address manually.'
+            : 'Could not get location. Please enter address manually.'
         );
         setGeoLoading(false);
       },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      { timeout: 10000, maximumAge: 60000 }
     );
   };
 
@@ -543,20 +598,60 @@ export default function AppBooking() {
 
             {isHome && (
               <>
-                {/* GPS auto-fill */}
-                <button
-                  type="button"
-                  onClick={useCurrentLocation}
-                  disabled={geoLoading}
-                  className="w-full flex items-center justify-center gap-2 border-2 border-dashed border-[#003A70]/40 text-[#003A70] font-semibold py-3 rounded-2xl active:scale-[0.97] transition-transform text-sm disabled:opacity-50"
-                >
-                  {geoLoading
-                    ? <><Loader2 size={16} className="animate-spin" /> Detecting location…</>
-                    : <>📍 Use Current Location</>
-                  }
-                </button>
-                {geoError && (
-                  <p className="text-xs text-red-500 -mt-1 px-1">{geoError}</p>
+                {/* Use Current Location button — matches website style */}
+                <div className="flex items-center justify-between">
+                  <p className="text-sm font-semibold text-[#1A1A1A]">Service Address</p>
+                  <button
+                    type="button"
+                    onClick={useCurrentLocation}
+                    disabled={geoLoading}
+                    className="flex items-center gap-1.5 text-[#003A70] border border-[#003A70] text-xs font-semibold px-3 py-1.5 rounded-xl active:scale-95 transition-transform disabled:opacity-50"
+                  >
+                    {geoLoading
+                      ? <><Loader2 size={13} className="animate-spin" /> Detecting…</>
+                      : <><Navigation size={13} /> Use Current Location</>
+                    }
+                  </button>
+                </div>
+
+                {/* Geo loading banner */}
+                {geoLoading && (
+                  <div className="flex items-center gap-2 text-xs text-[#003A70] bg-blue-50 border border-blue-200 rounded-xl px-3 py-2.5">
+                    <Loader2 size={13} className="animate-spin shrink-0" />
+                    <span>Getting your location…</span>
+                  </div>
+                )}
+
+                {/* Geo success */}
+                {geoSuccess && !geoLoading && (
+                  <div className="flex items-center gap-2 text-xs text-green-700 bg-green-50 border border-green-200 rounded-xl px-3 py-2.5">
+                    <MapPin size={13} className="shrink-0" />
+                    <span>{geoSuccess}</span>
+                  </div>
+                )}
+
+                {/* Geo error */}
+                {geoError && !geoLoading && (
+                  <div className="flex items-center gap-2 text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2.5">
+                    <AlertCircle size={13} className="shrink-0" />
+                    <span>{geoError}</span>
+                  </div>
+                )}
+
+                {/* Area not serviceable */}
+                {areaError && (
+                  <div className="flex items-start gap-2 bg-red-50 border border-red-200 rounded-xl px-3 py-2.5">
+                    <AlertCircle size={14} className="text-red-500 shrink-0 mt-0.5" />
+                    <p className="text-sm text-red-700 font-medium">{areaError}</p>
+                  </div>
+                )}
+
+                {/* Area serviceable */}
+                {areaSuccess && !areaError && (
+                  <div className="flex items-center gap-2 bg-green-50 border border-green-200 rounded-xl px-3 py-2.5">
+                    <MapPin size={14} className="text-green-600 shrink-0" />
+                    <p className="text-sm text-green-700 font-medium">{areaSuccess}</p>
+                  </div>
                 )}
 
                 <FieldInput
@@ -599,7 +694,7 @@ export default function AppBooking() {
               onClick={() => setStep(3)}
               disabled={
                 !address.name || !address.phone ||
-                (isHome && (!address.flat || !address.street || !address.city || address.pincode.length < 6))
+                (isHome && (!address.flat || !address.street || !address.city || address.pincode.length < 6 || !!areaError))
               }
               className="w-full bg-[#FFD100] text-[#003A70] font-extrabold py-4 rounded-2xl disabled:opacity-40 active:scale-[0.97] transition-transform mt-2"
             >
