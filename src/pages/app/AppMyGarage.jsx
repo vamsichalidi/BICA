@@ -27,9 +27,9 @@ const PAST     = ['completed', 'cancelled'];
 function DeleteConfirmModal({ vehicle, onConfirm, onCancel, deleting }) {
   return (
     <div className="fixed inset-0 bg-black/40 z-50 flex items-end">
-      <div className="w-full bg-white rounded-t-3xl flex flex-col max-h-[90vh] overflow-hidden">
+      <div className="w-full bg-white rounded-t-3xl flex flex-col max-h-[90vh]">
         {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto px-6 pt-6">
+        <div className="flex-1 overflow-y-auto px-6 pt-6 pb-4">
           <div className="w-10 h-1 bg-gray-200 rounded-full mx-auto mb-5" />
           <p className="font-extrabold text-[#1A1A1A] text-base text-center mb-1">Delete Vehicle?</p>
           <p className="text-gray-500 text-sm text-center leading-relaxed">
@@ -38,8 +38,8 @@ function DeleteConfirmModal({ vehicle, onConfirm, onCancel, deleting }) {
           </p>
         </div>
 
-        {/* Sticky Footer with Buttons */}
-        <div className="sticky bottom-0 bg-white border-t border-gray-100 px-6 py-4 safe-area-bottom">
+        {/* Footer with Buttons */}
+        <div className="border-t border-gray-100 bg-white px-6 py-4" style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}>
           <div className="grid grid-cols-2 gap-3">
             <button
               onClick={onCancel}
