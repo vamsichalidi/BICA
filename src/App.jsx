@@ -16,6 +16,7 @@ import AppLayout from './components/app/AppLayout';
 import AppHome from './pages/app/AppHome';
 import AppServices from './pages/app/AppServices';
 import AppMyBookings from './pages/app/AppMyBookings';
+import AppMyGarage from './pages/app/AppMyGarage';
 import AppLocation from './pages/app/AppLocation';
 import AppMore from './pages/app/AppMore';
 import AppBooking from './pages/app/AppBooking';
@@ -84,6 +85,7 @@ const AuthenticatedApp = () => {
       <Route path="/app/services" element={<AppLayout><AppServices /></AppLayout>} />
       <Route path="/app/booking" element={<AppLayout><AppBooking /></AppLayout>} />
       <Route path="/app/my-bookings" element={<AppLayout><AppMyBookings /></AppLayout>} />
+      <Route path="/app/my-garage" element={<AppLayout><AppMyGarage /></AppLayout>} />
       <Route path="/app/location" element={<AppLayout><AppLocation /></AppLayout>} />
       <Route path="/app/more" element={<AppLayout><AppMore /></AppLayout>} />
       <Route path="/app/categories" element={<AppLayout><AppCategories /></AppLayout>} />

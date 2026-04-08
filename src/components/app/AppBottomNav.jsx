@@ -1,13 +1,13 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Home, Wrench, CalendarCheck, MapPin, MoreHorizontal } from 'lucide-react';
+import { Home, Wrench, CarFront, MapPin, MoreHorizontal } from 'lucide-react';
 
 const NAV_ITEMS = [
-  { label: 'Home',     icon: Home,           path: '/app/home' },
-  { label: 'Services', icon: Wrench,          path: '/app/services' },
-  { label: 'Bookings', icon: CalendarCheck,   path: '/app/my-bookings' },
-  { label: 'Location', icon: MapPin,           path: '/app/location' },
-  { label: 'More',     icon: MoreHorizontal,  path: '/app/more' },
+  { label: 'Home',      icon: Home,          path: '/app/home' },
+  { label: 'Services',  icon: Wrench,        path: '/app/services' },
+  { label: 'My Garage', icon: CarFront,      path: '/app/my-garage' },
+  { label: 'Location',  icon: MapPin,        path: '/app/location' },
+  { label: 'More',      icon: MoreHorizontal, path: '/app/more' },
 ];
 
 export default function AppBottomNav() {
@@ -20,7 +20,7 @@ export default function AppBottomNav() {
     >
       <div className="flex items-stretch justify-around h-16">
         {NAV_ITEMS.map(({ label, icon: Icon, path }) => {
-          const active = pathname === path || (pathname === '/app' && path === '/app/home');
+          const active = pathname === path || (pathname === '/app' && path === '/app/home') || pathname.startsWith(path + '/');
           return (
             <Link
               key={path}
