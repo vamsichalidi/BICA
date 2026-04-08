@@ -116,46 +116,43 @@ export default function AppBooking() {
     if (!REG_REGEX.test(clean)) { setLookupError('Enter a valid reg number (e.g. AP09AB1234)'); return; }
     setLookupLoading(true); setLookupError('');
 
+    // In-memory session cache
     if (lookupCache[clean]) {
+      console.log('[VehicleLookup] Cache hit:', clean, lookupCache[clean]);
       setVehicle(lookupCache[clean]); setLookupLoading(false); setStep(1); return;
     }
 
     try {
-      const saved = await base44.entities.SavedVehicle.list();
-      const match = saved.find(v => normalizeReg(v.reg_number || '') === clean);
-      if (match?.engine_cc) {
-        const r = { make: match.make, model: match.model, fuel: match.fuel, engineCC: match.engine_cc, regNumber: clean, vehicleType: match.vehicleType || 'car' };
-        lookupCache[clean] = r; setVehicle(r); setLookupLoading(false); setStep(1); return;
-      }
-    } catch (_) {}
+      console.log('[VehicleLookup] Calling backend API for:', clean);
+      const response = await base44.functions.invoke('vehicleLookup', { reg: clean });
+      const res = response.data;
+      console.log('[VehicleLookup] API response:', res);
 
-    try {
-      const res = await base44.integrations.Core.InvokeLLM({
-        prompt: `Indian vehicle registration lookup for: ${clean}. Detect vehicle type (car or bike), make, model, fuel type, engine CC. Return JSON with: found (boolean), vehicleType, make, model, fuel, engineCC (number).`,
-        add_context_from_internet: true,
-        response_json_schema: {
-          type: 'object',
-          properties: {
-            found: { type: 'boolean' },
-            vehicleType: { type: 'string' },
-            make: { type: 'string' },
-            model: { type: 'string' },
-            fuel: { type: 'string' },
-            engineCC: { type: 'number' },
-          },
-        },
-      });
-      if (res?.found && res.engineCC) {
-        const r = { make: res.make, model: res.model, fuel: res.fuel, engineCC: res.engineCC, regNumber: clean, vehicleType: res.vehicleType || 'car' };
-        lookupCache[clean] = r; setVehicle(r); setLookupLoading(false); setStep(1);
+      if (res?.ok && res.make) {
+        // Infer vehicle type from engine CC (bikes typically ≤500cc) if not provided
+        const engineCC = res.engine_cc || 0;
+        const vehicleType = engineCC > 0 && engineCC <= 500 ? 'bike' : 'car';
+        const r = {
+          make: res.make,
+          model: res.model || '',
+          fuel: res.fuel_type || 'Petrol',
+          engineCC,
+          regNumber: clean,
+          vehicleType,
+        };
+        lookupCache[clean] = r;
+        setVehicle(r);
+        setLookupLoading(false);
+        setStep(1);
       } else {
-        setLookupError("Could not detect vehicle. Please select manually below.");
+        console.warn('[VehicleLookup] Vehicle not found:', res?.reason);
+        setLookupError('Vehicle not found. Please select manually.');
         setShowManual(true);
         setLookupLoading(false);
       }
-    } catch (_) {
-      setLookupError("Lookup failed. Please select vehicle manually.");
-      setShowManual(true);
+    } catch (err) {
+      console.error('[VehicleLookup] API error:', err);
+      setLookupError('Unable to fetch vehicle details. Please try again.');
       setLookupLoading(false);
     }
   };
@@ -303,7 +300,7 @@ export default function AppBooking() {
               className="w-full bg-[#003A70] text-white font-extrabold py-4 rounded-2xl flex items-center justify-center gap-2 disabled:opacity-40 active:scale-[0.97] transition-transform"
             >
               {lookupLoading
-                ? <><Loader2 size={18} className="animate-spin" /> Detecting vehicle…</>
+                ? <><Loader2 size={18} className="animate-spin" /> Fetching details…</>
                 : <><Search size={18} /> Continue</>
               }
             </button>
