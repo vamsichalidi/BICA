@@ -1,39 +1,55 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
-import { User, Package, Car, Heart, MapPin, HelpCircle, FileText, Shield, ChevronRight, LogOut, Loader2, Trash2 } from 'lucide-react';
+import { User, Loader2 } from 'lucide-react';
 import AppHeader from '@/components/app/AppHeader';
-import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 
 export default function AppAccount() {
   const navigate = useNavigate();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteSuccess, setDeleteSuccess] = useState(false);
+  const [formData, setFormData] = useState({ name: '', email: '', phone: '' });
 
   useEffect(() => {
     const checkAuth = async () => {
       const authenticated = await base44.auth.isAuthenticated();
-      setIsAuthenticated(authenticated);
-      if (authenticated) {
-        const userData = await base44.auth.me();
-        setUser(userData);
+      if (!authenticated) {
+        navigate('/app/home');
+        return;
       }
+      const userData = await base44.auth.me();
+      setUser(userData);
+      setFormData({
+        name: userData?.full_name || '',
+        email: userData?.email || '',
+        phone: userData?.phone || '',
+      });
       setLoading(false);
     };
     checkAuth();
-  }, []);
+  }, [navigate]);
 
-  const handleLogout = () => {
-    base44.auth.logout('/app/home');
-  };
-
-  const handleLogin = () => {
-    base44.auth.redirectToLogin('/app/account');
+  const handleSave = async () => {
+    setSaving(true);
+    try {
+      await base44.auth.updateMe({
+        full_name: formData.name,
+        phone: formData.phone,
+      });
+      setUser(prev => ({ ...prev, full_name: formData.name, phone: formData.phone }));
+      alert('Profile updated successfully!');
+    } catch (error) {
+      console.error('Update failed:', error);
+      alert('Failed to update profile');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleDeleteAccount = async () => {
@@ -46,6 +62,7 @@ export default function AppAccount() {
     } catch {
       setDeleting(false);
       setShowDeleteDialog(false);
+      alert('Failed to delete account');
     }
   };
 
@@ -60,126 +77,72 @@ export default function AppAccount() {
     );
   }
 
-  const menuItems = [
-    { icon: Package, label: 'My Orders', path: '/app/orders', description: 'Track orders' },
-    { icon: Car, label: 'Saved Vehicles', path: '/app/my-garage', description: 'Manage vehicles' },
-    { icon: Heart, label: 'Wishlist', path: '/Wishlist', description: 'Saved items' },
-    { icon: MapPin, label: 'Addresses', path: '/Addresses', description: 'Delivery addresses' },
-  ];
-
-  const supportItems = [
-    { icon: HelpCircle, label: 'Help & Support', path: '/app/help' },
-    { icon: FileText, label: 'Terms & Conditions', path: '/app/terms' },
-    { icon: Shield, label: 'Privacy Policy', path: '/app/privacy' },
-  ];
-
   return (
     <div className="w-full h-screen bg-[#F4F4F4] flex flex-col">
       <AppHeader title="My Account" />
-      <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3 pb-8">
+      <div className="flex-1 overflow-y-auto px-4 py-5 pb-8">
         
-        {/* User Profile Card */}
-        <div className="bg-white rounded-2xl p-4">
-          <div className="flex items-center gap-3">
-            <div className="w-14 h-14 rounded-full bg-[#003A70] flex items-center justify-center shrink-0">
-              <User className="w-7 h-7 text-white" />
-            </div>
-            <div className="flex-1 min-w-0">
-              {isAuthenticated ? (
-                <>
-                  <h2 className="text-sm font-bold text-[#1A1A1A] truncate">{user?.full_name || 'Welcome!'}</h2>
-                  <p className="text-xs text-[#6B6B6B] truncate">{user?.email}</p>
-                </>
-              ) : (
-                <>
-                  <h2 className="text-sm font-bold text-[#1A1A1A]">Welcome to BICA</h2>
-                  <p className="text-xs text-[#6B6B6B]">Sign in to your account</p>
-                </>
-              )}
-            </div>
-          </div>
-          
-          {!isAuthenticated && (
-            <div className="mt-3 flex gap-2">
-              <Button onClick={handleLogin} className="flex-1 h-10 bg-[#003A70] hover:bg-[#002855] text-white text-sm font-semibold">
-                Sign In
-              </Button>
-              <Button onClick={handleLogin} variant="outline" className="flex-1 h-10 border-[#003A70] text-[#003A70] text-sm font-semibold">
-                Register
-              </Button>
-            </div>
-          )}
-        </div>
-
-        {/* Account Menu */}
-        <div className="bg-white rounded-2xl overflow-hidden divide-y divide-gray-100">
-          {menuItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.path}
-                onClick={() => navigate(item.path)}
-                className="w-full flex items-center justify-between p-3.5 hover:bg-[#F4F4F4] transition-colors active:bg-[#F4F4F4]"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-full bg-[#F4F4F4] flex items-center justify-center shrink-0">
-                    <Icon className="w-5 h-5 text-[#003A70]" />
-                  </div>
-                  <div className="text-left min-w-0">
-                    <p className="font-medium text-[#1A1A1A] text-sm">{item.label}</p>
-                    <p className="text-xs text-[#6B6B6B]">{item.description}</p>
-                  </div>
-                </div>
-                <ChevronRight className="w-5 h-5 text-[#6B6B6B] shrink-0 ml-2" />
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Support Menu */}
-        <div className="bg-white rounded-2xl overflow-hidden">
-          <p className="px-3.5 py-2.5 text-xs font-semibold text-[#6B6B6B] uppercase tracking-wide border-b border-gray-100">Support & Legal</p>
-          <div className="divide-y divide-gray-100">
-            {supportItems.map((item) => {
-              const Icon = item.icon;
-              return (
-                <button
-                  key={item.path}
-                  onClick={() => navigate(item.path)}
-                  className="w-full flex items-center justify-between p-3.5 hover:bg-[#F4F4F4] transition-colors active:bg-[#F4F4F4]"
-                >
-                  <div className="flex items-center gap-3">
-                    <Icon className="w-5 h-5 text-[#6B6B6B]" />
-                    <span className="text-[#1A1A1A] text-sm">{item.label}</span>
-                  </div>
-                  <ChevronRight className="w-5 h-5 text-[#6B6B6B]" />
-                </button>
-              );
-            })}
+        {/* Profile Avatar */}
+        <div className="flex justify-center mb-6">
+          <div className="w-20 h-20 rounded-full bg-[#003A70] flex items-center justify-center">
+            <span className="text-white font-extrabold text-2xl">
+              {user?.full_name?.charAt(0)?.toUpperCase() || 'U'}
+            </span>
           </div>
         </div>
 
-        {/* Logout Button */}
-        {isAuthenticated && (
-          <button
-            onClick={handleLogout}
-            className="w-full flex items-center justify-center gap-2 p-3.5 bg-white rounded-2xl text-red-500 font-medium hover:bg-red-50 transition-colors active:bg-red-50"
-          >
-            <LogOut className="w-5 h-5" />
-            Sign Out
-          </button>
-        )}
+        {/* Edit Form */}
+        <div className="bg-white rounded-2xl p-5 space-y-4 mb-6">
+          <div>
+            <label className="text-xs font-semibold text-[#1A1A1A] block mb-2">Full Name</label>
+            <Input
+              type="text"
+              value={formData.name}
+              onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
+              placeholder="Your name"
+              className="h-11 text-sm"
+            />
+          </div>
 
-        {/* Delete Account */}
-        {isAuthenticated && (
+          <div>
+            <label className="text-xs font-semibold text-[#1A1A1A] block mb-2">Email Address</label>
+            <Input
+              type="email"
+              value={formData.email}
+              disabled
+              placeholder="your@email.com"
+              className="h-11 text-sm bg-gray-50 cursor-not-allowed"
+            />
+            <p className="text-xs text-[#6B6B6B] mt-1">Email cannot be changed</p>
+          </div>
+
+          <div>
+            <label className="text-xs font-semibold text-[#1A1A1A] block mb-2">Phone Number (Optional)</label>
+            <Input
+              type="tel"
+              value={formData.phone}
+              onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
+              placeholder="+44 1234 567890"
+              className="h-11 text-sm"
+            />
+          </div>
+
           <button
-            onClick={() => setShowDeleteDialog(true)}
-            className="w-full flex items-center justify-center gap-2 p-3.5 bg-white rounded-2xl text-red-400 font-medium hover:bg-red-50 transition-colors active:bg-red-50 text-sm"
+            onClick={handleSave}
+            disabled={saving}
+            className="w-full h-11 bg-[#003A70] hover:bg-[#002855] text-white font-semibold rounded-lg mt-5 disabled:opacity-60 flex items-center justify-center gap-2"
           >
-            <Trash2 className="w-4 h-4" />
-            Delete Account
+            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Save Changes'}
           </button>
-        )}
+        </div>
+
+        {/* Delete Account Section */}
+        <button
+          onClick={() => setShowDeleteDialog(true)}
+          className="w-full bg-white rounded-2xl px-5 py-3.5 text-center font-semibold text-red-500 hover:bg-red-50 transition-colors active:bg-red-50 text-sm"
+        >
+          Delete Account
+        </button>
       </div>
 
       {/* Delete success overlay */}
