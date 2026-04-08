@@ -15,7 +15,7 @@ export default function AppBottomNav() {
 
   return (
     <nav
-      className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white border-t border-gray-100 z-50"
+      className="w-full bg-white border-t border-gray-100"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)', boxShadow: '0 -2px 16px rgba(0,58,112,0.08)' }}
     >
       <div className="flex items-stretch justify-around h-16">
