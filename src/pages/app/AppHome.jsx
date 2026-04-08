@@ -57,7 +57,7 @@ export default function AppHome() {
         </div>
       </div>
 
-      <div className="px-4 pt-6 pb-10 space-y-7">
+      <div className="px-4 pt-5 pb-12 space-y-6">
 
         {/* ── Vehicle Type Cards ── */}
         <div>
@@ -108,7 +108,7 @@ export default function AppHome() {
               <button
                 key={label}
                 onClick={() => navigate(path)}
-                className="bg-white rounded-2xl p-3 flex flex-col items-center gap-2 shadow-sm active:scale-[0.97] transition-transform"
+                className="app-card p-3 flex flex-col items-center gap-2 active:scale-[0.97] transition-transform"
               >
                 <div className="w-10 h-10 rounded-xl bg-[#003A70]/8 flex items-center justify-center">
                   <Icon size={18} color="#003A70" strokeWidth={1.8} />
@@ -124,7 +124,7 @@ export default function AppHome() {
           <h2 className="text-[#1A1A1A] font-extrabold text-base mb-3">Why choose BICA?</h2>
           <div className="space-y-2.5">
             {WHY_BICA.map(({ icon: Icon, title, desc }) => (
-              <div key={title} className="bg-white rounded-2xl px-4 py-4 flex items-center gap-4 shadow-sm">
+              <div key={title} className="app-card px-4 py-4 flex items-center gap-4">
                 <div className="w-10 h-10 rounded-xl bg-[#003A70]/8 flex items-center justify-center shrink-0">
                   <Icon size={18} color="#003A70" />
                 </div>

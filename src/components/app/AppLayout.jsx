@@ -19,7 +19,7 @@ export default function AppLayout({ children }) {
           width: 100%;
           display: flex;
           justify-content: center;
-          background: #E5E7EB; /* desktop surround only */
+          background: #E5E7EB;
         }
         .app-shell-inner {
           position: relative;
@@ -34,37 +34,47 @@ export default function AppLayout({ children }) {
         }
         /* On real phones: full bleed, no grey surround, no shadow */
         @media (max-width: 480px) {
-          .app-shell-outer {
-            background: #F4F4F4;
-          }
-          .app-shell-inner {
-            max-width: 100%;
-            box-shadow: none;
-          }
+          .app-shell-outer { background: #F4F4F4; }
+          .app-shell-inner { max-width: 100%; box-shadow: none; }
         }
-        /* Page transition animation */
+        /* Page transition */
         @keyframes appPageIn {
-          from { opacity: 0; transform: translateY(10px); }
+          from { opacity: 0; transform: translateY(12px); }
           to   { opacity: 1; transform: translateY(0); }
         }
         .app-page-enter {
-          animation: appPageIn 0.22s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+          animation: appPageIn 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
         }
-        /* Smooth scroll, no rubber-band bleed */
+        /* Scroll */
         .app-main {
           flex: 1;
           overflow-y: auto;
           overscroll-behavior-y: contain;
           -webkit-overflow-scrolling: touch;
         }
-        /* Remove any tap flash on interactive elements inside app */
-        .app-shell-inner * {
-          -webkit-tap-highlight-color: transparent;
-        }
-        /* Larger touch targets — 44px minimum */
+        /* No tap flash */
+        .app-shell-inner * { -webkit-tap-highlight-color: transparent; }
+        /* Minimum 48px touch targets */
         .app-shell-inner button,
-        .app-shell-inner a {
-          min-height: 44px;
+        .app-shell-inner a { min-height: 48px; }
+        /* Active press scale on all buttons */
+        .app-shell-inner button:active { transform: scale(0.97); transition: transform 0.1s ease; }
+        /* Card shadow standard */
+        .app-card {
+          background: #fff;
+          border-radius: 16px;
+          box-shadow: 0 2px 12px rgba(0,58,112,0.07);
+        }
+        /* Skeleton shimmer */
+        @keyframes shimmer {
+          0%   { background-position: -400px 0; }
+          100% { background-position: 400px 0; }
+        }
+        .app-skeleton {
+          background: linear-gradient(90deg, #e8e8e8 25%, #f2f2f2 50%, #e8e8e8 75%);
+          background-size: 800px 100%;
+          animation: shimmer 1.4s infinite linear;
+          border-radius: 12px;
         }
       `}</style>
 
