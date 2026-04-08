@@ -28,11 +28,11 @@ function DeleteConfirmModal({ vehicle, onConfirm, onCancel, deleting }) {
   return (
     <div className="fixed inset-0 bg-black/40 z-40 flex items-end pointer-events-none">
       <div className="w-full bg-white rounded-t-3xl flex flex-col pointer-events-auto" style={{ 
-        bottom: 0,
+        bottom: 'calc(80px + 15px + env(safe-area-inset-bottom))',
         maxHeight: '75vh',
         overflowY: 'auto',
-        paddingBottom: 'calc(90px + env(safe-area-inset-bottom))',
-        transform: 'translateY(-20px)'
+        marginBottom: '15px',
+        paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))'
       }}>
         {/* Scrollable Content */}
         <div className="flex-1 overflow-y-auto px-6 pt-6 pb-4">
@@ -45,7 +45,7 @@ function DeleteConfirmModal({ vehicle, onConfirm, onCancel, deleting }) {
         </div>
 
         {/* Footer with Buttons */}
-        <div className="border-t border-gray-100 bg-white px-6 py-4 shrink-0" style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}>
+         <div className="border-t border-gray-100 bg-white rounded-b-3xl px-6 py-4 shrink-0 sticky bottom-0" style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}>
           <div className="grid grid-cols-2 gap-3">
             <button
               onClick={onCancel}
