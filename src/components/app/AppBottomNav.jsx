@@ -15,29 +15,29 @@ export default function AppBottomNav() {
 
   return (
     <nav
-      className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white border-t border-gray-100 z-50 shadow-[0_-2px_12px_rgba(0,58,112,0.08)]"
-      style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+      className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white border-t border-gray-100 z-50"
+      style={{ paddingBottom: 'env(safe-area-inset-bottom)', boxShadow: '0 -2px 16px rgba(0,58,112,0.08)' }}
     >
-      <div className="flex items-center justify-around h-16">
+      <div className="flex items-stretch justify-around h-16">
         {NAV_ITEMS.map(({ label, icon: Icon, path }) => {
           const active = pathname === path || (pathname === '/app' && path === '/app/home');
           return (
             <Link
               key={path}
               to={path}
-              className="flex flex-col items-center justify-center flex-1 h-full gap-0.5 relative"
+              className="flex flex-col items-center justify-center flex-1 gap-0.5 relative pt-1"
             >
               {active && (
-                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-0.5 rounded-b-full bg-[#003A70]" />
+                <div className="absolute top-0 inset-x-3 h-0.5 rounded-b-full bg-[#003A70]" />
               )}
               <Icon
                 size={21}
                 strokeWidth={active ? 2.5 : 1.8}
-                color={active ? '#003A70' : '#9CA3AF'}
+                color={active ? '#003A70' : '#6B6B6B'}
               />
               <span
-                className="text-[10px] font-semibold"
-                style={{ color: active ? '#003A70' : '#9CA3AF' }}
+                className="text-[10px] font-bold"
+                style={{ color: active ? '#003A70' : '#6B6B6B' }}
               >
                 {label}
               </span>

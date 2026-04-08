@@ -2,36 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
-import { Car, Bike, Home, ShieldCheck, Wrench, CheckCircle2, ChevronRight, Phone, Star } from 'lucide-react';
+import { Car, Bike, Home, ShieldCheck, Wrench, CheckCircle2, ChevronRight, Phone } from 'lucide-react';
 
 const WHY_BICA = [
-  { icon: Home,        title: 'Service at Home',         desc: 'We come to you — no garage trip needed' },
-  { icon: ShieldCheck, title: 'Genuine Parts',            desc: 'OEM-grade parts with full warranty' },
-  { icon: Wrench,      title: 'Pro Inspection',           desc: '50-point check by certified mechanics' },
-];
-
-const PLANS = [
-  {
-    id: 'basic', name: 'Basic', badge: null,
-    desc: 'Essential maintenance for everyday driving',
-    price: 'From ₹1,499',
-    inclusions: ['Engine Oil Change', 'Oil Filter', 'Air Filter Check', 'Top-up Fluids'],
-    highlight: false,
-  },
-  {
-    id: 'smart', name: 'Smart', badge: 'Popular',
-    desc: 'Complete service with safety checks',
-    price: 'From ₹2,499',
-    inclusions: ['All Basic +', 'Spark Plugs', 'Brake Inspection', 'Battery Check'],
-    highlight: true,
-  },
-  {
-    id: 'pro', name: 'Pro', badge: 'Best Value',
-    desc: 'Full comprehensive service package',
-    price: 'From ₹3,999',
-    inclusions: ['All Smart +', 'AC Filter', 'Coolant Top-up', 'Wheel Alignment Check'],
-    highlight: false,
-  },
+  { icon: Home,        title: 'Doorstep Service',   desc: 'We come to you — no garage trip needed' },
+  { icon: ShieldCheck, title: 'Genuine Parts',       desc: 'OEM-grade parts with full warranty' },
+  { icon: Wrench,      title: 'Pro Inspection',      desc: '50-point check by certified mechanics' },
 ];
 
 export default function AppHome() {
@@ -44,81 +20,82 @@ export default function AppHome() {
     });
   }, []);
 
-  // Fetch live plan names/prices from DB
   const { data: combos = [] } = useQuery({
     queryKey: ['serviceComboConfigs-active'],
     queryFn: () => base44.entities.ServiceComboConfig.filter({ status: 'active' }),
   });
 
+  const sortedCombos = [...combos].sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99));
+
   return (
     <div className="min-h-screen bg-[#F4F4F4]">
 
-      {/* ── Hero ── */}
+      {/* ── Hero Banner ── */}
       <div className="relative bg-[#003A70] overflow-hidden">
-        {/* decorative circles */}
-        <div className="absolute -top-10 -right-10 w-52 h-52 rounded-full bg-white/5" />
-        <div className="absolute top-16 -right-6 w-32 h-32 rounded-full bg-[#FFD100]/10" />
-
-        <div className="relative px-5 pt-10 pb-10">
-          <p className="text-white/60 text-sm mb-2 font-medium">
-            {user ? `Hello, ${user.full_name?.split(' ')[0]} 👋` : 'Welcome to BICA 👋'}
+        <div className="absolute -top-8 -right-8 w-44 h-44 rounded-full bg-white/5" />
+        <div className="absolute bottom-0 -right-4 w-28 h-28 rounded-full bg-[#FFD100]/10" />
+        <div className="relative px-5 pt-12 pb-8">
+          <p className="text-[#FFD100] text-xs font-bold tracking-widest uppercase mb-3">
+            {user ? `Hello, ${user.full_name?.split(' ')[0]} 👋` : 'BICA Auto Services'}
           </p>
-          <h1 className="text-white text-[1.65rem] font-extrabold leading-snug mb-1">
+          <h1 className="text-white text-2xl font-extrabold leading-tight mb-2">
             Your car & bike<br />deserve the best care.
           </h1>
-          <p className="text-white/60 text-sm mb-6">Doorstep service in Vijayawada</p>
-
+          <p className="text-white/60 text-sm mb-7">Doorstep service in Vijayawada</p>
           <button
             onClick={() => navigate('/app/booking')}
-            className="w-full bg-[#FFD100] text-[#003A70] font-extrabold text-base rounded-2xl py-4 active:scale-95 transition-transform shadow-lg"
+            className="w-full bg-[#FFD100] text-[#003A70] font-extrabold text-base rounded-2xl py-4 active:scale-[0.97] transition-transform shadow-lg"
           >
             Book a Service →
           </button>
         </div>
       </div>
 
-      {/* ── Service Selection ── */}
-      <div className="px-4 -mt-1 pt-5 space-y-6 pb-8">
+      <div className="px-4 pt-6 pb-10 space-y-7">
 
+        {/* ── Vehicle Type Cards ── */}
         <div>
-          <h2 className="text-[#1A1A1A] font-extrabold text-lg mb-3">What are you servicing?</h2>
+          <h2 className="text-[#1A1A1A] font-extrabold text-base mb-3">What are you servicing?</h2>
           <div className="grid grid-cols-2 gap-3">
-            {[
-              { label: 'Car Service',  Icon: Car,  path: '/CarServiceCombos',  bg: '#003A70', text: 'white' },
-              { label: 'Bike Service', Icon: Bike, path: '/BikeServiceCombos', bg: '#FFD100', text: '#003A70' },
-            ].map(({ label, Icon, path, bg, text }) => (
-              <button
-                key={label}
-                onClick={() => navigate(path)}
-                className="rounded-2xl p-5 flex flex-col items-start gap-3 shadow-sm active:scale-95 transition-transform"
-                style={{ background: bg }}
-              >
-                <div className="w-11 h-11 rounded-xl flex items-center justify-center bg-white/20">
-                  <Icon size={22} color={text} />
-                </div>
-                <div className="text-left">
-                  <p className="font-extrabold text-sm" style={{ color: text }}>{label}</p>
-                  <p className="text-xs mt-0.5 flex items-center gap-1" style={{ color: text, opacity: 0.7 }}>
-                    View plans <ChevronRight size={11} />
-                  </p>
-                </div>
-              </button>
-            ))}
+            <button
+              onClick={() => navigate('/CarServiceCombos')}
+              className="bg-[#003A70] rounded-2xl p-5 flex flex-col items-start gap-3 active:scale-[0.97] transition-transform shadow-sm"
+            >
+              <div className="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center">
+                <Car size={22} color="white" />
+              </div>
+              <div>
+                <p className="font-extrabold text-white text-sm">Car Service</p>
+                <p className="text-white/60 text-xs mt-0.5 flex items-center gap-0.5">View plans <ChevronRight size={10} /></p>
+              </div>
+            </button>
+            <button
+              onClick={() => navigate('/BikeServiceCombos')}
+              className="bg-[#FFD100] rounded-2xl p-5 flex flex-col items-start gap-3 active:scale-[0.97] transition-transform shadow-sm"
+            >
+              <div className="w-11 h-11 rounded-xl bg-[#003A70]/20 flex items-center justify-center">
+                <Bike size={22} color="#003A70" />
+              </div>
+              <div>
+                <p className="font-extrabold text-[#003A70] text-sm">Bike Service</p>
+                <p className="text-[#003A70]/60 text-xs mt-0.5 flex items-center gap-0.5">View plans <ChevronRight size={10} /></p>
+              </div>
+            </button>
           </div>
         </div>
 
         {/* ── Why BICA ── */}
         <div>
-          <h2 className="text-[#1A1A1A] font-extrabold text-lg mb-3">Why choose BICA?</h2>
+          <h2 className="text-[#1A1A1A] font-extrabold text-base mb-3">Why choose BICA?</h2>
           <div className="space-y-2.5">
             {WHY_BICA.map(({ icon: Icon, title, desc }) => (
-              <div key={title} className="bg-white rounded-2xl px-4 py-3.5 flex items-center gap-4 shadow-sm">
-                <div className="w-10 h-10 rounded-xl bg-[#003A70]/10 flex items-center justify-center flex-shrink-0">
+              <div key={title} className="bg-white rounded-2xl px-4 py-4 flex items-center gap-4 shadow-sm">
+                <div className="w-10 h-10 rounded-xl bg-[#003A70]/8 flex items-center justify-center shrink-0">
                   <Icon size={18} color="#003A70" />
                 </div>
                 <div>
-                  <p className="font-bold text-[#1A1A1A] text-sm">{title}</p>
-                  <p className="text-xs text-gray-500 mt-0.5">{desc}</p>
+                  <p className="font-extrabold text-[#1A1A1A] text-sm">{title}</p>
+                  <p className="text-xs text-[#6B6B6B] mt-0.5">{desc}</p>
                 </div>
               </div>
             ))}
@@ -128,71 +105,82 @@ export default function AppHome() {
         {/* ── Plans Preview ── */}
         <div>
           <div className="flex items-center justify-between mb-3">
-            <h2 className="text-[#1A1A1A] font-extrabold text-lg">Our Plans</h2>
+            <h2 className="text-[#1A1A1A] font-extrabold text-base">Our Service Plans</h2>
             <button
               onClick={() => navigate('/app/services')}
-              className="text-[#003A70] text-sm font-semibold flex items-center gap-1"
+              className="text-[#003A70] text-sm font-semibold flex items-center gap-0.5"
             >
               See all <ChevronRight size={14} />
             </button>
           </div>
-          {/* Horizontal scroll */}
-          <div className="flex gap-3 overflow-x-auto pb-2 -mx-4 px-4 scrollbar-hide">
-            {PLANS.map(plan => (
-              <div
-                key={plan.id}
-                className="flex-shrink-0 w-56 rounded-2xl overflow-hidden shadow-sm"
-                style={{ background: plan.highlight ? '#003A70' : 'white' }}
-              >
-                <div className="px-4 pt-4 pb-3">
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="font-extrabold text-base" style={{ color: plan.highlight ? 'white' : '#1A1A1A' }}>
-                      {plan.name}
-                    </span>
-                    {plan.badge && (
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FFD100] text-[#003A70]">
-                        {plan.badge}
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-xs mb-3" style={{ color: plan.highlight ? 'rgba(255,255,255,0.65)' : '#6B6B6B' }}>
-                    {plan.desc}
-                  </p>
-                  <div className="space-y-1.5 mb-4">
-                    {plan.inclusions.map(inc => (
-                      <div key={inc} className="flex items-center gap-1.5">
-                        <CheckCircle2 size={11} color={plan.highlight ? '#FFD100' : '#10B981'} />
-                        <span className="text-xs" style={{ color: plan.highlight ? 'rgba(255,255,255,0.8)' : '#1A1A1A' }}>
-                          {inc}
-                        </span>
+          <div className="flex gap-3 overflow-x-auto -mx-4 px-4 pb-1 scrollbar-hide">
+            {sortedCombos.length > 0
+              ? sortedCombos.map((plan, idx) => {
+                  const highlight = idx === 1;
+                  return (
+                    <div
+                      key={plan.id}
+                      className="flex-shrink-0 w-52 rounded-2xl overflow-hidden shadow-sm"
+                      style={{ background: highlight ? '#003A70' : 'white' }}
+                    >
+                      <div className="px-4 pt-4 pb-2">
+                        <div className="flex items-center gap-2 mb-1.5">
+                          <span className="font-extrabold text-sm" style={{ color: highlight ? 'white' : '#1A1A1A' }}>
+                            {plan.name}
+                          </span>
+                          {plan.badge && (
+                            <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#FFD100] text-[#003A70]">
+                              {plan.badge}
+                            </span>
+                          )}
+                        </div>
+                        {plan.description && (
+                          <p className="text-xs mb-2.5" style={{ color: highlight ? 'rgba(255,255,255,0.6)' : '#6B6B6B' }}>
+                            {plan.description}
+                          </p>
+                        )}
+                        <div className="space-y-1.5 mb-3">
+                          {(plan.inclusions || []).slice(0, 4).map((inc, i) => (
+                            <div key={i} className="flex items-center gap-1.5">
+                              <CheckCircle2 size={11} color={highlight ? '#FFD100' : '#10B981'} />
+                              <span className="text-xs" style={{ color: highlight ? 'rgba(255,255,255,0.8)' : '#1A1A1A' }}>{inc}</span>
+                            </div>
+                          ))}
+                        </div>
                       </div>
-                    ))}
-                  </div>
-                  <p className="font-extrabold text-sm" style={{ color: plan.highlight ? '#FFD100' : '#003A70' }}>
-                    {plan.price}
-                  </p>
-                </div>
-                <div className="px-4 pb-4">
-                  <button
-                    onClick={() => navigate('/app/booking')}
-                    className="w-full py-2.5 rounded-xl text-xs font-extrabold active:scale-95 transition-transform"
-                    style={{
-                      background: plan.highlight ? '#FFD100' : '#003A70',
-                      color: plan.highlight ? '#003A70' : 'white',
-                    }}
-                  >
-                    Book Now
-                  </button>
-                </div>
-              </div>
-            ))}
+                      <div className="px-4 pb-4">
+                        <button
+                          onClick={() => navigate('/app/booking')}
+                          className="w-full py-2.5 rounded-xl text-xs font-extrabold active:scale-95 transition-transform"
+                          style={{
+                            background: highlight ? '#FFD100' : '#003A70',
+                            color: highlight ? '#003A70' : 'white',
+                          }}
+                        >
+                          Book Now
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })
+              : // Fallback skeleton cards while loading
+                ['Basic', 'Smart', 'Pro'].map((name, idx) => {
+                  const highlight = idx === 1;
+                  return (
+                    <div
+                      key={name}
+                      className="flex-shrink-0 w-52 rounded-2xl overflow-hidden shadow-sm animate-pulse"
+                      style={{ background: highlight ? '#003A70' : 'white', minHeight: 180 }}
+                    />
+                  );
+                })}
           </div>
         </div>
 
         {/* ── Contact strip ── */}
         <div className="bg-[#003A70] rounded-2xl p-4 flex items-center justify-between">
           <div>
-            <p className="font-bold text-white text-sm">Need help?</p>
+            <p className="font-extrabold text-white text-sm">Need help?</p>
             <p className="text-white/60 text-xs mt-0.5">Mon–Sat, 9am–8pm</p>
           </div>
           <a
