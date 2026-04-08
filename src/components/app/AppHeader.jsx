@@ -22,12 +22,10 @@ export default function AppHeader({ title, showBack = false, showSearch = false,
         ) : (
           <button
             onClick={() => navigate('/app/home')}
-            className="flex items-center gap-2 shrink-0"
+            className="flex items-center shrink-0"
           >
-            <div className="w-8 h-8 rounded-lg bg-[#FFD100] flex items-center justify-center">
-              <span className="text-[#003A70] font-extrabold text-[10px] tracking-tight leading-none">BICA</span>
-            </div>
-            <span className="text-white font-extrabold text-base tracking-tight">BICA</span>
+            <span className="text-white font-extrabold text-xl tracking-tight leading-none">BICA</span>
+            <span className="text-[#FFD100] font-extrabold text-2xl leading-none" style={{ lineHeight: 1 }}>.</span>
           </button>
         )}
 
