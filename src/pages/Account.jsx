@@ -21,6 +21,7 @@ export default function Account() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [deleteSuccess, setDeleteSuccess] = useState(false);
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -46,7 +47,13 @@ export default function Account() {
   const handleDeleteAccount = async () => {
     setDeleting(true);
     try {
-      await base44.auth.logout(createPageUrl('Home'));
+      await base44.functions.invoke('deleteAccount', {});
+      setShowDeleteDialog(false);
+      setDeleteSuccess(true);
+      // Give user time to read the success message, then log out
+      setTimeout(() => {
+        base44.auth.logout('/');
+      }, 2500);
     } catch {
       setDeleting(false);
       setShowDeleteDialog(false);
@@ -207,13 +214,28 @@ export default function Account() {
         </div>
       </div>
 
+      {/* Delete success overlay */}
+      {deleteSuccess && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-white">
+          <div className="text-center px-8">
+            <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
+              <svg className="w-8 h-8 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <h2 className="text-xl font-bold text-[#1A1A1A] mb-2">Account Deleted</h2>
+            <p className="text-[#6B6B6B] text-sm">Your account has been deleted successfully.</p>
+          </div>
+        </div>
+      )}
+
       {/* Delete Account Confirmation Dialog */}
       <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Account?</AlertDialogTitle>
             <AlertDialogDescription>
-              This will permanently delete your account and all associated data. This action cannot be undone.
+              Are you sure you want to delete your account? This action is permanent and all your data will be removed.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -223,7 +245,7 @@ export default function Account() {
               disabled={deleting}
               className="bg-red-600 hover:bg-red-700 text-white"
             >
-              {deleting ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Delete Account'}
+              {deleting ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Yes, Delete My Account'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
