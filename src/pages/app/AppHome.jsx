@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
-import { Car, Bike, Home, ShieldCheck, Wrench, CheckCircle2, ChevronRight, Phone } from 'lucide-react';
+import { Car, Bike, Home, ShieldCheck, Wrench, CheckCircle2, ChevronRight, Phone, Settings, Zap, Lightbulb, Package, Droplets, Wind } from 'lucide-react';
 
 const WHY_BICA = [
   { icon: Home,        title: 'Doorstep Service',   desc: 'We come to you — no garage trip needed' },
@@ -81,6 +81,35 @@ export default function AppHome() {
                 <p className="text-[#003A70]/60 text-xs mt-0.5 flex items-center gap-0.5">View plans <ChevronRight size={10} /></p>
               </div>
             </button>
+          </div>
+        </div>
+
+        {/* ── Shop by Category ── */}
+        <div>
+          <h2 className="text-[#1A1A1A] font-extrabold text-base mb-3">Shop by Category</h2>
+          <div className="grid grid-cols-3 gap-2.5">
+            {[
+              { label: 'Service Parts',           Icon: Settings,  path: '/ServiceParts' },
+              { label: 'Service Plans',            Icon: Car,       path: '/CarServiceCombos' },
+              { label: 'Batteries',                Icon: Zap,       path: '/AllProducts' },
+              { label: 'Bulbs',                    Icon: Lightbulb, path: '/AllProducts' },
+              { label: 'Tools',                    Icon: Wrench,    path: '/AllProducts' },
+              { label: 'Bike Accessories',         Icon: Bike,      path: '/AllProducts' },
+              { label: 'Oils',                     Icon: Droplets,  path: '/AllProducts' },
+              { label: 'Bike Parts',               Icon: Wind,      path: '/AllProducts' },
+              { label: 'Tyres',                    Icon: Package,   path: '/AllProducts' },
+            ].map(({ label, Icon, path }) => (
+              <button
+                key={label}
+                onClick={() => navigate(path)}
+                className="bg-white rounded-2xl p-3 flex flex-col items-center gap-2 shadow-sm active:scale-[0.97] transition-transform"
+              >
+                <div className="w-10 h-10 rounded-xl bg-[#003A70]/8 flex items-center justify-center">
+                  <Icon size={18} color="#003A70" strokeWidth={1.8} />
+                </div>
+                <span className="text-[11px] font-semibold text-[#1A1A1A] text-center leading-tight">{label}</span>
+              </button>
+            ))}
           </div>
         </div>
 
