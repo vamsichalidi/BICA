@@ -282,7 +282,7 @@ export default function AppBooking() {
               <h2 className="text-xl font-extrabold text-[#1A1A1A] mb-1">
                 {isHome ? 'Your Address' : 'Contact Details'}
               </h2>
-              <p className="text-sm text-gray-500">{isHome ? 'Where should we come?' : {"We'll confirm your garage slot"}}</p>
+              <p className="text-sm text-gray-500">{isHome ? 'Where should we come?' : "We\u2019ll confirm your garage slot"}</p>
             </div>
             <div className="space-y-3">
               {isHome && (
