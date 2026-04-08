@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { usePullToRefresh } from '@/components/app/usePullToRefresh';
+import PullToRefreshIndicator from '@/components/app/PullToRefreshIndicator';
 import { Car, Bike, Home, ShieldCheck, Wrench, CheckCircle2, ChevronRight, Phone, Settings, Zap, Lightbulb, Package, Droplets, Wind } from 'lucide-react';
 import { useAppVehicleType } from '@/lib/useAppVehicleType';
 import AppHeader from '@/components/app/AppHeader';
@@ -16,6 +18,7 @@ export default function AppHome() {
   const navigate = useNavigate();
   const [user, setUser] = useState(null);
   const { setVehicleType } = useAppVehicleType();
+  const qc = useQueryClient();
 
   useEffect(() => {
     base44.auth.isAuthenticated().then(auth => {
@@ -28,10 +31,17 @@ export default function AppHome() {
     queryFn: () => base44.entities.ServiceComboConfig.filter({ status: 'active' }),
   });
 
+  const handleRefresh = async () => {
+    await qc.invalidateQueries({ queryKey: ['serviceComboConfigs-active'] });
+  };
+
+  const { containerRef, handlers, pullDistance, isRefreshing } = usePullToRefresh(handleRefresh);
+
   const sortedCombos = [...combos].sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99));
 
   return (
-    <div className="min-h-screen bg-[#F4F4F4]">
+    <div ref={containerRef} {...handlers} className="min-h-screen bg-[#F4F4F4]" style={{ position: 'relative' }}>
+      <PullToRefreshIndicator pullDistance={pullDistance} isRefreshing={isRefreshing} />
 
       {/* ── Top Header ── */}
       <AppHeader showSearch />

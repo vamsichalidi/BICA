@@ -135,7 +135,6 @@ export default function Layout({ children, currentPageName }) {
               width: 100%;
               height: 100%;
               -webkit-overflow-scrolling: touch;
-              overscroll-behavior-y: none;
             }
 
             #root {

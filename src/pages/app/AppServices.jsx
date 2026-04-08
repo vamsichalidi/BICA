@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { usePullToRefresh } from '@/components/app/usePullToRefresh';
+import PullToRefreshIndicator from '@/components/app/PullToRefreshIndicator';
 import { base44 } from '@/api/base44Client';
 import { Car, Bike, CheckCircle2, ChevronRight, Package } from 'lucide-react';
 import AppHeader from '@/components/app/AppHeader';
@@ -49,6 +51,7 @@ function ComboCard({ combo, onClick }) {
 export default function AppServices() {
   const navigate = useNavigate();
   const [tab, setTab] = useState('car');
+  const qc = useQueryClient();
 
   const { data: carCombos = [] } = useQuery({
     queryKey: ['serviceComboConfigs-active'],
@@ -63,8 +66,18 @@ export default function AppServices() {
   const sortedCar = [...carCombos].sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99));
   const sortedBike = [...bikeCombos].sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99));
 
+  const handleRefresh = async () => {
+    await Promise.all([
+      qc.invalidateQueries({ queryKey: ['serviceComboConfigs-active'] }),
+      qc.invalidateQueries({ queryKey: ['bikeServiceCombos-active'] }),
+    ]);
+  };
+
+  const { containerRef, handlers, pullDistance, isRefreshing } = usePullToRefresh(handleRefresh);
+
   return (
-    <div className="min-h-screen bg-[#F4F4F4]">
+    <div ref={containerRef} {...handlers} className="min-h-screen bg-[#F4F4F4]" style={{ position: 'relative' }}>
+      <PullToRefreshIndicator pullDistance={pullDistance} isRefreshing={isRefreshing} />
       <AppHeader title="Services" showSearch />
 
       {/* Tab switcher */}

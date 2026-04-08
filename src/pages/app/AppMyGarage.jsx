@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { usePullToRefresh } from '@/components/app/usePullToRefresh';
+import PullToRefreshIndicator from '@/components/app/PullToRefreshIndicator';
 import { useNavigate } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -207,6 +209,15 @@ export default function AppMyGarage() {
     setHighlightId(null);
   };
 
+  const handleRefresh = async () => {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['my-garage-vehicles'] }),
+      queryClient.invalidateQueries({ queryKey: ['my-garage-bookings'] }),
+    ]);
+  };
+
+  const { containerRef, handlers, pullDistance, isRefreshing } = usePullToRefresh(handleRefresh);
+
   // ── Loading ──────────────────────────────────────────────
   if (checkingAuth || loadingVehicles || loadingBookings) {
     return (
@@ -245,7 +256,8 @@ export default function AppMyGarage() {
 
   // ── Main content ──────────────────────────────────────────
   return (
-    <div className="min-h-screen bg-[#F4F4F4]">
+    <div ref={containerRef} {...handlers} className="min-h-screen bg-[#F4F4F4]" style={{ position: 'relative' }}>
+      <PullToRefreshIndicator pullDistance={pullDistance} isRefreshing={isRefreshing} />
       <AppHeader title="My Garage" />
 
       {/* Delete confirmation modal */}

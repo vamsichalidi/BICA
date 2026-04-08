@@ -75,7 +75,7 @@ export default function AppLayout({ children }) {
           max-width: 480px;
           min-height: 100dvh;
           box-shadow: 0 0 40px rgba(0,0,0,0.15);
-          overflow: hidden;
+          overflow-x: hidden;
         }
         @media (max-width: 480px) {
           .app-shell-outer { background: #F4F4F4; }
@@ -91,13 +91,20 @@ export default function AppLayout({ children }) {
         .app-main {
           flex: 1;
           overflow-y: auto;
-          overscroll-behavior-y: contain;
+          overscroll-behavior-y: none;
           -webkit-overflow-scrolling: touch;
+          position: relative;
         }
         .app-shell-inner * { -webkit-tap-highlight-color: transparent; }
         .app-shell-inner button,
         .app-shell-inner a { min-height: 48px; }
         .app-shell-inner button:active { transform: scale(0.97); transition: transform 0.1s ease; }
+        /* Allow text selection where content warrants it */
+        .app-shell-inner p,
+        .app-shell-inner span,
+        .app-shell-inner h1,
+        .app-shell-inner h2,
+        .app-shell-inner h3 { user-select: text; -webkit-user-select: text; }
         .app-card {
           background: #fff;
           border-radius: 16px;

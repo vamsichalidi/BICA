@@ -18,10 +18,15 @@ html, body, #root {
   padding-top: env(safe-area-inset-top);
 }
 
-/* Global user-select none for nav & UI elements */
-nav, button, a, [role="button"], .select-none-ui {
+/* Suppress user-select only on nav/interactive controls, not content */
+nav, button, a, [role="button"] {
   user-select: none;
   -webkit-user-select: none;
+}
+/* Allow selecting text in content areas */
+p, span, h1, h2, h3, h4, li {
+  user-select: text;
+  -webkit-user-select: text;
 }
 
 /* Suppress iOS tap flash on all interactive elements */
