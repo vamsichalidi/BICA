@@ -25,11 +25,11 @@ import AppProductList from './pages/app/AppProductList';
 import AppCart from './pages/app/AppCart';
 import AppProductDetail from './pages/app/AppProductDetail';
 import AppPlanDetails from './pages/app/AppPlanDetails';
-import Orders from './pages/Orders';
-import Support from './pages/Support';
-import Terms from './pages/Terms';
-import Privacy from './pages/Privacy';
-import Account from './pages/Account';
+import AppOrders from './pages/app/AppOrders';
+import AppHelp from './pages/app/AppHelp';
+import AppTerms from './pages/app/AppTerms';
+import AppPrivacy from './pages/app/AppPrivacy';
+import AppAccount from './pages/app/AppAccount';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -122,11 +122,11 @@ const AuthenticatedApp = () => {
         <Route path="/app/cart" element={<AppLayout><AppCart /></AppLayout>} />
         <Route path="/app/product/:id" element={<AppLayout><AppProductDetail /></AppLayout>} />
         <Route path="/app/plan-details" element={<AppLayout><AppPlanDetails /></AppLayout>} />
-        <Route path="/app/orders" element={<AppLayout><Orders /></AppLayout>} />
-        <Route path="/app/help" element={<AppLayout><Support /></AppLayout>} />
-        <Route path="/app/terms" element={<AppLayout><Terms /></AppLayout>} />
-        <Route path="/app/privacy" element={<AppLayout><Privacy /></AppLayout>} />
-        <Route path="/app/account" element={<AppLayout><Account /></AppLayout>} />
+        <Route path="/app/orders" element={<AppLayout><AppOrders /></AppLayout>} />
+        <Route path="/app/help" element={<AppLayout><AppHelp /></AppLayout>} />
+        <Route path="/app/terms" element={<AppLayout><AppTerms /></AppLayout>} />
+        <Route path="/app/privacy" element={<AppLayout><AppPrivacy /></AppLayout>} />
+        <Route path="/app/account" element={<AppLayout><AppAccount /></AppLayout>} />
 
         <Route path="*" element={<PageNotFound />} />
       </Routes>
