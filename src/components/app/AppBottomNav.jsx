@@ -15,12 +15,22 @@ export default function AppBottomNav() {
 
   return (
     <nav
-      className="w-full bg-white border-t border-gray-100"
       style={{
+        position: 'fixed',
+        bottom: 0,
+        left: 0,
+        right: 0,
+        zIndex: 1000,
+        background: '#FFFFFF',
+        borderTop: '1px solid #E5E5E5',
         boxShadow: '0 -4px 24px rgba(0,58,112,0.10)',
+        paddingBottom: 'env(safe-area-inset-bottom)',
       }}
     >
-      <div className="flex items-stretch justify-around h-[64px]">
+      <div
+        style={{ maxWidth: 480, margin: '0 auto' }}
+        className="flex items-stretch justify-around h-[64px]"
+      >
         {NAV_ITEMS.map(({ label, icon: Icon, path }) => {
           const active =
             pathname === path ||
