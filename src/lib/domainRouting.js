@@ -1,7 +1,9 @@
 /**
  * Domain routing utilities for separating website and app traffic
- * Root domain (bica.co.in) → Website only
- * App subdomain (app.bica.co.in) → App only (/app/*)
+ * base44.app → App (preview/dev)
+ * app.bica.co.in → App (production)
+ * bica.co.in → Website (production)
+ * localhost → App (dev default)
  */
 
 export function detectDomain() {
@@ -9,31 +11,41 @@ export function detectDomain() {
   
   const hostname = window.location.hostname;
   
+  // Base44 preview environment - always app
+  if (hostname.includes('base44.app')) {
+    return 'app';
+  }
+  
   // App subdomain: app.bica.co.in, app.localhost, etc.
   if (hostname.startsWith('app.')) {
     return 'app';
   }
   
-  // localhost/127.0.0.1 (dev/preview) - check for /app path
+  // localhost/127.0.0.1 (dev) - default to app
   if (hostname === 'localhost' || hostname === '127.0.0.1') {
-    // Let path determine behavior: if /app path, treat as app domain
-    const isAppPath = window.location.pathname.startsWith('/app');
-    return isAppPath ? 'app' : 'website';
+    return 'app';
   }
   
-  // Root/website domain
+  // Root/website domain (bica.co.in)
   return 'website';
 }
 
 export function shouldRedirect(currentPathname, domain) {
-  // Website domain: no redirects, show website normally
+  // Website domain: redirect /app paths back to root
   if (domain === 'website') {
+    if (currentPathname.startsWith('/app')) {
+      return '/';
+    }
     return null;
   }
   
-  // App domain: only redirect if NOT on /app path
+  // App domain: redirect non-/app paths to /app/home
   if (domain === 'app') {
-    if (!currentPathname.startsWith('/app')) {
+    if (!currentPathname.startsWith('/app') && currentPathname !== '/') {
+      return '/app/home';
+    }
+    // Also redirect bare "/" to "/app/home" on app domain
+    if (currentPathname === '/') {
       return '/app/home';
     }
   }
