@@ -4,6 +4,7 @@ import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { Search, Loader2, CheckCircle2, ChevronLeft, Car, Bike, Phone, CalendarCheck, MapPin, AlertCircle, Navigation } from 'lucide-react';
 import { TIER_PRICING, getTier } from '@/pages/CarServiceCombos';
+import { useAppVehicle } from '@/lib/useAppVehicle';
 
 function normalizeReg(r) { return String(r || '').toUpperCase().replace(/[\s\-.]/g, ''); }
 const REG_REGEX = /^[A-Z]{2}[0-9]{1,2}[A-Z]{1,3}[0-9]{1,4}$/;
@@ -46,13 +47,16 @@ function StepBar({ step, total }) {
 
 export default function AppBooking() {
   const navigate = useNavigate();
-  const [step, setStep] = useState(0);
+  const { vehicle: savedVehicle, setVehicle: persistVehicle } = useAppVehicle();
 
-  // vehicle state
-  const [reg, setReg] = useState('');
+  // If a vehicle is pre-selected from the Services tab, skip Step 0
+  const [step, setStep] = useState(savedVehicle ? 1 : 0);
+
+  // vehicle state — pre-fill from saved vehicle
+  const [reg, setReg] = useState(savedVehicle?.regNumber || '');
   const [lookupLoading, setLookupLoading] = useState(false);
   const [lookupError, setLookupError] = useState('');
-  const [vehicle, setVehicle] = useState(null);
+  const [vehicle, setVehicle] = useState(savedVehicle || null);
   const [showManual, setShowManual] = useState(false);
   const [manualVehicleType, setManualVehicleType] = useState(null);
   const [manualForm, setManualForm] = useState({ make: '', model: '', fuel: 'Petrol', engineCC: '' });
@@ -153,6 +157,7 @@ export default function AppBooking() {
         };
         lookupCache[clean] = r;
         setVehicle(r);
+        persistVehicle(r);
         setLookupLoading(false);
         setStep(1);
       } else {
@@ -177,7 +182,9 @@ export default function AppBooking() {
 
   const applyManualVehicle = () => {
     const cc = Number(manualForm.engineCC) || 1200;
-    setVehicle({ make: manualForm.make || 'Manual', model: manualForm.model || 'Vehicle', fuel: manualForm.fuel, engineCC: cc, vehicleType: manualVehicleType });
+    const v = { make: manualForm.make || 'Manual', model: manualForm.model || 'Vehicle', fuel: manualForm.fuel, engineCC: cc, vehicleType: manualVehicleType };
+    setVehicle(v);
+    persistVehicle(v);
     setStep(1);
   };
 

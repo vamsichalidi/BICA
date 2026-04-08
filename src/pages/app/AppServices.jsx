@@ -6,6 +6,8 @@ import PullToRefreshIndicator from '@/components/app/PullToRefreshIndicator';
 import { base44 } from '@/api/base44Client';
 import { Car, Bike, CheckCircle2, ChevronRight, Package } from 'lucide-react';
 import AppHeader from '@/components/app/AppHeader';
+import VehicleLookupCard from '@/components/app/VehicleLookupCard';
+import { useAppVehicleType } from '@/lib/useAppVehicleType';
 
 function ComboCard({ combo, onClick }) {
   return (
@@ -50,7 +52,8 @@ function ComboCard({ combo, onClick }) {
 
 export default function AppServices() {
   const navigate = useNavigate();
-  const [tab, setTab] = useState('car');
+  const { vehicleType, setVehicleType } = useAppVehicleType();
+  const [tab, setTab] = useState(vehicleType === 'bike' ? 'bike' : 'car');
   const qc = useQueryClient();
 
   const { data: carCombos = [] } = useQuery({
@@ -63,7 +66,7 @@ export default function AppServices() {
     queryFn: () => base44.entities.BikeServiceCombo.filter({ status: 'active' }),
   });
 
-  const sortedCar = [...carCombos].sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99));
+  const sortedCar  = [...carCombos].sort((a, b)  => (a.sortOrder ?? 99) - (b.sortOrder ?? 99));
   const sortedBike = [...bikeCombos].sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99));
 
   const handleRefresh = async () => {
@@ -75,12 +78,17 @@ export default function AppServices() {
 
   const { containerRef, handlers, pullDistance, isRefreshing } = usePullToRefresh(handleRefresh);
 
+  const switchTab = (t) => { setTab(t); setVehicleType(t); };
+
+  // When vehicle is confirmed, go straight to booking (vehicle pre-filled via localStorage)
+  const handleVehicleFound = () => navigate('/app/booking');
+
   return (
     <div ref={containerRef} {...handlers} className="min-h-screen bg-[#F4F4F4]" style={{ position: 'relative' }}>
       <PullToRefreshIndicator pullDistance={pullDistance} isRefreshing={isRefreshing} />
       <AppHeader title="Services" showSearch />
 
-      {/* Tab switcher */}
+      {/* ── Car / Bike tab toggle ── */}
       <div className="bg-white border-b border-gray-100 px-4 py-3">
         <div className="flex bg-[#F4F4F4] rounded-2xl p-1 gap-1">
           {[
@@ -89,11 +97,11 @@ export default function AppServices() {
           ].map(({ key, label, Icon }) => (
             <button
               key={key}
-              onClick={() => setTab(key)}
+              onClick={() => switchTab(key)}
               className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold transition-all"
               style={{
                 background: tab === key ? '#003A70' : 'transparent',
-                color: tab === key ? 'white' : '#6B7280',
+                color:      tab === key ? 'white'   : '#6B7280',
               }}
             >
               <Icon size={15} />
@@ -103,44 +111,44 @@ export default function AppServices() {
         </div>
       </div>
 
-      <div className="px-4 py-5 space-y-3">
-        {tab === 'car' && (
-          <>
-            {sortedCar.map(combo => (
+      <div className="px-4 py-5 space-y-4">
+
+        {/* ── Vehicle Lookup Card ── */}
+        <VehicleLookupCard
+          vehicleType={tab}
+          onVehicleFound={handleVehicleFound}
+        />
+
+        {/* ── Plans preview (informational, tap goes to plan details) ── */}
+        <div>
+          <p className="text-xs font-extrabold text-[#6B6B6B] uppercase tracking-wider mb-3 px-1">Available Plans</p>
+          <div className="space-y-3">
+            {tab === 'car' && sortedCar.map(combo => (
               <ComboCard
                 key={combo.id}
                 combo={combo}
                 onClick={() => navigate(`/app/plan-details?id=${combo.id}&type=car`)}
               />
             ))}
-            <button
-              onClick={() => navigate('/app/booking')}
-              className="w-full bg-[#003A70] text-white font-extrabold py-4 rounded-2xl active:scale-95 transition-transform mt-1"
-            >
-              Book Car Service →
-            </button>
-          </>
-        )}
-
-        {tab === 'bike' && (
-          <>
-            {sortedBike.map(combo => (
+            {tab === 'bike' && sortedBike.map(combo => (
               <ComboCard
                 key={combo.id}
                 combo={combo}
                 onClick={() => navigate(`/app/plan-details?id=${combo.id}&type=bike`)}
               />
             ))}
-            <button
-              onClick={() => navigate('/app/booking')}
-              className="w-full bg-[#003A70] text-white font-extrabold py-4 rounded-2xl active:scale-95 transition-transform mt-1"
-            >
-              Book Bike Service →
-            </button>
-          </>
-        )}
+          </div>
+        </div>
 
-        {/* Parts banner */}
+        {/* ── Book CTA ── */}
+        <button
+          onClick={() => navigate('/app/booking')}
+          className="w-full bg-[#003A70] text-white font-extrabold py-4 rounded-2xl active:scale-95 transition-transform"
+        >
+          Book {tab === 'bike' ? 'Bike' : 'Car'} Service →
+        </button>
+
+        {/* ── Parts banner ── */}
         <button
           onClick={() => navigate('/app/categories')}
           className="w-full bg-white rounded-2xl p-4 shadow-sm flex items-center justify-between active:scale-[0.98] transition-transform border-l-4 border-[#FFD100]"
@@ -156,6 +164,7 @@ export default function AppServices() {
           </div>
           <ChevronRight size={18} color="#9CA3AF" />
         </button>
+
       </div>
     </div>
   );
