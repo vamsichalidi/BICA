@@ -12,7 +12,7 @@ export default function AppLocation() {
 
   return (
     <div className="min-h-screen bg-[#F4F4F4]">
-      <AppHeader title="Find Us" />
+      <AppHeader title="Find Us" showSearch />
 
       <div className="px-4 py-5 space-y-5">
 

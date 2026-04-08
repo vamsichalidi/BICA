@@ -34,7 +34,7 @@ export default function AppMyBookings() {
   if (checkingAuth || isLoading) {
     return (
       <div className="min-h-screen bg-[#F4F4F4]">
-        <AppHeader title="My Bookings" />
+        <AppHeader title="My Bookings" showSearch />
         <div className="flex items-center justify-center py-24">
           <Loader2 size={30} className="animate-spin text-[#003A70]" />
         </div>
@@ -45,7 +45,7 @@ export default function AppMyBookings() {
   if (!isAuth) {
     return (
       <div className="min-h-screen bg-[#F4F4F4]">
-        <AppHeader title="My Bookings" />
+        <AppHeader title="My Bookings" showSearch />
         <div className="flex flex-col items-center justify-center py-24 px-8 text-center">
           <div className="w-20 h-20 rounded-full bg-[#003A70]/8 flex items-center justify-center mb-5">
             <CalendarCheck size={36} color="#003A70" />
@@ -65,7 +65,7 @@ export default function AppMyBookings() {
 
   return (
     <div className="min-h-screen bg-[#F4F4F4]">
-      <AppHeader title="My Bookings" />
+      <AppHeader title="My Bookings" showSearch />
 
       <div className="px-4 py-5">
         {bookings.length === 0 ? (

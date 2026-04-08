@@ -65,7 +65,7 @@ export default function AppServices() {
 
   return (
     <div className="min-h-screen bg-[#F4F4F4]">
-      <AppHeader title="Services" />
+      <AppHeader title="Services" showSearch />
 
       {/* Tab switcher */}
       <div className="bg-white border-b border-gray-100 px-4 py-3">

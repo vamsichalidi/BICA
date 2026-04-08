@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { Car, Bike, Home, ShieldCheck, Wrench, CheckCircle2, ChevronRight, Phone, Settings, Zap, Lightbulb, Package, Droplets, Wind } from 'lucide-react';
+import AppHeader from '@/components/app/AppHeader';
 
 const WHY_BICA = [
   { icon: Home,        title: 'Doorstep Service',   desc: 'We come to you — no garage trip needed' },
@@ -29,6 +30,9 @@ export default function AppHome() {
 
   return (
     <div className="min-h-screen bg-[#F4F4F4]">
+
+      {/* ── Top Header ── */}
+      <AppHeader showSearch />
 
       {/* ── Hero Banner ── */}
       <div className="relative bg-[#003A70] overflow-hidden">

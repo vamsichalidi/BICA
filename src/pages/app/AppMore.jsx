@@ -25,7 +25,7 @@ export default function AppMore() {
 
   return (
     <div className="min-h-screen bg-[#F4F4F4]">
-      <AppHeader title="More" />
+      <AppHeader title="More" showSearch />
 
       <div className="px-4 py-5 space-y-4">
 
