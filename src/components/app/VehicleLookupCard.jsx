@@ -130,7 +130,7 @@ export default function VehicleLookupCard({ vehicleType = 'car', onVehicleFound 
         <p className="text-xs text-[#6B6B6B] mt-0.5">We use your vehicle number to show exact pricing</p>
       </div>
 
-      <div className="flex items-center gap-2 mb-3">
+      <div className="flex items-center gap-3 mb-3">
          <input
            value={reg}
            onChange={handleRegChange}
@@ -143,12 +143,12 @@ export default function VehicleLookupCard({ vehicleType = 'car', onVehicleFound 
          <button
            onClick={() => doLookup()}
            disabled={loading || !reg.trim()}
-           className="shrink-0 w-13 h-13 rounded-xl bg-[#003A70] text-white font-extrabold flex items-center justify-center disabled:opacity-40 active:scale-[0.92] transition-transform"
-           style={{ boxShadow: '0 2px 8px rgba(0,58,112,0.25)' }}
+           className="shrink-0 rounded-2xl bg-[#003A70] text-white font-extrabold flex items-center justify-center disabled:opacity-40 active:scale-[0.92] transition-transform"
+           style={{ width: 52, height: 52, boxShadow: '0 2px 8px rgba(0,58,112,0.25)' }}
          >
            {loading
-             ? <Loader2 size={18} className="animate-spin" />
-             : '→'
+             ? <Loader2 size={20} className="animate-spin" />
+             : <span style={{ fontSize: 24, lineHeight: 1 }}>→</span>
            }
          </button>
        </div>
