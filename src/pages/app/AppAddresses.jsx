@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { MapPin, Plus, Trash2, Star, Edit2, Loader2, X } from 'lucide-react';
@@ -6,6 +6,8 @@ import AppHeader from '@/components/app/AppHeader';
 
 export default function AppAddresses() {
   const queryClient = useQueryClient();
+  const [isAuth, setIsAuth] = useState(false);
+  const [checkingAuth, setCheckingAuth] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editingAddress, setEditingAddress] = useState(null);
   const [formData, setFormData] = useState({
@@ -17,9 +19,17 @@ export default function AppAddresses() {
     phone: '',
   });
 
+  useEffect(() => {
+    base44.auth.isAuthenticated().then(auth => {
+      setIsAuth(auth);
+      setCheckingAuth(false);
+    });
+  }, []);
+
   const { data: addresses = [], isLoading } = useQuery({
     queryKey: ['addresses'],
     queryFn: () => base44.entities.Address.list(),
+    enabled: isAuth,
   });
 
   const createAddressMutation = useMutation({
@@ -96,12 +106,37 @@ export default function AppAddresses() {
     }
   };
 
-  if (isLoading) {
+  // ── Loading or checking auth ──
+  if (checkingAuth || isLoading) {
     return (
       <div className="min-h-screen bg-[#F4F4F4]">
         <AppHeader title="Addresses" />
         <div className="flex items-center justify-center py-20">
           <Loader2 className="w-8 h-8 animate-spin text-[#003A70]" />
+        </div>
+      </div>
+    );
+  }
+
+  // ── Not signed in ──
+  if (!isAuth) {
+    return (
+      <div className="min-h-screen bg-[#F4F4F4]">
+        <AppHeader title="Addresses" />
+        <div className="flex flex-col items-center justify-center px-4 py-20">
+          <div className="w-20 h-20 rounded-full bg-white flex items-center justify-center mb-4 shadow-sm">
+            <MapPin className="w-10 h-10 text-[#6B6B6B]" />
+          </div>
+          <h2 className="text-lg font-extrabold text-[#1A1A1A] mb-2">Sign in to save addresses</h2>
+          <p className="text-sm text-[#6B6B6B] text-center mb-6">
+            Save addresses for faster checkout
+          </p>
+          <button
+            onClick={() => base44.auth.redirectToLogin('/app/addresses')}
+            className="bg-[#003A70] hover:bg-[#002855] text-white font-extrabold py-3 px-6 rounded-2xl"
+          >
+            Sign In
+          </button>
         </div>
       </div>
     );

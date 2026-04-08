@@ -16,10 +16,26 @@ export default function AppMore() {
     });
   }, []);
 
+  const handleWishlistClick = () => {
+    if (isAuth) {
+      navigate('/app/wishlist');
+    } else {
+      base44.auth.redirectToLogin('/app/wishlist');
+    }
+  };
+
+  const handleAddressesClick = () => {
+    if (isAuth) {
+      navigate('/app/addresses');
+    } else {
+      base44.auth.redirectToLogin('/app/addresses');
+    }
+  };
+
   const topMenuItems = [
     { icon: Package, label: 'My Orders', action: () => navigate('/app/orders') },
-    { icon: Heart, label: 'Wishlist', action: () => navigate('/Wishlist') },
-    { icon: MapPin, label: 'Addresses', action: () => navigate('/Addresses') },
+    { icon: Heart, label: 'Wishlist', action: handleWishlistClick },
+    { icon: MapPin, label: 'Addresses', action: handleAddressesClick },
   ];
 
   const supportMenuItems = [

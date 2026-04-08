@@ -326,7 +326,7 @@ export default function AppMyGarage() {
                 <Car size={28} color="#003A70" strokeWidth={1.5} />
               </div>
               <p className="font-extrabold text-[#1A1A1A] text-sm mb-1">No vehicles added yet</p>
-              <p className="text-gray-400 text-xs mb-4">Add a vehicle to get started</p>
+              <p className="text-gray-500 text-xs mb-4">Add a vehicle to track your service history</p>
               <button
                 onClick={() => navigate('/app/booking')}
                 className="bg-[#003A70] text-white text-xs font-extrabold px-5 py-2.5 rounded-xl active:scale-95 transition-transform"

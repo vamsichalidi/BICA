@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
@@ -10,10 +10,20 @@ export default function AppWishlist() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { addItem } = useCartContext();
+  const [isAuth, setIsAuth] = useState(false);
+  const [checkingAuth, setCheckingAuth] = useState(true);
+
+  useEffect(() => {
+    base44.auth.isAuthenticated().then(auth => {
+      setIsAuth(auth);
+      setCheckingAuth(false);
+    });
+  }, []);
 
   const { data: wishlistItems = [], isLoading } = useQuery({
     queryKey: ['wishlist'],
     queryFn: () => base44.entities.WishlistItem.list(),
+    enabled: isAuth,
   });
 
   const removeFromWishlistMutation = useMutation({
@@ -46,12 +56,37 @@ export default function AppWishlist() {
     }
   });
 
-  if (isLoading) {
+  // ── Loading or checking auth ──
+  if (checkingAuth || isLoading) {
     return (
       <div className="min-h-screen bg-[#F4F4F4]">
         <AppHeader title="Wishlist" />
         <div className="flex items-center justify-center py-20">
           <Loader2 className="w-8 h-8 animate-spin text-[#003A70]" />
+        </div>
+      </div>
+    );
+  }
+
+  // ── Not signed in ──
+  if (!isAuth) {
+    return (
+      <div className="min-h-screen bg-[#F4F4F4]">
+        <AppHeader title="Wishlist" />
+        <div className="flex flex-col items-center justify-center px-4 py-20">
+          <div className="w-20 h-20 rounded-full bg-white flex items-center justify-center mb-4 shadow-sm">
+            <Heart className="w-10 h-10 text-[#6B6B6B]" />
+          </div>
+          <h2 className="text-lg font-extrabold text-[#1A1A1A] mb-2">Sign in to your wishlist</h2>
+          <p className="text-sm text-[#6B6B6B] text-center mb-6">
+            Save items you love to buy later
+          </p>
+          <button
+            onClick={() => base44.auth.redirectToLogin('/app/wishlist')}
+            className="bg-[#003A70] hover:bg-[#002855] text-white font-extrabold py-3 px-6 rounded-2xl"
+          >
+            Sign In
+          </button>
         </div>
       </div>
     );
