@@ -62,7 +62,7 @@ export default function AppHome() {
           <h2 className="text-[#1A1A1A] font-extrabold text-base mb-3">What are you servicing?</h2>
           <div className="grid grid-cols-2 gap-3">
             <button
-              onClick={() => navigate('/CarServiceCombos')}
+              onClick={() => navigate('/app/services')}
               className="bg-[#003A70] rounded-2xl p-5 flex flex-col items-start gap-3 active:scale-[0.97] transition-transform shadow-sm"
             >
               <div className="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center">
@@ -74,7 +74,7 @@ export default function AppHome() {
               </div>
             </button>
             <button
-              onClick={() => navigate('/BikeServiceCombos')}
+              onClick={() => navigate('/app/services')}
               className="bg-[#FFD100] rounded-2xl p-5 flex flex-col items-start gap-3 active:scale-[0.97] transition-transform shadow-sm"
             >
               <div className="w-11 h-11 rounded-xl bg-[#003A70]/20 flex items-center justify-center">
@@ -93,15 +93,15 @@ export default function AppHome() {
           <h2 className="text-[#1A1A1A] font-extrabold text-base mb-3">Shop by Category</h2>
           <div className="grid grid-cols-3 gap-2.5">
             {[
-              { label: 'Service Parts',           Icon: Settings,  path: '/ServiceParts' },
-              { label: 'Service Plans',            Icon: Car,       path: '/CarServiceCombos' },
-              { label: 'Batteries',                Icon: Zap,       path: '/AllProducts' },
-              { label: 'Bulbs',                    Icon: Lightbulb, path: '/AllProducts' },
-              { label: 'Tools',                    Icon: Wrench,    path: '/AllProducts' },
-              { label: 'Bike Accessories',         Icon: Bike,      path: '/AllProducts' },
-              { label: 'Oils',                     Icon: Droplets,  path: '/AllProducts' },
-              { label: 'Bike Parts',               Icon: Wind,      path: '/AllProducts' },
-              { label: 'Tyres',                    Icon: Package,   path: '/AllProducts' },
+              { label: 'Service Parts',           Icon: Settings,  path: '/app/products/service-parts' },
+              { label: 'Service Plans',            Icon: Car,       path: '/app/services' },
+              { label: 'Batteries',                Icon: Zap,       path: '/app/products/batteries' },
+              { label: 'Bulbs',                    Icon: Lightbulb, path: '/app/products/bulbs' },
+              { label: 'Tools',                    Icon: Wrench,    path: '/app/products/tools' },
+              { label: 'Bike Accessories',         Icon: Bike,      path: '/app/products/bike-parts' },
+              { label: 'Oils',                     Icon: Droplets,  path: '/app/products/oils' },
+              { label: 'Bike Parts',               Icon: Wind,      path: '/app/products/bike-parts' },
+              { label: 'Tyres',                    Icon: Package,   path: '/app/products/tyres' },
             ].map(({ label, Icon, path }) => (
               <button
                 key={label}

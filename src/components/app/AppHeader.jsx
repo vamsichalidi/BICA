@@ -39,7 +39,7 @@ export default function AppHeader({ title, showBack = false, showSearch = false,
           {right}
           {showSearch && (
             <button
-              onClick={() => navigate('/AllProducts')}
+              onClick={() => navigate('/app/categories')}
               className="w-9 h-9 flex items-center justify-center rounded-full active:bg-white/20 transition-colors"
             >
               <Search size={20} color="white" strokeWidth={2} />
@@ -47,7 +47,7 @@ export default function AppHeader({ title, showBack = false, showSearch = false,
           )}
           {/* Cart icon — always visible */}
           <button
-            onClick={() => navigate('/Cart')}
+            onClick={() => navigate('/app/cart')}
             className="w-9 h-9 flex items-center justify-center rounded-full active:bg-white/20 transition-colors relative"
           >
             <ShoppingCart size={20} color="white" strokeWidth={2} />

@@ -19,6 +19,9 @@ import AppMyBookings from './pages/app/AppMyBookings';
 import AppLocation from './pages/app/AppLocation';
 import AppMore from './pages/app/AppMore';
 import AppBooking from './pages/app/AppBooking';
+import AppCategories from './pages/app/AppCategories';
+import AppProductList from './pages/app/AppProductList';
+import AppCart from './pages/app/AppCart';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -82,6 +85,9 @@ const AuthenticatedApp = () => {
       <Route path="/app/my-bookings" element={<AppLayout><AppMyBookings /></AppLayout>} />
       <Route path="/app/location" element={<AppLayout><AppLocation /></AppLayout>} />
       <Route path="/app/more" element={<AppLayout><AppMore /></AppLayout>} />
+      <Route path="/app/categories" element={<AppLayout><AppCategories /></AppLayout>} />
+      <Route path="/app/products/:slug" element={<AppLayout><AppProductList /></AppLayout>} />
+      <Route path="/app/cart" element={<AppLayout><AppCart /></AppLayout>} />
 
       <Route path="*" element={<PageNotFound />} />
     </Routes>
