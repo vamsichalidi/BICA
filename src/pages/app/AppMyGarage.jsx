@@ -1,11 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  Car, Bike, Wrench, Clock, MapPin, Plus, CalendarCheck, Loader2, ChevronRight,
+  Car, Bike, Wrench, Clock, MapPin, Plus, CalendarCheck,
+  Loader2, ChevronRight, Trash2,
 } from 'lucide-react';
 import AppHeader from '@/components/app/AppHeader';
+
+const MAX_VEHICLES = 5;
 
 const STATUS_CONFIG = {
   pending:     { label: 'Upcoming',    color: '#D97706', bg: '#FEF3C7' },
@@ -18,16 +21,54 @@ const STATUS_CONFIG = {
 const UPCOMING = ['pending', 'confirmed', 'in_progress'];
 const PAST     = ['completed', 'cancelled'];
 
-function VehicleCard({ vehicle }) {
+// ── Delete Confirmation Popup ────────────────────────────────
+function DeleteConfirmModal({ vehicle, onConfirm, onCancel, deleting }) {
+  return (
+    <div className="fixed inset-0 bg-black/40 z-50 flex items-end">
+      <div className="w-full bg-white rounded-t-3xl p-6 pb-10">
+        <div className="w-10 h-1 bg-gray-200 rounded-full mx-auto mb-5" />
+        <p className="font-extrabold text-[#1A1A1A] text-base text-center mb-1">Delete Vehicle?</p>
+        <p className="text-gray-500 text-sm text-center mb-6 leading-relaxed">
+          Are you sure you want to remove{' '}
+          <span className="font-bold text-[#1A1A1A]">{vehicle.make} {vehicle.model}</span>?
+        </p>
+        <div className="grid grid-cols-2 gap-3">
+          <button
+            onClick={onCancel}
+            className="py-3.5 rounded-2xl bg-[#F4F4F4] text-[#1A1A1A] font-bold text-sm active:scale-95 transition-transform"
+          >
+            Cancel
+          </button>
+          <button
+            onClick={onConfirm}
+            disabled={deleting}
+            className="py-3.5 rounded-2xl bg-[#E53935] text-white font-extrabold text-sm active:scale-95 transition-transform flex items-center justify-center gap-2 disabled:opacity-60"
+          >
+            {deleting ? <Loader2 size={16} className="animate-spin" /> : null}
+            Delete
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Vehicle Card ─────────────────────────────────────────────
+function VehicleCard({ vehicle, onDeleteTap, deleteTargetId }) {
   const isBike = vehicle.vehicleType === 'bike'
     || (vehicle.engine_cc && vehicle.engine_cc < 500 && !vehicle.fuel);
+  const isDeleteTarget = deleteTargetId === vehicle.id;
+
   return (
-    <div className="bg-white rounded-2xl p-4 shadow-sm flex items-center gap-3">
+    <div className="bg-white rounded-2xl px-4 py-3.5 shadow-sm flex items-center gap-3">
+      {/* Icon */}
       <div className="w-10 h-10 rounded-xl bg-[#003A70]/8 flex items-center justify-center shrink-0">
         {isBike
           ? <Bike size={20} color="#003A70" strokeWidth={1.8} />
           : <Car  size={20} color="#003A70" strokeWidth={1.8} />}
       </div>
+
+      {/* Info */}
       <div className="flex-1 min-w-0">
         <p className="font-extrabold text-[#1A1A1A] text-sm truncate">
           {vehicle.make} {vehicle.model}
@@ -38,15 +79,33 @@ function VehicleCard({ vehicle }) {
           {vehicle.year ? ` · ${vehicle.year}` : ''}
         </p>
       </div>
+
+      {/* Active badge */}
       {vehicle.is_selected && (
         <span className="text-[10px] font-extrabold bg-[#003A70] text-white px-2 py-0.5 rounded-full shrink-0">
           Active
         </span>
       )}
+
+      {/* Delete button */}
+      <button
+        onClick={() => onDeleteTap(vehicle)}
+        className="shrink-0 w-8 h-8 rounded-[10px] flex items-center justify-center transition-colors"
+        style={{
+          background: isDeleteTarget ? '#FFEBEE' : '#F4F4F4',
+        }}
+      >
+        <Trash2
+          size={15}
+          strokeWidth={1.8}
+          color={isDeleteTarget ? '#E53935' : '#6B6B6B'}
+        />
+      </button>
     </div>
   );
 }
 
+// ── Booking Card ─────────────────────────────────────────────
 function BookingCard({ booking }) {
   const sc = STATUS_CONFIG[booking.status] || STATUS_CONFIG.pending;
   return (
@@ -95,10 +154,15 @@ function BookingCard({ booking }) {
   );
 }
 
+// ── Main Page ────────────────────────────────────────────────
 export default function AppMyGarage() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [isAuth, setIsAuth] = useState(false);
   const [checkingAuth, setCheckingAuth] = useState(true);
+  const [deleteTarget, setDeleteTarget] = useState(null); // vehicle to delete
+  const [deleting, setDeleting] = useState(false);
+  const [highlightId, setHighlightId] = useState(null); // tapped delete icon
 
   useEffect(() => {
     base44.auth.isAuthenticated().then(auth => {
@@ -121,6 +185,27 @@ export default function AppMyGarage() {
 
   const upcoming = bookings.filter(b => UPCOMING.includes(b.status));
   const history  = bookings.filter(b => PAST.includes(b.status));
+  const atLimit  = vehicles.length >= MAX_VEHICLES;
+
+  const handleDeleteTap = (vehicle) => {
+    setHighlightId(vehicle.id);
+    setDeleteTarget(vehicle);
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    await base44.entities.SavedVehicle.delete(deleteTarget.id);
+    queryClient.invalidateQueries({ queryKey: ['my-garage-vehicles'] });
+    setDeleting(false);
+    setDeleteTarget(null);
+    setHighlightId(null);
+  };
+
+  const handleDeleteCancel = () => {
+    setDeleteTarget(null);
+    setHighlightId(null);
+  };
 
   // ── Loading ──────────────────────────────────────────────
   if (checkingAuth || loadingVehicles || loadingBookings) {
@@ -163,6 +248,16 @@ export default function AppMyGarage() {
     <div className="min-h-screen bg-[#F4F4F4]">
       <AppHeader title="My Garage" />
 
+      {/* Delete confirmation modal */}
+      {deleteTarget && (
+        <DeleteConfirmModal
+          vehicle={deleteTarget}
+          onConfirm={handleDeleteConfirm}
+          onCancel={handleDeleteCancel}
+          deleting={deleting}
+        />
+      )}
+
       {/* Hero strip */}
       <div className="bg-[#003A70] px-4 pt-4 pb-5">
         <p className="text-white font-extrabold text-lg leading-tight">My Garage</p>
@@ -174,14 +269,30 @@ export default function AppMyGarage() {
         {/* ── Section 1: My Vehicles ── */}
         <section>
           <div className="flex items-center justify-between mb-3">
-            <h2 className="font-extrabold text-[#1A1A1A] text-sm">My Vehicles</h2>
-            <button
-              onClick={() => navigate('/app/booking')}
-              className="flex items-center gap-1 text-[#003A70] text-xs font-bold"
-            >
-              <Plus size={13} /> Add Vehicle
-            </button>
+            <h2 className="font-extrabold text-[#1A1A1A] text-sm">
+              My Vehicles
+              <span className="ml-1.5 text-gray-400 font-normal text-xs">
+                ({vehicles.length}/{MAX_VEHICLES})
+              </span>
+            </h2>
+            {!atLimit && (
+              <button
+                onClick={() => navigate('/app/booking')}
+                className="flex items-center gap-1 text-[#003A70] text-xs font-bold"
+              >
+                <Plus size={13} /> Add Vehicle
+              </button>
+            )}
           </div>
+
+          {/* Limit warning */}
+          {atLimit && (
+            <div className="bg-[#FEF3C7] rounded-xl px-4 py-2.5 mb-3">
+              <p className="text-[#D97706] text-xs font-semibold">
+                Maximum {MAX_VEHICLES} vehicles allowed. Delete one to add a new vehicle.
+              </p>
+            </div>
+          )}
 
           {vehicles.length === 0 ? (
             <div className="bg-white rounded-2xl p-8 flex flex-col items-center text-center shadow-sm">
@@ -199,7 +310,14 @@ export default function AppMyGarage() {
             </div>
           ) : (
             <div className="space-y-2">
-              {vehicles.map(v => <VehicleCard key={v.id} vehicle={v} />)}
+              {vehicles.map(v => (
+                <VehicleCard
+                  key={v.id}
+                  vehicle={v}
+                  onDeleteTap={handleDeleteTap}
+                  deleteTargetId={highlightId}
+                />
+              ))}
             </div>
           )}
         </section>
@@ -210,7 +328,8 @@ export default function AppMyGarage() {
           <div className="grid grid-cols-2 gap-3">
             <button
               onClick={() => navigate('/app/booking')}
-              className="bg-white rounded-2xl p-4 flex flex-col items-center gap-2 shadow-sm active:scale-95 transition-transform"
+              disabled={atLimit}
+              className="bg-white rounded-2xl p-4 flex flex-col items-center gap-2 shadow-sm active:scale-95 transition-transform disabled:opacity-50"
             >
               <div className="w-10 h-10 rounded-xl bg-[#003A70]/8 flex items-center justify-center">
                 <Plus size={20} color="#003A70" strokeWidth={2} />
