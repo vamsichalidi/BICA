@@ -11,6 +11,15 @@ import AdminOilConfig from './pages/AdminOilConfig';
 import AdminServiceAreas from './pages/AdminServiceAreas';
 import AdminBookingSchedule from './pages/AdminBookingSchedule';
 
+// App (mobile) pages
+import AppLayout from './components/app/AppLayout';
+import AppHome from './pages/app/AppHome';
+import AppServices from './pages/app/AppServices';
+import AppMyBookings from './pages/app/AppMyBookings';
+import AppLocation from './pages/app/AppLocation';
+import AppMore from './pages/app/AppMore';
+import AppBooking from './pages/app/AppBooking';
+
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
 const MainPage = mainPageKey ? Pages[mainPageKey] : <></>;
@@ -64,6 +73,16 @@ const AuthenticatedApp = () => {
       <Route path="/AdminOilConfig" element={<LayoutWrapper currentPageName="AdminOilConfig"><AdminOilConfig /></LayoutWrapper>} />
       <Route path="/AdminServiceAreas" element={<LayoutWrapper currentPageName="AdminServiceAreas"><AdminServiceAreas /></LayoutWrapper>} />
       <Route path="/AdminBookingSchedule" element={<LayoutWrapper currentPageName="AdminBookingSchedule"><AdminBookingSchedule /></LayoutWrapper>} />
+
+      {/* ── Mobile App Routes — own layout, no website wrapper ── */}
+      <Route path="/app" element={<AppLayout><AppHome /></AppLayout>} />
+      <Route path="/app/home" element={<AppLayout><AppHome /></AppLayout>} />
+      <Route path="/app/services" element={<AppLayout><AppServices /></AppLayout>} />
+      <Route path="/app/booking" element={<AppLayout><AppBooking /></AppLayout>} />
+      <Route path="/app/my-bookings" element={<AppLayout><AppMyBookings /></AppLayout>} />
+      <Route path="/app/location" element={<AppLayout><AppLocation /></AppLayout>} />
+      <Route path="/app/more" element={<AppLayout><AppMore /></AppLayout>} />
+
       <Route path="*" element={<PageNotFound />} />
     </Routes>
   );
