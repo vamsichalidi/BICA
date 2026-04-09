@@ -61,6 +61,7 @@ export default function ServicePriceSummary({
   vehicle, selectedCombo, isHomeService,
   selectedAddOnItems, comboPrice, totalPrice,
   serviceComboId, vehicleId,
+  getComboPrice, tierPricing, tier,
 }) {
   const [step, setStep] = useState(1); // 1 = date/time, 2 = location
   const [adding, setAdding] = useState(false);
@@ -88,17 +89,20 @@ export default function ServicePriceSummary({
   const homeIncluded = selectedCombo === 'proLite';
   const mode = isGarageOnly ? 'garage' : (isHomeService || homeIncluded) ? 'home' : 'garage';
 
-  const vType = vehicle?.vehicleType || vehicle?.vehicle_type || 'car';
-  const homeFee = mode === 'home' ? (vType === 'bike' ? 99 : 299) : 0;
   const addonsTotal = (selectedAddOnItems || []).reduce((s, a) => s + (a.price || 0), 0);
-  const computedTotal = (comboPrice || 0) + homeFee + addonsTotal;
+  // comboPrice already includes home fee when applicable — computed from DB via getComboPrice
+  const computedTotal = comboPrice != null ? comboPrice + addonsTotal : null;
+
+  // Extract home fee from DB rule for display label
+  const homeRule = tier && tierPricing && selectedCombo ? tierPricing[selectedCombo]?.[tier] : null;
+  const homeFeeDisplay = homeRule?.homeServiceFee != null ? `+₹${homeRule.homeServiceFee}` : '';
 
   const serviceModeLabel = isGarageOnly
     ? 'Garage Service'
     : homeIncluded
     ? 'Home Service (included)'
     : isHomeService
-    ? `Home Service (+₹${homeFee})`
+    ? `Home Service (${homeFeeDisplay})`
     : 'Garage / Drop-in';
 
   const handleUseLocation = () => {
@@ -195,7 +199,10 @@ export default function ServicePriceSummary({
       <div>
         <div className="flex justify-between items-start text-sm mb-1">
           <span className="text-white/70 flex-1 pr-2">{COMBO_NAMES[selectedCombo]}</span>
-          <span className="font-semibold shrink-0">₹{comboPrice?.toLocaleString('en-IN')}</span>
+          {comboPrice != null
+            ? <span className="font-semibold shrink-0">₹{comboPrice.toLocaleString('en-IN')}</span>
+            : <span className="text-xs text-white/50 italic shrink-0">Price unavailable</span>
+          }
         </div>
         <div className="flex items-center gap-1.5 text-xs text-white/50">
           {mode === 'home' ? <Home className="w-3 h-3" /> : <Building2 className="w-3 h-3" />}
@@ -219,7 +226,10 @@ export default function ServicePriceSummary({
       {/* Total */}
       <div className="border-t border-white/20 pt-3 flex justify-between items-center">
         <span className="font-bold text-base">Total</span>
-        <span className="text-2xl font-bold text-[#FFD100]">₹{computedTotal.toLocaleString('en-IN')}</span>
+        {computedTotal != null
+          ? <span className="text-2xl font-bold text-[#FFD100]">₹{computedTotal.toLocaleString('en-IN')}</span>
+          : <span className="text-sm font-semibold text-white/50 italic">Price unavailable</span>
+        }
       </div>
 
       {/* ── MULTI-STEP FORM ── */}
