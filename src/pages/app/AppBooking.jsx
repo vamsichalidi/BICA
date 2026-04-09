@@ -3,8 +3,23 @@ import { useNavigate } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { Search, Loader2, CheckCircle2, ChevronLeft, Car, Bike, Phone, CalendarCheck, MapPin, AlertCircle, Navigation } from 'lucide-react';
-import { TIER_PRICING, getTier } from '@/pages/CarServiceCombos';
 import { useAppVehicle } from '@/lib/useAppVehicle';
+
+// Tier pricing (mirrors CarServiceCombos export so we don't create a circular dep)
+const TIER_PRICING = {
+  basic:   { A: 2199, B: 2399, C: 2699, D: 3099 },
+  smart:   { A: 3199, B: 3599, C: 3799, D: 4199 },
+  proLite: { A: 3899, B: 4299, C: 4599, D: 4999 },
+  pro:     { A: 5499, B: 5999, C: 6299, D: 6999 },
+};
+const getTier = (cc) => {
+  const n = parseInt(cc);
+  if (!n || n <= 0) return null;
+  if (n <= 1200) return 'A';
+  if (n <= 1500) return 'B';
+  if (n <= 2000) return 'C';
+  return 'D';
+};
 
 function normalizeReg(r) { return String(r || '').toUpperCase().replace(/[\s\-.]/g, ''); }
 const REG_REGEX = /^[A-Z]{2}[0-9]{1,2}[A-Z]{1,3}[0-9]{1,4}$/;
@@ -49,6 +64,11 @@ export default function AppBooking() {
   const navigate = useNavigate();
   const { vehicle: savedVehicle, setVehicle: persistVehicle } = useAppVehicle();
 
+  // Support pre-selected plan from URL: /app/booking?planId=xxx&planType=car|bike
+  const urlParams = new URLSearchParams(window.location.search);
+  const preselectedPlanId   = urlParams.get('planId');
+  const preselectedPlanType = urlParams.get('planType') || null;
+
   // If a vehicle is pre-selected from the Services tab, skip Step 0
   const [step, setStep] = useState(savedVehicle ? 1 : 0);
 
@@ -64,6 +84,10 @@ export default function AppBooking() {
   // plan state
   const [selectedCombo, setSelectedCombo] = useState(null);
   const [isHome, setIsHome] = useState(true);
+  // inferred vehicle type from manual selection or saved vehicle or URL param
+  const [bookingVehicleType, setBookingVehicleType] = useState(
+    savedVehicle?.vehicleType || preselectedPlanType || 'car'
+  );
 
   // address state
   const [address, setAddress] = useState({ name: '', phone: '', flat: '', street: '', city: 'Vijayawada', pincode: '', landmark: '' });
@@ -85,9 +109,13 @@ export default function AppBooking() {
 
   const debounceRef = useRef(null);
 
-  const { data: combos = [] } = useQuery({
+  const { data: carCombos = [] } = useQuery({
     queryKey: ['serviceComboConfigs-active'],
     queryFn: () => base44.entities.ServiceComboConfig.filter({ status: 'active' }),
+  });
+  const { data: bikeCombos = [] } = useQuery({
+    queryKey: ['bikeServiceCombos-active'],
+    queryFn: () => base44.entities.BikeServiceCombo.filter({ status: 'active' }),
   });
   const { data: pricingRules = [] } = useQuery({
     queryKey: ['pricingRules'],
@@ -99,6 +127,7 @@ export default function AppBooking() {
   });
 
   const tier = vehicle ? getTier(vehicle.engineCC) : null;
+  const isBikeBooking = bookingVehicleType === 'bike';
 
   const tierPricing = { ...TIER_PRICING };
   pricingRules.forEach(r => {
@@ -107,13 +136,24 @@ export default function AppBooking() {
   });
 
   const getPrice = (comboId) => {
+    if (isBikeBooking) return null; // bike pricing is fetched separately — show TBD
     if (!tier) return null;
     const base = tierPricing[comboId]?.[tier];
     if (!base) return null;
     return base + (isHome && comboId !== 'pro' ? 299 : 0);
   };
 
+  // Use the correct combos based on vehicle type
+  const combos = isBikeBooking ? bikeCombos : carCombos;
   const sortedCombos = [...combos].sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99));
+
+  // Auto-select preselected plan from URL after combos load
+  React.useEffect(() => {
+    if (preselectedPlanId && combos.length > 0 && !selectedCombo) {
+      const found = combos.find(c => c.id === preselectedPlanId);
+      if (found) setSelectedCombo(found);
+    }
+  }, [combos, preselectedPlanId]);
 
   // Generate next 14 days
   const dateOptions = Array.from({ length: 14 }, (_, i) => {
@@ -158,6 +198,7 @@ export default function AppBooking() {
         lookupCache[clean] = r;
         setVehicle(r);
         persistVehicle(r);
+        setBookingVehicleType(vehicleType);
         setLookupLoading(false);
         setStep(1);
       } else {
@@ -181,10 +222,11 @@ export default function AppBooking() {
   };
 
   const applyManualVehicle = () => {
-    const cc = Number(manualForm.engineCC) || 1200;
+    const cc = Number(manualForm.engineCC) || (manualVehicleType === 'bike' ? 150 : 1200);
     const v = { make: manualForm.make || 'Manual', model: manualForm.model || 'Vehicle', fuel: manualForm.fuel, engineCC: cc, vehicleType: manualVehicleType };
     setVehicle(v);
     persistVehicle(v);
+    setBookingVehicleType(manualVehicleType);
     setStep(1);
   };
 
@@ -297,7 +339,7 @@ export default function AppBooking() {
       fuel: vehicle.fuel,
       engineCC: vehicle.engineCC,
       engineTier: tier,
-      vehicleType: vehicle.vehicleType || 'car',
+      vehicleType: bookingVehicleType || vehicle.vehicleType || 'car',
       comboId: selectedCombo.comboId,
       comboName: selectedCombo.name,
       serviceMode: isHome ? 'home' : 'garage',
@@ -493,11 +535,33 @@ export default function AppBooking() {
             <div>
               <h2 className="text-xl font-extrabold text-[#1A1A1A] mb-2">Choose a Plan</h2>
               <div className="flex items-center gap-2 bg-[#003A70]/6 rounded-xl px-4 py-2.5">
-                {vehicle.vehicleType === 'bike' ? <Bike size={15} color={BLUE} /> : <Car size={15} color={BLUE} />}
+                {isBikeBooking ? <Bike size={15} color={BLUE} /> : <Car size={15} color={BLUE} />}
                 <span className="text-sm font-semibold text-[#003A70]">
-                  {vehicle.make} {vehicle.model} · {vehicle.engineCC}cc
+                  {vehicle.make} {vehicle.model}
+                  {vehicle.engineCC ? ` · ${vehicle.engineCC}cc` : ''}
+                  {' · '}{isBikeBooking ? 'Bike' : 'Car'}
                 </span>
               </div>
+            </div>
+
+            {/* Vehicle type toggle — let user switch if incorrectly detected */}
+            <div className="flex bg-[#F4F4F4] rounded-2xl p-1">
+              {[
+                { key: 'car',  label: '🚗  Car Plans',  },
+                { key: 'bike', label: '🏍  Bike Plans', },
+              ].map(({ key, label }) => (
+                <button
+                  key={key}
+                  onClick={() => setBookingVehicleType(key)}
+                  className="flex-1 py-2.5 rounded-xl text-sm font-bold transition-all"
+                  style={{
+                    background: bookingVehicleType === key ? '#003A70' : 'transparent',
+                    color:      bookingVehicleType === key ? 'white'   : '#6B7280',
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
             </div>
 
             {/* Service mode toggle */}
@@ -521,10 +585,17 @@ export default function AppBooking() {
             </div>
 
             <div className="space-y-3">
+              {sortedCombos.length === 0 && (
+                <div className="bg-white rounded-2xl p-6 text-center">
+                  <Loader2 size={22} className="animate-spin text-[#003A70] mx-auto mb-2" />
+                  <p className="text-sm text-gray-400">Loading plans…</p>
+                </div>
+              )}
               {sortedCombos.map(combo => {
-                const price = getPrice(combo.comboId);
+                const price = isBikeBooking ? null : getPrice(combo.comboId);
                 const active = selectedCombo?.id === combo.id;
-                if (!price) return null;
+                // For car combos, skip if no price available for this tier
+                if (!isBikeBooking && price === null) return null;
                 return (
                   <button
                     key={combo.id}
@@ -545,7 +616,7 @@ export default function AppBooking() {
                         )}
                       </div>
                       <span className="font-extrabold text-[#003A70] text-base ml-3 shrink-0">
-                        ₹{price.toLocaleString('en-IN')}
+                        {price !== null ? `₹${price.toLocaleString('en-IN')}` : 'Get Quote'}
                       </span>
                     </div>
                     {combo.description && (
@@ -803,7 +874,10 @@ export default function AppBooking() {
               <div className="mt-4 pt-3 border-t-2 border-[#003A70]/10 flex justify-between items-center">
                 <span className="font-extrabold text-[#1A1A1A]">Total</span>
                 <span className="text-2xl font-extrabold text-[#003A70]">
-                  ₹{(getPrice(selectedCombo?.comboId) ?? 0).toLocaleString('en-IN')}
+                  {isBikeBooking
+                    ? <span className="text-base">Confirmed after inspection</span>
+                    : `₹${(getPrice(selectedCombo?.comboId) ?? 0).toLocaleString('en-IN')}`
+                  }
                 </span>
               </div>
             </div>

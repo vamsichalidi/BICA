@@ -148,7 +148,7 @@ export default function AppPlanDetails() {
       {/* Sticky Book CTA */}
       <div className="fixed bottom-0 left-0 right-0 p-4 bg-white border-t border-gray-100 shadow-[0_-4px_12px_rgba(0,0,0,0.08)]" style={{ paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))' }}>
         <button
-          onClick={() => navigate('/app/booking')}
+          onClick={() => navigate(`/app/booking?planId=${plan.id}&planType=${type}`)}
           className="w-full bg-[#FFD100] text-[#003A70] font-extrabold py-4 rounded-2xl active:scale-[0.97] transition-transform text-base shadow-sm"
         >
           Book {plan.name} →

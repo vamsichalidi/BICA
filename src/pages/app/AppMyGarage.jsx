@@ -354,22 +354,21 @@ export default function AppMyGarage() {
           <div className="grid grid-cols-2 gap-3">
             <button
               onClick={() => navigate('/app/booking')}
-              disabled={atLimit}
-              className="bg-white rounded-2xl p-4 flex flex-col items-center gap-2 shadow-sm active:scale-95 transition-transform disabled:opacity-50"
-            >
-              <div className="w-10 h-10 rounded-xl bg-[#003A70]/8 flex items-center justify-center">
-                <Plus size={20} color="#003A70" strokeWidth={2} />
-              </div>
-              <span className="text-xs font-extrabold text-[#1A1A1A]">Add Vehicle</span>
-            </button>
-            <button
-              onClick={() => navigate('/app/services')}
               className="bg-[#FFD100] rounded-2xl p-4 flex flex-col items-center gap-2 shadow-sm active:scale-95 transition-transform"
             >
               <div className="w-10 h-10 rounded-xl bg-[#003A70]/20 flex items-center justify-center">
                 <Wrench size={20} color="#003A70" strokeWidth={2} />
               </div>
               <span className="text-xs font-extrabold text-[#003A70]">Book Service</span>
+            </button>
+            <button
+              onClick={() => navigate('/app/my-bookings')}
+              className="bg-white rounded-2xl p-4 flex flex-col items-center gap-2 shadow-sm active:scale-95 transition-transform"
+            >
+              <div className="w-10 h-10 rounded-xl bg-[#003A70]/8 flex items-center justify-center">
+                <CalendarCheck size={20} color="#003A70" strokeWidth={2} />
+              </div>
+              <span className="text-xs font-extrabold text-[#1A1A1A]">My Bookings</span>
             </button>
           </div>
         </section>

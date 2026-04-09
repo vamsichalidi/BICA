@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
-import { FileText, Shield, HelpCircle, LogOut, ChevronRight, Package, Heart, MapPin } from 'lucide-react';
+import { FileText, Shield, HelpCircle, LogOut, ChevronRight, Package, Heart, MapPin, CalendarCheck, Car } from 'lucide-react';
 import AppHeader from '@/components/app/AppHeader';
 
 export default function AppMore() {
@@ -33,9 +33,11 @@ export default function AppMore() {
   };
 
   const topMenuItems = [
-    { icon: Package, label: 'My Orders', action: () => navigate('/app/orders') },
-    { icon: Heart, label: 'Wishlist', action: handleWishlistClick },
-    { icon: MapPin, label: 'Addresses', action: handleAddressesClick },
+    { icon: CalendarCheck, label: 'My Bookings',  action: () => navigate('/app/my-bookings') },
+    { icon: Car,           label: 'My Garage',    action: () => navigate('/app/my-garage') },
+    { icon: Package,       label: 'My Orders',    action: () => navigate('/app/orders') },
+    { icon: Heart,         label: 'Wishlist',     action: handleWishlistClick },
+    { icon: MapPin,        label: 'Addresses',    action: handleAddressesClick },
   ];
 
   const supportMenuItems = [

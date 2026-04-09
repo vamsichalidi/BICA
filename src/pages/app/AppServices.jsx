@@ -142,7 +142,7 @@ export default function AppServices() {
 
         {/* ── Book CTA ── */}
         <button
-          onClick={() => navigate('/app/booking')}
+          onClick={() => navigate(`/app/booking?planType=${tab}`)}
           className="w-full bg-[#003A70] text-white font-extrabold py-4 rounded-2xl active:scale-95 transition-transform"
         >
           Book {tab === 'bike' ? 'Bike' : 'Car'} Service →
