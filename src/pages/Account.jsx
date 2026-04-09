@@ -1,5 +1,4 @@
-const { isAuthenticated, user } = base44.auth.useAuth();
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
@@ -16,26 +15,12 @@ import {
 } from '@/components/ui/alert-dialog';
 
 export default function Account() {
+  const { isAuthenticated, user } = base44.auth.useAuth(); // ✅ FIXED
   const navigate = useNavigate();
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteSuccess, setDeleteSuccess] = useState(false);
-
-  useEffect(() => {
-    const checkAuth = async () => {
-      const authenticated = await base44.auth.isAuthenticated();
-      setIsAuthenticated(authenticated);
-      if (authenticated) {
-        const userData = await base44.auth.me();
-        setUser(userData);
-      }
-      setLoading(false);
-    };
-    checkAuth();
-  }, []);
 
   const handleLogout = () => {
     base44.auth.logout(createPageUrl('Home'));
@@ -51,7 +36,7 @@ export default function Account() {
       await base44.functions.invoke('deleteAccount', {});
       setShowDeleteDialog(false);
       setDeleteSuccess(true);
-      // Give user time to read the success message, then log out
+
       setTimeout(() => {
         base44.auth.logout('/');
       }, 2500);
@@ -61,7 +46,8 @@ export default function Account() {
     }
   };
 
-  if (loading) {
+  // ✅ AUTH LOADING STATE FIX
+  if (isAuthenticated === undefined) {
     return (
       <div className="min-h-screen bg-[#F4F4F4]">
         <TopHeader title="My Account" showBack={false} />
@@ -90,12 +76,14 @@ export default function Account() {
       <TopHeader title="My Account" showBack={false} />
 
       <div className="px-4 lg:px-6 py-5 space-y-4 max-w-4xl mx-auto">
-        {/* User Profile Card */}
+
+        {/* Profile */}
         <div className="bg-white rounded-xl p-4">
           <div className="flex items-center gap-4">
             <div className="w-16 h-16 rounded-full bg-[#003A70] flex items-center justify-center">
               <User className="w-8 h-8 text-white" />
             </div>
+
             <div className="flex-1">
               {isAuthenticated ? (
                 <>
@@ -112,27 +100,28 @@ export default function Account() {
               )}
             </div>
           </div>
-          
-          <div className="mt-4">
-  {!isAuthenticated ? (
-    <div className="flex gap-3">
-      <Button onClick={handleLogin}>
-        Sign In
-      </Button>
 
-      <Button onClick={handleLogin} variant="outline">
-        Register
-      </Button>
-    </div>
-  ) : (
-    <div style={{ color: "#003A70", fontWeight: "bold" }}>
-      Welcome {user?.email || "User"}
-    </div>
-  )}
-</div>
+          {/* LOGIN BUTTON FIX */}
+          <div className="mt-4">
+            {!isAuthenticated ? (
+              <div className="flex gap-3">
+                <Button onClick={handleLogin}>
+                  Sign In
+                </Button>
+
+                <Button onClick={handleLogin} variant="outline">
+                  Register
+                </Button>
+              </div>
+            ) : (
+              <div style={{ color: "#003A70", fontWeight: "bold" }}>
+                Welcome {user?.email || "User"}
+              </div>
+            )}
+          </div>
         </div>
 
-        {/* Account Menu */}
+        {/* MENU */}
         <div className="bg-white rounded-xl overflow-hidden">
           {menuItems.map((item, index) => {
             const Icon = item.icon;
@@ -140,7 +129,7 @@ export default function Account() {
               <Link
                 key={item.path}
                 to={createPageUrl(item.path)}
-                className={`flex items-center justify-between p-4 hover:bg-[#F4F4F4] transition-colors ${
+                className={`flex items-center justify-between p-4 hover:bg-[#F4F4F4] ${
                   index !== menuItems.length - 1 ? 'border-b border-gray-100' : ''
                 }`}
               >
@@ -159,9 +148,9 @@ export default function Account() {
           })}
         </div>
 
-        {/* Support Menu */}
+        {/* SUPPORT */}
         <div className="bg-white rounded-xl overflow-hidden">
-          <p className="px-4 py-3 text-xs font-semibold text-[#6B6B6B] uppercase tracking-wide border-b border-gray-100">
+          <p className="px-4 py-3 text-xs font-semibold text-[#6B6B6B] uppercase border-b">
             Support & Legal
           </p>
           {supportItems.map((item, index) => {
@@ -170,13 +159,11 @@ export default function Account() {
               <Link
                 key={item.path}
                 to={createPageUrl(item.path)}
-                className={`flex items-center justify-between p-4 hover:bg-[#F4F4F4] transition-colors ${
-                  index !== supportItems.length - 1 ? 'border-b border-gray-100' : ''
-                }`}
+                className="flex items-center justify-between p-4 hover:bg-[#F4F4F4]"
               >
                 <div className="flex items-center gap-3">
                   <Icon className="w-5 h-5 text-[#6B6B6B]" />
-                  <span className="text-[#1A1A1A]">{item.label}</span>
+                  <span>{item.label}</span>
                 </div>
                 <ChevronRight className="w-5 h-5 text-[#6B6B6B]" />
               </Link>
@@ -184,73 +171,14 @@ export default function Account() {
           })}
         </div>
 
-        {/* Logout Button */}
+        {/* LOGOUT */}
         {isAuthenticated && (
-          <button
-            onClick={handleLogout}
-            className="w-full flex items-center justify-center gap-2 p-4 bg-white rounded-xl text-red-500 font-medium hover:bg-red-50 transition-colors"
-          >
-            <LogOut className="w-5 h-5" />
+          <button onClick={handleLogout} className="w-full p-4 bg-white rounded-xl text-red-500">
             Sign Out
           </button>
         )}
 
-        {/* Delete Account */}
-        {isAuthenticated && (
-          <button
-            onClick={() => setShowDeleteDialog(true)}
-            className="w-full flex items-center justify-center gap-2 p-4 bg-white rounded-xl text-red-400 font-medium hover:bg-red-50 transition-colors text-sm"
-          >
-            <Trash2 className="w-4 h-4" />
-            Delete Account
-          </button>
-        )}
-
-        {/* About */}
-        <div className="text-center py-4">
-          <Link to={createPageUrl('About')} className="text-sm text-[#003A70] font-medium">
-            About BICA
-          </Link>
-          <p className="text-xs text-[#6B6B6B] mt-2">Version 1.0.0</p>
-        </div>
       </div>
-
-      {/* Delete success overlay */}
-      {deleteSuccess && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-white">
-          <div className="text-center px-8">
-            <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
-              <svg className="w-8 h-8 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-              </svg>
-            </div>
-            <h2 className="text-xl font-bold text-[#1A1A1A] mb-2">Account Deleted</h2>
-            <p className="text-[#6B6B6B] text-sm">Your account has been deleted successfully.</p>
-          </div>
-        </div>
-      )}
-
-      {/* Delete Account Confirmation Dialog */}
-      <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete Account?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Are you sure you want to delete your account? This action is permanent and all your data will be removed.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={handleDeleteAccount}
-              disabled={deleting}
-              className="bg-red-600 hover:bg-red-700 text-white"
-            >
-              {deleting ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Yes, Delete My Account'}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </div>
   );
 }
