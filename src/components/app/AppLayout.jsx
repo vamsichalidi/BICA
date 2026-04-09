@@ -64,7 +64,7 @@ export default function AppLayout({ children }) {
           width: 100%;
           display: flex;
           justify-content: center;
-          background: #E5E7EB;
+          background: #F4F4F4;
         }
         .app-shell-inner {
           position: relative;
@@ -72,16 +72,18 @@ export default function AppLayout({ children }) {
           flex-direction: column;
           background: #F4F4F4;
           width: 100%;
-          max-width: 480px;
           min-height: 100dvh;
-          box-shadow: 0 0 40px rgba(0,0,0,0.15);
           overflow-x: hidden;
-          /* Only top safe area — bottom handled by fixed nav */
           padding-top: env(safe-area-inset-top);
         }
-        @media (max-width: 480px) {
-          .app-shell-outer { background: #F4F4F4; }
-          .app-shell-inner { max-width: 100%; box-shadow: none; }
+        /* On wider screens, centre content with a max-width but don't restrict the app */
+        @media (min-width: 1024px) {
+          .app-shell-outer { background: #E5E7EB; }
+          .app-shell-inner {
+            max-width: 900px;
+            box-shadow: 0 0 40px rgba(0,0,0,0.12);
+            border-radius: 0;
+          }
         }
         @keyframes appPageIn {
           from { opacity: 0; transform: translateX(18px); }
@@ -98,11 +100,6 @@ export default function AppLayout({ children }) {
           position: relative;
         }
         .app-shell-inner * { -webkit-tap-highlight-color: transparent; }
-        .app-shell-inner button,
-        .app-shell-inner a { min-height: 44px; touch-action: manipulation; }
-        .app-shell-inner input,
-        .app-shell-inner select,
-        .app-shell-inner textarea { min-height: 48px; font-size: 16px !important; touch-action: manipulation; }
         .app-shell-inner button:active,
         .app-shell-inner a:active { opacity: 0.75; transform: scale(0.97); transition: transform 0.1s ease, opacity 0.1s ease; }
         /* Allow text selection where content warrants it */
