@@ -5,7 +5,7 @@ import { CartProvider } from '@/components/cart/CartContext';
 
 // Tab routes to keep alive (mounted but hidden when inactive)
 const KEEP_ALIVE_ROUTES = ['/app/home', '/app/services', '/app/my-garage', '/app/location', '/app/more'];
-const HIDE_NAV_ROUTES   = ['/app/booking', '/app/product'];
+const HIDE_NAV_ROUTES   = ['/app/booking', '/app/product', '/app/plan-details'];
 
 // Normalise /app → /app/home
 function normalisePath(p) {
@@ -84,11 +84,11 @@ export default function AppLayout({ children }) {
           .app-shell-inner { max-width: 100%; box-shadow: none; }
         }
         @keyframes appPageIn {
-          from { opacity: 0; transform: translateY(12px); }
-          to   { opacity: 1; transform: translateY(0); }
+          from { opacity: 0; transform: translateX(18px); }
+          to   { opacity: 1; transform: translateX(0); }
         }
         .app-page-enter {
-          animation: appPageIn 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+          animation: appPageIn 0.22s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
         }
         .app-main {
           flex: 1;
@@ -99,8 +99,12 @@ export default function AppLayout({ children }) {
         }
         .app-shell-inner * { -webkit-tap-highlight-color: transparent; }
         .app-shell-inner button,
-        .app-shell-inner a { min-height: 48px; }
-        .app-shell-inner button:active { transform: scale(0.97); transition: transform 0.1s ease; }
+        .app-shell-inner a { min-height: 44px; touch-action: manipulation; }
+        .app-shell-inner input,
+        .app-shell-inner select,
+        .app-shell-inner textarea { min-height: 48px; font-size: 16px !important; touch-action: manipulation; }
+        .app-shell-inner button:active,
+        .app-shell-inner a:active { opacity: 0.75; transform: scale(0.97); transition: transform 0.1s ease, opacity 0.1s ease; }
         /* Allow text selection where content warrants it */
         .app-shell-inner p,
         .app-shell-inner span,
