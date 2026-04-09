@@ -112,23 +112,23 @@ export default function Account() {
             </div>
           </div>
           
-          {!isAuthenticated && (
-            <div className="mt-4 flex gap-3">
-              <Button 
-                onClick={handleLogin}
-                className="flex-1 h-11 bg-[#003A70] hover:bg-[#002855] text-white font-semibold"
-              >
-                Sign In
-              </Button>
-              <Button 
-                onClick={handleLogin}
-                variant="outline"
-                className="flex-1 h-11 border-[#003A70] text-[#003A70] font-semibold"
-              >
-                Register
-              </Button>
-            </div>
-          )}
+          <div className="mt-4">
+  {!isAuthenticated ? (
+    <div className="flex gap-3">
+      <Button onClick={handleLogin}>
+        Sign In
+      </Button>
+
+      <Button onClick={handleLogin} variant="outline">
+        Register
+      </Button>
+    </div>
+  ) : (
+    <div style={{ color: "#003A70", fontWeight: "bold" }}>
+      Welcome {user?.email || "User"}
+    </div>
+  )}
+</div>
         </div>
 
         {/* Account Menu */}
