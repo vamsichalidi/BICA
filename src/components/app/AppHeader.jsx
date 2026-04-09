@@ -4,7 +4,7 @@ import { ChevronLeft, ShoppingCart, Search } from 'lucide-react';
 import { useCartContext } from '@/components/cart/CartContext';
 
 // Tab roots — these are the main nav destinations (no back button)
-const TAB_ROOTS = ['/app', '/app/home', '/app/services', '/app/my-garage', '/app/location', '/app/more'];
+const TAB_ROOTS = ['/', '/app', '/app/home', '/app/services', '/app/my-garage', '/app/location', '/app/more'];
 
 export default function AppHeader({ title, showBack, showSearch = false, right = null }) {
   const navigate = useNavigate();
