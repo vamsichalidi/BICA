@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { CalendarCheck, Clock, MapPin, Car, Loader2, Wrench, Phone } from 'lucide-react';
 import AppHeader from '@/components/app/AppHeader';
 
@@ -15,6 +15,7 @@ const STATUS_CONFIG = {
 
 export default function AppMyBookings() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [isAuth, setIsAuth] = useState(false);
   const [checkingAuth, setCheckingAuth] = useState(true);
 
@@ -24,6 +25,15 @@ export default function AppMyBookings() {
       setCheckingAuth(false);
     });
   }, []);
+
+  // Real-time subscription — reflect admin status updates instantly
+  useEffect(() => {
+    if (!isAuth) return;
+    const unsub = base44.entities.Booking.subscribe(() => {
+      queryClient.invalidateQueries({ queryKey: ['app-all-bookings'] });
+    });
+    return unsub;
+  }, [isAuth, queryClient]);
 
   const { data: bookings = [], isLoading } = useQuery({
     queryKey: ['app-all-bookings'],

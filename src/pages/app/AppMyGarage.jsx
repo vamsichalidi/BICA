@@ -199,6 +199,15 @@ export default function AppMyGarage() {
     enabled: isAuth,
   });
 
+  // Real-time subscription — reflect admin status updates instantly
+  useEffect(() => {
+    if (!isAuth) return;
+    const unsub = base44.entities.Booking.subscribe(() => {
+      queryClient.invalidateQueries({ queryKey: ['my-garage-bookings'] });
+    });
+    return unsub;
+  }, [isAuth, queryClient]);
+
   const upcoming = bookings.filter(b => UPCOMING.includes(b.status));
   const history  = bookings.filter(b => PAST.includes(b.status));
   const atLimit  = vehicles.length >= MAX_VEHICLES;
