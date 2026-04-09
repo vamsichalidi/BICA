@@ -13,7 +13,8 @@ export default function AppHeader({ title, showBack, showSearch = false, right =
 
   // Auto-detect back button: show it on any route deeper than a tab root
   // unless caller explicitly sets showBack=false
-  const autoBack = !TAB_ROOTS.includes(location.pathname);
+  const isHome = location.pathname === '/' || location.pathname === '/app/home';
+const autoBack = !isHome;
   const displayBack = showBack !== undefined ? showBack : autoBack;
 
   return (
