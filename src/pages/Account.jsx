@@ -41,7 +41,7 @@ export default function Account() {
   };
 
   const handleLogin = () => {
-    base44.auth.redirectToLogin(createPageUrl('Home'));
+    base44.auth.redirectToLogin(window.location.href);
   };
 
   const handleDeleteAccount = async () => {
