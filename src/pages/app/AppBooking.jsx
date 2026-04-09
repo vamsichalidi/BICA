@@ -4,6 +4,7 @@ import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { Search, Loader2, CheckCircle2, ChevronLeft, Car, Bike, Phone, CalendarCheck, MapPin, AlertCircle, Navigation } from 'lucide-react';
 import { useAppVehicle } from '@/lib/useAppVehicle';
+import BrandModelSelector from '@/components/vehicle/BrandModelSelector';
 
 // Tier pricing (mirrors CarServiceCombos export so we don't create a circular dep)
 const TIER_PRICING = {
@@ -78,8 +79,11 @@ export default function AppBooking() {
   const [lookupError, setLookupError] = useState('');
   const [vehicle, setVehicle] = useState(savedVehicle || null);
   const [showManual, setShowManual] = useState(false);
-  const [manualVehicleType, setManualVehicleType] = useState(null);
-  const [manualForm, setManualForm] = useState({ make: '', model: '', fuel: 'Petrol', engineCC: '' });
+  const [manualVehicleType, setManualVehicleType] = useState('car');
+  const [manualBrand, setManualBrand] = useState('');
+  const [manualModel, setManualModel] = useState('');
+  const [manualFuel, setManualFuel] = useState('Petrol');
+  const [manualCC, setManualCC] = useState('');
 
   // plan state
   const [selectedCombo, setSelectedCombo] = useState(null);
@@ -222,8 +226,8 @@ export default function AppBooking() {
   };
 
   const applyManualVehicle = () => {
-    const cc = Number(manualForm.engineCC) || (manualVehicleType === 'bike' ? 150 : 1200);
-    const v = { make: manualForm.make || 'Manual', model: manualForm.model || 'Vehicle', fuel: manualForm.fuel, engineCC: cc, vehicleType: manualVehicleType };
+    const cc = Number(manualCC) || (manualVehicleType === 'bike' ? 150 : 1200);
+    const v = { make: manualBrand || 'Manual', model: manualModel || 'Vehicle', fuel: manualFuel, engineCC: cc, vehicleType: manualVehicleType };
     setVehicle(v);
     persistVehicle(v);
     setBookingVehicleType(manualVehicleType);
@@ -479,51 +483,26 @@ export default function AppBooking() {
             {/* Manual vehicle selector */}
             {showManual && (
               <div className="bg-white rounded-2xl p-5 shadow-sm space-y-4">
-                <p className="font-extrabold text-[#1A1A1A] text-sm">Select Vehicle Type</p>
-                <div className="grid grid-cols-2 gap-3">
-                  {[
-                    { type: 'car',  label: 'Car',  Icon: Car },
-                    { type: 'bike', label: 'Bike', Icon: Bike },
-                  ].map(({ type, label, Icon }) => (
-                    <button
-                      key={type}
-                      onClick={() => setManualVehicleType(type)}
-                      className="flex flex-col items-center gap-2 py-4 rounded-xl border-2 transition-all"
-                      style={{
-                        borderColor: manualVehicleType === type ? BLUE : '#E5E7EB',
-                        background: manualVehicleType === type ? '#EBF2FF' : 'white',
-                      }}
-                    >
-                      <Icon size={28} color={manualVehicleType === type ? BLUE : '#9CA3AF'} />
-                      <span className="text-sm font-extrabold" style={{ color: manualVehicleType === type ? BLUE : '#6B6B6B' }}>{label}</span>
-                    </button>
-                  ))}
-                </div>
-
-                {manualVehicleType && (
-                  <div className="space-y-3 pt-2">
-                    <FieldInput placeholder="Brand (e.g. Maruti, Honda)" value={manualForm.make} onChange={e => setManualForm(p => ({ ...p, make: e.target.value }))} />
-                    <FieldInput placeholder="Model (e.g. Swift, Activa)" value={manualForm.model} onChange={e => setManualForm(p => ({ ...p, model: e.target.value }))} />
-                    <div className="grid grid-cols-2 gap-3">
-                      <select
-                        value={manualForm.fuel}
-                        onChange={e => setManualForm(p => ({ ...p, fuel: e.target.value }))}
-                        className="h-13 rounded-2xl border-2 border-gray-200 focus:border-[#003A70] px-4 outline-none bg-white text-[#1A1A1A]"
-                        style={{ fontSize: 16 }}
-                      >
-                        {['Petrol', 'Diesel', 'CNG', 'Electric', 'Hybrid'].map(f => <option key={f}>{f}</option>)}
-                      </select>
-                      <FieldInput placeholder="Engine CC" value={manualForm.engineCC} onChange={e => setManualForm(p => ({ ...p, engineCC: e.target.value }))} type="number" />
-                    </div>
-                    <button
-                      onClick={applyManualVehicle}
-                      disabled={!manualForm.make || !manualForm.model}
-                      className="w-full bg-[#003A70] text-white font-extrabold py-4 rounded-2xl disabled:opacity-40 active:scale-[0.97] transition-transform"
-                    >
-                      Continue with this vehicle
-                    </button>
-                  </div>
-                )}
+                <p className="font-extrabold text-[#1A1A1A] text-sm">Select Your Vehicle</p>
+                <BrandModelSelector
+                  vehicleType={manualVehicleType}
+                  onVehicleTypeChange={(t) => { setManualVehicleType(t); setManualBrand(''); setManualModel(''); }}
+                  brand={manualBrand}
+                  onBrandChange={setManualBrand}
+                  model={manualModel}
+                  onModelChange={setManualModel}
+                  fuel={manualFuel}
+                  onFuelChange={setManualFuel}
+                  engineCC={manualCC}
+                  onEngineCCChange={setManualCC}
+                />
+                <button
+                  onClick={applyManualVehicle}
+                  disabled={!manualBrand || !manualModel}
+                  className="w-full bg-[#003A70] text-white font-extrabold py-4 rounded-2xl disabled:opacity-40 active:scale-[0.97] transition-transform"
+                >
+                  Continue with this vehicle
+                </button>
               </div>
             )}
           </div>

@@ -7,6 +7,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Search, Loader2, Car, Bike, Edit2, CheckCircle2, ChevronRight } from 'lucide-react';
 import { useAppVehicle } from '@/lib/useAppVehicle';
+import BrandModelSelector from '@/components/vehicle/BrandModelSelector';
 
 const BLUE   = '#003A70';
 const YELLOW = '#FFD100';
@@ -22,7 +23,10 @@ export default function VehicleLookupCard({ vehicleType = 'car', onVehicleFound 
   const [error, setError]             = useState('');
   const [showManual, setShowManual]   = useState(false);
   const [manualVType, setManualVType] = useState(vehicleType);
-  const [manual, setManual]           = useState({ make: '', model: '', fuel: 'Petrol', engineCC: '' });
+  const [manualBrand, setManualBrand] = useState('');
+  const [manualModel, setManualModel] = useState('');
+  const [manualFuel, setManualFuel]   = useState('Petrol');
+  const [manualCC, setManualCC]       = useState('');
   const debounceRef = useRef(null);
 
   // Reset error when tab changes
@@ -84,8 +88,8 @@ export default function VehicleLookupCard({ vehicleType = 'car', onVehicleFound 
   useEffect(() => () => { if (debounceRef.current) clearTimeout(debounceRef.current); }, []);
 
   const applyManual = () => {
-    const cc = Number(manual.engineCC) || (manualVType === 'bike' ? 150 : 1200);
-    const v = { make: manual.make || 'Manual', model: manual.model || 'Vehicle', fuel: manual.fuel, engineCC: cc, vehicleType: manualVType };
+    const cc = Number(manualCC) || (manualVType === 'bike' ? 150 : 1200);
+    const v = { make: manualBrand || 'Manual', model: manualModel || 'Vehicle', fuel: manualFuel, engineCC: cc, vehicleType: manualVType };
     setVehicle(v);
     onVehicleFound?.(v);
   };
@@ -172,59 +176,21 @@ export default function VehicleLookupCard({ vehicleType = 'car', onVehicleFound 
 
       {showManual && (
         <div className="space-y-3 pt-1">
-          {/* Vehicle type selector */}
-          <div className="grid grid-cols-2 gap-3">
-            {[{ t: 'car', label: 'Car', Icon: Car }, { t: 'bike', label: 'Bike', Icon: Bike }].map(({ t, label, Icon }) => (
-              <button
-                key={t}
-                onClick={() => setManualVType(t)}
-                className="flex flex-col items-center gap-2 py-4 rounded-xl border-2 transition-all"
-                style={{
-                  borderColor: manualVType === t ? BLUE : '#E5E7EB',
-                  background:  manualVType === t ? '#EBF2FF' : 'white',
-                }}
-              >
-                <Icon size={26} color={manualVType === t ? BLUE : '#9CA3AF'} />
-                <span className="text-sm font-extrabold" style={{ color: manualVType === t ? BLUE : '#6B6B6B' }}>{label}</span>
-              </button>
-            ))}
-          </div>
-
-          <input
-            placeholder="Brand (e.g. Maruti, Honda)"
-            value={manual.make}
-            onChange={e => setManual(p => ({ ...p, make: e.target.value }))}
-            className="w-full h-12 rounded-2xl border-2 border-gray-200 focus:border-[#003A70] px-4 outline-none bg-white text-[#1A1A1A] placeholder-gray-400"
-            style={{ fontSize: 16 }}
+          <BrandModelSelector
+            vehicleType={manualVType}
+            onVehicleTypeChange={(t) => { setManualVType(t); setManualBrand(''); setManualModel(''); }}
+            brand={manualBrand}
+            onBrandChange={setManualBrand}
+            model={manualModel}
+            onModelChange={setManualModel}
+            fuel={manualFuel}
+            onFuelChange={setManualFuel}
+            engineCC={manualCC}
+            onEngineCCChange={setManualCC}
           />
-          <input
-            placeholder="Model (e.g. Swift, Activa)"
-            value={manual.model}
-            onChange={e => setManual(p => ({ ...p, model: e.target.value }))}
-            className="w-full h-12 rounded-2xl border-2 border-gray-200 focus:border-[#003A70] px-4 outline-none bg-white text-[#1A1A1A] placeholder-gray-400"
-            style={{ fontSize: 16 }}
-          />
-          <div className="grid grid-cols-2 gap-3">
-            <select
-              value={manual.fuel}
-              onChange={e => setManual(p => ({ ...p, fuel: e.target.value }))}
-              className="h-12 rounded-2xl border-2 border-gray-200 focus:border-[#003A70] px-4 outline-none bg-white text-[#1A1A1A]"
-              style={{ fontSize: 16 }}
-            >
-              {['Petrol', 'Diesel', 'CNG', 'Electric', 'Hybrid'].map(f => <option key={f}>{f}</option>)}
-            </select>
-            <input
-              placeholder="Engine CC"
-              value={manual.engineCC}
-              onChange={e => setManual(p => ({ ...p, engineCC: e.target.value }))}
-              type="number"
-              className="h-12 rounded-2xl border-2 border-gray-200 focus:border-[#003A70] px-4 outline-none bg-white text-[#1A1A1A] placeholder-gray-400"
-              style={{ fontSize: 16 }}
-            />
-          </div>
           <button
             onClick={applyManual}
-            disabled={!manual.make || !manual.model}
+            disabled={!manualBrand || !manualModel}
             className="w-full bg-[#003A70] text-white font-extrabold py-3.5 rounded-2xl disabled:opacity-40 active:scale-[0.97] transition-transform"
           >
             Continue with this vehicle
