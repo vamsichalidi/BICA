@@ -2,21 +2,16 @@ import { Toaster } from "@/components/ui/toaster"
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
 import NavigationTracker from '@/lib/NavigationTracker'
-import AppStandaloneGate from '@/components/AppStandaloneGate'
-import DomainRouter from '@/components/DomainRouter'
+import InstallBanner from '@/components/InstallBanner'
 import { pagesConfig } from './pages.config'
-import { BrowserRouter as Router, Route, Routes, Navigate, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
-import { AuthProvider, useAuth } from '@/lib/AuthContext';
-import UserNotRegisteredError from '@/components/UserNotRegisteredError';
+import { AuthProvider } from '@/lib/AuthContext';
 import AdminOilConfig from './pages/AdminOilConfig';
 import AdminServiceAreas from './pages/AdminServiceAreas';
 import AdminBookingSchedule from './pages/AdminBookingSchedule';
 
-// Website pages
-import WebsiteHome from './pages/WebsiteHome';
-
-// App (mobile) pages
+// App (mobile/web) pages
 import AppLayout from './components/app/AppLayout';
 import AppHome from './pages/app/AppHome';
 import AppServices from './pages/app/AppServices';
@@ -38,83 +33,65 @@ import AppAccount from './pages/app/AppAccount';
 import AppWishlist from './pages/app/AppWishlist';
 import AppAddresses from './pages/app/AppAddresses';
 
-const { Pages, Layout, mainPage } = pagesConfig;
-const mainPageKey = mainPage ?? Object.keys(Pages)[0];
-const MainPage = mainPageKey ? Pages[mainPageKey] : <></>;
+const { Pages, Layout } = pagesConfig;
 
 const LayoutWrapper = ({ children, currentPageName }) => Layout ?
   <Layout currentPageName={currentPageName}>{children}</Layout>
   : <>{children}</>;
 
-// Route guard for admin and special pages
-function RouteGuard({ children }) {
-  // Domain routing handles /app vs website separation
-  // This guard just preserves admin/special page access
-  return children;
-}
+const AppRoutes = () => (
+  <Routes>
+    {/* Root → App Home (unified hybrid experience) */}
+    <Route path="/" element={<AppLayout><AppHome /></AppLayout>} />
+    <Route path="/app" element={<AppLayout><AppHome /></AppLayout>} />
+    <Route path="/app/home" element={<AppLayout><AppHome /></AppLayout>} />
+    <Route path="/app/services" element={<AppLayout><AppServices /></AppLayout>} />
+    <Route path="/app/booking" element={<AppLayout><AppBooking /></AppLayout>} />
+    <Route path="/app/my-bookings" element={<AppLayout><AppMyBookings /></AppLayout>} />
+    <Route path="/app/my-garage" element={<AppLayout><AppMyGarage /></AppLayout>} />
+    <Route path="/app/location" element={<AppLayout><AppLocation /></AppLayout>} />
+    <Route path="/app/more" element={<AppLayout><AppMore /></AppLayout>} />
+    <Route path="/app/categories" element={<AppLayout><AppCategories /></AppLayout>} />
+    <Route path="/app/products/:slug" element={<AppLayout><AppProductList /></AppLayout>} />
+    <Route path="/app/cart" element={<AppLayout><AppCart /></AppLayout>} />
+    <Route path="/app/product/:id" element={<AppLayout><AppProductDetail /></AppLayout>} />
+    <Route path="/app/plan-details" element={<AppLayout><AppPlanDetails /></AppLayout>} />
+    <Route path="/app/orders" element={<AppLayout><AppOrders /></AppLayout>} />
+    <Route path="/app/help" element={<AppLayout><AppHelp /></AppLayout>} />
+    <Route path="/app/terms" element={<AppLayout><AppTerms /></AppLayout>} />
+    <Route path="/app/privacy" element={<AppLayout><AppPrivacy /></AppLayout>} />
+    <Route path="/app/account" element={<AppLayout><AppAccount /></AppLayout>} />
+    <Route path="/app/wishlist" element={<AppLayout><AppWishlist /></AppLayout>} />
+    <Route path="/app/addresses" element={<AppLayout><AppAddresses /></AppLayout>} />
 
-const AppRoutes = () => {
-  return (
-    <Routes>
-      <Route path="/" element={<WebsiteHome />} />
-      {Object.entries(Pages).map(([path, Page]) => (
-        <Route
-          key={path}
-          path={`/${path}`}
-          element={
-            <LayoutWrapper currentPageName={path}>
-              <Page />
-            </LayoutWrapper>
-          }
-        />
-      ))}
-      <Route path="/AdminOilConfig" element={<LayoutWrapper currentPageName="AdminOilConfig"><AdminOilConfig /></LayoutWrapper>} />
-      <Route path="/AdminServiceAreas" element={<LayoutWrapper currentPageName="AdminServiceAreas"><AdminServiceAreas /></LayoutWrapper>} />
-      <Route path="/AdminBookingSchedule" element={<LayoutWrapper currentPageName="AdminBookingSchedule"><AdminBookingSchedule /></LayoutWrapper>} />
+    {/* Legacy website/admin routes */}
+    {Object.entries(Pages).map(([path, Page]) => (
+      <Route
+        key={path}
+        path={`/${path}`}
+        element={<LayoutWrapper currentPageName={path}><Page /></LayoutWrapper>}
+      />
+    ))}
+    <Route path="/AdminOilConfig" element={<LayoutWrapper currentPageName="AdminOilConfig"><AdminOilConfig /></LayoutWrapper>} />
+    <Route path="/AdminServiceAreas" element={<LayoutWrapper currentPageName="AdminServiceAreas"><AdminServiceAreas /></LayoutWrapper>} />
+    <Route path="/AdminBookingSchedule" element={<LayoutWrapper currentPageName="AdminBookingSchedule"><AdminBookingSchedule /></LayoutWrapper>} />
 
-      {/* ── Mobile App Routes — own layout, no website wrapper ── */}
-      <Route path="/app" element={<AppLayout><AppHome /></AppLayout>} />
-      <Route path="/app/home" element={<AppLayout><AppHome /></AppLayout>} />
-      <Route path="/app/services" element={<AppLayout><AppServices /></AppLayout>} />
-      <Route path="/app/booking" element={<AppLayout><AppBooking /></AppLayout>} />
-      <Route path="/app/my-bookings" element={<AppLayout><AppMyBookings /></AppLayout>} />
-      <Route path="/app/my-garage" element={<AppLayout><AppMyGarage /></AppLayout>} />
-      <Route path="/app/location" element={<AppLayout><AppLocation /></AppLayout>} />
-      <Route path="/app/more" element={<AppLayout><AppMore /></AppLayout>} />
-      <Route path="/app/categories" element={<AppLayout><AppCategories /></AppLayout>} />
-      <Route path="/app/products/:slug" element={<AppLayout><AppProductList /></AppLayout>} />
-      <Route path="/app/cart" element={<AppLayout><AppCart /></AppLayout>} />
-      <Route path="/app/product/:id" element={<AppLayout><AppProductDetail /></AppLayout>} />
-      <Route path="/app/plan-details" element={<AppLayout><AppPlanDetails /></AppLayout>} />
-      <Route path="/app/orders" element={<AppLayout><AppOrders /></AppLayout>} />
-      <Route path="/app/help" element={<AppLayout><AppHelp /></AppLayout>} />
-      <Route path="/app/terms" element={<AppLayout><AppTerms /></AppLayout>} />
-      <Route path="/app/privacy" element={<AppLayout><AppPrivacy /></AppLayout>} />
-      <Route path="/app/account" element={<AppLayout><AppAccount /></AppLayout>} />
-      <Route path="/app/wishlist" element={<AppLayout><AppWishlist /></AppLayout>} />
-      <Route path="/app/addresses" element={<AppLayout><AppAddresses /></AppLayout>} />
-
-      <Route path="*" element={<PageNotFound />} />
-    </Routes>
-  );
-};
-
+    <Route path="*" element={<PageNotFound />} />
+  </Routes>
+);
 
 function App() {
   return (
-    <AppStandaloneGate websiteUrl="https://your-website.com">
-      <AuthProvider>
-        <QueryClientProvider client={queryClientInstance}>
-          <Router>
-            <DomainRouter>
-              <NavigationTracker />
-              <AppRoutes />
-            </DomainRouter>
-          </Router>
-          <Toaster />
-        </QueryClientProvider>
-      </AuthProvider>
-    </AppStandaloneGate>
+    <AuthProvider>
+      <QueryClientProvider client={queryClientInstance}>
+        <Router>
+          <NavigationTracker />
+          <AppRoutes />
+          <InstallBanner />
+        </Router>
+        <Toaster />
+      </QueryClientProvider>
+    </AuthProvider>
   );
 }
 
