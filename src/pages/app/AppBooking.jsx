@@ -378,18 +378,18 @@ export default function AppBooking() {
             <p className="text-[#6B6B6B] text-sm mb-8">{selectedDate} {selectedTime && `at ${selectedTime}`}</p>
           )}
           <div className="w-full space-y-3">
-            <a
-              href="tel:+919999999999"
+            <button
+              onClick={() => navigate('/app/my-garage')}
               className="w-full flex items-center justify-center gap-2 bg-[#003A70] text-white font-extrabold py-4 rounded-2xl active:scale-95 transition-transform"
+            >
+              <CalendarCheck size={16} /> View My Garage & Bookings
+            </button>
+            <a
+              href="tel:+918008008008"
+              className="w-full flex items-center justify-center gap-2 bg-white border-2 border-[#003A70] text-[#003A70] font-extrabold py-4 rounded-2xl active:scale-95 transition-transform"
             >
               <Phone size={16} /> Call Support
             </a>
-            <button
-              onClick={() => navigate('/app/my-bookings')}
-              className="w-full flex items-center justify-center gap-2 bg-white border-2 border-[#003A70] text-[#003A70] font-extrabold py-4 rounded-2xl active:scale-95 transition-transform"
-            >
-              <CalendarCheck size={16} /> View Bookings
-            </button>
             <button
               onClick={() => navigate('/app/home')}
               className="w-full text-[#6B6B6B] font-semibold py-3 text-sm"
