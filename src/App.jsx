@@ -10,6 +10,7 @@ import { AuthProvider } from '@/lib/AuthContext';
 import AdminOilConfig from './pages/AdminOilConfig';
 import AdminServiceAreas from './pages/AdminServiceAreas';
 import AdminBookingSchedule from './pages/AdminBookingSchedule';
+import AdminVehicleMakes from './pages/AdminVehicleMakes';
 
 // App (mobile/web) pages
 import AppLayout from './components/app/AppLayout';
@@ -75,6 +76,7 @@ const AppRoutes = () => (
     <Route path="/AdminOilConfig" element={<LayoutWrapper currentPageName="AdminOilConfig"><AdminOilConfig /></LayoutWrapper>} />
     <Route path="/AdminServiceAreas" element={<LayoutWrapper currentPageName="AdminServiceAreas"><AdminServiceAreas /></LayoutWrapper>} />
     <Route path="/AdminBookingSchedule" element={<LayoutWrapper currentPageName="AdminBookingSchedule"><AdminBookingSchedule /></LayoutWrapper>} />
+    <Route path="/AdminVehicleMakes" element={<LayoutWrapper currentPageName="AdminVehicleMakes"><AdminVehicleMakes /></LayoutWrapper>} />
 
     <Route path="*" element={<PageNotFound />} />
   </Routes>

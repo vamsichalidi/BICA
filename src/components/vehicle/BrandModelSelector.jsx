@@ -1,14 +1,15 @@
 /**
  * Searchable brand + model dropdown selector.
+ * Fetches vehicle data live from the VehicleMake entity (admin-managed).
  * Used in both AppBooking and VehicleLookupCard manual entry.
  */
 import React, { useState, useRef, useEffect } from 'react';
-import { Car, Bike, ChevronDown, Search, X } from 'lucide-react';
-import { getAllBrandNames, getModelsForBrand } from '@/lib/vehicleData';
+import { Car, Bike, ChevronDown, Search, X, Loader2 } from 'lucide-react';
+import { fetchVehicleData, getBrandsFromData, getModelsFromData } from '@/lib/vehicleData';
 
 const BLUE = '#003A70';
 
-function SearchableDropdown({ options, value, onChange, placeholder, disabled }) {
+function SearchableDropdown({ options, value, onChange, placeholder, disabled, loading }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const ref = useRef(null);
@@ -31,15 +32,18 @@ function SearchableDropdown({ options, value, onChange, placeholder, disabled })
     <div ref={ref} className="relative w-full">
       <button
         type="button"
-        onClick={() => { if (!disabled) setOpen(v => !v); }}
-        disabled={disabled}
-        className="w-full h-12 rounded-2xl border-2 border-gray-200 focus:border-[#003A70] px-4 outline-none bg-white text-[#1A1A1A] flex items-center justify-between transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        onClick={() => { if (!disabled && !loading) setOpen(v => !v); }}
+        disabled={disabled || loading}
+        className="w-full h-12 rounded-2xl border-2 border-gray-200 px-4 outline-none bg-white text-[#1A1A1A] flex items-center justify-between transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         style={{ fontSize: 16, borderColor: open ? BLUE : undefined }}
       >
         <span className={value ? 'text-[#1A1A1A] font-semibold' : 'text-gray-400'}>
           {value || placeholder}
         </span>
-        <ChevronDown size={16} className={`text-gray-400 transition-transform ${open ? 'rotate-180' : ''}`} />
+        {loading
+          ? <Loader2 size={16} className="text-gray-400 animate-spin shrink-0" />
+          : <ChevronDown size={16} className={`text-gray-400 transition-transform shrink-0 ${open ? 'rotate-180' : ''}`} />
+        }
       </button>
 
       {open && (
@@ -84,13 +88,30 @@ function SearchableDropdown({ options, value, onChange, placeholder, disabled })
   );
 }
 
-export default function BrandModelSelector({ vehicleType, onVehicleTypeChange, brand, onBrandChange, model, onModelChange, fuel, onFuelChange, engineCC, onEngineCCChange, showVehicleTypeToggle = true }) {
-  const brands = getAllBrandNames(vehicleType);
-  const models = brand ? getModelsForBrand(vehicleType, brand) : [];
+export default function BrandModelSelector({
+  vehicleType, onVehicleTypeChange,
+  brand, onBrandChange,
+  model, onModelChange,
+  fuel, onFuelChange,
+  engineCC, onEngineCCChange,
+  showVehicleTypeToggle = true,
+}) {
+  const [vehicleData, setVehicleData] = useState(null);
+  const [loadingData, setLoadingData] = useState(true);
+
+  useEffect(() => {
+    setLoadingData(true);
+    fetchVehicleData()
+      .then(setVehicleData)
+      .finally(() => setLoadingData(false));
+  }, []);
+
+  const brands = vehicleData ? getBrandsFromData(vehicleData, vehicleType) : [];
+  const models = (vehicleData && brand) ? getModelsFromData(vehicleData, vehicleType, brand) : [];
 
   const handleBrandChange = (b) => {
     onBrandChange(b);
-    onModelChange(''); // reset model when brand changes
+    onModelChange('');
   };
 
   const handleVehicleTypeChange = (t) => {
@@ -127,7 +148,8 @@ export default function BrandModelSelector({ vehicleType, onVehicleTypeChange, b
         options={brands}
         value={brand}
         onChange={handleBrandChange}
-        placeholder="Select Brand"
+        placeholder={loadingData ? 'Loading brands…' : 'Select Brand'}
+        loading={loadingData}
       />
 
       {/* Model dropdown */}
@@ -136,24 +158,24 @@ export default function BrandModelSelector({ vehicleType, onVehicleTypeChange, b
         value={model}
         onChange={onModelChange}
         placeholder={brand ? 'Select Model' : 'Select brand first'}
-        disabled={!brand}
+        disabled={!brand || loadingData}
       />
 
-      {/* Not listed link */}
-      {brand && models.length > 0 && (
+      {/* Manual model entry fallback */}
+      {brand && !loadingData && models.length > 0 && (
         <p className="text-xs text-center text-gray-400">
           Not listed?{' '}
           <button
             type="button"
             className="text-[#003A70] font-semibold underline"
-            onClick={() => { onModelChange('Other'); }}
+            onClick={() => onModelChange('Other')}
           >
             Enter manually
           </button>
         </p>
       )}
 
-      {/* Fuel + Engine CC row */}
+      {/* Fuel + Engine CC */}
       <div className="grid grid-cols-2 gap-3">
         <select
           value={fuel}

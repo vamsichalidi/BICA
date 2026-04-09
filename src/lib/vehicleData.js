@@ -1,47 +1,54 @@
-// Shared brand → model mapping used across website and app
+/**
+ * Vehicle data helpers — all brand/model data comes from the VehicleMake entity
+ * managed by the admin dashboard. No static data here.
+ *
+ * Use the useVehicleData() hook in components, or call fetchVehicleData() directly.
+ */
+import { base44 } from '@/api/base44Client';
 
-export const CAR_BRANDS = {
-  'Maruti Suzuki': ['Swift', 'Baleno', 'Alto', 'WagonR', 'Dzire', 'Brezza', 'Ertiga', 'Ciaz', 'Ignis'],
-  'Hyundai': ['i10', 'i20', 'Creta', 'Venue', 'Verna', 'Aura'],
-  'Tata': ['Nexon', 'Punch', 'Tiago', 'Altroz', 'Harrier', 'Safari'],
-  'Mahindra': ['Scorpio', 'Thar', 'XUV300', 'XUV700', 'Bolero'],
-  'Toyota': ['Innova', 'Fortuner', 'Glanza', 'Urban Cruiser'],
-  'Honda': ['City', 'Amaze', 'Jazz', 'Civic'],
-  'Kia': ['Seltos', 'Sonet'],
-  'Renault': ['Kwid', 'Triber', 'Duster'],
-  'Nissan': ['Magnite'],
-  'Volkswagen': ['Polo', 'Vento', 'Taigun'],
-  'Skoda': ['Rapid', 'Octavia', 'Kushaq'],
-  'MG': ['Hector', 'Astor'],
-  'Ford': ['EcoSport', 'Endeavour'],
-};
+let _cache = null;
 
-export const BIKE_BRANDS = {
-  'Hero': ['Splendor', 'HF Deluxe', 'Passion'],
-  'Honda': ['Activa', 'Shine', 'Dio'],
-  'Bajaj': ['Pulsar', 'Avenger', 'Dominar'],
-  'TVS': ['Apache', 'Jupiter', 'NTorq'],
-  'Royal Enfield': ['Classic 350', 'Bullet', 'Meteor'],
-  'Yamaha': ['R15', 'FZ', 'MT-15'],
-  'Suzuki': ['Access', 'Gixxer'],
-  'KTM': ['Duke', 'RC'],
-  'Kawasaki': ['Ninja'],
-  'BMW Motorrad': ['G310R'],
-  'Ducati': ['Monster'],
-  'Triumph': ['Street Twin'],
-  'Ola Electric': ['S1', 'S1 Pro'],
-  'Ather': ['450X'],
-};
+/**
+ * Fetch all active VehicleMake records and return a structured map.
+ * Results are cached in-memory for the session lifetime to avoid redundant DB calls.
+ * Returns: { car: { BrandName: ['Model1','Model2'] }, bike: { ... } }
+ */
+export async function fetchVehicleData() {
+  if (_cache) return _cache;
 
-export function getBrandsForType(vehicleType) {
-  return vehicleType === 'bike' ? BIKE_BRANDS : CAR_BRANDS;
+  const records = await base44.entities.VehicleMake.filter({ isActive: true });
+
+  const result = { car: {}, bike: {} };
+  for (const r of records) {
+    const type = r.vehicleType === 'bike' ? 'bike' : 'car';
+    if (!result[type][r.brand]) result[type][r.brand] = [];
+    if (!result[type][r.brand].includes(r.model)) {
+      result[type][r.brand].push(r.model);
+    }
+  }
+
+  // Sort brands and models alphabetically
+  for (const type of ['car', 'bike']) {
+    const sorted = {};
+    Object.keys(result[type]).sort().forEach(brand => {
+      sorted[brand] = result[type][brand].sort();
+    });
+    result[type] = sorted;
+  }
+
+  _cache = result;
+  return result;
 }
 
-export function getModelsForBrand(vehicleType, brand) {
-  const map = getBrandsForType(vehicleType);
-  return map[brand] || [];
+/** Clear cache — call this if admin updates vehicle data */
+export function clearVehicleCache() {
+  _cache = null;
 }
 
-export function getAllBrandNames(vehicleType) {
-  return Object.keys(getBrandsForType(vehicleType));
+export function getBrandsFromData(data, vehicleType) {
+  return Object.keys(data?.[vehicleType] || {});
+}
+
+export function getModelsFromData(data, vehicleType, brand) {
+  return data?.[vehicleType]?.[brand] || [];
 }

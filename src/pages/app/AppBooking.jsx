@@ -6,13 +6,6 @@ import { Search, Loader2, CheckCircle2, ChevronLeft, Car, Bike, Phone, CalendarC
 import { useAppVehicle } from '@/lib/useAppVehicle';
 import BrandModelSelector from '@/components/vehicle/BrandModelSelector';
 
-// Tier pricing (mirrors CarServiceCombos export so we don't create a circular dep)
-const TIER_PRICING = {
-  basic:   { A: 2199, B: 2399, C: 2699, D: 3099 },
-  smart:   { A: 3199, B: 3599, C: 3799, D: 4199 },
-  proLite: { A: 3899, B: 4299, C: 4599, D: 4999 },
-  pro:     { A: 5499, B: 5999, C: 6299, D: 6999 },
-};
 const getTier = (cc) => {
   const n = parseInt(cc);
   if (!n || n <= 0) return null;
@@ -22,6 +15,26 @@ const getTier = (cc) => {
   return 'D';
 };
 
+/** Build time slots from ScheduleSettings record */
+function buildTimeSlots(settings) {
+  if (!settings) return ['9:00 AM', '10:00 AM', '11:00 AM', '12:00 PM', '2:00 PM', '3:00 PM', '4:00 PM', '5:00 PM', '6:00 PM'];
+  const { opening_time = '09:00', closing_time = '20:00', slot_interval_minutes = 60 } = settings;
+  const [openH, openM] = opening_time.split(':').map(Number);
+  const [closeH, closeM] = closing_time.split(':').map(Number);
+  const slots = [];
+  let cur = openH * 60 + openM;
+  const end = closeH * 60 + closeM;
+  while (cur < end) {
+    const h = Math.floor(cur / 60);
+    const m = cur % 60;
+    const ampm = h < 12 ? 'AM' : 'PM';
+    const h12 = h === 0 ? 12 : h > 12 ? h - 12 : h;
+    slots.push(`${h12}:${m.toString().padStart(2, '0')} ${ampm}`);
+    cur += slot_interval_minutes;
+  }
+  return slots;
+}
+
 function normalizeReg(r) { return String(r || '').toUpperCase().replace(/[\s\-.]/g, ''); }
 const REG_REGEX = /^[A-Z]{2}[0-9]{1,2}[A-Z]{1,3}[0-9]{1,4}$/;
 const lookupCache = {};
@@ -30,8 +43,6 @@ const BLUE = '#003A70';
 const YELLOW = '#FFD100';
 
 const STEPS = ['Vehicle', 'Plan', 'Address', 'Slot', 'Confirm'];
-
-const TIME_SLOTS = ['9:00 AM', '10:00 AM', '11:00 AM', '12:00 PM', '2:00 PM', '3:00 PM', '4:00 PM', '5:00 PM', '6:00 PM'];
 
 function FieldInput({ placeholder, value, onChange, type = 'text', disabled }) {
   return (
@@ -125,6 +136,19 @@ export default function AppBooking() {
     queryKey: ['pricingRules'],
     queryFn: () => base44.entities.PricingRule.list(),
   });
+  const { data: bikeComboTierPrices = [] } = useQuery({
+    queryKey: ['bikeComboTierPrices'],
+    queryFn: () => base44.entities.BikeComboTierPrice.list(),
+  });
+  const { data: bikeEngineTiers = [] } = useQuery({
+    queryKey: ['bikeEngineTiers'],
+    queryFn: () => base44.entities.BikeEngineCCTier.list(),
+  });
+  const { data: scheduleSettingsList = [] } = useQuery({
+    queryKey: ['scheduleSettings'],
+    queryFn: () => base44.entities.ScheduleSettings.list(),
+  });
+  const scheduleSettings = scheduleSettingsList[0] || null;
   const { data: serviceAreas = [] } = useQuery({
     queryKey: ['serviceAreas'],
     queryFn: () => base44.entities.ServiceArea.filter({ status: 'active' }),
@@ -132,20 +156,34 @@ export default function AppBooking() {
 
   const tier = vehicle ? getTier(vehicle.engineCC) : null;
   const isBikeBooking = bookingVehicleType === 'bike';
+  const timeSlots = buildTimeSlots(scheduleSettings);
 
-  const tierPricing = { ...TIER_PRICING };
+  // Car pricing — purely from PricingRule entity (admin-managed)
+  const carPricingMap = {};
   pricingRules.forEach(r => {
-    if (!tierPricing[r.comboId]) tierPricing[r.comboId] = {};
-    tierPricing[r.comboId][r.tierName] = r.price;
+    if (!carPricingMap[r.comboId]) carPricingMap[r.comboId] = {};
+    carPricingMap[r.comboId][r.tierName] = { price: r.price, homeServiceFee: r.homeServiceFee ?? 299 };
   });
 
-  const getPrice = (comboId) => {
-    if (isBikeBooking) return null; // bike pricing is fetched separately — show TBD
+  const getCarPrice = (comboId) => {
     if (!tier) return null;
-    const base = tierPricing[comboId]?.[tier];
-    if (!base) return null;
-    return base + (isHome && comboId !== 'pro' ? 299 : 0);
+    const entry = carPricingMap[comboId]?.[tier];
+    if (!entry) return null;
+    return entry.price + (isHome ? entry.homeServiceFee : 0);
   };
+
+  // Bike pricing — from BikeComboTierPrice entity (admin-managed)
+  const getBikePrice = (comboId) => {
+    if (!vehicle?.engineCC) return null;
+    const cc = Number(vehicle.engineCC);
+    const matchedTier = bikeEngineTiers.find(t => cc >= t.minCC && (t.maxCC == null || cc <= t.maxCC));
+    if (!matchedTier) return null;
+    const priceRow = bikeComboTierPrices.find(p => p.comboId === comboId && p.tierId === matchedTier.id);
+    if (!priceRow) return null;
+    return priceRow.garagePrice + (isHome ? (priceRow.homeAddonFee ?? 100) : 0);
+  };
+
+  const getPrice = (comboId) => isBikeBooking ? getBikePrice(comboId) : getCarPrice(comboId);
 
   // Use the correct combos based on vehicle type
   const combos = isBikeBooking ? bikeCombos : carCombos;
@@ -571,10 +609,8 @@ export default function AppBooking() {
                 </div>
               )}
               {sortedCombos.map(combo => {
-                const price = isBikeBooking ? null : getPrice(combo.comboId);
+                const price = getPrice(combo.comboId);
                 const active = selectedCombo?.id === combo.id;
-                // For car combos, skip if no price available for this tier
-                if (!isBikeBooking && price === null) return null;
                 return (
                   <button
                     key={combo.id}
@@ -800,7 +836,7 @@ export default function AppBooking() {
             <div>
               <p className="text-sm font-extrabold text-[#1A1A1A] mb-2">Select Time</p>
               <div className="grid grid-cols-3 gap-2">
-                {TIME_SLOTS.map(slot => (
+                {timeSlots.map(slot => (
                   <button
                     key={slot}
                     onClick={() => setSelectedTime(slot)}

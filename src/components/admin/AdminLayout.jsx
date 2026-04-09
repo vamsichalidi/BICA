@@ -47,6 +47,7 @@ const navItems = [
       { name: 'Oil Options',       page: 'AdminOilConfig' },
       { name: 'Service Areas',     page: 'AdminServiceAreas' },
       { name: 'Booking Schedule',  page: 'AdminBookingSchedule' },
+      { name: 'Vehicle Makes',     page: 'AdminVehicleMakes', path: '/AdminVehicleMakes' },
       { name: 'Settings',          page: 'AdminServiceSettings' },
     ]
   },
@@ -185,7 +186,7 @@ export default function AdminLayout({ children, currentPage }) {
                       {item.subItems.map((subItem) => (
                         <Link
                           key={subItem.page}
-                          to={createPageUrl(subItem.page)}
+                          to={subItem.path || createPageUrl(subItem.page)}
                           className={`block px-4 py-2 rounded-lg text-sm transition-colors ${
                             currentPage === subItem.page
                               ? 'bg-[#003A70] text-white'
