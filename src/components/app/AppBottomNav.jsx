@@ -28,14 +28,13 @@ export default function AppBottomNav() {
       }}
     >
       <div
-        className="flex items-stretch justify-around"
-        style={{ maxWidth: 480, margin: '0 auto', height: 64 }}
+        style={{ maxWidth: 480, margin: '0 auto' }}
+        className="flex items-stretch justify-around h-[64px]"
       >
         {NAV_ITEMS.map(({ label, icon: Icon, path }) => {
           const active =
             pathname === path ||
             (pathname === '/app' && path === '/app/home') ||
-            (pathname === '/' && path === '/app/home') ||
             pathname.startsWith(path + '/');
 
           return (
@@ -43,40 +42,28 @@ export default function AppBottomNav() {
               key={path}
               to={path}
               className="flex flex-col items-center justify-center flex-1 gap-1 relative select-none"
-              style={{
-                WebkitTapHighlightColor: 'transparent',
-                minHeight: 64,
-                transition: 'opacity 0.15s ease',
-              }}
+              style={{ WebkitTapHighlightColor: 'transparent' }}
             >
-              {/* Active pill — smooth fade in/out via CSS transition */}
-              <div
-                className="absolute top-2 rounded-2xl"
-                style={{
-                  background: '#003A70',
-                  width: 48,
-                  height: 30,
-                  opacity: active ? 0.09 : 0,
-                  transition: 'opacity 0.2s ease',
-                  borderRadius: 12,
-                }}
-              />
+              {/* Active pill highlight */}
+              {active && (
+                <div
+                  className="absolute top-2 rounded-2xl"
+                  style={{
+                    background: '#003A70',
+                    width: 48,
+                    height: 32,
+                    opacity: 0.08,
+                  }}
+                />
+              )}
               <Icon
                 size={22}
                 strokeWidth={active ? 2.5 : 1.8}
-                style={{
-                  color: active ? '#003A70' : '#9CA3AF',
-                  transition: 'color 0.2s ease, stroke-width 0.2s ease',
-                }}
+                color={active ? '#003A70' : '#9CA3AF'}
               />
               <span
-                className="text-[10px] leading-none font-semibold"
-                style={{
-                  color: active ? '#003A70' : '#9CA3AF',
-                  fontWeight: active ? 800 : 500,
-                  transition: 'color 0.2s ease, font-weight 0.1s ease',
-                  letterSpacing: active ? '0.01em' : '0',
-                }}
+                className="text-[10px] font-extrabold leading-none"
+                style={{ color: active ? '#003A70' : '#9CA3AF' }}
               >
                 {label}
               </span>

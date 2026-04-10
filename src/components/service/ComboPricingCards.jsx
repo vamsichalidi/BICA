@@ -19,7 +19,7 @@ function ComboCardSkeleton() {
 }
 
 export default function ComboPricingCards({
-  tier, isHomeService, setIsHomeService, selectedCombo, setSelectedCombo, getComboPrice,
+  tier, isHomeService, setIsHomeService, selectedCombo, setSelectedCombo, getComboPrice, homeServiceFee = 299,
 }) {
   const { data: combos = [], isLoading } = useQuery({
     queryKey: ['serviceComboConfigs'],

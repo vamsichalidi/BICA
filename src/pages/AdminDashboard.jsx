@@ -323,20 +323,6 @@ export default function AdminDashboard() {
               </CardContent>
             </Card>
           </Link>
-
-          <Link to="/AdminVehicleMakes" className="block">
-            <Card className="hover:shadow-lg transition-shadow cursor-pointer">
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="font-semibold text-lg mb-1 text-[#1A1A1A]">Vehicle Makes & Models</h3>
-                    <p className="text-sm text-[#6B6B6B]">Manage brands shown in booking dropdowns</p>
-                  </div>
-                  <Car className="w-8 h-8 text-[#6B6B6B] opacity-30" />
-                </div>
-              </CardContent>
-            </Card>
-          </Link>
         </div>
           </div>
         </>

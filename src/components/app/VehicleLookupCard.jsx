@@ -7,7 +7,6 @@ import React, { useState, useRef, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Search, Loader2, Car, Bike, Edit2, CheckCircle2, ChevronRight } from 'lucide-react';
 import { useAppVehicle } from '@/lib/useAppVehicle';
-import BrandModelSelector from '@/components/vehicle/BrandModelSelector';
 
 const BLUE   = '#003A70';
 const YELLOW = '#FFD100';
@@ -23,10 +22,7 @@ export default function VehicleLookupCard({ vehicleType = 'car', onVehicleFound 
   const [error, setError]             = useState('');
   const [showManual, setShowManual]   = useState(false);
   const [manualVType, setManualVType] = useState(vehicleType);
-  const [manualBrand, setManualBrand] = useState('');
-  const [manualModel, setManualModel] = useState('');
-  const [manualFuel, setManualFuel]   = useState('Petrol');
-  const [manualCC, setManualCC]       = useState('');
+  const [manual, setManual]           = useState({ make: '', model: '', fuel: 'Petrol', engineCC: '' });
   const debounceRef = useRef(null);
 
   // Reset error when tab changes
@@ -88,8 +84,8 @@ export default function VehicleLookupCard({ vehicleType = 'car', onVehicleFound 
   useEffect(() => () => { if (debounceRef.current) clearTimeout(debounceRef.current); }, []);
 
   const applyManual = () => {
-    const cc = Number(manualCC) || (manualVType === 'bike' ? 150 : 1200);
-    const v = { make: manualBrand || 'Manual', model: manualModel || 'Vehicle', fuel: manualFuel, engineCC: cc, vehicleType: manualVType };
+    const cc = Number(manual.engineCC) || (manualVType === 'bike' ? 150 : 1200);
+    const v = { make: manual.make || 'Manual', model: manual.model || 'Vehicle', fuel: manual.fuel, engineCC: cc, vehicleType: manualVType };
     setVehicle(v);
     onVehicleFound?.(v);
   };
@@ -134,32 +130,34 @@ export default function VehicleLookupCard({ vehicleType = 'car', onVehicleFound 
         <p className="text-xs text-[#6B6B6B] mt-0.5">We use your vehicle number to show exact pricing</p>
       </div>
 
-      <div className="flex items-center gap-3 mb-3">
-         <input
-           value={reg}
-           onChange={handleRegChange}
-           placeholder="e.g. AP16AB1234"
-           maxLength={11}
-           disabled={loading}
-           className="flex-1 rounded-2xl border-2 border-gray-200 focus:border-[#003A70] px-4 text-base font-extrabold tracking-widest outline-none bg-white transition-colors"
-           style={{ fontSize: 16, height: 52, boxSizing: 'border-box' }}
-         />
-         <button
-           onClick={() => doLookup()}
-           disabled={loading || !reg.trim()}
-           className="shrink-0 rounded-2xl bg-[#003A70] text-white font-extrabold flex items-center justify-center disabled:opacity-40 active:scale-[0.92] transition-transform"
-           style={{ width: 52, height: 52, boxShadow: '0 2px 8px rgba(0,58,112,0.25)' }}
-         >
-           {loading
-             ? <Loader2 size={20} className="animate-spin" />
-             : <span style={{ fontSize: 24, lineHeight: 1 }}>→</span>
-           }
-         </button>
-       </div>
+      <div className="relative" style={{ width: '100%', marginBottom: 12 }}>
+        <input
+          value={reg}
+          onChange={handleRegChange}
+          placeholder="e.g. AP16AB1234"
+          maxLength={11}
+          disabled={loading}
+          className="rounded-2xl border-2 border-gray-200 focus:border-[#003A70] px-4 text-base font-extrabold tracking-widest outline-none bg-white transition-colors pr-12"
+          style={{ fontSize: 16, width: '100%', display: 'block', height: 52, boxSizing: 'border-box' }}
+        />
+        {loading && <Loader2 size={18} className="absolute right-4 top-1/2 -translate-y-1/2 animate-spin text-[#003A70]" />}
+      </div>
 
       {error && (
         <div className="text-red-600 text-xs bg-red-50 border border-red-100 rounded-xl px-3 py-2.5">{error}</div>
       )}
+
+      <button
+        onClick={() => doLookup()}
+        disabled={loading || !reg.trim()}
+        className="bg-[#003A70] text-white font-extrabold py-3.5 rounded-2xl flex items-center justify-center gap-2 disabled:opacity-40 active:scale-[0.97] transition-transform"
+        style={{ width: '100%', display: 'block', boxSizing: 'border-box' }}
+      >
+        {loading
+          ? <><Loader2 size={16} className="animate-spin" /> Fetching details…</>
+          : <><Search size={16} /> Continue</>
+        }
+      </button>
 
       <div className="flex items-center gap-3">
         <div className="flex-1 h-px bg-gray-200" />
@@ -176,21 +174,59 @@ export default function VehicleLookupCard({ vehicleType = 'car', onVehicleFound 
 
       {showManual && (
         <div className="space-y-3 pt-1">
-          <BrandModelSelector
-            vehicleType={manualVType}
-            onVehicleTypeChange={(t) => { setManualVType(t); setManualBrand(''); setManualModel(''); }}
-            brand={manualBrand}
-            onBrandChange={setManualBrand}
-            model={manualModel}
-            onModelChange={setManualModel}
-            fuel={manualFuel}
-            onFuelChange={setManualFuel}
-            engineCC={manualCC}
-            onEngineCCChange={setManualCC}
+          {/* Vehicle type selector */}
+          <div className="grid grid-cols-2 gap-3">
+            {[{ t: 'car', label: 'Car', Icon: Car }, { t: 'bike', label: 'Bike', Icon: Bike }].map(({ t, label, Icon }) => (
+              <button
+                key={t}
+                onClick={() => setManualVType(t)}
+                className="flex flex-col items-center gap-2 py-4 rounded-xl border-2 transition-all"
+                style={{
+                  borderColor: manualVType === t ? BLUE : '#E5E7EB',
+                  background:  manualVType === t ? '#EBF2FF' : 'white',
+                }}
+              >
+                <Icon size={26} color={manualVType === t ? BLUE : '#9CA3AF'} />
+                <span className="text-sm font-extrabold" style={{ color: manualVType === t ? BLUE : '#6B6B6B' }}>{label}</span>
+              </button>
+            ))}
+          </div>
+
+          <input
+            placeholder="Brand (e.g. Maruti, Honda)"
+            value={manual.make}
+            onChange={e => setManual(p => ({ ...p, make: e.target.value }))}
+            className="w-full h-12 rounded-2xl border-2 border-gray-200 focus:border-[#003A70] px-4 outline-none bg-white text-[#1A1A1A] placeholder-gray-400"
+            style={{ fontSize: 16 }}
           />
+          <input
+            placeholder="Model (e.g. Swift, Activa)"
+            value={manual.model}
+            onChange={e => setManual(p => ({ ...p, model: e.target.value }))}
+            className="w-full h-12 rounded-2xl border-2 border-gray-200 focus:border-[#003A70] px-4 outline-none bg-white text-[#1A1A1A] placeholder-gray-400"
+            style={{ fontSize: 16 }}
+          />
+          <div className="grid grid-cols-2 gap-3">
+            <select
+              value={manual.fuel}
+              onChange={e => setManual(p => ({ ...p, fuel: e.target.value }))}
+              className="h-12 rounded-2xl border-2 border-gray-200 focus:border-[#003A70] px-4 outline-none bg-white text-[#1A1A1A]"
+              style={{ fontSize: 16 }}
+            >
+              {['Petrol', 'Diesel', 'CNG', 'Electric', 'Hybrid'].map(f => <option key={f}>{f}</option>)}
+            </select>
+            <input
+              placeholder="Engine CC"
+              value={manual.engineCC}
+              onChange={e => setManual(p => ({ ...p, engineCC: e.target.value }))}
+              type="number"
+              className="h-12 rounded-2xl border-2 border-gray-200 focus:border-[#003A70] px-4 outline-none bg-white text-[#1A1A1A] placeholder-gray-400"
+              style={{ fontSize: 16 }}
+            />
+          </div>
           <button
             onClick={applyManual}
-            disabled={!manualBrand || !manualModel}
+            disabled={!manual.make || !manual.model}
             className="w-full bg-[#003A70] text-white font-extrabold py-3.5 rounded-2xl disabled:opacity-40 active:scale-[0.97] transition-transform"
           >
             Continue with this vehicle

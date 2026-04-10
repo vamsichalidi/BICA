@@ -195,14 +195,14 @@ export default function AppHome() {
                       </div>
                       <div className="px-4 pb-4">
                         <button
-                           onClick={() => navigate(`/app/plan-details?id=${plan.id}&type=car`)}
+                          onClick={() => navigate('/app/booking')}
                           className="w-full py-2.5 rounded-xl text-xs font-extrabold active:scale-95 transition-transform"
                           style={{
                             background: highlight ? '#FFD100' : '#003A70',
                             color: highlight ? '#003A70' : 'white',
                           }}
                         >
-                          View Plan
+                          Book Now
                         </button>
                       </div>
                     </div>
@@ -229,7 +229,7 @@ export default function AppHome() {
             <p className="text-white/60 text-xs mt-0.5">Mon–Sat, 9am–8pm</p>
           </div>
           <a
-            href="tel:+918008008008"
+            href="tel:+919999999999"
             className="flex items-center gap-2 bg-[#FFD100] text-[#003A70] text-sm font-extrabold px-4 py-2.5 rounded-xl active:scale-95 transition-transform"
           >
             <Phone size={14} /> Call Us

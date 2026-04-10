@@ -1,13 +1,11 @@
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
-import { MapPin, Phone, Clock, Navigation, Home, CheckCircle2, Wrench } from 'lucide-react';
+import { MapPin, Phone, Clock, Navigation, Home, CheckCircle2 } from 'lucide-react';
 import AppHeader from '@/components/app/AppHeader';
-import { useNavigate } from 'react-router-dom';
 
 export default function AppLocation() {
-  const navigate = useNavigate();
-  const { data: garages = [], isLoading: loadingGarages } = useQuery({
+  const { data: garages = [] } = useQuery({
     queryKey: ['app-garages'],
     queryFn: () => base44.entities.Garage.filter({ status: 'active' }),
   });
@@ -41,35 +39,17 @@ export default function AppLocation() {
           </div>
         </div>
 
-        {/* Quick book CTA */}
-        <button
-          onClick={() => navigate('/app/booking')}
-          className="w-full bg-[#FFD100] text-[#003A70] font-extrabold py-4 rounded-2xl active:scale-[0.97] transition-transform flex items-center justify-center gap-2 text-sm"
-        >
-          <Wrench size={16} /> Book a Service Now →
-        </button>
-
         {/* Garage locations */}
         <div>
           <h2 className="font-extrabold text-[#1A1A1A] text-base mb-3">Our Garage Locations</h2>
 
-          {loadingGarages ? (
+          {garages.length === 0 ? (
             <div className="bg-white rounded-2xl p-8 text-center shadow-sm">
               <MapPin size={36} color="#CBD5E1" className="mx-auto mb-3" />
               <p className="text-gray-400 text-sm">Loading locations…</p>
             </div>
-          ) : garages.length === 0 ? (
-            <div className="bg-white rounded-2xl p-8 text-center shadow-sm">
-              <MapPin size={36} color="#CBD5E1" className="mx-auto mb-3" />
-              <p className="text-[#1A1A1A] font-semibold text-sm mb-1">Vijayawada, Andhra Pradesh</p>
-              <p className="text-gray-500 text-xs">Contact us for exact directions</p>
-              <a href="tel:+919999999999" className="mt-3 inline-flex items-center gap-1.5 text-[#003A70] font-semibold text-sm underline">
-                <Phone size={13} /> Call for directions
-              </a>
-            </div>
           ) : (
             <div className="space-y-3">
-
               {garages.map(garage => (
                 <div key={garage.id} className="bg-white rounded-2xl p-4 shadow-sm">
                   <div className="flex items-start justify-between mb-2">

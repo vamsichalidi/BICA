@@ -26,43 +26,29 @@ const PAST     = ['completed', 'cancelled'];
 // ── Delete Confirmation Popup ────────────────────────────────
 function DeleteConfirmModal({ vehicle, onConfirm, onCancel, deleting }) {
   return (
-    <div className="fixed inset-0 bg-black/40 z-40 flex items-end pointer-events-none">
-      <div className="w-full bg-white rounded-t-3xl flex flex-col pointer-events-auto" style={{ 
-        bottom: 'calc(80px + 15px + env(safe-area-inset-bottom))',
-        maxHeight: '75vh',
-        overflowY: 'auto',
-        marginBottom: '15px',
-        paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))'
-      }}>
-        {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto px-6 pt-6 pb-4">
-          <div className="w-10 h-1 bg-gray-200 rounded-full mx-auto mb-5" />
-          <p className="font-extrabold text-[#1A1A1A] text-base text-center mb-1">Delete Vehicle?</p>
-          <p className="text-gray-500 text-sm text-center leading-relaxed">
-            Are you sure you want to remove{' '}
-            <span className="font-bold text-[#1A1A1A]">{vehicle.make} {vehicle.model}</span>?
-          </p>
-        </div>
-
-        {/* Footer with Buttons */}
-         <div className="border-t border-gray-100 bg-white rounded-b-3xl px-6 py-4 shrink-0 sticky bottom-0" style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}>
-          <div className="grid grid-cols-2 gap-3">
-            <button
-              onClick={onCancel}
-              disabled={deleting}
-              className="py-3.5 rounded-2xl bg-[#F4F4F4] text-[#1A1A1A] font-bold text-sm active:scale-95 transition-transform disabled:opacity-60"
-            >
-              Cancel
-            </button>
-            <button
-              onClick={onConfirm}
-              disabled={deleting}
-              className="py-3.5 rounded-2xl bg-[#E53935] text-white font-extrabold text-sm active:scale-95 transition-transform flex items-center justify-center gap-2 disabled:opacity-60"
-            >
-              {deleting ? <Loader2 size={16} className="animate-spin" /> : null}
-              Delete
-            </button>
-          </div>
+    <div className="fixed inset-0 bg-black/40 z-50 flex items-end">
+      <div className="w-full bg-white rounded-t-3xl p-6 pb-10">
+        <div className="w-10 h-1 bg-gray-200 rounded-full mx-auto mb-5" />
+        <p className="font-extrabold text-[#1A1A1A] text-base text-center mb-1">Delete Vehicle?</p>
+        <p className="text-gray-500 text-sm text-center mb-6 leading-relaxed">
+          Are you sure you want to remove{' '}
+          <span className="font-bold text-[#1A1A1A]">{vehicle.make} {vehicle.model}</span>?
+        </p>
+        <div className="grid grid-cols-2 gap-3">
+          <button
+            onClick={onCancel}
+            className="py-3.5 rounded-2xl bg-[#F4F4F4] text-[#1A1A1A] font-bold text-sm active:scale-95 transition-transform"
+          >
+            Cancel
+          </button>
+          <button
+            onClick={onConfirm}
+            disabled={deleting}
+            className="py-3.5 rounded-2xl bg-[#E53935] text-white font-extrabold text-sm active:scale-95 transition-transform flex items-center justify-center gap-2 disabled:opacity-60"
+          >
+            {deleting ? <Loader2 size={16} className="animate-spin" /> : null}
+            Delete
+          </button>
         </div>
       </div>
     </div>
@@ -199,15 +185,6 @@ export default function AppMyGarage() {
     enabled: isAuth,
   });
 
-  // Real-time subscription — reflect admin status updates instantly
-  useEffect(() => {
-    if (!isAuth) return;
-    const unsub = base44.entities.Booking.subscribe(() => {
-      queryClient.invalidateQueries({ queryKey: ['my-garage-bookings'] });
-    });
-    return unsub;
-  }, [isAuth, queryClient]);
-
   const upcoming = bookings.filter(b => UPCOMING.includes(b.status));
   const history  = bookings.filter(b => PAST.includes(b.status));
   const atLimit  = vehicles.length >= MAX_VEHICLES;
@@ -335,7 +312,7 @@ export default function AppMyGarage() {
                 <Car size={28} color="#003A70" strokeWidth={1.5} />
               </div>
               <p className="font-extrabold text-[#1A1A1A] text-sm mb-1">No vehicles added yet</p>
-              <p className="text-gray-500 text-xs mb-4">Add a vehicle to track your service history</p>
+              <p className="text-gray-400 text-xs mb-4">Add a vehicle to get started</p>
               <button
                 onClick={() => navigate('/app/booking')}
                 className="bg-[#003A70] text-white text-xs font-extrabold px-5 py-2.5 rounded-xl active:scale-95 transition-transform"
@@ -363,21 +340,22 @@ export default function AppMyGarage() {
           <div className="grid grid-cols-2 gap-3">
             <button
               onClick={() => navigate('/app/booking')}
+              disabled={atLimit}
+              className="bg-white rounded-2xl p-4 flex flex-col items-center gap-2 shadow-sm active:scale-95 transition-transform disabled:opacity-50"
+            >
+              <div className="w-10 h-10 rounded-xl bg-[#003A70]/8 flex items-center justify-center">
+                <Plus size={20} color="#003A70" strokeWidth={2} />
+              </div>
+              <span className="text-xs font-extrabold text-[#1A1A1A]">Add Vehicle</span>
+            </button>
+            <button
+              onClick={() => navigate('/app/services')}
               className="bg-[#FFD100] rounded-2xl p-4 flex flex-col items-center gap-2 shadow-sm active:scale-95 transition-transform"
             >
               <div className="w-10 h-10 rounded-xl bg-[#003A70]/20 flex items-center justify-center">
                 <Wrench size={20} color="#003A70" strokeWidth={2} />
               </div>
               <span className="text-xs font-extrabold text-[#003A70]">Book Service</span>
-            </button>
-            <button
-              onClick={() => navigate('/app/my-bookings')}
-              className="bg-white rounded-2xl p-4 flex flex-col items-center gap-2 shadow-sm active:scale-95 transition-transform"
-            >
-              <div className="w-10 h-10 rounded-xl bg-[#003A70]/8 flex items-center justify-center">
-                <CalendarCheck size={20} color="#003A70" strokeWidth={2} />
-              </div>
-              <span className="text-xs font-extrabold text-[#1A1A1A]">My Bookings</span>
             </button>
           </div>
         </section>

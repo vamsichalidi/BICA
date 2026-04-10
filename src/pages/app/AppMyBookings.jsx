@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { CalendarCheck, Clock, MapPin, Car, Loader2, Wrench, Phone } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { CalendarCheck, Clock, MapPin, Car, Loader2, Wrench } from 'lucide-react';
 import AppHeader from '@/components/app/AppHeader';
 
 const STATUS_CONFIG = {
@@ -15,7 +15,6 @@ const STATUS_CONFIG = {
 
 export default function AppMyBookings() {
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const [isAuth, setIsAuth] = useState(false);
   const [checkingAuth, setCheckingAuth] = useState(true);
 
@@ -25,15 +24,6 @@ export default function AppMyBookings() {
       setCheckingAuth(false);
     });
   }, []);
-
-  // Real-time subscription — reflect admin status updates instantly
-  useEffect(() => {
-    if (!isAuth) return;
-    const unsub = base44.entities.Booking.subscribe(() => {
-      queryClient.invalidateQueries({ queryKey: ['app-all-bookings'] });
-    });
-    return unsub;
-  }, [isAuth, queryClient]);
 
   const { data: bookings = [], isLoading } = useQuery({
     queryKey: ['app-all-bookings'],
@@ -132,20 +122,10 @@ export default function AppMyBookings() {
 
                   {b.totalPrice > 0 && (
                     <div className="mt-3 pt-3 border-t border-gray-100 flex items-center justify-between">
-                      <span className="text-sm text-gray-500">Total</span>
+                      <span className="text-sm text-gray-500">Total paid</span>
                       <span className="font-extrabold text-[#003A70] text-base">
                         ₹{b.totalPrice.toLocaleString('en-IN')}
                       </span>
-                    </div>
-                  )}
-                  {(b.status === 'pending' || b.status === 'confirmed') && (
-                    <div className="mt-3 pt-3 border-t border-gray-100">
-                      <a
-                        href="tel:+918008008008"
-                        className="w-full flex items-center justify-center gap-1.5 text-[#003A70] text-xs font-semibold py-2.5 bg-[#003A70]/6 rounded-xl active:scale-95 transition-transform"
-                      >
-                        <Phone size={12} /> Call for updates
-                      </a>
                     </div>
                   )}
                 </div>

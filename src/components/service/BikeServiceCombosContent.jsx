@@ -19,8 +19,12 @@ function useBikeServiceData() {
     queryKey: ['bikeComboTierPrices'],
     queryFn: () => base44.entities.BikeComboTierPrice.list(),
   });
-  // Fee comes from BikeComboTierPrice.homeAddonFee per row — no hardcoded fallback
-  return { combos, tiers, prices, isLoading: loadingCombos };
+  const { data: settings = [] } = useQuery({
+    queryKey: ['serviceSettings'],
+    queryFn: () => base44.entities.ServiceSettings.list(),
+  });
+  const bikeHomeServiceFee = settings[0]?.bikeHomeServiceFee ?? 99;
+  return { combos, tiers, prices, bikeHomeServiceFee, isLoading: loadingCombos };
 }
 
 function getBikeTierId(tiers, engineCC) {
@@ -35,7 +39,7 @@ export default function BikeServiceCombosContent({ vehicle }) {
   const [isHomeService, setIsHomeService] = useState(false); // garage is default
   const [showModal, setShowModal] = useState(false);
 
-  const { combos, tiers, prices, isLoading } = useBikeServiceData();
+  const { combos, tiers, prices, bikeHomeServiceFee, isLoading } = useBikeServiceData();
 
   if (isLoading) {
     return <VehicleLoader vehicleType="bike" message="Loading service plans..." fullScreen={false} />;
@@ -51,20 +55,11 @@ export default function BikeServiceCombosContent({ vehicle }) {
   const tierId = normalisedVehicle ? getBikeTierId(tiers, normalisedVehicle.engineCC) : null;
   const tierName = tierId ? tiers.find(t => t.id === tierId)?.tierName : null;
 
-  // Price comes purely from BikeComboTierPrice rows — homeAddonFee per row, no fallback
   const getComboPrice = (comboId) => {
     if (!tierId) return null;
     const row = prices.find(p => p.comboId === comboId && p.tierId === tierId);
     if (!row) return null;
-    if (isHomeService && row.homeAddonFee == null) return null; // fee not configured
-    return row.garagePrice + (isHomeService ? row.homeAddonFee : 0);
-  };
-
-  // Get the home addon fee for display label
-  const getHomeAddonFee = (comboId) => {
-    if (!tierId) return null;
-    const row = prices.find(p => p.comboId === comboId && p.tierId === tierId);
-    return row?.homeAddonFee ?? null;
+    return row.garagePrice + (isHomeService ? bikeHomeServiceFee : 0);
   };
 
   const selectedComboObj = combos.find(c => c.comboId === selectedCombo);
@@ -153,7 +148,7 @@ export default function BikeServiceCombosContent({ vehicle }) {
                     <>
                       <p className="text-xs mt-1 font-medium">
                         {isHomeService
-                          ? <span className="text-[#6B6B6B]">Incl. home service ({getHomeAddonFee(combo.comboId) != null ? `+₹${getHomeAddonFee(combo.comboId)}` : ''})</span>
+                          ? <span className="text-[#6B6B6B]">Incl. home service (+₹{bikeHomeServiceFee})</span>
                           : <span className="text-[#6B6B6B]">Garage / drop-in price</span>}
                       </p>
                       {isProHome && (
@@ -221,23 +216,15 @@ export default function BikeServiceCombosContent({ vehicle }) {
           </div>
           <div className="flex justify-between items-start text-sm mb-2">
             <span className="text-white/70 flex-1 pr-2">{selectedComboObj.name} – {selectedComboObj.description}</span>
-            {comboPrice != null
-              ? <span className="font-semibold shrink-0">₹{comboPrice.toLocaleString('en-IN')}</span>
-              : <span className="text-xs text-white/50 italic shrink-0">Price unavailable</span>
-            }
+            <span className="font-semibold shrink-0">₹{comboPrice?.toLocaleString('en-IN')}</span>
           </div>
           <div className="flex items-center gap-1.5 mb-4 text-xs text-white/50">
             {isHomeService ? <Home className="w-3 h-3" /> : <Building2 className="w-3 h-3" />}
-            {isHomeService
-              ? `Home Service (${getHomeAddonFee(selectedCombo) != null ? `+₹${getHomeAddonFee(selectedCombo)}` : ''})`
-              : 'Garage / Drop-in'}
+            {isHomeService ? `Home Service (+₹${bikeHomeServiceFee})` : 'Garage / Drop-in'}
           </div>
           <div className="border-t border-white/20 pt-4 flex justify-between items-center mb-6">
             <span className="font-bold text-base">Total</span>
-            {comboPrice != null
-              ? <span className="text-2xl font-bold text-[#FFD100]">₹{comboPrice.toLocaleString('en-IN')}</span>
-              : <span className="text-sm font-semibold text-white/50 italic">Price unavailable</span>
-            }
+            <span className="text-2xl font-bold text-[#FFD100]">₹{comboPrice?.toLocaleString('en-IN')}</span>
           </div>
           <Button
             onClick={() => setShowModal(true)}

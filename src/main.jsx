@@ -2,12 +2,10 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from '@/App.jsx'
 import '@/index.css'
-import { initSystemTheme } from '@/hooks/useSystemTheme'
-
-// Initialize theme before React renders
-initSystemTheme();
+import { useSystemTheme } from '@/hooks/useSystemTheme'
 
 function Root() {
+  useSystemTheme();
   return <App />;
 }
 

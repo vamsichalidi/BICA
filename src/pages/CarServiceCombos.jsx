@@ -20,41 +20,67 @@ export const getTier = (cc) => {
   return 'D';
 };
 
+// Fallback static pricing (used if DB not loaded yet) — must match DB PricingRule values
+export const TIER_PRICING = {
+  basic:   { A: 2199, B: 2399, C: 2699, D: 3099 },
+  smart:   { A: 3199, B: 3599, C: 3799, D: 4199 },
+  proLite: { A: 3899, B: 4299, C: 4599, D: 4999 },
+  pro:     { A: 5499, B: 5999, C: 6299, D: 6999 },
+};
+
+export const ADDONS = [
+  { id: 'brake-pads',   label: 'Front Brake Pad Replacement', price: 2499, startingFrom: true,  note: 'Price depends on model. Replacement only after inspection & customer approval.', garageOnly: false },
+  { id: 'engine-flush', label: 'Engine Flush',                price: 699,  startingFrom: false, note: null, garageOnly: false },
+  { id: 'ac-disinfect', label: 'AC Deep Disinfect Upgrade',   price: 599,  startingFrom: false, note: null, garageOnly: false },
+  { id: 'wipers',       label: 'Wiper Blades',                price: 499,  startingFrom: true,  note: null, garageOnly: false },
+  { id: 'alignment',    label: 'Wheel Alignment',             price: 699,  startingFrom: true,  note: null, garageOnly: true },
+];
+
 export function useServiceData() {
   const { data: pricingRules = [], isLoading: loadingPricing } = useQuery({
     queryKey: ['pricingRules'],
     queryFn: () => base44.entities.PricingRule.list(),
   });
-  const { data: addOnConfigs = [], isLoading: loadingAddOns } = useQuery({
+  const { data: addOnConfigs = [] } = useQuery({
     queryKey: ['addOnConfigs'],
     queryFn: () => base44.entities.AddOnConfig.list(),
   });
-
-  // Build tier pricing purely from DB — no hardcoded fallbacks
-  const tierPricing = {};
-  pricingRules.forEach(r => {
-    if (!tierPricing[r.comboId]) tierPricing[r.comboId] = {};
-    // Store full rule so homeServiceFee is per-combo/tier
-    tierPricing[r.comboId][r.tierName] = { price: r.price, homeServiceFee: r.homeServiceFee };
+  const { data: settings = [] } = useQuery({
+    queryKey: ['serviceSettings'],
+    queryFn: () => base44.entities.ServiceSettings.list(),
   });
 
-  const addons = addOnConfigs.filter(a => a.status === 'active').map(a => ({
-    id: a.id,
-    label: a.name,
-    price: a.price,
-    startingFrom: a.priceType === 'startingFrom',
-    note: a.description || null,
-    garageOnly: a.garageOnly || false,
-  }));
+  // Build tier pricing from DB, fall back to static
+  const tierPricing = { ...TIER_PRICING };
+  if (pricingRules.length > 0) {
+    pricingRules.forEach(r => {
+      if (!tierPricing[r.comboId]) tierPricing[r.comboId] = {};
+      tierPricing[r.comboId][r.tierName] = r.price;
+    });
+  }
 
-  return { tierPricing, addons, isLoading: loadingPricing || loadingAddOns };
+  // Build addons from DB, fall back to static
+  const addons = addOnConfigs.length > 0
+    ? addOnConfigs.filter(a => a.status === 'active').map(a => ({
+        id: a.id,
+        label: a.name,
+        price: a.price,
+        startingFrom: a.priceType === 'startingFrom',
+        note: a.description || null,
+        garageOnly: a.garageOnly || false,
+      }))
+    : ADDONS;
+
+  const homeServiceFee = settings[0]?.homeServiceFee ?? 299;
+
+  return { tierPricing, addons, homeServiceFee, isLoading: loadingPricing };
 }
 
 export default function CarServiceCombos() {
   const navigate = useNavigate();
   const location = useLocation();
   const { selectedVehicle } = useVehicle();
-  const { tierPricing, addons, isLoading } = useServiceData();
+  const { tierPricing, addons, homeServiceFee, isLoading } = useServiceData();
 
   const [vehicle, setVehicle]               = useState(null);
   const [selectedCombo, setSelectedCombo]   = useState(null);
@@ -78,15 +104,13 @@ export default function CarServiceCombos() {
 
   const tier = vehicle ? getTier(vehicle.engineCC) : null;
 
-  // Price comes entirely from DB PricingRule — no fallback values
-  // Each rule stores price + homeServiceFee per combo+tier
+  const GARAGE_ONLY_COMBOS = ['pro'];
   const getComboPrice = (key) => {
     if (!tier) return null;
-    const rule = tierPricing[key]?.[tier];
-    if (!rule || rule.price == null) return null;
-    const homeServiceFee = rule.homeServiceFee;
-    if (isHomeService && homeServiceFee == null) return null; // fee not configured
-    return rule.price + (isHomeService ? homeServiceFee : 0);
+    const base = tierPricing[key]?.[tier];
+    if (!base) return null;
+    if (GARAGE_ONLY_COMBOS.includes(key)) return base;
+    return base + (isHomeService ? homeServiceFee : 0);
   };
 
   const selectedAddOnItems = addons.filter(a => selectedAddOns.includes(a.id));
@@ -125,7 +149,7 @@ export default function CarServiceCombos() {
 
           {vehicle && tier ? (
             <>
-              <ComboPricingCards tier={tier} isHomeService={isHomeService} setIsHomeService={setIsHomeService} selectedCombo={selectedCombo} setSelectedCombo={setSelectedCombo} getComboPrice={getComboPrice} />
+              <ComboPricingCards tier={tier} isHomeService={isHomeService} setIsHomeService={setIsHomeService} selectedCombo={selectedCombo} setSelectedCombo={setSelectedCombo} getComboPrice={getComboPrice} homeServiceFee={homeServiceFee} />
               <div className="bg-white border border-[#003A70]/20 rounded-2xl p-6">
                 <h3 className="font-bold text-[#003A70] mb-4 flex items-center gap-2 text-sm">
                   <Shield className="w-5 h-5 text-[#FFD100]" /> Our Genuine Oil Promise
@@ -151,7 +175,7 @@ export default function CarServiceCombos() {
         {selectedCombo && vehicle && (
           <div className="lg:w-80 mt-8 lg:mt-0 shrink-0">
             <div className="lg:sticky lg:top-20">
-              <ServicePriceSummary vehicle={vehicle} selectedCombo={selectedCombo} isHomeService={isHomeService} selectedAddOnItems={selectedAddOnItems} comboPrice={comboPrice} totalPrice={totalPrice} getComboPrice={getComboPrice} tierPricing={tierPricing} tier={tier} />
+              <ServicePriceSummary vehicle={vehicle} selectedCombo={selectedCombo} isHomeService={isHomeService} selectedAddOnItems={selectedAddOnItems} comboPrice={comboPrice} totalPrice={totalPrice} />
             </div>
           </div>
         )}
