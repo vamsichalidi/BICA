@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import PullToRefresh from '@/components/ui/PullToRefresh';
+import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Package, ChevronRight, Clock, Truck, CheckCircle2, XCircle, Loader2, Search } from 'lucide-react';
 import TopHeader from '@/components/navigation/TopHeader';
@@ -18,7 +17,7 @@ const statusConfig = {
 };
 
 export default function Orders() {
-  const queryClient = useQueryClient();
+
   const [phone, setPhone] = useState('');
   const [orderId, setOrderId] = useState('');
   const [guestResults, setGuestResults] = useState([]);
@@ -28,10 +27,6 @@ export default function Orders() {
     queryKey: ['orders'],
     queryFn: () => base44.entities.Order.list('-created_date'),
   });
-
-  const handleRefresh = async () => {
-    await queryClient.invalidateQueries({ queryKey: ['orders'] });
-  };
 
   const searchGuestOrders = async () => {
 if (!phone.trim() && !orderId.trim()) return;
@@ -238,7 +233,7 @@ return idMatch && phoneMatch;
   return (
     <div className="min-h-screen bg-[#F4F4F4]">
       <TopHeader title="My Orders" showBack={true} />
-      <PullToRefresh onRefresh={handleRefresh}>
+
       <div className="px-4 lg:px-6 py-5 space-y-4 max-w-4xl mx-auto">
         {orders.map((order) => {
           const status = statusConfig[order.status] || statusConfig.pending;
@@ -295,7 +290,6 @@ return idMatch && phoneMatch;
           );
         })}
       </div>
-      </PullToRefresh>
     </div>
   );
 }

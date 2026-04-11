@@ -2,12 +2,6 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from '@/App.jsx'
 import '@/index.css'
-import { useSystemTheme } from '@/hooks/useSystemTheme'
-
-function Root() {
-  useSystemTheme();
-  return <App />;
-}
 
 // Google Analytics 4 (GA4) - BICA
 (function loadGA() {
@@ -38,16 +32,6 @@ window.trackEvent = function(name, params = {}) {
   }
 };
 
-// When launched as a PWA (standalone/fullscreen), redirect to the app home
-// if the user lands on the root path (not already in /app/*)
-if (
-  (window.navigator.standalone === true ||
-    window.matchMedia('(display-mode: standalone)').matches) &&
-  !window.location.pathname.startsWith('/app')
-) {
-  window.location.replace('/app/home');
-}
-
 ReactDOM.createRoot(document.getElementById('root')).render(
-  <Root />
+  <App />
 )

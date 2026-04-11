@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import PullToRefresh from '@/components/ui/PullToRefresh';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
@@ -238,10 +237,6 @@ export default function ProductListing() {
     );
   }
 
-  const handleRefresh = async () => {
-    await queryClient.invalidateQueries({ queryKey: ['products'] });
-  };
-
   return (
     <div className="min-h-screen bg-[#F4F4F4]">
       <TopHeader title={pageTitle} showBack={true} />
@@ -278,7 +273,6 @@ export default function ProductListing() {
         </div>
       )}
 
-      <PullToRefresh onRefresh={handleRefresh}>
       {/* Filter & Sort Bar */}
       <div className="px-4 pb-4">
         <div className="flex items-center gap-3">
@@ -344,8 +338,6 @@ export default function ProductListing() {
         filters={filters}
         onApplyFilters={setFilters}
       />
-
-      </PullToRefresh>
 
       {/* Vehicle Required Dialog */}
       <VehicleRequiredDialog 

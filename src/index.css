@@ -10,31 +10,6 @@
 html, body, #root {
   overflow-x: hidden;
   width: 100%;
-  overscroll-behavior-y: none;
-}
-
-/* iOS safe area support */
-.safe-top {
-  padding-top: env(safe-area-inset-top);
-}
-
-/* Suppress user-select only on nav/interactive controls, not content */
-nav, button, a, [role="button"] {
-  user-select: none;
-  -webkit-user-select: none;
-}
-/* Allow selecting text in content areas */
-p, span, h1, h2, h3, h4, li {
-  user-select: text;
-  -webkit-user-select: text;
-}
-
-/* Suppress iOS tap flash on all interactive elements */
-*, *::before, *::after {
-  -webkit-tap-highlight-color: transparent;
-}
-button, a, [role="button"], [tabindex], input, select, textarea {
-  touch-action: manipulation;
 }
 img, video, canvas, svg {
   max-width: 100%;

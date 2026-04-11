@@ -74,7 +74,7 @@ export default function TopHeader({
   ];
 
   return (
-    <header className="sticky top-0 left-0 right-0 bg-[#003A70] z-40" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+    <header className="sticky top-0 left-0 right-0 bg-[#003A70] z-40">
       <div className="w-full max-w-[1760px] mx-auto flex items-center justify-between h-14 lg:h-16 px-4 sm:px-8 md:px-10 lg:px-14 xl:px-16 2xl:px-20">
         <div className="flex items-center gap-3">
           {showBack && (
