@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
@@ -90,6 +90,8 @@ export default function CarServiceCombos() {
   const [selectedCombo, setSelectedCombo]   = useState(null);
   const [isHomeService, setIsHomeService]   = useState(true);
   const [selectedAddOns, setSelectedAddOns] = useState([]);
+  const rcRef = useRef(null);
+  const nudgeVehicle = () => rcRef.current?.nudge();
 
   // Accept prefilled vehicle from navigation state (coming from BikeServiceCombos)
   useEffect(() => {
@@ -163,8 +165,8 @@ export default function CarServiceCombos() {
           </div>
         </div>
         <div className="max-w-4xl mx-auto px-4 py-8 pb-24">
-          <RCLookupSection vehicle={vehicle} onVehicleFound={handleVehicleFound} currentType="bike" onSwitchType={handleSwitchType} />
-          <BikeServiceCombosContent key={vehicle.engineCC} vehicle={vehicle} />
+          <RCLookupSection ref={rcRef} vehicle={vehicle} onVehicleFound={handleVehicleFound} currentType="bike" onSwitchType={handleSwitchType} />
+          <BikeServiceCombosContent key={vehicle.engineCC} vehicle={vehicle} onNeedVehicle={nudgeVehicle} />
         </div>
       </div>
     );
@@ -189,7 +191,7 @@ export default function CarServiceCombos() {
 
       <div className="max-w-6xl mx-auto px-4 py-8 pb-24 lg:flex lg:gap-8 lg:items-start">
         <div className="flex-1 space-y-8">
-          <RCLookupSection vehicle={vehicle} onVehicleFound={handleVehicleFound} currentType="car" onSwitchType={handleSwitchType} />
+          <RCLookupSection ref={rcRef} vehicle={vehicle} onVehicleFound={handleVehicleFound} currentType="car" onSwitchType={handleSwitchType} />
 
           {vehicle && tier ? (
             <>
@@ -201,6 +203,7 @@ export default function CarServiceCombos() {
                 setSelectedCombo={setSelectedCombo}
                 getComboPrice={getComboPrice}
                 homeServiceFee={homeServiceFee}
+                onNeedVehicle={nudgeVehicle}
               />
               <div className="bg-white border border-[#003A70]/20 rounded-2xl p-6">
                 <h3 className="font-bold text-[#003A70] mb-4 flex items-center gap-2 text-sm">

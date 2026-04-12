@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useCallback, forwardRef, useImperativeHandle } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Search, Loader2, AlertCircle, Info, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -54,7 +54,7 @@ async function fetchWithTimeout(promise, ms) {
 }
 
 // currentType: 'car' | 'bike' — which page the user is on
-export default function RCLookupSection({ vehicle, onVehicleFound, currentType = 'car', onSwitchType }) {
+const RCLookupSection = forwardRef(function RCLookupSection({ vehicle, onVehicleFound, currentType = 'car', onSwitchType }, ref) {
   const [regNumber, setRegNumber]           = useState('');
   const [loading, setLoading]               = useState(false);
   const [loadingMsg, setLoadingMsg]         = useState('Fetching vehicle details…');
@@ -64,7 +64,24 @@ export default function RCLookupSection({ vehicle, onVehicleFound, currentType =
   const [partialVehicle, setPartialVehicle] = useState(null);
   const [manualCC, setManualCC]             = useState('');
   const [manual, setManual]                 = useState({ vehicleType: 'car', make: '', model: '', fuel: 'Petrol', engineCC: '' });
+  const [nudgeError, setNudgeError]         = useState(false);
+  const [shake, setShake]                   = useState(false);
+  const inputRef = useRef(null);
+  const sectionRef = useRef(null);
   const debounceRef = useRef(null);
+
+  useImperativeHandle(ref, () => ({
+    nudge() {
+      // Scroll to section
+      sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      // Focus input after scroll
+      setTimeout(() => inputRef.current?.focus(), 400);
+      // Show error + shake
+      setNudgeError(true);
+      setShake(true);
+      setTimeout(() => setShake(false), 600);
+    }
+  }));
 
   const handleChange = () => {
     onVehicleFound(null);
@@ -258,6 +275,7 @@ For vehicleType: use "bike" for motorcycles/scooters, "car" for all four-wheeler
     const val = e.target.value.replace(/\s+/g, '').toUpperCase();
     setRegNumber(val);
     setError(null);
+    setNudgeError(false);
 
     if (debounceRef.current) clearTimeout(debounceRef.current);
 
@@ -328,7 +346,17 @@ For vehicleType: use "bike" for motorcycles/scooters, "car" for all four-wheeler
 
   // ── Lookup form ──
   return (
-    <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm space-y-4">
+    <div ref={sectionRef} className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm space-y-4">
+      <style>{`
+        @keyframes shake {
+          0%,100% { transform: translateX(0); }
+          20% { transform: translateX(-6px); }
+          40% { transform: translateX(6px); }
+          60% { transform: translateX(-4px); }
+          80% { transform: translateX(4px); }
+        }
+        .shake-anim { animation: shake 0.5s ease-in-out; }
+      `}</style>
       <div>
         <h2 className="text-xl font-bold text-[#003A70] mb-1">
           Enter your registration number to see service plans
@@ -339,13 +367,14 @@ For vehicleType: use "bike" for motorcycles/scooters, "car" for all four-wheeler
         </p>
       </div>
 
-      <div className="flex gap-3">
+      <div className={`flex gap-3 ${shake ? 'shake-anim' : ''}`}>
         <Input
+          ref={inputRef}
           value={regNumber}
           onChange={handleInputChange}
           placeholder="AP09AB1234"
           onKeyDown={e => e.key === 'Enter' && fetchVehicle()}
-          className="h-12 text-lg font-bold tracking-widest flex-1"
+          className={`h-12 text-lg font-bold tracking-widest flex-1 transition-colors ${nudgeError ? 'border-red-500 ring-2 ring-red-200 focus-visible:ring-red-300' : ''}`}
           maxLength={11}
           disabled={loading}
         />
@@ -359,6 +388,12 @@ For vehicleType: use "bike" for motorcycles/scooters, "car" for all four-wheeler
             : <><Search className="w-4 h-4 mr-2" /><span className="hidden sm:inline">Fetch Details</span><span className="sm:hidden">Fetch</span></>}
         </Button>
       </div>
+
+      {nudgeError && !regNumber && (
+        <p className="text-sm text-red-600 flex items-center gap-1 -mt-2">
+          ⚠ Please enter your vehicle number to continue
+        </p>
+      )}
 
       {/* Loading state */}
       {loading && (
@@ -469,4 +504,6 @@ For vehicleType: use "bike" for motorcycles/scooters, "car" for all four-wheeler
       )}
     </div>
   );
-}
+});
+
+export default RCLookupSection;

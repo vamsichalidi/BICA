@@ -40,7 +40,7 @@ function getBikeTierId(tiers, engineCC) {
   return tier?.id || null;
 }
 
-export default function BikeServiceCombosContent({ vehicle }) {
+export default function BikeServiceCombosContent({ vehicle, onNeedVehicle }) {
   const [selectedCombo, setSelectedCombo] = useState(null);
   const [isHomeService, setIsHomeService] = useState(false); // garage is default
   const [showModal, setShowModal] = useState(false);
@@ -117,7 +117,10 @@ export default function BikeServiceCombosContent({ vehicle }) {
           return (
             <div
               key={combo.comboId}
-              onClick={() => setSelectedCombo(isSelected ? null : combo.comboId)}
+              onClick={() => {
+                if (!tierId) { onNeedVehicle?.(); return; }
+                setSelectedCombo(isSelected ? null : combo.comboId);
+              }}
               className={`bg-white rounded-2xl border-2 transition-all cursor-pointer relative overflow-hidden flex flex-col ${
                 isSelected
                   ? 'border-[#003A70] shadow-xl'
@@ -172,7 +175,11 @@ export default function BikeServiceCombosContent({ vehicle }) {
                 </ul>
 
                 <Button
-                  onClick={e => { e.stopPropagation(); setSelectedCombo(isSelected ? null : combo.comboId); }}
+                  onClick={e => {
+                    e.stopPropagation();
+                    if (!tierId) { onNeedVehicle?.(); return; }
+                    setSelectedCombo(isSelected ? null : combo.comboId);
+                  }}
                   className={`w-full h-11 font-semibold mt-auto ${
                     isSelected
                       ? 'bg-[#003A70] text-white hover:bg-[#002855]'

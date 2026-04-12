@@ -26,7 +26,7 @@ const STARTING_PRICES = {
 };
 
 export default function ComboPricingCards({
-  tier, isHomeService, setIsHomeService, selectedCombo, setSelectedCombo, getComboPrice, homeServiceFee = 299,
+  tier, isHomeService, setIsHomeService, selectedCombo, setSelectedCombo, getComboPrice, homeServiceFee = 299, onNeedVehicle,
 }) {
   const { data: combos = [], isLoading } = useQuery({
     queryKey: ['serviceComboConfigs'],
@@ -85,7 +85,10 @@ export default function ComboPricingCards({
           return (
             <div
               key={combo.comboId}
-              onClick={() => setSelectedCombo(isSelected ? null : combo.comboId)}
+              onClick={() => {
+                if (!tier) { onNeedVehicle?.(); return; }
+                setSelectedCombo(isSelected ? null : combo.comboId);
+              }}
               className={`bg-white rounded-2xl border-2 transition-all cursor-pointer relative overflow-hidden flex flex-col ${
                 isSelected
                   ? 'border-[#003A70] shadow-xl'
@@ -152,7 +155,11 @@ export default function ComboPricingCards({
                 </ul>
 
                 <Button
-                  onClick={e => { e.stopPropagation(); setSelectedCombo(isSelected ? null : combo.comboId); }}
+                  onClick={e => {
+                    e.stopPropagation();
+                    if (!tier) { onNeedVehicle?.(); return; }
+                    setSelectedCombo(isSelected ? null : combo.comboId);
+                  }}
                   className={`w-full h-11 font-semibold mt-auto ${
                     isSelected
                       ? 'bg-[#003A70] text-white hover:bg-[#002855]'
