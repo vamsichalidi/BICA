@@ -101,9 +101,9 @@ export default function AdminLayout({ children, currentPage }) {
   }
 
   return (
-    <div className="min-h-screen bg-[#F4F4F4]">
+    <div className="min-h-screen bg-[#F4F4F4] flex">
       {/* Mobile Header */}
-      <div className="lg:hidden bg-[#003A70] text-white p-4 flex items-center justify-between">
+      <div className="lg:hidden fixed top-0 left-0 right-0 bg-[#003A70] text-white p-4 flex items-center justify-between z-50">
         <div className="flex items-center gap-2">
           <div className="inline-flex items-baseline">
             <span className="text-xl font-bold">BICA</span>
@@ -124,13 +124,13 @@ export default function AdminLayout({ children, currentPage }) {
         />
       )}
 
-      {/* Sidebar */}
+      {/* Sidebar — fixed on mobile, sticky column on desktop */}
       <aside className={`
         fixed top-0 left-0 h-screen w-64 bg-white border-r border-gray-200 z-50
         flex flex-col
         transform transition-transform duration-300 ease-in-out
         ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}
-        lg:translate-x-0
+        lg:translate-x-0 lg:static lg:shrink-0 lg:transform-none lg:z-auto
       `}>
         {/* Logo */}
         <div className="p-6 border-b border-gray-200 shrink-0">
@@ -238,7 +238,7 @@ export default function AdminLayout({ children, currentPage }) {
       </aside>
 
       {/* Main Content */}
-      <main className="lg:ml-64 min-h-screen">
+      <main className="flex-1 min-h-screen overflow-x-hidden pt-14 lg:pt-0">
         {children}
       </main>
     </div>
