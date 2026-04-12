@@ -85,8 +85,16 @@ const RCLookupSection = forwardRef(function RCLookupSection({ vehicle, onVehicle
       setError(null);
       setNudgeError(false);
       sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      // Use ref to always call the LATEST fetchVehicle (avoids stale closure)
       setTimeout(() => fetchVehicleRef.current?.(val), 300);
+    },
+    lookupNow(reg) {
+      const val = String(reg).toUpperCase().replace(/[\s\-]/g, '');
+      setRegNumber(val);
+      setError(null);
+      setNudgeError(false);
+      sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      // Call immediately — no setTimeout
+      fetchVehicleRef.current?.(val);
     }
   }));
 

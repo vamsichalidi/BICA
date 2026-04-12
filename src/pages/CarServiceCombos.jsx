@@ -90,12 +90,11 @@ export default function CarServiceCombos() {
 
   const nudgeVehicle = (reg) => {
     if (reg) {
-      // Clear vehicle first, then directly trigger lookup
-      // prefillAndFetch has a 300ms internal delay so vehicle=null will be committed by then
       setVehicle(null);
       setSelectedCombo(null);
       setSelectedAddOns([]);
-      rcRef.current?.prefillAndFetch(reg);
+      // lookupNow calls fetchVehicle immediately with no setTimeout
+      rcRef.current?.lookupNow(reg);
     } else {
       rcRef.current?.nudge();
     }
