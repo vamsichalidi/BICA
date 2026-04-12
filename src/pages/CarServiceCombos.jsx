@@ -85,26 +85,17 @@ export default function CarServiceCombos() {
   const [isHomeService, setIsHomeService]   = useState(true);
   const [selectedAddOns, setSelectedAddOns] = useState([]);
 
-  // Refs declared before any useEffect/callbacks that use them
-  const rcRef          = useRef(null);
-  const pendingRegRef  = useRef(null);
-
-  // After vehicle is cleared (modal path), fire the pending lookup
-  useEffect(() => {
-    if (vehicle === null && pendingRegRef.current) {
-      const reg = pendingRegRef.current;
-      pendingRegRef.current = null;
-      console.log('Vehicle lookup triggered from modal:', reg);
-      rcRef.current?.prefillAndFetch(reg);
-    }
-  }, [vehicle]);
+  // Refs declared before any callbacks that use them
+  const rcRef = useRef(null);
 
   const nudgeVehicle = (reg) => {
     if (reg) {
-      pendingRegRef.current = reg;
+      // Clear vehicle first, then directly trigger lookup
+      // prefillAndFetch has a 300ms internal delay so vehicle=null will be committed by then
       setVehicle(null);
       setSelectedCombo(null);
       setSelectedAddOns([]);
+      rcRef.current?.prefillAndFetch(reg);
     } else {
       rcRef.current?.nudge();
     }
