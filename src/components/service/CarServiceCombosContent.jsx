@@ -47,8 +47,6 @@ export default function CarServiceCombosContent({ vehicle }) {
   const toggleAddOn = (id) =>
     setSelectedAddOns(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
 
-  if (!normalisedVehicle) return null;
-
   return (
     <div className="mt-4 space-y-6">
       <ComboPricingCards
