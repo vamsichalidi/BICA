@@ -27,6 +27,12 @@ function useBikeServiceData() {
   return { combos, tiers, prices, bikeHomeServiceFee, isLoading: loadingCombos };
 }
 
+const BIKE_STARTING_PRICES = {
+  basic: 799,
+  smart: 1299,
+  pro: 1999,
+};
+
 function getBikeTierId(tiers, engineCC) {
   if (!engineCC || !tiers.length) return null;
   const cc = parseInt(engineCC);
@@ -136,16 +142,8 @@ export default function BikeServiceCombosContent({ vehicle }) {
 
                 <div className="mb-5">
                   {price != null ? (
-                    <span className="text-3xl font-bold text-[#003A70]">₹{price.toLocaleString('en-IN')}</span>
-                  ) : (
                     <div>
-                      <span className="text-3xl font-bold text-[#003A70] tracking-widest">₹ — — —</span>
-                      <p className="text-xs font-medium text-[#003A70] mt-1">Enter your vehicle number to see exact price</p>
-                      <p className="text-xs text-[#6B6B6B] mt-0.5">Pricing depends on vehicle type &amp; engine CC</p>
-                    </div>
-                  )}
-                  {price != null && (
-                    <>
+                      <span className="text-3xl font-bold text-[#003A70]">₹{price.toLocaleString('en-IN')}</span>
                       <p className="text-xs mt-1 font-medium">
                         {isHomeService
                           ? <span className="text-[#6B6B6B]">Incl. home service (+₹{bikeHomeServiceFee})</span>
@@ -154,7 +152,13 @@ export default function BikeServiceCombosContent({ vehicle }) {
                       {isProHome && (
                         <p className="text-xs text-amber-600 mt-1">Some services may be limited at home.</p>
                       )}
-                    </>
+                    </div>
+                  ) : (
+                    <div>
+                      <p className="text-xs text-[#6B6B6B] font-medium mb-0.5">Starting from</p>
+                      <span className="text-3xl font-bold text-[#003A70]">₹{(BIKE_STARTING_PRICES[combo.comboId] || 0).toLocaleString('en-IN')}</span>
+                      <p className="text-xs text-[#6B6B6B] mt-1">Enter reg. number for exact price</p>
+                    </div>
                   )}
                 </div>
 

@@ -18,6 +18,13 @@ function ComboCardSkeleton() {
   );
 }
 
+const STARTING_PRICES = {
+  basic: 2199,
+  smart: 3199,
+  proLite: 3899,
+  pro: 5499,
+};
+
 export default function ComboPricingCards({
   tier, isHomeService, setIsHomeService, selectedCombo, setSelectedCombo, getComboPrice, homeServiceFee = 299,
 }) {
@@ -103,28 +110,28 @@ export default function ComboPricingCards({
 
                 <div className="mb-5">
                   {price != null ? (
-                    <span className="text-3xl font-bold text-[#003A70]">₹{price.toLocaleString('en-IN')}</span>
+                    <div>
+                      <span className="text-3xl font-bold text-[#003A70]">₹{price.toLocaleString('en-IN')}</span>
+                      <p className="text-xs mt-1 font-medium">
+                        {garageOnly ? (
+                          <span className="flex items-center gap-1 text-[#003A70]">
+                            <Building2 className="w-3 h-3" /> Garage Service Only
+                          </span>
+                        ) : isHomeService ? (
+                          <span className="flex items-center gap-1 text-green-600">
+                            <Home className="w-3 h-3" /> Home service included
+                          </span>
+                        ) : (
+                          <span className="text-[#6B6B6B]">Garage / drop-in price</span>
+                        )}
+                      </p>
+                    </div>
                   ) : (
                     <div>
-                      <span className="text-3xl font-bold text-[#003A70] tracking-widest">₹ — — —</span>
-                      <p className="text-xs font-medium text-[#003A70] mt-1">Enter your vehicle number to see exact price</p>
-                      <p className="text-xs text-[#6B6B6B] mt-0.5">Pricing depends on vehicle type &amp; engine CC</p>
+                      <p className="text-xs text-[#6B6B6B] font-medium mb-0.5">Starting from</p>
+                      <span className="text-3xl font-bold text-[#003A70]">₹{(STARTING_PRICES[combo.comboId] || 0).toLocaleString('en-IN')}</span>
+                      <p className="text-xs text-[#6B6B6B] mt-1">Enter reg. number for exact price</p>
                     </div>
-                  )}
-                  {price != null && (
-                    <p className="text-xs mt-1 font-medium">
-                      {garageOnly ? (
-                        <span className="flex items-center gap-1 text-[#003A70]">
-                          <Building2 className="w-3 h-3" /> Garage Service Only
-                        </span>
-                      ) : isHomeService ? (
-                        <span className="flex items-center gap-1 text-green-600">
-                          <Home className="w-3 h-3" /> Home service included
-                        </span>
-                      ) : (
-                        <span className="text-[#6B6B6B]">Garage / drop-in price</span>
-                      )}
-                    </p>
                   )}
                 </div>
 
