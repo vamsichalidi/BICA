@@ -29,8 +29,13 @@ const STARTING_PRICES = {
 export default function ComboPricingCards({
   tier, isHomeService, setIsHomeService, selectedCombo, setSelectedCombo,
   getComboPrice, homeServiceFee = 299, onNeedVehicle,
-  modalOpen, setModalOpen,
+  modalOpen: modalOpenProp, setModalOpen: setModalOpenProp,
 }) {
+  // Allow parent to control modal, or fall back to local state
+  const [modalOpenLocal, setModalOpenLocal] = useState(false);
+  const modalOpen = modalOpenProp !== undefined ? modalOpenProp : modalOpenLocal;
+  const setModalOpen = setModalOpenProp || setModalOpenLocal;
+
   const [pendingComboName, setPendingComboName] = useState(null);
   const { data: combos = [], isLoading } = useQuery({
     queryKey: ['serviceComboConfigs'],
