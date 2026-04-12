@@ -193,18 +193,18 @@ export default function CarServiceCombos() {
         <div className="flex-1 space-y-8">
           <RCLookupSection ref={rcRef} vehicle={vehicle} onVehicleFound={handleVehicleFound} currentType="car" onSwitchType={handleSwitchType} />
 
-          {vehicle && tier ? (
+          <ComboPricingCards
+            tier={tier}
+            isHomeService={isHomeService}
+            setIsHomeService={setIsHomeService}
+            selectedCombo={selectedCombo}
+            setSelectedCombo={setSelectedCombo}
+            getComboPrice={getComboPrice}
+            homeServiceFee={homeServiceFee}
+            onNeedVehicle={nudgeVehicle}
+          />
+          {vehicle && tier && (
             <>
-              <ComboPricingCards
-                tier={tier}
-                isHomeService={isHomeService}
-                setIsHomeService={setIsHomeService}
-                selectedCombo={selectedCombo}
-                setSelectedCombo={setSelectedCombo}
-                getComboPrice={getComboPrice}
-                homeServiceFee={homeServiceFee}
-                onNeedVehicle={nudgeVehicle}
-              />
               <div className="bg-white border border-[#003A70]/20 rounded-2xl p-6">
                 <h3 className="font-bold text-[#003A70] mb-4 flex items-center gap-2 text-sm">
                   <Shield className="w-5 h-5 text-[#FFD100]" />
@@ -233,12 +233,7 @@ export default function CarServiceCombos() {
                 />
               )}
             </>
-          ) : !vehicle ? (
-            <div className="bg-white rounded-2xl p-10 text-center border border-gray-200 space-y-3">
-              <p className="text-lg font-semibold text-[#003A70]">Enter your vehicle number to see service plans</p>
-              <p className="text-sm text-[#6B6B6B]">Service plans depend on your vehicle type and engine CC</p>
-            </div>
-          ) : null}
+          )}
         </div>
 
         {selectedCombo && vehicle && (
