@@ -27,9 +27,10 @@ const STARTING_PRICES = {
 };
 
 export default function ComboPricingCards({
-  tier, isHomeService, setIsHomeService, selectedCombo, setSelectedCombo, getComboPrice, homeServiceFee = 299, onNeedVehicle,
+  tier, isHomeService, setIsHomeService, selectedCombo, setSelectedCombo,
+  getComboPrice, homeServiceFee = 299, onNeedVehicle,
+  modalOpen, setModalOpen,
 }) {
-  const [modalOpen, setModalOpen] = useState(false);
   const [pendingComboName, setPendingComboName] = useState(null);
   const { data: combos = [], isLoading } = useQuery({
     queryKey: ['serviceComboConfigs'],
@@ -105,8 +106,6 @@ export default function ComboPricingCards({
           const price = getComboPrice(combo.comboId);
           const isSelected = selectedCombo === combo.comboId;
           const garageOnly = combo.serviceModeAllowed === 'garage';
-          const homeIncluded = combo.serviceModeAllowed === 'home';
-          // Badge styling: yellow for "Most Popular", dark blue default
           const badgeCls = combo.badge?.toLowerCase().includes('popular')
             ? 'bg-[#FFD100] text-[#003A70]'
             : 'bg-[#003A70] text-white';
