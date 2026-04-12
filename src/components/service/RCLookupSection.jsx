@@ -69,6 +69,7 @@ const RCLookupSection = forwardRef(function RCLookupSection({ vehicle, onVehicle
   const inputRef = useRef(null);
   const sectionRef = useRef(null);
   const debounceRef = useRef(null);
+  const fetchVehicleRef = useRef(null);
 
   useImperativeHandle(ref, () => ({
     nudge() {
@@ -83,9 +84,9 @@ const RCLookupSection = forwardRef(function RCLookupSection({ vehicle, onVehicle
       setRegNumber(val);
       setError(null);
       setNudgeError(false);
-      // scroll to top so user sees the lookup happening
       sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      setTimeout(() => fetchVehicle(val), 300);
+      // Use ref to always call the LATEST fetchVehicle (avoids stale closure)
+      setTimeout(() => fetchVehicleRef.current?.(val), 300);
     }
   }));
 
@@ -275,6 +276,9 @@ For vehicleType: use "bike" for motorcycles/scooters, "car" for all four-wheeler
       }
     }
   };
+
+  // Always keep ref pointing to latest fetchVehicle
+  fetchVehicleRef.current = fetchVehicle;
 
   // Debounce: auto-trigger once input looks complete (10+ chars) — optional, but avoids needing button press
   const handleInputChange = (e) => {
