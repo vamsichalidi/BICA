@@ -6,7 +6,7 @@ export default function DevErrorBanner() {
   const [show, setShow] = useState(false);
 
   useEffect(() => {
-    if (!import.meta.env.DEV) return;
+    if (process.env.NODE_ENV !== 'development') return;
 
     const handleError = (event) => {
       setErrors(prev => [...prev, {
@@ -21,7 +21,7 @@ export default function DevErrorBanner() {
     return () => window.removeEventListener('error', handleError);
   }, []);
 
-  if (!import.meta.env.DEV || !show || errors.length === 0) {
+  if (process.env.NODE_ENV !== 'development' || !show || errors.length === 0) {
     return null;
   }
 

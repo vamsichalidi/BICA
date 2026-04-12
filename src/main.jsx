@@ -27,8 +27,8 @@ import '@/index.css'
 })();
 
 window.trackEvent = function(name, params = {}) {
-  if (typeof window.gtag === "function") {
-    window.gtag("event", name, params);
+  if (typeof gtag === "function") {
+    gtag("event", name, params);
   }
 };
 
