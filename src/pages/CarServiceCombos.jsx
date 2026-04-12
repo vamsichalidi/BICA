@@ -90,15 +90,14 @@ export default function CarServiceCombos() {
   const [selectedCombo, setSelectedCombo]   = useState(null);
   const [isHomeService, setIsHomeService]   = useState(true);
   const [selectedAddOns, setSelectedAddOns] = useState([]);
+  const [autoFetchReg, setAutoFetchReg]     = useState(null);
   const rcRef = useRef(null);
   const nudgeVehicle = (reg) => {
     if (reg) {
-      // Reset vehicle first so RCLookupSection goes back to form/input mode
       setVehicle(null);
       setSelectedCombo(null);
       setSelectedAddOns([]);
-      // Small delay to let React re-render the input form before triggering fetch
-      setTimeout(() => rcRef.current?.prefillAndFetch(reg), 50);
+      setAutoFetchReg(reg); // triggers useEffect in RCLookupSection
     } else {
       rcRef.current?.nudge();
     }
@@ -176,7 +175,7 @@ export default function CarServiceCombos() {
           </div>
         </div>
         <div className="max-w-4xl mx-auto px-4 py-8 pb-24">
-          <RCLookupSection ref={rcRef} vehicle={vehicle} onVehicleFound={handleVehicleFound} currentType="bike" onSwitchType={handleSwitchType} />
+          <RCLookupSection ref={rcRef} vehicle={vehicle} onVehicleFound={handleVehicleFound} currentType="bike" onSwitchType={handleSwitchType} autoFetchReg={autoFetchReg} onAutoFetchConsumed={() => setAutoFetchReg(null)} />
           <BikeServiceCombosContent key={vehicle.engineCC} vehicle={vehicle} onNeedVehicle={nudgeVehicle} />
         </div>
       </div>
@@ -202,7 +201,7 @@ export default function CarServiceCombos() {
 
       <div className="max-w-6xl mx-auto px-4 py-8 pb-24 lg:flex lg:gap-8 lg:items-start">
         <div className="flex-1 space-y-8">
-          <RCLookupSection ref={rcRef} vehicle={vehicle} onVehicleFound={handleVehicleFound} currentType="car" onSwitchType={handleSwitchType} />
+          <RCLookupSection ref={rcRef} vehicle={vehicle} onVehicleFound={handleVehicleFound} currentType="car" onSwitchType={handleSwitchType} autoFetchReg={autoFetchReg} onAutoFetchConsumed={() => setAutoFetchReg(null)} />
 
           <ComboPricingCards
             tier={tier}

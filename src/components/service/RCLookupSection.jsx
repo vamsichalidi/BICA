@@ -54,7 +54,7 @@ async function fetchWithTimeout(promise, ms) {
 }
 
 // currentType: 'car' | 'bike' — which page the user is on
-const RCLookupSection = forwardRef(function RCLookupSection({ vehicle, onVehicleFound, currentType = 'car', onSwitchType }, ref) {
+const RCLookupSection = forwardRef(function RCLookupSection({ vehicle, onVehicleFound, currentType = 'car', onSwitchType, autoFetchReg, onAutoFetchConsumed }, ref) {
   const [regNumber, setRegNumber]           = useState('');
   const [loading, setLoading]               = useState(false);
   const [loadingMsg, setLoadingMsg]         = useState('Fetching vehicle details…');
@@ -296,6 +296,19 @@ For vehicleType: use "bike" for motorcycles/scooters, "car" for all four-wheeler
   };
 
   useEffect(() => () => { if (debounceRef.current) clearTimeout(debounceRef.current); }, []);
+
+  // When parent passes autoFetchReg (from modal), pre-fill input and run lookup
+  useEffect(() => {
+    if (!autoFetchReg) return;
+    const val = String(autoFetchReg).toUpperCase().replace(/[\s\-]/g, '');
+    setRegNumber(val);
+    setError(null);
+    setNudgeError(false);
+    sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    console.log('Vehicle lookup triggered from modal:', val);
+    fetchVehicleRef.current?.(val);
+    onAutoFetchConsumed?.();
+  }, [autoFetchReg]); // eslint-disable-line
 
   const handleCCConfirm = () => {
     if (!manualCC) return;
