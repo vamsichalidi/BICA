@@ -111,7 +111,6 @@ export default function Layout({ children, currentPageName }) {
             #root {
               margin: 0;
               padding: 0;
-              overflow-x: hidden;
               width: 100%;
               min-height: 100%;
             }

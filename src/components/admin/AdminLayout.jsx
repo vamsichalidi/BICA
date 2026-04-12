@@ -101,7 +101,7 @@ export default function AdminLayout({ children, currentPage }) {
   }
 
   return (
-    <div className="min-h-screen bg-[#F4F4F4] flex">
+    <div style={{ width: '100vw', minHeight: '100vh', display: 'flex', overflow: 'hidden' }} className="bg-[#F4F4F4]">
       {/* Mobile Header */}
       <div className="lg:hidden fixed top-0 left-0 right-0 bg-[#003A70] text-white p-4 flex items-center justify-between z-50">
         <div className="flex items-center gap-2">
@@ -238,7 +238,7 @@ export default function AdminLayout({ children, currentPage }) {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 min-h-screen overflow-x-hidden pt-14 lg:pt-0">
+      <main className="flex-1 min-h-screen overflow-y-auto pt-14 lg:pt-0">
         {children}
       </main>
     </div>
