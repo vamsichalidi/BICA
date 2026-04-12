@@ -147,13 +147,13 @@ export default function CarServiceCombos() {
   const toggleAddOn = (id) =>
     setSelectedAddOns(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
 
-  const handleVehicleFound = (v) => {
+  const handleVehicleFound = useCallback((v) => {
     setVehicle(v);
     setDetectedType(v.vehicleType || 'car');
     setSelectedCombo(null);
     setSelectedAddOns([]);
-    setModalOpen(false); // close the pricing modal after vehicle is found
-  };
+    setModalOpen(false);
+  }, []);
 
   const handleSwitchType = (newType, newVehicle) => {
     setVehicle(newVehicle);
@@ -217,6 +217,7 @@ export default function CarServiceCombos() {
             getComboPrice={getComboPrice}
             homeServiceFee={homeServiceFee}
             onNeedVehicle={nudgeVehicle}
+            onVehicleConfirmed={handleVehicleFound}
             modalOpen={modalOpen}
             setModalOpen={setModalOpen}
           />
