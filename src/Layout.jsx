@@ -52,6 +52,12 @@ function ScrollToTop() {
 
 export default function Layout({ children, currentPageName }) {
   const location = useLocation();
+
+  // Admin pages use their own AdminLayout — render bare, no customer chrome
+  if (currentPageName?.startsWith('Admin') || currentPageName === 'LaunchReadinessReport') {
+    return <>{children}</>;
+  }
+
   const showWidget = !HIDDEN_PAGES.includes(currentPageName);
 
   return (
