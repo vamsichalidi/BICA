@@ -7,12 +7,14 @@ export default function VehiclePriceModal({ isOpen, onClose, onVehicleFound, pen
   const [reg, setReg] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [foundVehicle, setFoundVehicle] = useState(null);
 
   useEffect(() => {
     if (!isOpen) {
       setLoading(false);
       setReg('');
       setError(null);
+      setFoundVehicle(null);
     }
   }, [isOpen]);
 
@@ -28,13 +30,15 @@ export default function VehiclePriceModal({ isOpen, onClose, onVehicleFound, pen
       const res = await base44.functions.invoke('vehicleLookup', { reg: clean });
       const data = res.data;
       if (data?.ok && data.make) {
-        onVehicleFound({
+        const vehicle = {
           make: data.make,
           model: data.model,
           fuel: data.fuel_type,
           engineCC: data.engine_cc,
           regNumber: clean,
-        });
+        };
+        setFoundVehicle(vehicle);
+        setLoading(false);
       } else {
         setError("Couldn't find vehicle details. Please try again or enter manually.");
         setLoading(false);
@@ -43,6 +47,10 @@ export default function VehiclePriceModal({ isOpen, onClose, onVehicleFound, pen
       setError("Lookup failed. Please try again.");
       setLoading(false);
     }
+  };
+
+  const handleConfirm = () => {
+    if (foundVehicle) onVehicleFound(foundVehicle);
   };
 
   return (
@@ -80,7 +88,39 @@ export default function VehiclePriceModal({ isOpen, onClose, onVehicleFound, pen
           </div>
         )}
 
-        {!loading && (
+        {/* Vehicle found — green confirmation card */}
+        {foundVehicle && !loading && (
+          <div className="mb-4">
+            <div className="bg-green-50 border border-green-200 rounded-2xl p-4">
+              <div className="flex items-center gap-2 mb-3">
+                <CheckCircle2 className="w-5 h-5 text-green-600 shrink-0" />
+                <p className="text-sm font-bold text-green-800">Vehicle Found!</p>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {[
+                  { label: 'Make', value: foundVehicle.make },
+                  { label: 'Model', value: foundVehicle.model },
+                  { label: 'Fuel', value: foundVehicle.fuel },
+                  { label: 'Engine CC', value: foundVehicle.engineCC ? `${foundVehicle.engineCC} cc` : '—' },
+                ].map(({ label, value }) => (
+                  <div key={label} className="bg-white rounded-xl px-3 py-2">
+                    <p className="text-xs text-green-600 mb-0.5">{label}</p>
+                    <p className="font-semibold text-[#1A1A1A] text-sm">{value || '—'}</p>
+                  </div>
+                ))}
+              </div>
+              <p className="text-xs text-green-700 mt-2">Reg: {foundVehicle.regNumber}</p>
+            </div>
+            <Button
+              onClick={handleConfirm}
+              className="w-full h-12 mt-3 bg-green-600 hover:bg-green-700 text-white font-bold text-base rounded-xl flex items-center justify-center gap-2"
+            >
+              <CheckCircle2 className="w-4 h-4" /> Confirm &amp; See Prices
+            </Button>
+          </div>
+        )}
+
+        {!foundVehicle && !loading && (
           <>
             <p className="text-sm text-[#6B6B6B] mb-4 leading-relaxed">
               Enter your vehicle number to:
@@ -100,27 +140,29 @@ export default function VehiclePriceModal({ isOpen, onClose, onVehicleFound, pen
           </>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-3">
-          <input
-            autoFocus
-            type="text"
-            value={reg}
-            onChange={e => setReg(e.target.value.toUpperCase())}
-            placeholder="e.g. AP28CJ5678"
-            disabled={loading}
-            className="w-full h-12 border-2 border-gray-200 rounded-xl px-4 text-center text-lg font-bold tracking-widest text-[#003A70] uppercase placeholder:text-gray-300 placeholder:font-normal placeholder:tracking-normal focus:outline-none focus:border-[#003A70] transition-colors disabled:opacity-50 disabled:bg-gray-50"
-            maxLength={11}
-          />
-          <Button
-            type="submit"
-            disabled={reg.trim().length < 4 || loading}
-            className="w-full h-12 bg-[#003A70] hover:bg-[#002855] text-white font-bold text-base rounded-xl flex items-center justify-center gap-2 disabled:opacity-40"
-          >
-            {loading
-              ? <><Loader2 className="w-4 h-4 animate-spin" /> Fetching vehicle…</>
-              : <>See My Price <ArrowRight className="w-4 h-4" /></>}
-          </Button>
-        </form>
+        {!foundVehicle && (
+          <form onSubmit={handleSubmit} className="space-y-3">
+            <input
+              autoFocus
+              type="text"
+              value={reg}
+              onChange={e => setReg(e.target.value.toUpperCase())}
+              placeholder="e.g. AP28CJ5678"
+              disabled={loading}
+              className="w-full h-12 border-2 border-gray-200 rounded-xl px-4 text-center text-lg font-bold tracking-widest text-[#003A70] uppercase placeholder:text-gray-300 placeholder:font-normal placeholder:tracking-normal focus:outline-none focus:border-[#003A70] transition-colors disabled:opacity-50 disabled:bg-gray-50"
+              maxLength={11}
+            />
+            <Button
+              type="submit"
+              disabled={reg.trim().length < 4 || loading}
+              className="w-full h-12 bg-[#003A70] hover:bg-[#002855] text-white font-bold text-base rounded-xl flex items-center justify-center gap-2 disabled:opacity-40"
+            >
+              {loading
+                ? <><Loader2 className="w-4 h-4 animate-spin" /> Fetching vehicle…</>
+                : <>See My Price <ArrowRight className="w-4 h-4" /></>}
+            </Button>
+          </form>
+        )}
       </div>
     </div>
   );
