@@ -1,28 +1,48 @@
 import React, { useState, useEffect } from 'react';
-import { X, Car, ArrowRight, CheckCircle2, Loader2 } from 'lucide-react';
+import { X, Car, ArrowRight, CheckCircle2, Loader2, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { base44 } from '@/api/base44Client';
 
-export default function VehiclePriceModal({ isOpen, onClose, onSubmit, pendingCombo }) {
+export default function VehiclePriceModal({ isOpen, onClose, onVehicleFound, pendingCombo }) {
   const [reg, setReg] = useState('');
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
 
-  // Reset state when modal closes
   useEffect(() => {
     if (!isOpen) {
       setLoading(false);
       setReg('');
+      setError(null);
     }
   }, [isOpen]);
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const clean = reg.trim().toUpperCase().replace(/[\s\-]/g, '');
     if (!clean) return;
     setLoading(true);
-    // Trigger lookup — parent (CarServiceCombos) will close modal via handleVehicleFound → setModalOpen(false)
-    onSubmit(clean);
+    setError(null);
+    try {
+      const res = await base44.functions.invoke('vehicleLookup', { reg: clean });
+      const data = res.data;
+      if (data?.ok && data.make) {
+        onVehicleFound({
+          make: data.make,
+          model: data.model,
+          fuel: data.fuel_type,
+          engineCC: data.engine_cc,
+          regNumber: clean,
+        });
+      } else {
+        setError("Couldn't find vehicle details. Please try again or enter manually.");
+        setLoading(false);
+      }
+    } catch (err) {
+      setError("Lookup failed. Please try again.");
+      setLoading(false);
+    }
   };
 
   return (
@@ -52,6 +72,12 @@ export default function VehiclePriceModal({ isOpen, onClose, onSubmit, pendingCo
         )}
         {loading && (
           <p className="text-sm text-[#6B6B6B] mb-4">Looking up {reg} — this takes a few seconds</p>
+        )}
+        {error && (
+          <div className="flex items-center gap-2 bg-red-50 border border-red-200 rounded-xl px-3 py-2 mb-3">
+            <AlertCircle className="w-4 h-4 text-red-500 shrink-0" />
+            <p className="text-sm text-red-700">{error}</p>
+          </div>
         )}
 
         {!loading && (

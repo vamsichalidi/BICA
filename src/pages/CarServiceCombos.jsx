@@ -89,16 +89,21 @@ export default function CarServiceCombos() {
   // Refs declared before any callbacks that use them
   const rcRef = useRef(null);
 
-  const nudgeVehicle = (reg) => {
-    if (reg) {
-      setVehicle(null);
-      setSelectedCombo(null);
-      setSelectedAddOns([]);
-      // lookupNow calls fetchVehicle immediately with no setTimeout
-      rcRef.current?.lookupNow(reg);
-    } else {
+  const nudgeVehicle = (regOrVehicle) => {
+    if (!regOrVehicle) {
       rcRef.current?.nudge();
+      return;
     }
+    // If it's a vehicle object (from modal direct lookup), set it directly
+    if (typeof regOrVehicle === 'object' && regOrVehicle.make) {
+      handleVehicleFound(regOrVehicle);
+      return;
+    }
+    // If it's a reg string, trigger lookup in RCLookupSection
+    setVehicle(null);
+    setSelectedCombo(null);
+    setSelectedAddOns([]);
+    rcRef.current?.lookupNow(regOrVehicle);
   };
 
   // Accept prefilled vehicle from navigation state
