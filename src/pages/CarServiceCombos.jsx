@@ -3,10 +3,8 @@ import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { useVehicle } from '@/components/vehicle/VehicleContext';
-import { ArrowLeft } from 'lucide-react';
-import { Shield, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, Shield, CheckCircle2 } from 'lucide-react';
 import VehicleLoader from '@/components/loading/VehicleLoader';
-import { ServiceCardSkeleton } from '@/components/loading/ProductCardSkeleton';
 import RCLookupSection from '@/components/service/RCLookupSection';
 import ComboPricingCards from '@/components/service/ComboPricingCards';
 import AddOnsSection from '@/components/service/AddOnsSection';
@@ -15,14 +13,13 @@ import BikeServiceCombosContent from '@/components/service/BikeServiceCombosCont
 
 export const getTier = (cc) => {
   const n = parseInt(cc);
-  if (!n || n <= 0) return null; // no valid CC → no tier
+  if (!n || n <= 0) return null;
   if (n <= 1200) return 'A';
   if (n <= 1500) return 'B';
   if (n <= 2000) return 'C';
   return 'D';
 };
 
-// Fallback static pricing (used if DB not loaded yet) — must match DB PricingRule values
 export const TIER_PRICING = {
   basic:   { A: 2199, B: 2399, C: 2699, D: 3099 },
   smart:   { A: 3199, B: 3599, C: 3799, D: 4199 },
@@ -52,7 +49,6 @@ export function useServiceData() {
     queryFn: () => base44.entities.ServiceSettings.list(),
   });
 
-  // Build tier pricing from DB, fall back to static
   const tierPricing = { ...TIER_PRICING };
   if (pricingRules.length > 0) {
     pricingRules.forEach(r => {
@@ -61,7 +57,6 @@ export function useServiceData() {
     });
   }
 
-  // Build addons from DB, fall back to static
   const addons = addOnConfigs.length > 0
     ? addOnConfigs.filter(a => a.status === 'active').map(a => ({
         id: a.id,
@@ -84,26 +79,38 @@ export default function CarServiceCombos() {
   const { selectedVehicle } = useVehicle();
   const { tierPricing, addons, homeServiceFee, isLoading } = useServiceData();
 
-  // Single source of truth: vehicle data + detected type
   const [vehicle, setVehicle]               = useState(null);
-  const [detectedType, setDetectedType]     = useState('car'); // 'car' | 'bike'
+  const [detectedType, setDetectedType]     = useState('car');
   const [selectedCombo, setSelectedCombo]   = useState(null);
   const [isHomeService, setIsHomeService]   = useState(true);
   const [selectedAddOns, setSelectedAddOns] = useState([]);
-  const [autoFetchReg, setAutoFetchReg]     = useState(null);
-  const rcRef = useRef(null);
+
+  // Refs declared before any useEffect/callbacks that use them
+  const rcRef          = useRef(null);
+  const pendingRegRef  = useRef(null);
+
+  // After vehicle is cleared (modal path), fire the pending lookup
+  useEffect(() => {
+    if (vehicle === null && pendingRegRef.current) {
+      const reg = pendingRegRef.current;
+      pendingRegRef.current = null;
+      console.log('Vehicle lookup triggered from modal:', reg);
+      rcRef.current?.prefillAndFetch(reg);
+    }
+  }, [vehicle]);
+
   const nudgeVehicle = (reg) => {
     if (reg) {
+      pendingRegRef.current = reg;
       setVehicle(null);
       setSelectedCombo(null);
       setSelectedAddOns([]);
-      setAutoFetchReg(reg); // triggers useEffect in RCLookupSection
     } else {
       rcRef.current?.nudge();
     }
   };
 
-  // Accept prefilled vehicle from navigation state (coming from BikeServiceCombos)
+  // Accept prefilled vehicle from navigation state
   useEffect(() => {
     if (location.state?.prefilledVehicle) {
       const v = location.state.prefilledVehicle;
@@ -112,7 +119,7 @@ export default function CarServiceCombos() {
       setSelectedCombo(null);
       setSelectedAddOns([]);
     }
-  }, []); // only on mount
+  }, []); // eslint-disable-line
 
   // Pre-populate from saved vehicle context
   useEffect(() => {
@@ -120,7 +127,7 @@ export default function CarServiceCombos() {
     if (selectedVehicle && cc > 0 && !vehicle) {
       setVehicle({ engineCC: cc, make: selectedVehicle.make, model: selectedVehicle.model, reg: selectedVehicle.reg_number, fuel: selectedVehicle.fuel });
     }
-  }, [selectedVehicle]);
+  }, [selectedVehicle]); // eslint-disable-line
 
   const tier = vehicle && detectedType === 'car' ? getTier(vehicle.engineCC) : null;
 
@@ -141,7 +148,6 @@ export default function CarServiceCombos() {
   const toggleAddOn = (id) =>
     setSelectedAddOns(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
 
-  // Called by RCLookupSection when vehicle found with matching type
   const handleVehicleFound = (v) => {
     setVehicle(v);
     setDetectedType(v.vehicleType || 'car');
@@ -149,7 +155,6 @@ export default function CarServiceCombos() {
     setSelectedAddOns([]);
   };
 
-  // Called by RCLookupSection on type mismatch — update state directly, no navigation
   const handleSwitchType = (newType, newVehicle) => {
     setVehicle(newVehicle);
     setDetectedType(newType);
@@ -161,7 +166,6 @@ export default function CarServiceCombos() {
     return <VehicleLoader vehicleType="car" message="Loading service plans..." fullScreen={true} />;
   }
 
-  // If vehicle detected as bike, render bike plans inline
   if (detectedType === 'bike' && vehicle) {
     return (
       <div className="min-h-screen bg-[#F4F4F4]">
@@ -175,7 +179,7 @@ export default function CarServiceCombos() {
           </div>
         </div>
         <div className="max-w-4xl mx-auto px-4 py-8 pb-24">
-          <RCLookupSection ref={rcRef} vehicle={vehicle} onVehicleFound={handleVehicleFound} currentType="bike" onSwitchType={handleSwitchType} autoFetchReg={autoFetchReg} onAutoFetchConsumed={() => setAutoFetchReg(null)} />
+          <RCLookupSection ref={rcRef} vehicle={vehicle} onVehicleFound={handleVehicleFound} currentType="bike" onSwitchType={handleSwitchType} />
           <BikeServiceCombosContent key={vehicle.engineCC} vehicle={vehicle} onNeedVehicle={nudgeVehicle} />
         </div>
       </div>
@@ -201,7 +205,7 @@ export default function CarServiceCombos() {
 
       <div className="max-w-6xl mx-auto px-4 py-8 pb-24 lg:flex lg:gap-8 lg:items-start">
         <div className="flex-1 space-y-8">
-          <RCLookupSection ref={rcRef} vehicle={vehicle} onVehicleFound={handleVehicleFound} currentType="car" onSwitchType={handleSwitchType} autoFetchReg={autoFetchReg} onAutoFetchConsumed={() => setAutoFetchReg(null)} />
+          <RCLookupSection ref={rcRef} vehicle={vehicle} onVehicleFound={handleVehicleFound} currentType="car" onSwitchType={handleSwitchType} />
 
           <ComboPricingCards
             tier={tier}
