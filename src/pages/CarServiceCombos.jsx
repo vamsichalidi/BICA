@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
@@ -125,16 +125,19 @@ export default function CarServiceCombos() {
     }
   }, [selectedVehicle]); // eslint-disable-line
 
-  const tier = vehicle && detectedType === 'car' ? getTier(vehicle.engineCC) : null;
+  const tier = useMemo(
+    () => (vehicle && detectedType === 'car' ? getTier(vehicle.engineCC) : null),
+    [vehicle, detectedType]
+  );
 
   const GARAGE_ONLY_COMBOS = ['pro'];
-  const getComboPrice = (key) => {
+  const getComboPrice = useCallback((key) => {
     if (!tier) return null;
     const base = tierPricing[key]?.[tier];
-    if (!base) return null;
+    if (base == null) return null;
     if (GARAGE_ONLY_COMBOS.includes(key)) return base;
     return base + (isHomeService ? homeServiceFee : 0);
-  };
+  }, [tier, tierPricing, isHomeService, homeServiceFee]);
 
   const selectedAddOnItems = addons.filter(a => selectedAddOns.includes(a.id));
   const addOnsTotal = selectedAddOnItems.reduce((s, a) => s + a.price, 0);
@@ -205,6 +208,7 @@ export default function CarServiceCombos() {
           <RCLookupSection ref={rcRef} vehicle={vehicle} onVehicleFound={handleVehicleFound} currentType="car" onSwitchType={handleSwitchType} />
 
           <ComboPricingCards
+            key={`${tier}-${isHomeService}`}
             tier={tier}
             isHomeService={isHomeService}
             setIsHomeService={setIsHomeService}
