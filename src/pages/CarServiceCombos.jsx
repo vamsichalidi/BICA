@@ -84,6 +84,7 @@ export default function CarServiceCombos() {
   const [selectedCombo, setSelectedCombo]   = useState(null);
   const [isHomeService, setIsHomeService]   = useState(true);
   const [selectedAddOns, setSelectedAddOns] = useState([]);
+  const [modalOpen, setModalOpen]           = useState(false);
 
   // Refs declared before any callbacks that use them
   const rcRef = useRef(null);
@@ -143,6 +144,7 @@ export default function CarServiceCombos() {
     setDetectedType(v.vehicleType || 'car');
     setSelectedCombo(null);
     setSelectedAddOns([]);
+    setModalOpen(false); // close the pricing modal after vehicle is found
   };
 
   const handleSwitchType = (newType, newVehicle) => {
@@ -206,6 +208,8 @@ export default function CarServiceCombos() {
             getComboPrice={getComboPrice}
             homeServiceFee={homeServiceFee}
             onNeedVehicle={nudgeVehicle}
+            modalOpen={modalOpen}
+            setModalOpen={setModalOpen}
           />
           {vehicle && tier && (
             <>

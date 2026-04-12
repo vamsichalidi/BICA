@@ -58,7 +58,9 @@ export default function ComboPricingCards({
       <VehiclePriceModal
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
-        onSubmit={(reg) => { onNeedVehicle?.(reg); }}
+        onSubmit={(reg) => {
+          onNeedVehicle?.(reg);
+        }}
         pendingCombo={pendingComboName}
       />
 
