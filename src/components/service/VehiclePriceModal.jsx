@@ -35,11 +35,9 @@ export default function VehiclePriceModal({ isOpen, onClose, onSubmit, pendingCo
         {/* Handle bar (mobile) */}
         <div className="w-10 h-1 bg-gray-200 rounded-full mx-auto mb-5 sm:hidden" />
 
-        {!loading && (
-          <button onClick={onClose} className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 p-1">
+        <button onClick={onClose} className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 p-1">
             <X className="w-5 h-5" />
           </button>
-        )}
 
         {/* Icon */}
         <div className="w-12 h-12 bg-[#003A70]/10 rounded-2xl flex items-center justify-center mb-4">

@@ -106,30 +106,9 @@ const RCLookupSection = forwardRef(function RCLookupSection({ vehicle, onVehicle
     setManualCC('');
   };
 
-  const callLLM = async (clean) => {
-    return fetchWithTimeout(
-      base44.integrations.Core.InvokeLLM({
-        prompt: `Look up the Indian vehicle registration number: ${clean}.
-Return ONLY the vehicle specifications — vehicleType (car or bike), manufacturer/make, model name, fuel type (Petrol/Diesel/CNG/Electric/Hybrid), and engine cubic capacity in cc.
-Do NOT include any owner name, address, or personal information whatsoever.
-If the registration format is clearly invalid or unrecognisable, set found=false.
-If engine CC cannot be determined, set engineCC to 0.
-For vehicleType: use "bike" for motorcycles/scooters, "car" for all four-wheelers.`,
-        add_context_from_internet: true,
-        response_json_schema: {
-          type: 'object',
-          properties: {
-            found:       { type: 'boolean' },
-            vehicleType: { type: 'string' },
-            make:        { type: 'string' },
-            model:       { type: 'string' },
-            fuel:        { type: 'string' },
-            engineCC:    { type: 'number' },
-          },
-        },
-      }),
-      4000
-    );
+  const callVehicleLookup = async (clean) => {
+    const res = await base44.functions.invoke('vehicleLookup', { reg: clean });
+    return res.data;
   };
 
   const fetchVehicle = async (regOverride) => {
@@ -210,74 +189,49 @@ For vehicleType: use "bike" for motorcycles/scooters, "car" for all four-wheeler
       }
     } catch (_) {}
 
-    // ── STEP 4: LLM API with retry ──
+    // ── STEP 4: vehicleLookup backend function (RegCheck API) ──
     setLoadingMsg('Fetching from API…');
-    let result = null;
+    let apiResult = null;
     let lastErr = null;
-    const minLoadStart = Date.now();
 
-    for (let attempt = 1; attempt <= 2; attempt++) {
-      try {
-        if (attempt === 2) setLoadingMsg('Retrying…');
-        const res = await callLLM(clean);
-        if (!res || res.found === undefined || res.found === null) {
-          throw new Error('EMPTY_RESPONSE');
-        }
-        result = res;
-        lastErr = null;
-        break;
-      } catch (err) {
-        lastErr = err;
-        if (attempt === 1) {
-          await new Promise(r => setTimeout(r, 1000));
-        }
-      }
+    try {
+      apiResult = await callVehicleLookup(clean);
+    } catch (err) {
+      lastErr = err;
     }
-
-    // Enforce minimum 1.5s loading time to prevent flicker
-    const elapsed = Date.now() - minLoadStart;
-    if (elapsed < 1500) await new Promise(r => setTimeout(r, 1500 - elapsed));
 
     setLoading(false);
 
-    if (lastErr) {
-      const isTimeout = lastErr.message === 'TIMEOUT';
-      setError(
-        isTimeout
-          ? "Request timed out. Couldn't fetch vehicle details. Please enter manually."
-          : "Couldn't fetch vehicle details. Please enter manually."
-      );
+    if (lastErr || !apiResult || !apiResult.ok) {
+      setError("Couldn't fetch vehicle details. Please enter manually.");
       setShowManual(true);
       return;
     }
 
-    if (!result || !result.found) {
+    if (!apiResult.make && !apiResult.model) {
       setError("Couldn't fetch vehicle details. Please enter manually.");
       setShowManual(true);
-    } else if (!result.engineCC || result.engineCC === 0) {
-      const partial = { ...result, regNumber: clean };
+    } else if (!apiResult.engine_cc) {
+      const partial = {
+        make: safeStr(apiResult.make),
+        model: safeStr(apiResult.model),
+        fuel: safeStr(apiResult.fuel_type),
+        engineCC: 0,
+        regNumber: clean,
+      };
       lookupCache[clean] = partial;
       setPartialVehicle(partial);
       setCCMissing(true);
     } else {
-      const detectedType = (result.vehicleType || 'car').toLowerCase() === 'bike' ? 'bike' : 'car';
-      const found = { ...result, vehicleType: detectedType, regNumber: clean };
+      const found = {
+        make: safeStr(apiResult.make),
+        model: safeStr(apiResult.model),
+        fuel: safeStr(apiResult.fuel_type),
+        engineCC: apiResult.engine_cc,
+        regNumber: clean,
+      };
       lookupCache[clean] = found;
-      // Save to VehicleLookup DB cache for future sessions
-      base44.entities.VehicleLookup.create({
-        registration_raw: raw,
-        registration_normalized: clean,
-        make: found.make,
-        model: found.model,
-        fuel_type: found.fuel,
-        engine_cc: found.engineCC,
-      }).catch(() => {});
-
-      if (onSwitchType && detectedType !== currentType) {
-        onSwitchType(detectedType, found);
-      } else {
-        onVehicleFound(found);
-      }
+      handleFound(found);
     }
   };
 
