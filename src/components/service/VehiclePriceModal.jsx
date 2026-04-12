@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Car, ArrowRight, CheckCircle2, Loader2, AlertCircle } from 'lucide-react';
+import { X, Car, ArrowRight, CheckCircle2, Loader2, AlertCircle, Wrench } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { base44 } from '@/api/base44Client';
 
@@ -8,6 +8,7 @@ export default function VehiclePriceModal({ isOpen, onClose, onVehicleFound, pen
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [foundVehicle, setFoundVehicle] = useState(null);
+  const [manualCC, setManualCC] = useState('');
 
   useEffect(() => {
     if (!isOpen) {
@@ -15,6 +16,7 @@ export default function VehiclePriceModal({ isOpen, onClose, onVehicleFound, pen
       setReg('');
       setError(null);
       setFoundVehicle(null);
+      setManualCC('');
     }
   }, [isOpen]);
 
@@ -49,8 +51,16 @@ export default function VehiclePriceModal({ isOpen, onClose, onVehicleFound, pen
     }
   };
 
+  const needsCC = foundVehicle && !foundVehicle.engineCC;
+
   const handleConfirm = () => {
-    if (foundVehicle) onVehicleFound(foundVehicle);
+    if (!foundVehicle) return;
+    if (needsCC) {
+      if (!manualCC) return;
+      onVehicleFound({ ...foundVehicle, engineCC: parseInt(manualCC) });
+    } else {
+      onVehicleFound(foundVehicle);
+    }
   };
 
   return (
@@ -101,19 +111,37 @@ export default function VehiclePriceModal({ isOpen, onClose, onVehicleFound, pen
                   { label: 'Make', value: foundVehicle.make },
                   { label: 'Model', value: foundVehicle.model },
                   { label: 'Fuel', value: foundVehicle.fuel },
-                  { label: 'Engine CC', value: foundVehicle.engineCC ? `${foundVehicle.engineCC} cc` : '—' },
+                  { label: 'Engine CC', value: foundVehicle.engineCC ? `${foundVehicle.engineCC} cc` : null },
                 ].map(({ label, value }) => (
                   <div key={label} className="bg-white rounded-xl px-3 py-2">
                     <p className="text-xs text-green-600 mb-0.5">{label}</p>
-                    <p className="font-semibold text-[#1A1A1A] text-sm">{value || '—'}</p>
+                    <p className="font-semibold text-[#1A1A1A] text-sm">{value || <span className="text-amber-500">Not found</span>}</p>
                   </div>
                 ))}
               </div>
               <p className="text-xs text-green-700 mt-2">Reg: {foundVehicle.regNumber}</p>
             </div>
+
+            {/* CC missing — ask user */}
+            {needsCC && (
+              <div className="mt-3 bg-amber-50 border border-amber-200 rounded-xl p-3">
+                <p className="text-sm font-semibold text-amber-800 mb-2 flex items-center gap-1.5">
+                  <Wrench className="w-4 h-4" /> Please enter your engine size (CC)
+                </p>
+                <input
+                  type="number"
+                  value={manualCC}
+                  onChange={e => setManualCC(e.target.value)}
+                  placeholder="e.g. 1197"
+                  className="w-full h-10 border-2 border-amber-200 rounded-xl px-3 text-sm font-bold text-[#1A1A1A] focus:outline-none focus:border-amber-400"
+                />
+              </div>
+            )}
+
             <Button
               onClick={handleConfirm}
-              className="w-full h-12 mt-3 bg-green-600 hover:bg-green-700 text-white font-bold text-base rounded-xl flex items-center justify-center gap-2"
+              disabled={needsCC && !manualCC}
+              className="w-full h-12 mt-3 bg-green-600 hover:bg-green-700 text-white font-bold text-base rounded-xl flex items-center justify-center gap-2 disabled:opacity-40"
             >
               <CheckCircle2 className="w-4 h-4" /> Confirm &amp; See Prices
             </Button>
