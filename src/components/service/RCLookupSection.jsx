@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback, forwardRef, useImperativeHandle } from 'react';
+import React, { useState, useRef, useEffect, forwardRef, useImperativeHandle } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Search, Loader2, AlertCircle, Info, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -16,7 +16,6 @@ const BIKE_MAKES = [
 ];
 const FUEL_TYPES = ['Petrol','Diesel','CNG','Electric','Hybrid'];
 
-// Regex: Indian vehicle number e.g. AP09AB1234, MH12DE1433, KA01AB123
 const INDIAN_REG_REGEX = /^[A-Z]{2}[0-9]{1,2}[A-Z]{1,3}[0-9]{1,4}$/;
 
 // In-memory cache to avoid duplicate API calls within the same session
@@ -57,7 +56,7 @@ async function fetchWithTimeout(promise, ms) {
 const RCLookupSection = forwardRef(function RCLookupSection({ vehicle, onVehicleFound, currentType = 'car', onSwitchType, autoFetchReg, onAutoFetchConsumed }, ref) {
   const [regNumber, setRegNumber]           = useState('');
   const [loading, setLoading]               = useState(false);
-  const [loadingMsg, setLoadingMsg]         = useState('Fetching vehicle details…');
+  const [loadingMsg, setLoadingMsg]         = useState('Checking database…');
   const [error, setError]                   = useState(null);
   const [showManual, setShowManual]         = useState(false);
   const [ccMissing, setCCMissing]           = useState(false);
@@ -93,7 +92,6 @@ const RCLookupSection = forwardRef(function RCLookupSection({ vehicle, onVehicle
       setError(null);
       setNudgeError(false);
       sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      // Call immediately — no setTimeout
       fetchVehicleRef.current?.(val);
     }
   }));
@@ -130,7 +128,7 @@ For vehicleType: use "bike" for motorcycles/scooters, "car" for all four-wheeler
           },
         },
       }),
-      4000 // 4 second timeout
+      4000
     );
   };
 
@@ -138,14 +136,13 @@ For vehicleType: use "bike" for motorcycles/scooters, "car" for all four-wheeler
     const raw = regOverride || regNumber;
     const clean = normalizeReg(raw);
 
-    // Format validation
     if (!clean || !isValidIndianReg(clean)) {
       setError('Please enter a valid vehicle number (e.g. AP09AB1234)');
       return;
     }
 
     setLoading(true);
-    setLoadingMsg('Fetching vehicle details…');
+    setLoadingMsg('Checking database…');
     setError(null);
     setCCMissing(false);
     setShowManual(false);
@@ -213,7 +210,8 @@ For vehicleType: use "bike" for motorcycles/scooters, "car" for all four-wheeler
       }
     } catch (_) {}
 
-    // ── STEP 4: LLM with retry ──
+    // ── STEP 4: LLM API with retry ──
+    setLoadingMsg('Fetching from API…');
     let result = null;
     let lastErr = null;
     const minLoadStart = Date.now();
@@ -222,7 +220,6 @@ For vehicleType: use "bike" for motorcycles/scooters, "car" for all four-wheeler
       try {
         if (attempt === 2) setLoadingMsg('Retrying…');
         const res = await callLLM(clean);
-        // Treat null/empty/missing `found` field as a soft failure → retry
         if (!res || res.found === undefined || res.found === null) {
           throw new Error('EMPTY_RESPONSE');
         }
@@ -268,7 +265,7 @@ For vehicleType: use "bike" for motorcycles/scooters, "car" for all four-wheeler
       lookupCache[clean] = found;
       // Save to VehicleLookup DB cache for future sessions
       base44.entities.VehicleLookup.create({
-        registration_raw: regNumber,
+        registration_raw: raw,
         registration_normalized: clean,
         make: found.make,
         model: found.model,
@@ -276,7 +273,6 @@ For vehicleType: use "bike" for motorcycles/scooters, "car" for all four-wheeler
         engine_cc: found.engineCC,
       }).catch(() => {});
 
-      // Type mismatch → auto-redirect immediately, no banner needed
       if (onSwitchType && detectedType !== currentType) {
         onSwitchType(detectedType, found);
       } else {
@@ -288,7 +284,6 @@ For vehicleType: use "bike" for motorcycles/scooters, "car" for all four-wheeler
   // Always keep ref pointing to latest fetchVehicle
   fetchVehicleRef.current = fetchVehicle;
 
-  // Debounce: auto-trigger once input looks complete (10+ chars) — optional, but avoids needing button press
   const handleInputChange = (e) => {
     const val = e.target.value.replace(/\s+/g, '').toUpperCase();
     setRegNumber(val);
@@ -313,7 +308,6 @@ For vehicleType: use "bike" for motorcycles/scooters, "car" for all four-wheeler
     setError(null);
     setNudgeError(false);
     sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    console.log('Vehicle lookup triggered from modal:', val);
     fetchVehicleRef.current?.(val);
     onAutoFetchConsumed?.();
   }, [autoFetchReg]); // eslint-disable-line
@@ -473,7 +467,6 @@ For vehicleType: use "bike" for motorcycles/scooters, "car" for all four-wheeler
         <div className="border border-gray-200 rounded-xl p-5 space-y-4">
           <p className="font-semibold text-[#1A1A1A]">Enter Vehicle Details Manually</p>
 
-          {/* Vehicle type toggle */}
           <div className="flex gap-2">
             {['car', 'bike'].map(type => (
               <button
