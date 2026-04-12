@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import ReactDOM from 'react-dom';
 import { X, Car, ArrowRight, CheckCircle2, Loader2, AlertCircle, Wrench } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { base44 } from '@/api/base44Client';
@@ -63,8 +64,8 @@ export default function VehiclePriceModal({ isOpen, onClose, onVehicleFound, pen
     }
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
+  return ReactDOM.createPortal(
+    <div className="fixed inset-0 z-[9999] flex items-end sm:items-center justify-center">
       {/* Backdrop */}
       <div className="absolute inset-0 bg-black/50" onClick={!loading ? onClose : undefined} />
 
@@ -83,13 +84,13 @@ export default function VehiclePriceModal({ isOpen, onClose, onVehicleFound, pen
         </div>
 
         <h2 className="text-xl font-bold text-[#1A1A1A] mb-1">
-          {loading ? 'Fetching your vehicle…' : 'Get Exact Price'}
+          {loading ? 'Fetching your vehicle\u2026' : 'Get Exact Price'}
         </h2>
         {pendingCombo && !loading && (
           <p className="text-sm text-[#003A70] font-medium mb-3">for {pendingCombo}</p>
         )}
         {loading && (
-          <p className="text-sm text-[#6B6B6B] mb-4">Looking up {reg} — this takes a few seconds</p>
+          <p className="text-sm text-[#6B6B6B] mb-4">Looking up {reg} \u2014 this takes a few seconds</p>
         )}
         {error && (
           <div className="flex items-center gap-2 bg-red-50 border border-red-200 rounded-xl px-3 py-2 mb-3">
@@ -186,12 +187,13 @@ export default function VehiclePriceModal({ isOpen, onClose, onVehicleFound, pen
               className="w-full h-12 bg-[#003A70] hover:bg-[#002855] text-white font-bold text-base rounded-xl flex items-center justify-center gap-2 disabled:opacity-40"
             >
               {loading
-                ? <><Loader2 className="w-4 h-4 animate-spin" /> Fetching vehicle…</>
+                ? <><Loader2 className="w-4 h-4 animate-spin" /> Fetching vehicle\u2026</>
                 : <>See My Price <ArrowRight className="w-4 h-4" /></>}
             </Button>
           </form>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
