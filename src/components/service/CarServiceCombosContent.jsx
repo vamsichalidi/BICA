@@ -95,8 +95,8 @@ export default function CarServiceCombosContent({ vehicle }) {
             <div className="flex items-start gap-3 mb-4 pb-4 border-b border-white/20">
               <div>
                 <p className="text-xs text-white/50 mb-0.5">Vehicle</p>
-                <p className="font-semibold text-sm">{normalisedVehicle.make} {normalisedVehicle.model}</p>
-                <p className="text-xs text-white/60">{normalisedVehicle.fuel} · {normalisedVehicle.engineCC} cc</p>
+                <p className="font-semibold text-sm">{normalisedVehicle?.make} {normalisedVehicle?.model}</p>
+                <p className="text-xs text-white/60">{normalisedVehicle?.fuel} · {normalisedVehicle?.engineCC} cc</p>
               </div>
             </div>
             <div className="flex justify-between text-sm mb-1">
