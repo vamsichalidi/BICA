@@ -44,11 +44,6 @@ export default function ComboPricingCards({
     setSelectedCombo(isSelected ? null : combo.comboId);
   };
 
-  const handleButtonClick = (e, combo, isSelected) => {
-    e.stopPropagation();
-    handleCardClick(combo, isSelected);
-  };
-
   return (
     <div>
       {/* Top guidance banner */}
@@ -175,7 +170,15 @@ export default function ComboPricingCards({
                 </ul>
 
                 <Button
-                  onClick={(e) => handleButtonClick(e, combo, isSelected)}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (locked) {
+                      onNeedVehicle?.(combo.name);
+                    } else {
+                      setSelectedCombo(isSelected ? null : combo.comboId);
+                    }
+                  }}
                   className={`w-full h-11 font-semibold mt-auto transition-all duration-300 ${
                     isSelected
                       ? 'bg-[#003A70] text-white hover:bg-[#002855]'
