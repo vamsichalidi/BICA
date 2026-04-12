@@ -207,6 +207,32 @@ export default function CarServiceCombos() {
         <div className="flex-1 space-y-8">
           <RCLookupSection ref={rcRef} vehicle={vehicle} onVehicleFound={handleVehicleFound} currentType="car" onSwitchType={handleSwitchType} />
 
+          {vehicle && (
+            <div className="flex items-center gap-3 bg-green-50 border border-green-200 rounded-2xl px-4 py-3">
+              <div className="w-9 h-9 bg-green-100 rounded-xl flex items-center justify-center shrink-0">
+                <CheckCircle2 className="w-5 h-5 text-green-600" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-green-600 mb-0.5">Selected Vehicle</p>
+                <p className="text-sm font-bold text-[#1A1A1A] truncate">
+                  {[vehicle.make, vehicle.model].filter(Boolean).join(' ')}
+                  {vehicle.engineCC ? ` · ${vehicle.engineCC}cc` : ''}
+                </p>
+                {(vehicle.regNumber || vehicle.reg) && (
+                  <span className="inline-block mt-1 bg-[#003A70] text-white text-[10px] font-bold px-2 py-0.5 rounded tracking-widest">
+                    {vehicle.regNumber || vehicle.reg}
+                  </span>
+                )}
+              </div>
+              <button
+                onClick={() => { setVehicle(null); setSelectedCombo(null); setSelectedAddOns([]); }}
+                className="text-xs font-semibold text-red-500 hover:text-red-700 shrink-0"
+              >
+                ✕ Clear
+              </button>
+            </div>
+          )}
+
           <ComboPricingCards
             key={`${tier}-${isHomeService}`}
             tier={tier}
