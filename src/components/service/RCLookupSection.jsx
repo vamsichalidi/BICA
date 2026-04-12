@@ -72,14 +72,20 @@ const RCLookupSection = forwardRef(function RCLookupSection({ vehicle, onVehicle
 
   useImperativeHandle(ref, () => ({
     nudge() {
-      // Scroll to section
       sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      // Focus input after scroll
       setTimeout(() => inputRef.current?.focus(), 400);
-      // Show error + shake
       setNudgeError(true);
       setShake(true);
       setTimeout(() => setShake(false), 600);
+    },
+    prefillAndFetch(reg) {
+      const val = String(reg).toUpperCase().replace(/[\s\-]/g, '');
+      setRegNumber(val);
+      setError(null);
+      setNudgeError(false);
+      // scroll to top so user sees the lookup happening
+      sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => fetchVehicle(val), 300);
     }
   }));
 

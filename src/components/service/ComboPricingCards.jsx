@@ -1,5 +1,6 @@
-import React from 'react';
-import { Check, Home, Building2, Lock, Info } from 'lucide-react';
+import React, { useState } from 'react';
+import { Check, Home, Building2, Info } from 'lucide-react';
+import VehiclePriceModal from './VehiclePriceModal';
 import { Button } from '@/components/ui/button';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
@@ -28,6 +29,8 @@ const STARTING_PRICES = {
 export default function ComboPricingCards({
   tier, isHomeService, setIsHomeService, selectedCombo, setSelectedCombo, getComboPrice, homeServiceFee = 299, onNeedVehicle,
 }) {
+  const [modalOpen, setModalOpen] = useState(false);
+  const [pendingComboName, setPendingComboName] = useState(null);
   const { data: combos = [], isLoading } = useQuery({
     queryKey: ['serviceComboConfigs'],
     queryFn: () => base44.entities.ServiceComboConfig.filter({ status: 'active' }, 'sortOrder'),
@@ -35,14 +38,30 @@ export default function ComboPricingCards({
 
   const locked = !tier;
 
+  const handleCardClick = (combo, isSelected) => {
+    if (locked) {
+      setPendingComboName(combo.name);
+      setModalOpen(true);
+      return;
+    }
+    setSelectedCombo(isSelected ? null : combo.comboId);
+  };
+
   return (
     <div>
-      {/* Locked helper banner */}
+      <VehiclePriceModal
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+        onSubmit={(reg) => { onNeedVehicle?.(reg); }}
+        pendingCombo={pendingComboName}
+      />
+
+      {/* Top guidance banner */}
       {locked && (
-        <div className="flex items-start gap-3 bg-[#003A70]/5 border border-[#003A70]/15 rounded-xl px-4 py-3 mb-5">
-          <Info className="w-4 h-4 text-[#003A70] shrink-0 mt-0.5" />
-          <p className="text-sm text-[#003A70] font-medium leading-snug">
-            Enter your vehicle number above to see exact pricing and enable booking
+        <div className="flex items-start gap-3 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 mb-5">
+          <Info className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+          <p className="text-sm text-amber-800 font-medium leading-snug">
+            Enter your vehicle number to see exact pricing
           </p>
         </div>
       )}
@@ -51,12 +70,10 @@ export default function ComboPricingCards({
       <div className="flex items-center justify-between mb-5 flex-wrap gap-3">
         <div>
           <h2 className="text-xl font-bold text-[#1A1A1A]">Choose Your Service</h2>
-          {tier ? (
+          {tier && (
             <p className="text-xs text-[#6B6B6B] mt-0.5">
-              Pricing Tier <span className="font-bold text-[#003A70]">{tier}</span> · auto-calculated from your engine CC
+              Pricing Tier <span className="font-bold text-[#003A70]">{tier}</span> · calculated from your engine CC
             </p>
-          ) : (
-            <p className="text-xs text-[#6B6B6B] mt-0.5">Enter your vehicle registration to unlock exact pricing</p>
           )}
         </div>
 
@@ -97,18 +114,13 @@ export default function ComboPricingCards({
           return (
             <div
               key={combo.comboId}
-              onClick={() => {
-                if (locked) { onNeedVehicle?.(); return; }
-                setSelectedCombo(isSelected ? null : combo.comboId);
-              }}
-              className={`bg-white rounded-2xl border-2 transition-all relative overflow-hidden flex flex-col ${
-                locked
-                  ? 'border-gray-200 cursor-not-allowed'
-                  : isSelected
-                  ? 'border-[#003A70] shadow-xl cursor-pointer'
+              onClick={() => handleCardClick(combo, isSelected)}
+              className={`bg-white rounded-2xl border-2 transition-all relative overflow-hidden flex flex-col cursor-pointer ${
+                isSelected
+                  ? 'border-[#003A70] shadow-xl'
                   : combo.badge?.toLowerCase().includes('popular')
-                  ? 'border-[#FFD100] hover:shadow-md cursor-pointer'
-                  : 'border-gray-200 hover:border-gray-300 hover:shadow-md cursor-pointer'
+                  ? 'border-[#FFD100] hover:shadow-md'
+                  : 'border-gray-200 hover:border-gray-300 hover:shadow-md'
               }`}
             >
               {isSelected && <div className="absolute top-0 left-0 right-0 h-1 bg-[#003A70]" />}
@@ -129,6 +141,7 @@ export default function ComboPricingCards({
                   {price != null ? (
                     <div>
                       <span className="text-3xl font-bold text-[#003A70]">₹{price.toLocaleString('en-IN')}</span>
+                      <p className="text-xs mt-0.5 text-[#6B6B6B]">*Price may vary based on vehicle</p>
                       <p className="text-xs mt-1 font-medium">
                         {garageOnly ? (
                           <span className="flex items-center gap-1 text-[#003A70]">
@@ -147,7 +160,7 @@ export default function ComboPricingCards({
                     <div>
                       <p className="text-xs text-[#6B6B6B] font-medium mb-0.5">Starting from</p>
                       <span className="text-3xl font-bold text-[#003A70]">₹{(STARTING_PRICES[combo.comboId] || 0).toLocaleString('en-IN')}</span>
-                      <p className="text-xs text-[#6B6B6B] mt-1">Enter reg. number for exact price</p>
+                      <p className="text-xs text-[#6B6B6B] mt-0.5">*Price may vary based on vehicle</p>
                     </div>
                   )}
                 </div>
@@ -168,33 +181,20 @@ export default function ComboPricingCards({
                   ))}
                 </ul>
 
-                {/* Lock overlay when no vehicle */}
-                {locked && (
-                  <div
-                    className="absolute inset-0 rounded-2xl bg-white/60 flex flex-col items-center justify-center gap-1 z-10"
-                    onClick={e => { e.stopPropagation(); onNeedVehicle?.(); }}
-                  >
-                    <Lock className="w-5 h-5 text-[#003A70]/40" />
-                    <span className="text-xs text-[#003A70]/50 font-medium px-4 text-center">Enter vehicle number to unlock</span>
-                  </div>
-                )}
-
                 <Button
-                  disabled={locked}
                   onClick={e => {
                     e.stopPropagation();
-                    if (locked) { onNeedVehicle?.(); return; }
-                    setSelectedCombo(isSelected ? null : combo.comboId);
+                    handleCardClick(combo, isSelected);
                   }}
                   className={`w-full h-11 font-semibold mt-auto transition-all duration-300 ${
-                    locked
-                      ? 'bg-gray-100 text-gray-400 cursor-not-allowed opacity-60'
-                      : isSelected
+                    isSelected
                       ? 'bg-[#003A70] text-white hover:bg-[#002855]'
+                      : locked
+                      ? 'bg-[#FFD100] text-[#003A70] hover:bg-[#FFD100]/90'
                       : 'bg-[#003A70]/10 text-[#003A70] hover:bg-[#003A70]/20'
                   }`}
                 >
-                  {locked ? <><Lock className="w-3.5 h-3.5 mr-1" />Unlock</> : isSelected ? '✓ Selected' : 'Select'}
+                  {isSelected ? '✓ Selected' : locked ? 'Check Price' : 'Book Now'}
                 </Button>
               </div>
             </div>

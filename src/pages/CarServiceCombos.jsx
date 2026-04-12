@@ -91,7 +91,13 @@ export default function CarServiceCombos() {
   const [isHomeService, setIsHomeService]   = useState(true);
   const [selectedAddOns, setSelectedAddOns] = useState([]);
   const rcRef = useRef(null);
-  const nudgeVehicle = () => rcRef.current?.nudge();
+  const nudgeVehicle = (reg) => {
+    if (reg) {
+      rcRef.current?.prefillAndFetch(reg);
+    } else {
+      rcRef.current?.nudge();
+    }
+  };
 
   // Accept prefilled vehicle from navigation state (coming from BikeServiceCombos)
   useEffect(() => {
