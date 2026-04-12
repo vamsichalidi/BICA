@@ -7,6 +7,7 @@ import { ArrowLeft, Shield, CheckCircle2 } from 'lucide-react';
 import VehicleLoader from '@/components/loading/VehicleLoader';
 import RCLookupSection from '@/components/service/RCLookupSection';
 import ComboPricingCards from '@/components/service/ComboPricingCards';
+import VehiclePriceModal from '@/components/service/VehiclePriceModal';
 import AddOnsSection from '@/components/service/AddOnsSection';
 import ServicePriceSummary from '@/components/service/ServicePriceSummary';
 import BikeServiceCombosContent from '@/components/service/BikeServiceCombosContent';
@@ -85,6 +86,7 @@ export default function CarServiceCombos() {
   const [isHomeService, setIsHomeService]   = useState(true);
   const [selectedAddOns, setSelectedAddOns] = useState([]);
   const [modalOpen, setModalOpen]           = useState(false);
+  const [pendingComboName, setPendingComboName] = useState(null);
 
   // Refs declared before any callbacks that use them
   const rcRef = useRef(null);
@@ -153,6 +155,11 @@ export default function CarServiceCombos() {
     setSelectedCombo(null);
     setSelectedAddOns([]);
     setModalOpen(false);
+  }, []);
+
+  const handleNeedVehicle = useCallback((comboName) => {
+    setPendingComboName(comboName || null);
+    setModalOpen(true);
   }, []);
 
   const handleSwitchType = (newType, newVehicle) => {
@@ -233,6 +240,13 @@ export default function CarServiceCombos() {
             </div>
           )}
 
+          <VehiclePriceModal
+            isOpen={modalOpen}
+            onClose={() => setModalOpen(false)}
+            onVehicleFound={handleVehicleFound}
+            pendingCombo={pendingComboName}
+          />
+
           <ComboPricingCards
             key={`${tier}-${isHomeService}`}
             tier={tier}
@@ -242,10 +256,7 @@ export default function CarServiceCombos() {
             setSelectedCombo={setSelectedCombo}
             getComboPrice={getComboPrice}
             homeServiceFee={homeServiceFee}
-            onNeedVehicle={nudgeVehicle}
-            onVehicleConfirmed={handleVehicleFound}
-            modalOpen={modalOpen}
-            setModalOpen={setModalOpen}
+            onNeedVehicle={handleNeedVehicle}
           />
           {vehicle && tier && (
             <>

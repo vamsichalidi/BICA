@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { Check, Home, Building2, Info } from 'lucide-react';
-import VehiclePriceModal from './VehiclePriceModal';
 import { Button } from '@/components/ui/button';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
@@ -28,15 +27,8 @@ const STARTING_PRICES = {
 
 export default function ComboPricingCards({
   tier, isHomeService, setIsHomeService, selectedCombo, setSelectedCombo,
-  getComboPrice, homeServiceFee = 299, onNeedVehicle, onVehicleConfirmed,
-  modalOpen: modalOpenProp, setModalOpen: setModalOpenProp,
+  getComboPrice, homeServiceFee = 299, onNeedVehicle,
 }) {
-  // Allow parent to control modal, or fall back to local state
-  const [modalOpenLocal, setModalOpenLocal] = useState(false);
-  const modalOpen = modalOpenProp !== undefined ? modalOpenProp : modalOpenLocal;
-  const setModalOpen = setModalOpenProp || setModalOpenLocal;
-
-  const [pendingComboName, setPendingComboName] = useState(null);
   const { data: combos = [], isLoading } = useQuery({
     queryKey: ['serviceComboConfigs'],
     queryFn: () => base44.entities.ServiceComboConfig.filter({ status: 'active' }, 'sortOrder'),
@@ -46,8 +38,7 @@ export default function ComboPricingCards({
 
   const handleCardClick = (combo, isSelected) => {
     if (locked) {
-      setPendingComboName(combo.name);
-      setModalOpen(true);
+      onNeedVehicle?.(combo.name);
       return;
     }
     setSelectedCombo(isSelected ? null : combo.comboId);
@@ -55,20 +46,6 @@ export default function ComboPricingCards({
 
   return (
     <div>
-      <VehiclePriceModal
-        isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
-        onVehicleFound={(vehicle) => {
-          setModalOpen(false);
-          if (onVehicleConfirmed) {
-            onVehicleConfirmed(vehicle);
-          } else {
-            onNeedVehicle?.(vehicle);
-          }
-        }}
-        pendingCombo={pendingComboName}
-      />
-
       {/* Top guidance banner */}
       {locked && (
         <div className="flex items-start gap-3 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 mb-5">
