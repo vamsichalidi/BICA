@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
-import { Check, Home, Building2, Shield, CheckCircle2 } from 'lucide-react';
+import { Check, Home, Building2, Shield, CheckCircle2, Lock, Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import BookSlotModal from '@/components/service/BookSlotModal';
 import VehicleLoader from '@/components/loading/VehicleLoader';
@@ -71,8 +71,20 @@ export default function BikeServiceCombosContent({ vehicle, onNeedVehicle }) {
   const selectedComboObj = combos.find(c => c.comboId === selectedCombo);
   const comboPrice = selectedCombo ? getComboPrice(selectedCombo) : 0;
 
+  const locked = !tierId;
+
   return (
     <div className="mt-4 space-y-6">
+      {/* Locked helper banner */}
+      {locked && (
+        <div className="flex items-start gap-3 bg-[#003A70]/5 border border-[#003A70]/15 rounded-xl px-4 py-3">
+          <Info className="w-4 h-4 text-[#003A70] shrink-0 mt-0.5" />
+          <p className="text-sm text-[#003A70] font-medium leading-snug">
+            Enter your vehicle number above to see exact pricing and enable booking
+          </p>
+        </div>
+      )}
+
       {/* Header row - same style as car */}
       <div className="flex items-center justify-between mb-5 flex-wrap gap-3">
         <div>
@@ -118,15 +130,17 @@ export default function BikeServiceCombosContent({ vehicle, onNeedVehicle }) {
             <div
               key={combo.comboId}
               onClick={() => {
-                if (!tierId) { onNeedVehicle?.(); return; }
+                if (locked) { onNeedVehicle?.(); return; }
                 setSelectedCombo(isSelected ? null : combo.comboId);
               }}
-              className={`bg-white rounded-2xl border-2 transition-all cursor-pointer relative overflow-hidden flex flex-col ${
-                isSelected
-                  ? 'border-[#003A70] shadow-xl'
+              className={`bg-white rounded-2xl border-2 transition-all relative overflow-hidden flex flex-col ${
+                locked
+                  ? 'border-gray-200 cursor-not-allowed'
+                  : isSelected
+                  ? 'border-[#003A70] shadow-xl cursor-pointer'
                   : isSmart
-                  ? 'border-[#FFD100] hover:shadow-md'
-                  : 'border-gray-200 hover:border-gray-300 hover:shadow-md'
+                  ? 'border-[#FFD100] hover:shadow-md cursor-pointer'
+                  : 'border-gray-200 hover:border-gray-300 hover:shadow-md cursor-pointer'
               }`}
             >
               {isSelected && <div className="absolute top-0 left-0 right-0 h-1 bg-[#003A70]" />}
@@ -174,19 +188,33 @@ export default function BikeServiceCombosContent({ vehicle, onNeedVehicle }) {
                   ))}
                 </ul>
 
+                {/* Lock overlay when no vehicle */}
+                {locked && (
+                  <div
+                    className="absolute inset-0 rounded-2xl bg-white/60 flex flex-col items-center justify-center gap-1 z-10"
+                    onClick={e => { e.stopPropagation(); onNeedVehicle?.(); }}
+                  >
+                    <Lock className="w-5 h-5 text-[#003A70]/40" />
+                    <span className="text-xs text-[#003A70]/50 font-medium px-4 text-center">Enter vehicle number to unlock</span>
+                  </div>
+                )}
+
                 <Button
+                  disabled={locked}
                   onClick={e => {
                     e.stopPropagation();
-                    if (!tierId) { onNeedVehicle?.(); return; }
+                    if (locked) { onNeedVehicle?.(); return; }
                     setSelectedCombo(isSelected ? null : combo.comboId);
                   }}
-                  className={`w-full h-11 font-semibold mt-auto ${
-                    isSelected
+                  className={`w-full h-11 font-semibold mt-auto transition-all duration-300 ${
+                    locked
+                      ? 'bg-gray-100 text-gray-400 cursor-not-allowed opacity-60'
+                      : isSelected
                       ? 'bg-[#003A70] text-white hover:bg-[#002855]'
                       : 'bg-[#003A70]/10 text-[#003A70] hover:bg-[#003A70]/20'
                   }`}
                 >
-                  {isSelected ? '✓ Selected' : 'Select'}
+                  {locked ? <><Lock className="w-3.5 h-3.5 mr-1" />Unlock</> : isSelected ? '✓ Selected' : 'Select'}
                 </Button>
               </div>
             </div>
