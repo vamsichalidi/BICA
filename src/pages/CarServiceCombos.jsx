@@ -93,7 +93,12 @@ export default function CarServiceCombos() {
   const rcRef = useRef(null);
   const nudgeVehicle = (reg) => {
     if (reg) {
-      rcRef.current?.prefillAndFetch(reg);
+      // Reset vehicle first so RCLookupSection goes back to form/input mode
+      setVehicle(null);
+      setSelectedCombo(null);
+      setSelectedAddOns([]);
+      // Small delay to let React re-render the input form before triggering fetch
+      setTimeout(() => rcRef.current?.prefillAndFetch(reg), 50);
     } else {
       rcRef.current?.nudge();
     }
