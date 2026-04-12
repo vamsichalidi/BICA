@@ -37,7 +37,7 @@ export default class ErrorBoundary extends React.Component {
               Something went wrong. Please go back or return home.
             </p>
 
-            {process.env.NODE_ENV === 'development' && this.state.error && (
+            {import.meta.env.DEV && this.state.error && (
               <div className="mb-4 p-3 bg-red-50 rounded-lg border border-red-200">
                 <p className="text-xs text-red-700 font-mono break-words">
                   {this.state.error.toString()}

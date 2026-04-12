@@ -51,14 +51,53 @@ export default function ProductDetails() {
   const navigate = useNavigate();
   const { selectedVehicle } = useVehicle();
   const { addPartToCart } = useCartContext();
+
+  // All hooks must be declared before any early returns
   const [addingToCart, setAddingToCart] = useState(false);
   const [showVehicleDialog, setShowVehicleDialog] = useState(false);
   const [isCompatible, setIsCompatible] = useState(true);
-  
+  const [quantity, setQuantity] = useState(1);
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+
   const urlParams = new URLSearchParams(window.location.search);
   const productId = urlParams.get('id');
-  
-  // Show error if no product ID provided
+
+  const { data: product, isLoading, isError: isProductError } = useQuery({
+    queryKey: ['product', productId, selectedVehicle?.id],
+    queryFn: async () => {
+      const products = await base44.entities.Product.filter({ id: productId });
+      if (!products[0]) throw new Error('Product not found');
+      const prod = products[0];
+
+      if (selectedVehicle && prod.product_code) {
+        const fitments = await base44.entities.Fitment.filter({ SKU: prod.product_code });
+        const compatible = fitments.some(fitment => {
+          const makeMatch = fitment.Make?.toLowerCase() === selectedVehicle.make?.toLowerCase();
+          const modelMatch = fitment.Model?.toLowerCase() === selectedVehicle.model?.toLowerCase();
+          const yearMatch = selectedVehicle.year >= fitment.YearFrom && selectedVehicle.year <= fitment.YearTo;
+          const engineMatch = !fitment.Engine || fitment.Engine === selectedVehicle.engine_cc?.toString();
+          const fuelMatch = !fitment.FuelType || fitment.FuelType?.toLowerCase() === selectedVehicle.fuel_type?.toLowerCase();
+          return makeMatch && modelMatch && yearMatch && engineMatch && fuelMatch;
+        });
+        setIsCompatible(compatible);
+      }
+
+      return prod;
+    },
+    enabled: !!productId,
+  });
+
+  useEffect(() => {
+    if (product) {
+      window.trackEvent("view_item", {
+        currency: "INR",
+        value: product.price,
+        item_name: product.name,
+      });
+    }
+  }, [product]);
+
+  // Early returns AFTER all hooks
   if (!productId) {
     return (
       <div className="min-h-screen bg-[#F4F4F4]">
@@ -76,53 +115,8 @@ export default function ProductDetails() {
     );
   }
 
-  const [quantity, setQuantity] = useState(1);
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
-
-  const { data: product, isLoading } = useQuery({
-    queryKey: ['product', productId, selectedVehicle?.id],
-    queryFn: async () => {
-      const products = await base44.entities.Product.filter({ id: productId });
-      if (!products[0]) {
-        throw new Error('Product not found');
-      }
-      const prod = products[0];
-
-      // Check compatibility with selected vehicle
-      if (selectedVehicle && prod.product_code) {
-        const fitments = await base44.entities.Fitment.filter({ SKU: prod.product_code });
-        const compatible = fitments.some(fitment => {
-          const makeMatch = fitment.Make?.toLowerCase() === selectedVehicle.make?.toLowerCase();
-          const modelMatch = fitment.Model?.toLowerCase() === selectedVehicle.model?.toLowerCase();
-          const yearMatch = selectedVehicle.year >= fitment.YearFrom && 
-                           selectedVehicle.year <= fitment.YearTo;
-          const engineMatch = !fitment.Engine || fitment.Engine === selectedVehicle.engine_cc.toString();
-          const fuelMatch = !fitment.FuelType || fitment.FuelType?.toLowerCase() === selectedVehicle.fuel_type?.toLowerCase();
-          return makeMatch && modelMatch && yearMatch && engineMatch && fuelMatch;
-        });
-        setIsCompatible(compatible);
-      }
-
-      return prod;
-      },
-      });
-      useEffect(() => {
-  if (product) {
-    window.trackEvent("view_item", {
-      currency: "INR",
-      value: product.price,
-      item_name: product.name
-    });
-  }
-}, [product]);
-
-      // Handle error or missing product
-      const { isError: isProductError } = useQuery({
-      queryKey: ['product', productId, selectedVehicle?.id],
-      });
-
-      if (isProductError || (product === undefined && !isLoading)) {
-      return (
+  if (isProductError || (product === undefined && !isLoading)) {
+    return (
       <div className="min-h-screen bg-[#F4F4F4]">
         <TopHeader title="Product Not Found" showBack={true} />
         <div className="px-4 lg:px-6 py-8 max-w-7xl mx-auto">
@@ -135,28 +129,27 @@ export default function ProductDetails() {
           </div>
         </div>
       </div>
-      );
-      }
-
-  const handleAddToCart = async () => {
-  if (!product) return;
-  setAddingToCart(true);
-
-  for (let i = 0; i < quantity; i++) {
-    await addPartToCart({ ...product, vehicleId: selectedVehicle?.id || '' });
+    );
   }
 
-  // 🔥 TRACKING
-  window.trackEvent("add_to_cart", {
-    currency: "INR",
-    value: product.price * quantity,
-    item_name: product.name
-  });
+  const handleAddToCart = async () => {
+    if (!product) return;
+    setAddingToCart(true);
 
-  toast.success('Added to cart!');
-  setAddingToCart(false);
-  navigate(createPageUrl('UnifiedCart'));
-};
+    for (let i = 0; i < quantity; i++) {
+      await addPartToCart({ ...product, vehicleId: selectedVehicle?.id || '' });
+    }
+
+    window.trackEvent("add_to_cart", {
+      currency: "INR",
+      value: product.price * quantity,
+      item_name: product.name,
+    });
+
+    toast.success('Added to cart!');
+    setAddingToCart(false);
+    navigate(createPageUrl('UnifiedCart'));
+  };
 
   if (isLoading || !product) {
     return (
@@ -166,7 +159,6 @@ export default function ProductDetails() {
     );
   }
 
-  // Inactive product — show unavailable message
   if (product.is_active === false) {
     return (
       <div className="min-h-screen bg-[#F4F4F4]">
@@ -188,14 +180,14 @@ export default function ProductDetails() {
   const primaryImage = getProductImageUrl(product);
   const images = product.images?.length > 0 ? product.images : [primaryImage];
   const hasDiscount = product.original_price && product.original_price > product.price;
-  const discountPercent = hasDiscount 
-    ? Math.round((1 - product.price / product.original_price) * 100) 
+  const discountPercent = hasDiscount
+    ? Math.round((1 - product.price / product.original_price) * 100)
     : 0;
 
   return (
     <div className="min-h-screen bg-[#F4F4F4]">
-      <TopHeader 
-        title="Product Details" 
+      <TopHeader
+        title="Product Details"
         showBack={true}
         rightAction={
           <button className="p-2 text-white">
@@ -205,7 +197,7 @@ export default function ProductDetails() {
       />
 
       <div className="px-4 lg:px-6 pb-32 max-w-5xl mx-auto lg:grid lg:grid-cols-2 lg:gap-6">
-        <Breadcrumb 
+        <Breadcrumb
           items={[
             { label: 'Products', href: createPageUrl('ProductListing') },
             { label: product.name }
@@ -220,13 +212,13 @@ export default function ProductDetails() {
               alt={product.name}
               className="w-full h-full object-contain"
             />
-            
+
             {hasDiscount && (
               <Badge className="absolute top-4 left-4 bg-[#FFD100] text-[#003A70] font-bold px-3 py-1">
                 -{discountPercent}% OFF
               </Badge>
             )}
-            
+
             <button className="absolute top-4 right-4 p-2 bg-white rounded-full shadow-md hover:bg-gray-50">
               <Heart className="w-5 h-5 text-[#6B6B6B]" />
             </button>
@@ -249,7 +241,6 @@ export default function ProductDetails() {
             )}
           </div>
 
-          {/* Thumbnail Strip */}
           {images.length > 1 && (
             <div className="flex gap-2 p-3 justify-center">
               {images.map((img, idx) => (
@@ -277,8 +268,6 @@ export default function ProductDetails() {
           <h1 className="text-xl font-bold text-[#1A1A1A] mt-1">
             {product.name}
           </h1>
-          
-
 
           <p className="text-sm text-[#6B6B6B] mt-2">
             SKU: {product.sku}
@@ -348,21 +337,21 @@ export default function ProductDetails() {
                 Fitment
               </TabsTrigger>
             </TabsList>
-            
+
             <TabsContent value="description" className="p-4">
               <p className="text-sm text-[#1A1A1A] leading-relaxed">
                 {product.description}
               </p>
             </TabsContent>
-            
+
             <TabsContent value="specs" className="p-4">
               <div className="space-y-2">
                 {(product.specifications || MOCK_PRODUCT.specifications).map((spec, idx) => (
-                  <div 
+                  <div
                     key={idx}
                     className={`flex justify-between py-2 ${
-                      idx !== (product.specifications?.length || MOCK_PRODUCT.specifications.length) - 1 
-                        ? 'border-b border-gray-100' 
+                      idx !== (product.specifications?.length || MOCK_PRODUCT.specifications.length) - 1
+                        ? 'border-b border-gray-100'
                         : ''
                     }`}
                   >
@@ -372,12 +361,12 @@ export default function ProductDetails() {
                 ))}
               </div>
             </TabsContent>
-            
+
             <TabsContent value="fitment" className="p-4">
               <p className="text-sm text-[#6B6B6B] mb-3">Compatible with:</p>
               <div className="space-y-2">
                 {(product.compatible_vehicles || MOCK_PRODUCT.compatible_vehicles).map((vehicle, idx) => (
-                  <div 
+                  <div
                     key={idx}
                     className="flex items-center gap-2 p-3 bg-[#F4F4F4] rounded-lg"
                   >
@@ -396,7 +385,6 @@ export default function ProductDetails() {
       {/* Fixed Bottom Bar */}
       <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 lg:p-6 z-40">
         <div className="max-w-lg lg:max-w-5xl mx-auto flex items-center gap-3">
-          {/* Quantity Selector */}
           <div className="flex items-center bg-[#F4F4F4] rounded-lg">
             <button
               onClick={() => setQuantity(q => Math.max(1, q - 1))}
@@ -415,7 +403,6 @@ export default function ProductDetails() {
             </button>
           </div>
 
-          {/* Add to Cart Button */}
           <Button
             onClick={handleAddToCart}
             disabled={addingToCart}
@@ -433,9 +420,8 @@ export default function ProductDetails() {
         </div>
       </div>
 
-      {/* Vehicle Required Dialog */}
-      <VehicleRequiredDialog 
-        open={showVehicleDialog} 
+      <VehicleRequiredDialog
+        open={showVehicleDialog}
         onOpenChange={setShowVehicleDialog}
       />
     </div>
