@@ -99,15 +99,39 @@ export default function UnifiedCart() {
   const partItems = items.filter(i => i.itemType === 'part');
 
   const handleCheckout = async () => {
-    if (!customerId) {
-      toast.error("Please complete a booking first so we can identify you.");
-      return;
+
+  if (!customerId) {
+    toast.error("Please complete a booking first so we can identify you.");
+    return;
+  }
+
+  setCheckingOut(true);
+
+  try {
+
+    // 🔥 Track checkout AFTER validation
+    window.trackEvent("begin_checkout", {
+      currency: "INR",
+      value: grandTotal
+    });
+
+    const order =
+      typeof checkout === "function"
+        ? await checkout()
+        : await checkout.mutateAsync();
+
+    if (order?.id) {
+      navigate(createPageUrl("UnifiedOrderConfirmation") + `?orderId=${order.id}`);
+    } else {
+      toast.error("Checkout failed");
     }
-    try {
-      window.trackEvent?.("begin_checkout", { currency: "INR", value: grandTotal });
-    } catch (_) {}
-    navigate('/checkout/payment');
-  };
+
+  } catch (e) {
+    toast.error(e?.message || "Checkout error");
+  } finally {
+    setCheckingOut(false);
+  }
+};
 
   if (isLoading) {
     return (

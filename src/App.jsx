@@ -10,8 +10,6 @@ import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import AdminOilConfig from './pages/AdminOilConfig';
 import AdminServiceAreas from './pages/AdminServiceAreas';
 import AdminBookingSchedule from './pages/AdminBookingSchedule';
-import CheckoutPayment from './pages/CheckoutPayment';
-import CheckoutSuccess from './pages/CheckoutSuccess';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -66,8 +64,6 @@ const AuthenticatedApp = () => {
       <Route path="/AdminOilConfig" element={<LayoutWrapper currentPageName="AdminOilConfig"><AdminOilConfig /></LayoutWrapper>} />
       <Route path="/AdminServiceAreas" element={<LayoutWrapper currentPageName="AdminServiceAreas"><AdminServiceAreas /></LayoutWrapper>} />
       <Route path="/AdminBookingSchedule" element={<LayoutWrapper currentPageName="AdminBookingSchedule"><AdminBookingSchedule /></LayoutWrapper>} />
-      <Route path="/checkout/payment" element={<LayoutWrapper currentPageName="CheckoutPayment"><CheckoutPayment /></LayoutWrapper>} />
-      <Route path="/checkout/success" element={<LayoutWrapper currentPageName="CheckoutSuccess"><CheckoutSuccess /></LayoutWrapper>} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
   );
