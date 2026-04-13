@@ -96,7 +96,9 @@ export default function Home() {
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <div className="flex items-center gap-3 min-w-0 flex-1">
                   <div className="w-8 h-8 rounded-full bg-green-600 flex items-center justify-center shrink-0">
-                    <Car className="w-4 h-4 text-white" />
+                    {selectedVehicle?.vehicle_type === 'bike'
+                      ? <Bike className="w-4 h-4 text-white" />
+                      : <Car className="w-4 h-4 text-white" />}
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-xs font-semibold text-green-700 uppercase tracking-wide">Selected Vehicle</p>

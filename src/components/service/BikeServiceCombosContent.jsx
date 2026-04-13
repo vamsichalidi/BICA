@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import VehiclePriceModal from '@/components/service/VehiclePriceModal';
 import { useVehicle } from '@/components/vehicle/VehicleContext';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
@@ -45,9 +46,11 @@ export default function BikeServiceCombosContent({ vehicle: vehicleProp, onNeedV
   const [selectedCombo, setSelectedCombo] = useState(null);
   const [isHomeService, setIsHomeService] = useState(false);
   const [showModal, setShowModal] = useState(false);
+  const [showPriceModal, setShowPriceModal] = useState(false);
+  const [pendingCombo, setPendingCombo] = useState(null);
 
   // Global vehicle context — single source of truth for pricing
-  const { selectedVehicle } = useVehicle();
+  const { selectedVehicle, selectVehicle } = useVehicle();
 
   const { combos, tiers, prices, bikeHomeServiceFee, isLoading } = useBikeServiceData();
 
@@ -63,6 +66,25 @@ export default function BikeServiceCombosContent({ vehicle: vehicleProp, onNeedV
     fuel:     raw.fuel || raw.fuel_type,
     engineCC: raw.engineCC || raw.engine_cc,
   } : null;
+
+  const handleNeedVehicle = (comboId) => {
+    setPendingCombo(comboId);
+    setShowPriceModal(true);
+  };
+
+  const handleVehicleFound = (v) => {
+    selectVehicle({
+      make: v.make,
+      model: v.model,
+      fuel: v.fuel,
+      engine_cc: v.engineCC,
+      reg_number: v.regNumber || v.reg,
+      vehicle_type: 'bike',
+    });
+    setShowPriceModal(false);
+    setSelectedCombo(null);
+    if (onNeedVehicle) onNeedVehicle(null); // signal parent if needed
+  };
 
   const tierId = normalisedVehicle ? getBikeTierId(tiers, normalisedVehicle.engineCC) : null;
   const tierName = tierId ? tiers.find(t => t.id === tierId)?.tierName : null;
@@ -136,7 +158,7 @@ export default function BikeServiceCombosContent({ vehicle: vehicleProp, onNeedV
             <div
               key={combo.comboId}
               onClick={() => {
-                if (locked) { onNeedVehicle?.(); return; }
+                if (locked) { handleNeedVehicle(combo.comboId); return; }
                 setSelectedCombo(isSelected ? null : combo.comboId);
               }}
               className={`bg-white rounded-2xl border-2 transition-all relative overflow-hidden flex flex-col ${
@@ -198,7 +220,7 @@ export default function BikeServiceCombosContent({ vehicle: vehicleProp, onNeedV
                 {locked && (
                   <div
                     className="absolute inset-0 rounded-2xl bg-white/60 flex flex-col items-center justify-center gap-1 z-10"
-                    onClick={e => { e.stopPropagation(); onNeedVehicle?.(); }}
+                    onClick={e => { e.stopPropagation(); handleNeedVehicle(combo.comboId); }}
                   >
                     <Lock className="w-5 h-5 text-[#003A70]/40" />
                     <span className="text-xs text-[#003A70]/50 font-medium px-4 text-center">Enter vehicle number to unlock</span>
@@ -209,7 +231,7 @@ export default function BikeServiceCombosContent({ vehicle: vehicleProp, onNeedV
                   disabled={locked}
                   onClick={e => {
                     e.stopPropagation();
-                    if (locked) { onNeedVehicle?.(); return; }
+                    if (locked) { handleNeedVehicle(combo.comboId); return; }
                     setSelectedCombo(isSelected ? null : combo.comboId);
                   }}
                   className={`w-full h-11 font-semibold mt-auto transition-all duration-300 ${
@@ -300,6 +322,13 @@ export default function BikeServiceCombosContent({ vehicle: vehicleProp, onNeedV
           onClose={() => setShowModal(false)}
         />
       )}
+
+      <VehiclePriceModal
+        isOpen={showPriceModal}
+        onClose={() => setShowPriceModal(false)}
+        onVehicleFound={handleVehicleFound}
+        pendingCombo={pendingCombo}
+      />
     </div>
   );
 }

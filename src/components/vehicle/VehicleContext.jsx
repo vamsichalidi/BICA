@@ -71,7 +71,8 @@ export function VehicleProvider({ children }) {
       model: safeStr(vehicle.model),
       year: safeNum(vehicle.year),
       engine_cc: safeNum(vehicle.engine_cc),
-      fuel: safeStr(vehicle.fuel_type || vehicle.fuel)
+      fuel: safeStr(vehicle.fuel_type || vehicle.fuel),
+      vehicle_type: vehicle.vehicle_type || localStorage.getItem('vehicleType') || 'car',
     };
 
     setSelectedVehicle(normalizedVehicle);
