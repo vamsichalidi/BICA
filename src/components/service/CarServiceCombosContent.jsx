@@ -66,42 +66,6 @@ export default function CarServiceCombosContent({ vehicle: vehicleProp, onVehicl
 
   return (
     <div className="mt-4 space-y-6">
-      {/* Selected Vehicle Banner */}
-      {normalisedVehicle && (
-        <div className="flex items-center justify-between bg-green-50 border border-green-200 rounded-xl px-4 py-3">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 bg-green-600 rounded-full flex items-center justify-center shrink-0">
-              <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
-            </div>
-            <div>
-              <p className="text-xs font-bold text-green-700 uppercase tracking-wide mb-0.5">Selected Vehicle</p>
-              <p className="text-sm font-bold text-[#1A1A1A] leading-tight">
-                {normalisedVehicle.make} {normalisedVehicle.model}
-                {normalisedVehicle.engineCC ? ` (${normalisedVehicle.engineCC}cc)` : ''}
-              </p>
-              <div className="flex items-center gap-2 mt-1">
-                {normalisedVehicle.fuel && (
-                  <span className="text-xs text-[#6B6B6B]">{normalisedVehicle.fuel}</span>
-                )}
-                {normalisedVehicle.engineCC && (
-                  <span className="text-xs text-[#6B6B6B]">· {normalisedVehicle.engineCC} cc</span>
-                )}
-                {tier && (
-                  <span className="text-xs bg-[#003A70] text-white px-2 py-0.5 rounded-full font-semibold">Tier {tier}</span>
-                )}
-              </div>
-            </div>
-          </div>
-          <button
-            onClick={() => { setLocalVehicle(null); setSelectedCombo(null); setSelectedAddOns([]); }}
-            className="text-xs text-red-500 hover:text-red-700 font-semibold flex items-center gap-1 shrink-0 ml-3"
-          >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
-            Change
-          </button>
-        </div>
-      )}
-
       <ComboPricingCards
         tier={tier}
         isHomeService={isHomeService}
