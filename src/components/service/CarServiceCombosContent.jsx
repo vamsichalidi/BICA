@@ -8,8 +8,9 @@ import { getTier, useServiceData } from '@/pages/CarServiceCombos';
 import { useVehicle } from '@/components/vehicle/VehicleContext';
 
 /**
- * Embeddable service combos UI — no RC lookup, driven by a passed-in vehicle prop.
- * vehicle: { make, model, fuel/fuel_type, engineCC/engine_cc }
+ * Embeddable service combos UI.
+ * Reads vehicle from VehicleContext (global source of truth) so pricing
+ * always reacts to any vehicle change (top search, modal, saved vehicle, etc.)
  */
 export default function CarServiceCombosContent({ vehicle: vehicleProp, onVehicleFound }) {
   const [selectedCombo, setSelectedCombo]   = useState(null);
@@ -18,23 +19,14 @@ export default function CarServiceCombosContent({ vehicle: vehicleProp, onVehicl
   const [showModal, setShowModal]           = useState(false);
   const [showPriceModal, setShowPriceModal] = useState(false);
   const [pendingCombo, setPendingCombo]     = useState(null);
-  const [localVehicle, setLocalVehicle]     = useState(null);
-  const [bannerKey, setBannerKey]           = useState(0);
-  const vehicleBannerRef = useRef(null);
 
-  const vehicle = localVehicle || vehicleProp;
+  // Global vehicle context — single source of truth for pricing
+  const { selectedVehicle, selectVehicle } = useVehicle();
 
   const { tierPricing, addons, homeServiceFee } = useServiceData();
-  const { selectVehicle } = useVehicle();
 
-  const handleNeedVehicle = (comboName) => {
-    setPendingCombo(comboName);
-    setShowPriceModal(true);
-  };
-
+  // When user confirms a vehicle from the modal → save to global context
   const handleVehicleFound = (v) => {
-    setLocalVehicle(v);
-    // Sync to global VehicleContext so the Home page banner updates
     selectVehicle({
       make: v.make,
       model: v.model,
@@ -43,23 +35,28 @@ export default function CarServiceCombosContent({ vehicle: vehicleProp, onVehicl
       reg_number: v.regNumber || v.reg,
     });
     setShowPriceModal(false);
-    setBannerKey(k => k + 1);
+    setSelectedCombo(null);
+    setSelectedAddOns([]);
     if (onVehicleFound) onVehicleFound(v);
-    setTimeout(() => {
-      vehicleBannerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }, 300);
   };
 
-  // Normalise field names from Home vehicle vs CarServiceCombos vehicle
-  const rawCC = Number(vehicle?.engineCC || vehicle?.engine_cc);
-  const normalisedVehicle = vehicle ? {
-    make:      vehicle.make,
-    model:     vehicle.model,
-    fuel:      vehicle.fuel || vehicle.fuel_type,
+  const handleNeedVehicle = (comboName) => {
+    setPendingCombo(comboName);
+    setShowPriceModal(true);
+  };
+
+  // Normalise: context vehicle uses snake_case, prop may use camelCase
+  const raw = selectedVehicle || vehicleProp;
+  const rawCC = Number(raw?.engineCC || raw?.engine_cc);
+  const normalisedVehicle = raw ? {
+    make:      raw.make,
+    model:     raw.model,
+    fuel:      raw.fuel || raw.fuel_type,
     engineCC:  rawCC > 0 ? rawCC : null,
-    regNumber: vehicle.regNumber || vehicle.reg,
+    regNumber: raw.regNumber || raw.reg_number || raw.reg,
   } : null;
 
+  // Pricing tier derived from engine CC — reactive to any vehicle change
   const tier = normalisedVehicle?.engineCC ? getTier(normalisedVehicle.engineCC) : null;
 
   const GARAGE_ONLY_COMBOS = ['pro'];
