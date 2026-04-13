@@ -71,51 +71,6 @@ export default function CarServiceCombosContent({ vehicle: vehicleProp, onVehicl
 
   return (
     <div className="mt-4 space-y-6">
-      <style>{`
-        @keyframes highlightFade {
-          0%   { background: #d4f5dd; box-shadow: 0 0 0 3px #86efac; }
-          100% { background: #f0fdf4; box-shadow: none; }
-        }
-        .vehicle-banner-highlight {
-          animation: highlightFade 1.8s ease forwards;
-        }
-      `}</style>
-
-      {/* Selected Vehicle Banner */}
-      {normalisedVehicle && (
-        <>
-          <p className="text-xs text-[#6B6B6B] font-medium -mb-2">Showing prices for your selected vehicle</p>
-          <div
-            ref={vehicleBannerRef}
-            key={bannerKey}
-            className="vehicle-banner-highlight flex items-center justify-between gap-3 border border-green-200 rounded-xl px-4 py-3"
-          >
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 bg-green-100 rounded-xl flex items-center justify-center shrink-0">
-                <Car className="w-5 h-5 text-green-600" />
-              </div>
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-green-600 mb-0.5">Selected Vehicle</p>
-                <p className="text-sm font-bold text-[#1A1A1A]">
-                  {[normalisedVehicle.make, normalisedVehicle.model].filter(Boolean).join(' ')}
-                  {normalisedVehicle.engineCC ? ` · ${normalisedVehicle.engineCC}cc` : ''}
-                </p>
-                {normalisedVehicle.regNumber && (
-                  <span className="inline-block mt-1 bg-[#003A70] text-white text-[10px] font-bold px-2 py-0.5 rounded tracking-widest">
-                    {normalisedVehicle.regNumber}
-                  </span>
-                )}
-              </div>
-            </div>
-            <button
-              onClick={() => { setLocalVehicle(null); setSelectedCombo(null); setSelectedAddOns([]); }}
-              className="text-xs font-semibold text-red-500 hover:text-red-700 shrink-0"
-            >
-              ✕ Change
-            </button>
-          </div>
-        </>
-      )}
 
       <ComboPricingCards
         tier={tier}
