@@ -5,6 +5,7 @@ import AddOnsSection from '@/components/service/AddOnsSection';
 import BookSlotModal from '@/components/service/BookSlotModal';
 import VehiclePriceModal from '@/components/service/VehiclePriceModal';
 import { getTier, useServiceData } from '@/pages/CarServiceCombos';
+import { useVehicle } from '@/components/vehicle/VehicleContext';
 
 /**
  * Embeddable service combos UI — no RC lookup, driven by a passed-in vehicle prop.
@@ -24,6 +25,7 @@ export default function CarServiceCombosContent({ vehicle: vehicleProp, onVehicl
   const vehicle = localVehicle || vehicleProp;
 
   const { tierPricing, addons, homeServiceFee } = useServiceData();
+  const { selectVehicle } = useVehicle();
 
   const handleNeedVehicle = (comboName) => {
     setPendingCombo(comboName);
@@ -32,6 +34,14 @@ export default function CarServiceCombosContent({ vehicle: vehicleProp, onVehicl
 
   const handleVehicleFound = (v) => {
     setLocalVehicle(v);
+    // Sync to global VehicleContext so the Home page banner updates
+    selectVehicle({
+      make: v.make,
+      model: v.model,
+      fuel: v.fuel,
+      engine_cc: v.engineCC,
+      reg_number: v.regNumber || v.reg,
+    });
     setShowPriceModal(false);
     setBannerKey(k => k + 1);
     if (onVehicleFound) onVehicleFound(v);
