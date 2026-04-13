@@ -1,5 +1,7 @@
-import React, { useState, useRef } from 'react';
-import { Shield, CheckCircle2, Car } from 'lucide-react';
+import React, { useState } from 'react';
+import { Shield, CheckCircle2 } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { base44 } from '@/api/base44Client';
 import ComboPricingCards from '@/components/service/ComboPricingCards';
 import AddOnsSection from '@/components/service/AddOnsSection';
 import BookSlotModal from '@/components/service/BookSlotModal';
@@ -7,10 +9,16 @@ import VehiclePriceModal from '@/components/service/VehiclePriceModal';
 import { getTier, useServiceData } from '@/pages/CarServiceCombos';
 import { useVehicle } from '@/components/vehicle/VehicleContext';
 
+// Bike tier lookup
+function getBikeTier(tiers, engineCC) {
+  if (!engineCC || !tiers.length) return null;
+  const cc = parseInt(engineCC);
+  return tiers.find(t => cc >= t.minCC && (t.maxCC == null || cc <= t.maxCC)) || null;
+}
+
 /**
- * Embeddable service combos UI.
- * Reads vehicle from VehicleContext (global source of truth) so pricing
- * always reacts to any vehicle change (top search, modal, saved vehicle, etc.)
+ * Unified service combos UI for BOTH car and bike.
+ * Reads vehicle_type from VehicleContext to switch data/pricing.
  */
 export default function CarServiceCombosContent({ vehicle: vehicleProp, onVehicleFound }) {
   const [selectedCombo, setSelectedCombo]   = useState(null);
@@ -20,33 +28,35 @@ export default function CarServiceCombosContent({ vehicle: vehicleProp, onVehicl
   const [showPriceModal, setShowPriceModal] = useState(false);
   const [pendingCombo, setPendingCombo]     = useState(null);
 
-  // Global vehicle context — single source of truth for pricing
   const { selectedVehicle, selectVehicle } = useVehicle();
 
+  // Determine vehicle type
+  const raw = selectedVehicle || vehicleProp;
+  const vehicleType = raw?.vehicle_type || localStorage.getItem('vehicleType') || 'car';
+  const isBike = vehicleType === 'bike';
+
+  // ── Car pricing data ──
   const { tierPricing, addons, homeServiceFee } = useServiceData();
 
-  // When user confirms a vehicle from the modal → save to global context
-  const handleVehicleFound = (v) => {
-    selectVehicle({
-      make: v.make,
-      model: v.model,
-      fuel: v.fuel,
-      engine_cc: v.engineCC,
-      reg_number: v.regNumber || v.reg,
-    });
-    setShowPriceModal(false);
-    setSelectedCombo(null);
-    setSelectedAddOns([]);
-    if (onVehicleFound) onVehicleFound(v);
-  };
+  // ── Bike pricing data ──
+  const { data: bikeTiers = [] } = useQuery({
+    queryKey: ['bikeEngineCCTiers'],
+    queryFn: () => base44.entities.BikeEngineCCTier.list('minCC'),
+    enabled: isBike,
+  });
+  const { data: bikePrices = [] } = useQuery({
+    queryKey: ['bikeComboTierPrices'],
+    queryFn: () => base44.entities.BikeComboTierPrice.list(),
+    enabled: isBike,
+  });
+  const { data: settings = [] } = useQuery({
+    queryKey: ['serviceSettings'],
+    queryFn: () => base44.entities.ServiceSettings.list(),
+    enabled: isBike,
+  });
+  const bikeHomeServiceFee = settings[0]?.bikeHomeServiceFee ?? 99;
 
-  const handleNeedVehicle = (comboName) => {
-    setPendingCombo(comboName);
-    setShowPriceModal(true);
-  };
-
-  // Normalise: context vehicle uses snake_case, prop may use camelCase
-  const raw = selectedVehicle || vehicleProp;
+  // ── Normalise vehicle ──
   const rawCC = Number(raw?.engineCC || raw?.engine_cc);
   const normalisedVehicle = raw ? {
     make:      raw.make,
@@ -56,19 +66,52 @@ export default function CarServiceCombosContent({ vehicle: vehicleProp, onVehicl
     regNumber: raw.regNumber || raw.reg_number || raw.reg,
   } : null;
 
-  // Pricing tier derived from engine CC — reactive to any vehicle change
-  const tier = normalisedVehicle?.engineCC ? getTier(normalisedVehicle.engineCC) : null;
+  // ── Tier computation ──
+  const carTier = !isBike && normalisedVehicle?.engineCC ? getTier(normalisedVehicle.engineCC) : null;
+  const bikeTierObj = isBike ? getBikeTier(bikeTiers, normalisedVehicle?.engineCC) : null;
+  const tier = isBike ? (bikeTierObj?.tierName || null) : carTier;
 
+  // ── Price getter ──
   const GARAGE_ONLY_COMBOS = ['pro'];
   const getComboPrice = (key) => {
-    if (!tier) return null;
-    const base = tierPricing[key]?.[tier];
-    if (!base) return null;
-    if (GARAGE_ONLY_COMBOS.includes(key)) return base;
-    return base + (isHomeService ? homeServiceFee : 0);
+    if (!normalisedVehicle?.engineCC) return null;
+    if (isBike) {
+      if (!bikeTierObj) return null;
+      const row = bikePrices.find(p => p.comboId === key && p.tierId === bikeTierObj.id);
+      if (!row) return null;
+      return row.garagePrice + (isHomeService ? bikeHomeServiceFee : 0);
+    } else {
+      if (!carTier) return null;
+      const base = tierPricing[key]?.[carTier];
+      if (!base) return null;
+      if (GARAGE_ONLY_COMBOS.includes(key)) return base;
+      return base + (isHomeService ? homeServiceFee : 0);
+    }
   };
 
-  const selectedAddOnItems = addons.filter(a => selectedAddOns.includes(a.id));
+  // ── Modal handlers ──
+  const handleNeedVehicle = (comboName) => {
+    setPendingCombo(comboName);
+    setShowPriceModal(true);
+  };
+
+  const handleVehicleFound = (v) => {
+    selectVehicle({
+      make: v.make,
+      model: v.model,
+      fuel: v.fuel,
+      engine_cc: v.engineCC,
+      reg_number: v.regNumber || v.reg,
+      vehicle_type: vehicleType,
+    });
+    setShowPriceModal(false);
+    setSelectedCombo(null);
+    setSelectedAddOns([]);
+    if (onVehicleFound) onVehicleFound(v);
+  };
+
+  // ── Totals ──
+  const selectedAddOnItems = isBike ? [] : addons.filter(a => selectedAddOns.includes(a.id));
   const addOnsTotal = selectedAddOnItems.reduce((s, a) => s + a.price, 0);
   const comboPrice  = selectedCombo ? getComboPrice(selectedCombo) : 0;
   const totalPrice  = comboPrice + addOnsTotal;
@@ -81,12 +124,13 @@ export default function CarServiceCombosContent({ vehicle: vehicleProp, onVehicl
 
       <ComboPricingCards
         tier={tier}
+        vehicleType={vehicleType}
         isHomeService={isHomeService}
         setIsHomeService={setIsHomeService}
         selectedCombo={selectedCombo}
         setSelectedCombo={setSelectedCombo}
         getComboPrice={getComboPrice}
-        homeServiceFee={homeServiceFee}
+        homeServiceFee={isBike ? bikeHomeServiceFee : homeServiceFee}
         onNeedVehicle={handleNeedVehicle}
       />
 
@@ -98,7 +142,7 @@ export default function CarServiceCombosContent({ vehicle: vehicleProp, onVehicl
         </h3>
         <div className="space-y-2">
           {[
-            'OEM-spec fully synthetic oil (API SP / ILSAC GF-6 as applicable)',
+            'OEM-spec fully synthetic oil used for all services',
             'Oil quantity + batch number recorded on invoice',
             'Oil label photo + service checklist shared on WhatsApp',
           ].map((item, i) => (
@@ -112,13 +156,15 @@ export default function CarServiceCombosContent({ vehicle: vehicleProp, onVehicl
 
       {selectedCombo && (
         <>
-          <AddOnsSection
-            addOns={addons}
-            selectedAddOns={selectedAddOns}
-            onToggle={toggleAddOn}
-            isHomeService={isHomeService}
-            selectedCombo={selectedCombo}
-          />
+          {!isBike && (
+            <AddOnsSection
+              addOns={addons}
+              selectedAddOns={selectedAddOns}
+              onToggle={toggleAddOn}
+              isHomeService={isHomeService}
+              selectedCombo={selectedCombo}
+            />
+          )}
 
           <div className="bg-[#003A70] text-white rounded-2xl p-6 shadow-2xl">
             <h3 className="font-bold text-lg mb-5 text-[#FFD100]">Price Summary</h3>
@@ -171,7 +217,7 @@ export default function CarServiceCombosContent({ vehicle: vehicleProp, onVehicl
           isHomeService={isHomeService}
           selectedAddOnItems={selectedAddOnItems}
           totalPrice={totalPrice}
-          isBike={false}
+          isBike={isBike}
           onClose={() => setShowModal(false)}
         />
       )}

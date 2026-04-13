@@ -18,20 +18,20 @@ function ComboCardSkeleton() {
   );
 }
 
-const STARTING_PRICES = {
-  basic: 2199,
-  smart: 3199,
-  proLite: 3899,
-  pro: 5499,
-};
+const CAR_STARTING_PRICES = { basic: 2199, smart: 3199, proLite: 3899, pro: 5499 };
+const BIKE_STARTING_PRICES = { basic: 799, smart: 1299, pro: 1999 };
 
 export default function ComboPricingCards({
   tier, isHomeService, setIsHomeService, selectedCombo, setSelectedCombo,
-  getComboPrice, homeServiceFee = 299, onNeedVehicle,
+  getComboPrice, homeServiceFee = 299, onNeedVehicle, vehicleType = 'car',
 }) {
+  const isBike = vehicleType === 'bike';
+  const STARTING_PRICES = isBike ? BIKE_STARTING_PRICES : CAR_STARTING_PRICES;
   const { data: combos = [], isLoading } = useQuery({
-    queryKey: ['serviceComboConfigs'],
-    queryFn: () => base44.entities.ServiceComboConfig.filter({ status: 'active' }, 'sortOrder'),
+    queryKey: isBike ? ['bikeServiceCombos'] : ['serviceComboConfigs'],
+    queryFn: isBike
+      ? () => base44.entities.BikeServiceCombo.filter({ status: 'active' }, 'sortOrder')
+      : () => base44.entities.ServiceComboConfig.filter({ status: 'active' }, 'sortOrder'),
   });
 
   const locked = !tier;
@@ -94,7 +94,7 @@ export default function ComboPricingCards({
           : combos.map((combo) => {
           const price = getComboPrice(combo.comboId);
           const isSelected = selectedCombo === combo.comboId;
-          const garageOnly = combo.serviceModeAllowed === 'garage';
+          const garageOnly = combo.serviceModeAllowed === 'garage' || (!isBike && combo.comboId === 'pro');
           const badgeCls = combo.badge?.toLowerCase().includes('popular')
             ? 'bg-[#FFD100] text-[#003A70]'
             : 'bg-[#003A70] text-white';
