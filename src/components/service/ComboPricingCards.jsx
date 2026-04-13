@@ -103,7 +103,7 @@ export default function ComboPricingCards({
             <div
               key={combo.comboId}
               onClick={() => handleCardClick(combo, isSelected)}
-              className={`bg-white rounded-2xl border-2 transition-all relative overflow-hidden flex flex-col cursor-pointer ${
+              className={`bg-white rounded-2xl border-2 transition-all relative overflow-hidden flex flex-col cursor-pointer pointer-events-none ${
                 isSelected
                   ? 'border-[#003A70] shadow-xl'
                   : combo.badge?.toLowerCase().includes('popular')
@@ -179,7 +179,7 @@ export default function ComboPricingCards({
                       setSelectedCombo(isSelected ? null : combo.comboId);
                     }
                   }}
-                  className={`w-full h-11 font-semibold mt-auto transition-all duration-300 ${
+                  className={`w-full h-11 font-semibold mt-auto transition-all duration-300 pointer-events-auto ${
                     isSelected
                       ? 'bg-[#003A70] text-white hover:bg-[#002855]'
                       : locked
