@@ -66,6 +66,36 @@ export default function CarServiceCombosContent({ vehicle: vehicleProp, onVehicl
 
   return (
     <div className="mt-4 space-y-6">
+      {/* Selected vehicle banner */}
+      {normalisedVehicle && (
+        <div className="flex items-center justify-between gap-3 bg-green-50 border border-green-200 rounded-xl px-4 py-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 bg-green-600 rounded-full flex items-center justify-center shrink-0">
+              <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-bold text-green-700 uppercase tracking-wide">Selected Vehicle</p>
+              <p className="text-sm font-bold text-[#1A1A1A] truncate">
+                {normalisedVehicle.make} {normalisedVehicle.model}
+                {normalisedVehicle.fuel ? ` · ${normalisedVehicle.fuel}` : ''}
+                {normalisedVehicle.engineCC ? ` · ${normalisedVehicle.engineCC}cc` : ''}
+              </p>
+              {localVehicle?.regNumber && (
+                <div className="inline-flex items-center gap-1 mt-1 bg-white border-2 border-[#1A1A1A] rounded px-2 py-0.5">
+                  <span className="text-[10px] font-black text-[#003A70] tracking-widest">{localVehicle.regNumber}</span>
+                </div>
+              )}
+            </div>
+          </div>
+          <button
+            onClick={() => setShowPriceModal(true)}
+            className="text-xs font-bold text-green-700 hover:text-green-900 shrink-0 underline"
+          >
+            Change
+          </button>
+        </div>
+      )}
+
       <ComboPricingCards
         tier={tier}
         isHomeService={isHomeService}
