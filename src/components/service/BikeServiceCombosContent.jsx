@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useVehicle } from '@/components/vehicle/VehicleContext';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Check, Home, Building2, Shield, CheckCircle2, Lock, Info } from 'lucide-react';
@@ -40,10 +41,13 @@ function getBikeTierId(tiers, engineCC) {
   return tier?.id || null;
 }
 
-export default function BikeServiceCombosContent({ vehicle, onNeedVehicle }) {
+export default function BikeServiceCombosContent({ vehicle: vehicleProp, onNeedVehicle }) {
   const [selectedCombo, setSelectedCombo] = useState(null);
-  const [isHomeService, setIsHomeService] = useState(false); // garage is default
+  const [isHomeService, setIsHomeService] = useState(false);
   const [showModal, setShowModal] = useState(false);
+
+  // Global vehicle context — single source of truth for pricing
+  const { selectedVehicle } = useVehicle();
 
   const { combos, tiers, prices, bikeHomeServiceFee, isLoading } = useBikeServiceData();
 
@@ -51,11 +55,13 @@ export default function BikeServiceCombosContent({ vehicle, onNeedVehicle }) {
     return <VehicleLoader vehicleType="bike" message="Loading service plans..." fullScreen={false} />;
   }
 
-  const normalisedVehicle = vehicle ? {
-    make:     vehicle.make,
-    model:    vehicle.model,
-    fuel:     vehicle.fuel || vehicle.fuel_type,
-    engineCC: vehicle.engineCC || vehicle.engine_cc,
+  // Use context vehicle first, fall back to prop
+  const raw = selectedVehicle || vehicleProp;
+  const normalisedVehicle = raw ? {
+    make:     raw.make,
+    model:    raw.model,
+    fuel:     raw.fuel || raw.fuel_type,
+    engineCC: raw.engineCC || raw.engine_cc,
   } : null;
 
   const tierId = normalisedVehicle ? getBikeTierId(tiers, normalisedVehicle.engineCC) : null;
