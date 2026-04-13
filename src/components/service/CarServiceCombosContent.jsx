@@ -4,19 +4,36 @@ import ComboPricingCards from '@/components/service/ComboPricingCards';
 import AddOnsSection from '@/components/service/AddOnsSection';
 import ServicePriceSummary from '@/components/service/ServicePriceSummary';
 import BookSlotModal from '@/components/service/BookSlotModal';
+import VehiclePriceModal from '@/components/service/VehiclePriceModal';
 import { getTier, useServiceData } from '@/pages/CarServiceCombos';
 
 /**
  * Embeddable service combos UI — no RC lookup, driven by a passed-in vehicle prop.
  * vehicle: { make, model, fuel/fuel_type, engineCC/engine_cc }
  */
-export default function CarServiceCombosContent({ vehicle }) {
+export default function CarServiceCombosContent({ vehicle: vehicleProp, onVehicleFound }) {
   const [selectedCombo, setSelectedCombo]   = useState(null);
   const [isHomeService, setIsHomeService]   = useState(true);
   const [selectedAddOns, setSelectedAddOns] = useState([]);
   const [showModal, setShowModal]           = useState(false);
+  const [showPriceModal, setShowPriceModal] = useState(false);
+  const [pendingCombo, setPendingCombo]     = useState(null);
+  const [localVehicle, setLocalVehicle]     = useState(null);
+
+  const vehicle = localVehicle || vehicleProp;
 
   const { tierPricing, addons, homeServiceFee } = useServiceData();
+
+  const handleNeedVehicle = (comboName) => {
+    setPendingCombo(comboName);
+    setShowPriceModal(true);
+  };
+
+  const handleVehicleFound = (v) => {
+    setLocalVehicle(v);
+    setShowPriceModal(false);
+    if (onVehicleFound) onVehicleFound(v);
+  };
 
   // Normalise field names from Home vehicle vs CarServiceCombos vehicle
   const rawCC = Number(vehicle?.engineCC || vehicle?.engine_cc);
@@ -57,6 +74,7 @@ export default function CarServiceCombosContent({ vehicle }) {
         setSelectedCombo={setSelectedCombo}
         getComboPrice={getComboPrice}
         homeServiceFee={homeServiceFee}
+        onNeedVehicle={handleNeedVehicle}
       />
 
       {/* Genuine Oil Promise */}
@@ -145,6 +163,13 @@ export default function CarServiceCombosContent({ vehicle }) {
           onClose={() => setShowModal(false)}
         />
       )}
+
+      <VehiclePriceModal
+        isOpen={showPriceModal}
+        onClose={() => setShowPriceModal(false)}
+        onVehicleFound={handleVehicleFound}
+        pendingCombo={pendingCombo}
+      />
     </div>
   );
 }
