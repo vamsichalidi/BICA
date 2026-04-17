@@ -174,18 +174,23 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
     });
 
     if (localMatch) {
-      console.log('[VehicleRegLookup] matchedVehicle id:', localMatch.id, localMatch);
-      const vehicle = {
-        ...localMatch,
-        registration: localMatch.reg_number || localMatch.registration || cleanedReg,
-        reg_number: localMatch.reg_number || localMatch.registration || cleanedReg,
-        fuel: safeStr(localMatch.fuel || localMatch.fuel_type) || 'Not available',
-        fuel_type: safeStr(localMatch.fuel || localMatch.fuel_type) || 'Not available',
-      };
-      console.log('[VehicleRegLookup] selectedVehicle set to:', vehicle);
-      console.log('[VehicleRegLookup] API called: NO (local match used)');
-      resolveVehicle(vehicle, 'saved');
-      return;
+      const savedFuel = safeStr(localMatch.fuel || localMatch.fuel_type);
+      const hasBadFuel = !savedFuel || savedFuel.toLowerCase() === 'not available' || savedFuel === '';
+      if (!hasBadFuel) {
+        console.log('[VehicleRegLookup] matchedVehicle id:', localMatch.id, localMatch);
+        const vehicle = {
+          ...localMatch,
+          registration: localMatch.reg_number || localMatch.registration || cleanedReg,
+          reg_number: localMatch.reg_number || localMatch.registration || cleanedReg,
+          fuel: savedFuel,
+          fuel_type: savedFuel,
+        };
+        console.log('[VehicleRegLookup] selectedVehicle set to:', vehicle);
+        console.log('[VehicleRegLookup] API called: NO (local match used)');
+        resolveVehicle(vehicle, 'saved');
+        return;
+      }
+      console.log('[VehicleRegLookup] Saved vehicle has bad fuel, skipping to API:', savedFuel);
     }
 
     console.log('[VehicleRegLookup] SavedVehicle: no match — checking VehicleLookup cache for:', cleanedReg);
@@ -206,20 +211,25 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
     }
 
     if (lookupCacheMatch) {
-      console.log('[VehicleRegLookup] ✅ VehicleLookup cache match! id:', lookupCacheMatch.id, lookupCacheMatch);
-      const vehicle = {
-        registration: cleanedReg,
-        reg_number: cleanedReg,
-        make: safeStr(lookupCacheMatch.make),
-        model: safeStr(lookupCacheMatch.model),
-        year: lookupCacheMatch.registration_year,
-        engine_cc: lookupCacheMatch.engine_cc,
-        fuel: safeStr(lookupCacheMatch.fuel_type) || safeStr(lookupCacheMatch.fuel) || 'Not available',
-        fuel_type: safeStr(lookupCacheMatch.fuel_type) || safeStr(lookupCacheMatch.fuel) || 'Not available',
-      };
-      console.log('[VehicleRegLookup] selectedVehicle set from cache:', vehicle);
-      resolveVehicle(vehicle, 'cache');
-      return;
+      const cacheFuel = safeStr(lookupCacheMatch.fuel_type) || safeStr(lookupCacheMatch.fuel);
+      const hasBadCacheFuel = !cacheFuel || cacheFuel.toLowerCase() === 'not available' || cacheFuel === '';
+      if (!hasBadCacheFuel) {
+        console.log('[VehicleRegLookup] ✅ VehicleLookup cache match! id:', lookupCacheMatch.id, lookupCacheMatch);
+        const vehicle = {
+          registration: cleanedReg,
+          reg_number: cleanedReg,
+          make: safeStr(lookupCacheMatch.make),
+          model: safeStr(lookupCacheMatch.model),
+          year: lookupCacheMatch.registration_year,
+          engine_cc: lookupCacheMatch.engine_cc,
+          fuel: cacheFuel,
+          fuel_type: cacheFuel,
+        };
+        console.log('[VehicleRegLookup] selectedVehicle set from cache:', vehicle);
+        resolveVehicle(vehicle, 'cache');
+        return;
+      }
+      console.log('[VehicleRegLookup] VehicleLookup cache has bad fuel, falling through to API:', cacheFuel);
     }
 
     console.log('[VehicleRegLookup] VehicleLookup cache: no match — trying backend API for:', cleanedReg);
@@ -250,7 +260,8 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
         fuel_type: safeStr(data.fuel) || safeStr(data.fuel_type) || 'Not available',
       };
 
-      console.log('[VehicleRegLookup] API lookup succeeded:', vehicle);
+      console.log('[VehicleRegLookup] API lookup succeeded. FINAL VEHICLE:', vehicle);
+      console.log('FINAL FUEL:', vehicle.fuel);
       resolveVehicle(vehicle, 'api');
     } catch (err) {
       console.log('[VehicleRegLookup] API error (backend may be unavailable):', err?.message);

@@ -29,19 +29,17 @@ export function VehicleProvider({ children }) {
         const cached = localStorage.getItem('bica_selected_vehicle');
         if (cached) {
           const parsed = JSON.parse(cached);
-          // Normalize fuel in case stale cache has empty/null value
-          if (!parsed.fuel || parsed.fuel === 'Not Available') {
-            const fuelRaw = String(parsed.fuel || parsed.fuel_type || parsed.model || '').toLowerCase();
-            if (fuelRaw.includes('diesel')) parsed.fuel = 'Diesel';
-            else if (fuelRaw.includes('petrol')) parsed.fuel = 'Petrol';
-            else if (fuelRaw.includes('cng')) parsed.fuel = 'CNG';
-            else if (fuelRaw.includes('electric')) parsed.fuel = 'Electric';
-            else parsed.fuel = 'Not available';
-            localStorage.setItem('bica_selected_vehicle', JSON.stringify(parsed));
+          const fuel = parsed.fuel || '';
+          const hasBadFuel = !fuel || fuel === '' || fuel.toLowerCase() === 'not available' || fuel.toLowerCase() === 'not available';
+          if (!hasBadFuel) {
+            console.log('[VehicleContext] Loaded from cache. FINAL VEHICLE:', parsed);
+            setSelectedVehicle(parsed);
+            setLoading(false);
+            return;
           }
-          setSelectedVehicle(parsed);
-          setLoading(false);
-          return;
+          // Stale cache with bad fuel — remove it and do a fresh DB/API lookup
+          console.log('[VehicleContext] Cache has bad fuel, ignoring:', fuel);
+          localStorage.removeItem('bica_selected_vehicle');
         }
 
         // Try to get user's selected vehicle if authenticated

@@ -21,7 +21,8 @@ export default function VehicleHeaderWidget() {
 
   const VehicleIcon = selectedVehicle.vehicle_type === 'bike' ? Bike : Car;
   const fuelStr = safeStr(selectedVehicle.fuel || selectedVehicle.fuel_type);
-  const fuelText = fuelStr && fuelStr !== 'Not available' ? fuelStr.charAt(0).toUpperCase() + fuelStr.slice(1) : fuelStr;
+  const fuelBad = !fuelStr || fuelStr.toLowerCase() === 'not available' || fuelStr === '';
+  const fuelText = fuelBad ? '' : fuelStr.charAt(0).toUpperCase() + fuelStr.slice(1);
   const engineStr = safeStr(selectedVehicle.engine_cc);
   const engineText = engineStr && engineStr !== '0' ? `${engineStr}cc` : '';
 
