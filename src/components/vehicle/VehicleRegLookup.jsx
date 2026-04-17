@@ -6,7 +6,7 @@ import { useVehicle } from '@/components/vehicle/VehicleContext';
  * Simple registration lookup input.
  * Calls onVehicleFound(vehicle) with a normalised vehicle object on success.
  */
-export default function VehicleRegLookup({ onVehicleFound, placeholder = 'e.g. MH12AB1234' }) {
+export default function VehicleRegLookup({ onVehicleFound, placeholder = 'e.g. AP16AB1234' }) {
   const { lookupVehicle } = useVehicle();
   const [reg, setReg] = useState('');
   const [loading, setLoading] = useState(false);
