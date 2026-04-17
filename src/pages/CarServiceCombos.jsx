@@ -10,7 +10,7 @@ import ComboPricingCards from '@/components/service/ComboPricingCards';
 import VehiclePriceModal from '@/components/service/VehiclePriceModal';
 import AddOnsSection from '@/components/service/AddOnsSection';
 import ServicePriceSummary from '@/components/service/ServicePriceSummary';
-import BikeServiceCombosContent from '@/components/service/BikeServiceCombosContent';
+
 
 export const getTier = (cc) => {
   const n = parseInt(cc);
@@ -173,25 +173,8 @@ export default function CarServiceCombos() {
     return <VehicleLoader vehicleType="car" message="Loading service plans..." fullScreen={true} />;
   }
 
-  if (detectedType === 'bike' && vehicle) {
-    return (
-      <div className="min-h-screen bg-[#F4F4F4]">
-        <div className="bg-[#003A70] text-white px-4 pt-4 pb-8">
-          <button onClick={() => navigate(-1)} className="flex items-center gap-1.5 text-white/70 hover:text-white text-sm font-medium mb-4 transition-colors">
-            <ArrowLeft className="w-4 h-4" /> Back
-          </button>
-          <div className="text-center">
-            <h1 className="text-2xl md:text-4xl font-bold mb-2">🏍️ Bike Service Plans</h1>
-            <p className="text-[#FFD100] text-sm md:text-base font-medium">Transparent pricing · Genuine synthetic oils · Certified technicians</p>
-          </div>
-        </div>
-        <div className="max-w-4xl mx-auto px-4 py-8 pb-24">
-          <RCLookupSection ref={rcRef} vehicle={vehicle} onVehicleFound={handleVehicleFound} currentType="bike" onSwitchType={handleSwitchType} />
-          <BikeServiceCombosContent key={vehicle.engineCC} vehicle={vehicle} onNeedVehicle={nudgeVehicle} />
-        </div>
-      </div>
-    );
-  }
+  const emoji = detectedType === 'bike' ? '🏍️' : '🚗';
+  const title = detectedType === 'bike' ? 'Bike Service Plans' : 'Car Service Plans';
 
   return (
     <div className="min-h-screen bg-[#F4F4F4]">
@@ -203,7 +186,7 @@ export default function CarServiceCombos() {
           <ArrowLeft className="w-4 h-4" /> Back
         </button>
         <div className="text-center">
-          <h1 className="text-2xl md:text-4xl font-bold mb-2">🚗 Car Service Plans</h1>
+          <h1 className="text-2xl md:text-4xl font-bold mb-2">{emoji} {title}</h1>
           <p className="text-[#FFD100] text-sm md:text-base font-medium">
             Transparent pricing · Genuine synthetic oils · Certified technicians
           </p>
@@ -212,7 +195,7 @@ export default function CarServiceCombos() {
 
       <div className="max-w-6xl mx-auto px-4 py-8 pb-24 lg:flex lg:gap-8 lg:items-start">
         <div className="flex-1 space-y-8">
-          <RCLookupSection ref={rcRef} vehicle={vehicle} onVehicleFound={handleVehicleFound} currentType="car" onSwitchType={handleSwitchType} />
+          <RCLookupSection ref={rcRef} vehicle={vehicle} onVehicleFound={handleVehicleFound} currentType={detectedType} onSwitchType={handleSwitchType} />
 
           {vehicle && (
             <div className="flex items-center gap-3 bg-green-50 border border-green-200 rounded-2xl px-4 py-3">
@@ -223,7 +206,9 @@ export default function CarServiceCombos() {
                 <p className="text-[10px] font-bold uppercase tracking-wider text-green-600 mb-0.5">Selected Vehicle</p>
                 <p className="text-sm font-bold text-[#1A1A1A] truncate">
                   {[vehicle.make, vehicle.model].filter(Boolean).join(' ')}
-                  {vehicle.engineCC ? ` · ${vehicle.engineCC}cc` : ''}
+                </p>
+                <p className="text-xs text-[#6B6B6B]">
+                  {[vehicle.year, vehicle.engineCC ? `${vehicle.engineCC}cc` : null, vehicle.fuel].filter(Boolean).join(' · ')}
                 </p>
                 {(vehicle.regNumber || vehicle.reg) && (
                   <span className="inline-block mt-1 bg-[#003A70] text-white text-[10px] font-bold px-2 py-0.5 rounded tracking-widest">

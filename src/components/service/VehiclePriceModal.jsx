@@ -33,17 +33,18 @@ export default function VehiclePriceModal({ isOpen, onClose, onVehicleFound, pen
       const res = await base44.functions.invoke('vehicleLookup', { reg: clean });
       const data = res.data;
       if (data?.ok && data.make) {
-        const vehicle = {
+        setFoundVehicle({
           make: data.make,
           model: data.model,
-          fuel: data.fuel_type,
+          fuel: data.fuel,
           engineCC: data.engine_cc,
+          year: data.year,
+          vehicleType: data.type || 'car',
           regNumber: clean,
-        };
-        setFoundVehicle(vehicle);
+        });
         setLoading(false);
       } else {
-        setError("Couldn't find vehicle details. Please try again or enter manually.");
+        setError("Vehicle not found. Please try again or enter details manually.");
         setLoading(false);
       }
     } catch (err) {
@@ -111,9 +112,11 @@ export default function VehiclePriceModal({ isOpen, onClose, onVehicleFound, pen
                 {[
                   { label: 'Make', value: foundVehicle.make },
                   { label: 'Model', value: foundVehicle.model },
+                  { label: 'Year', value: foundVehicle.year ? String(foundVehicle.year) : null },
                   { label: 'Fuel', value: foundVehicle.fuel },
                   { label: 'Engine CC', value: foundVehicle.engineCC ? `${foundVehicle.engineCC} cc` : null },
-                ].map(({ label, value }) => (
+                  { label: 'Type', value: foundVehicle.vehicleType ? (foundVehicle.vehicleType === 'bike' ? '🏍️ Bike' : '🚗 Car') : null },
+                ].filter(f => f.value).map(({ label, value }) => (
                   <div key={label} className="bg-white rounded-xl px-3 py-2">
                     <p className="text-xs text-green-600 mb-0.5">{label}</p>
                     <p className="font-semibold text-[#1A1A1A] text-sm">{value || <span className="text-amber-500">Not found</span>}</p>

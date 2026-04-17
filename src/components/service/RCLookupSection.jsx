@@ -160,8 +160,10 @@ const RCLookupSection = forwardRef(function RCLookupSection({ vehicle, onVehicle
           make: safeStr(match.make),
           model: safeStr(match.model),
           fuel: safeStr(match.fuel),
+          year: match.year || null,
           engineCC: match.engine_cc,
           regNumber: clean,
+          vehicleType: match.vehicle_type || 'car',
         };
         lookupCache[clean] = result;
         setLoading(false);
@@ -179,8 +181,10 @@ const RCLookupSection = forwardRef(function RCLookupSection({ vehicle, onVehicle
           make: safeStr(cacheMatch.make),
           model: safeStr(cacheMatch.model),
           fuel: safeStr(cacheMatch.fuel_type),
+          year: cacheMatch.registration_year || null,
           engineCC: cacheMatch.engine_cc,
           regNumber: clean,
+          vehicleType: cacheMatch.vehicle_type || 'car',
         };
         lookupCache[clean] = result;
         setLoading(false);
@@ -203,21 +207,23 @@ const RCLookupSection = forwardRef(function RCLookupSection({ vehicle, onVehicle
     setLoading(false);
 
     if (lastErr || !apiResult || !apiResult.ok) {
-      setError("Couldn't fetch vehicle details. Please enter manually.");
+      setError("Vehicle not found. Please enter details manually.");
       setShowManual(true);
       return;
     }
 
     if (!apiResult.make && !apiResult.model) {
-      setError("Couldn't fetch vehicle details. Please enter manually.");
+      setError("Vehicle not found. Please enter details manually.");
       setShowManual(true);
     } else if (!apiResult.engine_cc) {
       const partial = {
         make: safeStr(apiResult.make),
         model: safeStr(apiResult.model),
-        fuel: safeStr(apiResult.fuel_type),
+        fuel: safeStr(apiResult.fuel),
+        year: apiResult.year || null,
         engineCC: 0,
         regNumber: clean,
+        vehicleType: apiResult.type || 'car',
       };
       lookupCache[clean] = partial;
       setPartialVehicle(partial);
@@ -226,9 +232,11 @@ const RCLookupSection = forwardRef(function RCLookupSection({ vehicle, onVehicle
       const found = {
         make: safeStr(apiResult.make),
         model: safeStr(apiResult.model),
-        fuel: safeStr(apiResult.fuel_type),
+        fuel: safeStr(apiResult.fuel),
+        year: apiResult.year || null,
         engineCC: apiResult.engine_cc,
         regNumber: clean,
+        vehicleType: apiResult.type || 'car',
       };
       lookupCache[clean] = found;
       handleFound(found);
@@ -303,12 +311,13 @@ const RCLookupSection = forwardRef(function RCLookupSection({ vehicle, onVehicle
             Change Vehicle
           </button>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
           {[
             { label: 'Make',      value: vehicle.make },
             { label: 'Model',     value: vehicle.model },
+            { label: 'Year',      value: vehicle.year ? String(vehicle.year) : null },
             { label: 'Fuel',      value: vehicle.fuel },
-            { label: 'Engine CC', value: `${vehicle.engineCC} cc` },
+            { label: 'Engine CC', value: vehicle.engineCC ? `${vehicle.engineCC} cc` : null },
           ].map(({ label, value }) => (
             <div key={label} className="bg-[#F4F4F4] rounded-xl p-3">
               <p className="text-xs text-[#6B6B6B] mb-1">{label}</p>

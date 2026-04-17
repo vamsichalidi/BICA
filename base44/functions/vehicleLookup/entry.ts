@@ -1,114 +1,24 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
 
-const REGCHECK_USERNAME = Deno.env.get("REGCHECK_API_USERNAME");
+const RCPRO_API_KEY = Deno.env.get('RCPRO_API_KEY');
 
 function normalizeReg(reg) {
   return String(reg || '').trim().toUpperCase().replace(/[\s\-]/g, '');
 }
 
-function safeStr(val) {
-  if (!val) return null;
-  if (typeof val === 'string') return val.trim() || null;
-  if (typeof val === 'object' && val !== null) {
-    const cv = val.CurrentTextValue;
-    if (cv != null) return String(cv).trim() || null;
-  }
-  return String(val).trim() || null;
+function mapVehicleClass(vehicleClass) {
+  if (!vehicleClass) return 'car';
+  return vehicleClass.toUpperCase().includes('MOTOR CYCLE') ? 'bike' : 'car';
 }
 
-function parseEngineCC(value) {
-  const s = safeStr(value);
-  if (!s) return null;
-  if (s.toUpperCase() === 'NA' || s.toUpperCase() === 'N/A') return null;
-  const match = s.replace(/\s/g, '').match(/^(\d+)/);
-  return match ? parseInt(match[1], 10) : null;
-}
-
-function extractVehicleData(data) {
-  const vd = data?.vehicleData || data?.VehicleData || data || {};
-
-  const make = safeStr(vd?.CarMake?.CurrentTextValue ?? vd?.CarMake) || safeStr(vd?.MakeDescription) || safeStr(vd?.Make) || null;
-  const model = safeStr(vd?.CarModel?.CurrentTextValue ?? vd?.CarModel) || safeStr(vd?.ModelDescription) || safeStr(vd?.Model) || null;
-
-  const rawYear = vd?.RegistrationYear || vd?.YearOfManufacture || null;
-  const year = rawYear ? parseInt(rawYear) || null : null;
-
-  const fuel = safeStr(vd?.FuelType?.CurrentTextValue ?? vd?.FuelType) || null;
-
-  const engineRaw = safeStr(vd?.EngineSize?.CurrentTextValue ?? vd?.EngineSize) || safeStr(vd?.EngineCapacity) || null;
-  const engine_cc = parseEngineCC(engineRaw);
-
-  return { make, model, year, fuel_type: fuel, engine_cc };
-}
-
-async function callRegCheckAPI(regNormalized) {
-  const url = `https://www.regcheck.org.uk/api/json.aspx/CheckIndia/${encodeURIComponent(regNormalized)}`;
-  const basicAuth = 'Basic ' + btoa(`${REGCHECK_USERNAME}:`);
-
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 10000);
-
-  let response;
-  try {
-    response = await fetch(url, {
-      signal: controller.signal,
-      headers: { 'Authorization': basicAuth }
-    });
-  } catch (err) {
-    clearTimeout(timeout);
-    console.error(`[VehicleLookup] Fetch error for ${regNormalized}: ${err.message}`);
-    return { ok: false, reason: 'NETWORK_ERROR' };
-  }
-  clearTimeout(timeout);
-
-  const status = response.status;
-  let text = '';
-  try { text = await response.text(); } catch (_) { /* ignore */ }
-
-  console.log(`[VehicleLookup] reg=${regNormalized} status=${status} body_preview=${text.substring(0, 500)}`);
-
-  if (!text || !text.trim()) {
-    console.warn(`[VehicleLookup] Empty response for ${regNormalized}`);
-    return { ok: false, reason: 'EMPTY_RESPONSE' };
-  }
-
-  if (status === 401 || status === 403) {
-    console.error(`[VehicleLookup] Auth failed: HTTP ${status}`);
-    return { ok: false, reason: 'AUTH_FAILED' };
-  }
-
-  if (status >= 400) {
-    console.warn(`[VehicleLookup] HTTP ${status} for ${regNormalized}: ${text.substring(0, 200)}`);
-    return { ok: false, reason: 'NO_DATA' };
-  }
-
-  let parsed;
-  try {
-    parsed = JSON.parse(text);
-  } catch (_) {
-    console.warn(`[VehicleLookup] Non-JSON response for ${regNormalized}: ${text.substring(0, 200)}`);
-    return { ok: false, reason: 'PARSE_FAILED' };
-  }
-
-  let data;
-  try {
-    data = (typeof parsed.d === 'string') ? JSON.parse(parsed.d) : (parsed.d || parsed);
-  } catch (_) {
-    data = (parsed.d && typeof parsed.d === 'object') ? parsed.d : parsed;
-  }
-
-  if (!data || typeof data !== 'object') {
-    return { ok: false, reason: 'NO_DATA' };
-  }
-
-  // Check for auth errors inside body
-  const bodyStr = JSON.stringify(data).toLowerCase();
-  if (bodyStr.includes('invalid username') || bodyStr.includes('unauthori')) {
-    console.error(`[VehicleLookup] Auth rejected in body for ${regNormalized}`);
-    return { ok: false, reason: 'AUTH_FAILED' };
-  }
-
-  return { ok: true, data };
+function extractYear(manufacturingDate) {
+  if (!manufacturingDate) return null;
+  // Try parsing as date string e.g. "2020-05-01" or "May 2020" or "2020"
+  const match = String(manufacturingDate).match(/\b(19|20)\d{2}\b/);
+  if (match) return parseInt(match[0]);
+  const d = new Date(manufacturingDate);
+  if (!isNaN(d.getFullYear())) return d.getFullYear();
+  return null;
 }
 
 Deno.serve(async (req) => {
@@ -116,89 +26,116 @@ Deno.serve(async (req) => {
     const base44 = createClientFromRequest(req);
 
     let body = {};
-    try { body = await req.json(); } catch (_) { /* ignore */ }
+    try { body = await req.json(); } catch (_) {}
 
     const rawReg = String(body.reg || body.registration || '').trim();
-
     if (!rawReg) {
       return Response.json({ ok: false, reason: 'MISSING_REG' }, { status: 400 });
     }
 
-    const regNormalized = normalizeReg(rawReg);
-
-    if (regNormalized.length < 4 || regNormalized.length > 12) {
+    const reg = normalizeReg(rawReg);
+    if (reg.length < 4 || reg.length > 12) {
       return Response.json({ ok: false, reason: 'INVALID_FORMAT' }, { status: 400 });
     }
 
-    // 1. Check cache
+    // 1. Check DB cache first
     try {
       const cached = await base44.asServiceRole.entities.VehicleLookup.filter({
-        registration_normalized: regNormalized
+        registration_normalized: reg
       });
       if (cached && cached.length > 0) {
         const c = cached[0];
         return Response.json({
           ok: true,
           cached: true,
+          reg: reg,
           make: c.make,
           model: c.model,
-          year: c.registration_year,
-          fuel_type: c.fuel_type,
+          fuel: c.fuel_type,
           engine_cc: c.engine_cc,
-          registration: regNormalized
+          year: c.registration_year,
+          type: c.vehicle_type || 'car',
         });
       }
     } catch (cacheErr) {
-      console.warn(`[VehicleLookup] Cache read error: ${cacheErr.message}`);
+      console.warn('[VehicleLookup] Cache read error:', cacheErr.message);
     }
 
-    // 2. Call external API
-    if (!REGCHECK_USERNAME) {
+    // 2. Call RC Pro API
+    if (!RCPRO_API_KEY) {
       return Response.json({ ok: false, reason: 'NOT_CONFIGURED' }, { status: 503 });
     }
 
-    const apiResult = await callRegCheckAPI(regNormalized);
-
-    if (!apiResult.ok) {
-      return Response.json({ ok: false, reason: apiResult.reason || 'NO_DATA' }, { status: 200 });
+    const url = `https://api.cuvora.com/car/partner/vehicle/search/v3?apiTag=RC_PRO&vehicle_num=${encodeURIComponent(reg)}`;
+    let apiRes;
+    try {
+      apiRes = await fetch(url, {
+        headers: { 'x-api-key': RCPRO_API_KEY }
+      });
+    } catch (err) {
+      console.error('[VehicleLookup] Fetch error:', err.message);
+      return Response.json({ ok: false, reason: 'NETWORK_ERROR' });
     }
 
-    const { make, model, year, fuel_type, engine_cc } = extractVehicleData(apiResult.data);
-
-    if (!make && !model && !year) {
-      console.warn(`[VehicleLookup] No usable fields for ${regNormalized}`);
-      return Response.json({ ok: false, reason: 'NO_DATA' }, { status: 200 });
+    let data;
+    try {
+      data = await apiRes.json();
+    } catch (_) {
+      return Response.json({ ok: false, reason: 'PARSE_FAILED' });
     }
 
-    // 3. Cache result (only if we have meaningful data)
+    console.log('[VehicleLookup] RC Pro response:', JSON.stringify(data).substring(0, 600));
+
+    if (!apiRes.ok || !data) {
+      return Response.json({ ok: false, reason: 'API_ERROR' });
+    }
+
+    // RC Pro wraps result in data.data or data directly
+    const v = data.data || data;
+
+    const make = v.vehicleManufacturerName || v.manufacturer || v.make || null;
+    const model = v.model || null;
+    // 'type' in RC Pro = fuel type (PETROL/DIESEL); vehicleClass = vehicle category
+    const fuel = v.type || v.fuel || v.fuel_type || null;
+    const engine_cc = Number(v.cubicCapacity || v.cubic_capacity || v.engineCapacity) || 0;
+    const year = extractYear(v.manufacturingDate || v.manufacturing_date || v.mfg_date || v.regDate);
+    const type = mapVehicleClass(v.vehicleClass || v.vehicle_class || v.vehicle_type);
+
+    if (!make && !model) {
+      return Response.json({ ok: false, reason: 'NO_DATA' });
+    }
+
+    // 3. Cache result
     try {
       await base44.asServiceRole.entities.VehicleLookup.create({
         registration_raw: rawReg,
-        registration_normalized: regNormalized,
+        registration_normalized: reg,
         make,
         model,
         registration_year: year,
-        fuel_type,
-        engine_cc,
-        source: 'regcheck_infinite_loop'
+        fuel_type: fuel,
+        engine_cc: engine_cc || null,
+        vehicle_type: type,
+        source: 'rcpro',
       });
     } catch (saveErr) {
-      console.warn(`[VehicleLookup] Cache save failed for ${regNormalized}: ${saveErr.message}`);
+      console.warn('[VehicleLookup] Cache save failed:', saveErr.message);
     }
 
     return Response.json({
       ok: true,
       cached: false,
+      reg,
       make,
       model,
-      year,
-      fuel_type,
+      fuel,
       engine_cc,
-      registration: regNormalized
+      year,
+      type,
     });
 
   } catch (err) {
-    console.error(`[VehicleLookup] Unhandled error: ${err.message}`);
-    return Response.json({ ok: false, reason: 'SERVER_ERROR' }, { status: 200 });
+    console.error('[VehicleLookup] Unhandled error:', err.message);
+    return Response.json({ ok: false, reason: 'SERVER_ERROR' });
   }
 });
