@@ -179,7 +179,8 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
         ...localMatch,
         registration: localMatch.reg_number || localMatch.registration || cleanedReg,
         reg_number: localMatch.reg_number || localMatch.registration || cleanedReg,
-        fuel_type: localMatch.fuel || localMatch.fuel_type,
+        fuel: safeStr(localMatch.fuel || localMatch.fuel_type) || 'Not available',
+        fuel_type: safeStr(localMatch.fuel || localMatch.fuel_type) || 'Not available',
       };
       console.log('[VehicleRegLookup] selectedVehicle set to:', vehicle);
       console.log('[VehicleRegLookup] API called: NO (local match used)');
@@ -213,8 +214,8 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
         model: safeStr(lookupCacheMatch.model),
         year: lookupCacheMatch.registration_year,
         engine_cc: lookupCacheMatch.engine_cc,
-        fuel: safeStr(lookupCacheMatch.fuel_type),
-        fuel_type: safeStr(lookupCacheMatch.fuel_type),
+        fuel: safeStr(lookupCacheMatch.fuel_type) || safeStr(lookupCacheMatch.fuel) || 'Not available',
+        fuel_type: safeStr(lookupCacheMatch.fuel_type) || safeStr(lookupCacheMatch.fuel) || 'Not available',
       };
       console.log('[VehicleRegLookup] selectedVehicle set from cache:', vehicle);
       resolveVehicle(vehicle, 'cache');
@@ -245,8 +246,8 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
         model: safeStr(data.model),
         year: data.year,
         engine_cc: data.engine_cc,
-        fuel: safeStr(data.fuel_type),
-        fuel_type: safeStr(data.fuel_type),
+        fuel: safeStr(data.fuel) || safeStr(data.fuel_type) || 'Not available',
+        fuel_type: safeStr(data.fuel) || safeStr(data.fuel_type) || 'Not available',
       };
 
       console.log('[VehicleRegLookup] API lookup succeeded:', vehicle);
