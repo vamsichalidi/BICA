@@ -181,7 +181,7 @@ export default function Home() {
                     </div>
                     <div>
                       <p className="text-xs text-[#6B6B6B] mb-0.5">Fuel Type</p>
-                      <p className="font-semibold text-[#1A1A1A] text-sm capitalize">{safeStr(selectedVehicle.fuel || selectedVehicle.fuel_type)}</p>
+                      <p className="font-semibold text-[#1A1A1A] text-sm capitalize">{safeStr(selectedVehicle.fuel || selectedVehicle.fuel_type) || 'Not available'}</p>
                     </div>
                   </div>
                   {selectedVehicle.engine_cc && (

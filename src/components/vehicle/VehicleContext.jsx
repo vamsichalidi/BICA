@@ -28,7 +28,18 @@ export function VehicleProvider({ children }) {
         // Check localStorage first (for guest sessions)
         const cached = localStorage.getItem('bica_selected_vehicle');
         if (cached) {
-          setSelectedVehicle(JSON.parse(cached));
+          const parsed = JSON.parse(cached);
+          // Normalize fuel in case stale cache has empty/null value
+          if (!parsed.fuel || parsed.fuel === 'Not Available') {
+            const fuelRaw = String(parsed.fuel || parsed.fuel_type || parsed.model || '').toLowerCase();
+            if (fuelRaw.includes('diesel')) parsed.fuel = 'Diesel';
+            else if (fuelRaw.includes('petrol')) parsed.fuel = 'Petrol';
+            else if (fuelRaw.includes('cng')) parsed.fuel = 'CNG';
+            else if (fuelRaw.includes('electric')) parsed.fuel = 'Electric';
+            else parsed.fuel = 'Not available';
+            localStorage.setItem('bica_selected_vehicle', JSON.stringify(parsed));
+          }
+          setSelectedVehicle(parsed);
           setLoading(false);
           return;
         }
