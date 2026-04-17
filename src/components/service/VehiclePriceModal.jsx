@@ -110,13 +110,13 @@ export default function VehiclePriceModal({ isOpen, onClose, onVehicleFound, pen
               </div>
               <div className="grid grid-cols-2 gap-2">
                 {[
-                  { label: 'Make', value: foundVehicle.make },
-                  { label: 'Model', value: foundVehicle.model },
-                  { label: 'Year', value: foundVehicle.year ? String(foundVehicle.year) : null },
-                  { label: 'Fuel', value: foundVehicle.fuel },
-                  { label: 'Engine CC', value: foundVehicle.engineCC ? `${foundVehicle.engineCC} cc` : null },
-                  { label: 'Type', value: foundVehicle.vehicleType ? (foundVehicle.vehicleType === 'bike' ? '🏍️ Bike' : '🚗 Car') : null },
-                ].filter(f => f.value).map(({ label, value }) => (
+                  { label: 'Make', value: foundVehicle.make || '—' },
+                  { label: 'Model', value: foundVehicle.model || '—' },
+                  { label: 'Year', value: foundVehicle.year ? String(foundVehicle.year) : '—' },
+                  { label: 'Fuel', value: foundVehicle.fuel || 'Unknown' },
+                  { label: 'Engine CC', value: foundVehicle.engineCC ? `${foundVehicle.engineCC} cc` : 'Not available' },
+                  { label: 'Type', value: foundVehicle.vehicleType === 'bike' ? '🏍️ Bike' : '🚗 Car' },
+                ].map(({ label, value }) => (
                   <div key={label} className="bg-white rounded-xl px-3 py-2">
                     <p className="text-xs text-green-600 mb-0.5">{label}</p>
                     <p className="font-semibold text-[#1A1A1A] text-sm">{value || <span className="text-amber-500">Not found</span>}</p>

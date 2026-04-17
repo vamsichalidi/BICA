@@ -313,15 +313,15 @@ const RCLookupSection = forwardRef(function RCLookupSection({ vehicle, onVehicle
         </div>
         <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
           {[
-            { label: 'Make',      value: vehicle.make },
-            { label: 'Model',     value: vehicle.model },
-            { label: 'Year',      value: vehicle.year ? String(vehicle.year) : null },
-            { label: 'Fuel',      value: vehicle.fuel },
-            { label: 'Engine CC', value: vehicle.engineCC ? `${vehicle.engineCC} cc` : null },
+            { label: 'Make',      value: vehicle.make || '—' },
+            { label: 'Model',     value: vehicle.model || '—' },
+            { label: 'Year',      value: vehicle.year ? String(vehicle.year) : '—' },
+            { label: 'Fuel',      value: vehicle.fuel || 'Unknown' },
+            { label: 'Engine CC', value: vehicle.engineCC ? `${vehicle.engineCC} cc` : 'Not available' },
           ].map(({ label, value }) => (
             <div key={label} className="bg-[#F4F4F4] rounded-xl p-3">
               <p className="text-xs text-[#6B6B6B] mb-1">{label}</p>
-              <p className="font-semibold text-[#1A1A1A] text-sm">{value || '—'}</p>
+              <p className="font-semibold text-[#1A1A1A] text-sm">{value}</p>
             </div>
           ))}
         </div>

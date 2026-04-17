@@ -8,7 +8,8 @@ function normalizeReg(reg) {
 
 function mapVehicleClass(vehicleClass) {
   if (!vehicleClass) return 'car';
-  return vehicleClass.toUpperCase().includes('MOTOR CYCLE') ? 'bike' : 'car';
+  const vc = vehicleClass.toUpperCase();
+  return (vc.includes('MOTOR CYCLE') || vc.includes('M-CYCLE') || vc.includes('MCYCLE') || vc.includes('MOTORCYCLE') || vc.includes('SCOOTER') || vc.includes('2WN') || vc.includes('TWO WHEEL')) ? 'bike' : 'car';
 }
 
 function extractYear(manufacturingDate) {
@@ -93,12 +94,32 @@ Deno.serve(async (req) => {
     // RC Pro wraps result in data.data or data directly
     const v = data.data || data;
 
+    // Log full API payload so we can verify actual field names
+    console.log('[VehicleLookup] Vehicle API Response:', JSON.stringify(v));
+
     const make = v.vehicleManufacturerName || v.manufacturer || v.make || null;
     const model = v.model || null;
-    // 'type' in RC Pro = fuel type (PETROL/DIESEL); vehicleClass = vehicle category
-    const fuel = v.type || v.fuel || v.fuel_type || null;
-    const engine_cc = Number(v.cubicCapacity || v.cubic_capacity || v.engineCapacity) || 0;
-    const year = extractYear(v.manufacturingDate || v.manufacturing_date || v.mfg_date || v.regDate);
+
+    // Fuel: RC Pro uses 'type' for fuel (PETROL/DIESEL); also handle other key variants
+    const fuel =
+      v.fuel ||
+      v.fuel_type ||
+      v.fuelType ||
+      v.type ||
+      null;
+
+    // Engine CC: try all known key variants, strip non-numeric chars (e.g. "1197cc" → 1197)
+    const rawCC =
+      v.vehicleCubicCapacity ||
+      v.cubicCapacity ||
+      v.cubic_capacity ||
+      v.engineCapacity ||
+      v.engine_capacity ||
+      v.cc ||
+      null;
+    const engine_cc = rawCC ? (parseInt(String(rawCC).replace(/[^0-9]/g, ''), 10) || null) : null;
+
+    const year = extractYear(v.vehicleManufacturingMonthYear || v.manufacturingDate || v.manufacturing_date || v.mfg_date || v.regDate);
     const type = mapVehicleClass(v.vehicleClass || v.vehicle_class || v.vehicle_type);
 
     if (!make && !model) {
@@ -114,7 +135,7 @@ Deno.serve(async (req) => {
         model,
         registration_year: year,
         fuel_type: fuel,
-        engine_cc: engine_cc || null,
+        engine_cc: engine_cc,
         vehicle_type: type,
         source: 'rcpro',
       });
