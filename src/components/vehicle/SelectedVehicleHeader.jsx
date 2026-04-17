@@ -49,9 +49,17 @@ export default function SelectedVehicleHeader() {
                 {title}
               </p>
               {reg && (
-                <span className="inline-block mt-1.5 bg-black text-white text-xs font-bold px-3 py-1 rounded-md tracking-widest">
-                  {reg}
-                </span>
+                <div className="inline-flex mt-1.5 rounded-md border-[2.5px] border-black overflow-hidden shadow-sm">
+                  {/* IND strip */}
+                  <div className="flex flex-col items-center justify-center bg-[#003A70] px-1.5 gap-0.5">
+                    <div className="w-2 h-2 rounded-full bg-[#FFD100]" />
+                    <span className="text-white text-[8px] font-extrabold tracking-widest leading-none">IND</span>
+                  </div>
+                  {/* Reg number */}
+                  <div className="bg-white px-3 py-1">
+                    <span className="text-xs font-extrabold tracking-[0.2em] text-[#1A1A1A] uppercase">{reg}</span>
+                  </div>
+                </div>
               )}
             </div>
           </div>
