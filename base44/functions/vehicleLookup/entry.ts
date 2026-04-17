@@ -94,27 +94,54 @@ Deno.serve(async (req) => {
     // RC Pro wraps result in data.data or data directly
     const v = data.data || data;
 
-    // Log full API payload so we can verify actual field names
-    console.log('[VehicleLookup] Vehicle API Response:', JSON.stringify(v));
+    // Debug: log full API payload to inspect field names
+    console.log('FULL API RESPONSE:', JSON.stringify(v));
 
-    const make = v.vehicleManufacturerName || v.manufacturer || v.make || null;
+    // --- MAKE: clean company suffixes, return first meaningful word ---
+    const make_raw =
+      v.vehicleManufacturerName ||
+      v.manufacturer ||
+      v.make ||
+      v.vehicle?.manufacturer ||
+      v.vehicleDetails?.manufacturer ||
+      '';
+
+    let make = make_raw
+      .toLowerCase()
+      .replace(/[^a-z\s]/g, '')
+      .replace(/\b(limited|ltd|pvt|private|india|motor|motors|corp|corporation|inc|llc|co|company)\b/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .split(' ')[0];
+
+    // Capitalize first letter
+    make = make ? make.charAt(0).toUpperCase() + make.slice(1) : '';
+
+    // Fallback to raw if cleaned result is too short
+    if (!make || make.length < 2) make = make_raw;
+
     const model = v.model || null;
 
-    // Fuel: RC Pro uses 'type' for fuel (PETROL/DIESEL); also handle other key variants
+    // --- FUEL: try all known key variants ---
     const fuel =
       v.fuel ||
       v.fuel_type ||
       v.fuelType ||
       v.type ||
-      null;
+      v.vehicle?.fuel_type ||
+      v.vehicleDetails?.fuel_type ||
+      v.rc_data?.fuel_type ||
+      'Unknown';
 
-    // Engine CC: try all known key variants, strip non-numeric chars (e.g. "1197cc" → 1197)
+    // --- ENGINE CC: try all known key variants, parse float safely ---
     const rawCC =
       v.vehicleCubicCapacity ||
       v.cubicCapacity ||
       v.cubic_capacity ||
       v.engineCapacity ||
       v.engine_capacity ||
+      v.vehicle?.cubic_capacity ||
+      v.vehicleDetails?.cubic_capacity ||
       v.cc ||
       null;
     const engine_cc = rawCC ? (parseInt(String(rawCC).replace(/[^0-9]/g, ''), 10) || null) : null;
