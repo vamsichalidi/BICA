@@ -80,25 +80,33 @@ const RCLookupSection = forwardRef(function RCLookupSection(
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="flex gap-2">
-        <input
-          type="text"
-          value={reg}
-          onChange={(e) => setReg(e.target.value.toUpperCase())}
-          placeholder={currentType === 'bike' ? 'e.g. KA01AB1234' : 'e.g. AP28CJ5678'}
-          disabled={loading}
-          maxLength={11}
-          className="flex-1 h-11 border-2 border-gray-200 rounded-xl px-4 text-center text-base font-bold tracking-widest text-[#003A70] uppercase placeholder:text-gray-300 placeholder:font-normal placeholder:tracking-normal focus:outline-none focus:border-[#003A70] transition-colors disabled:opacity-50 disabled:bg-gray-50"
-        />
+      <form onSubmit={handleSubmit} className="flex items-stretch gap-2">
+        {/* Number plate style input */}
+        <div className="flex flex-1 rounded-xl border-[3px] border-black overflow-hidden shadow-sm">
+          {/* IND strip */}
+          <div className="flex flex-col items-center justify-center bg-[#003A70] px-2.5 shrink-0 gap-0.5">
+            <div className="w-2.5 h-2.5 rounded-full bg-[#FFD100]" />
+            <span className="text-white text-[10px] font-extrabold tracking-widest leading-none">IND</span>
+          </div>
+          <input
+            type="text"
+            value={reg}
+            onChange={(e) => setReg(e.target.value.toUpperCase())}
+            placeholder={currentType === 'bike' ? 'KA01AB1234' : 'AP28CJ5678'}
+            disabled={loading}
+            maxLength={11}
+            className="flex-1 h-12 bg-white px-4 text-center text-lg font-extrabold tracking-[0.25em] text-[#1A1A1A] uppercase placeholder:text-gray-300 placeholder:font-normal placeholder:tracking-normal focus:outline-none disabled:opacity-50 disabled:bg-gray-50"
+          />
+        </div>
+        {/* Arrow submit button */}
         <button
           type="submit"
           disabled={reg.trim().length < 4 || loading}
-          className="h-11 px-4 bg-[#003A70] hover:bg-[#002855] text-white font-bold rounded-xl flex items-center gap-2 disabled:opacity-40 transition-colors"
+          className="h-[50px] w-12 bg-[#7B8FA1] hover:bg-[#003A70] text-white font-bold rounded-xl flex items-center justify-center disabled:opacity-40 transition-colors shrink-0"
         >
           {loading
-            ? <Loader2 className="w-4 h-4 animate-spin" />
-            : <Search className="w-4 h-4" />}
-          {loading ? 'Looking up…' : 'Find'}
+            ? <Loader2 className="w-5 h-5 animate-spin" />
+            : <span className="text-xl font-bold">→</span>}
         </button>
       </form>
 
