@@ -1,7 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { Car, Bike } from 'lucide-react';
+import { Car, Bike, X } from 'lucide-react';
 import { useVehicle } from '@/components/vehicle/VehicleContext';
 import PageContainer from '@/components/layout/PageContainer';
 
@@ -74,10 +74,10 @@ export default function SelectedVehicleHeader() {
             </button>
             <button
               onClick={() => clearVehicle()}
-              className="text-red-500 hover:text-red-700 font-bold text-base leading-none"
+              className="text-red-500 hover:text-red-700"
               title="Remove vehicle"
             >
-              ✕
+              <X className="w-4 h-4" strokeWidth={2.5} />
             </button>
           </div>
         </div>
