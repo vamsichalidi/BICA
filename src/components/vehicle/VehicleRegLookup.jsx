@@ -116,10 +116,8 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
       setPendingVehicleSource(source);
       setShowMobileConfirm(true);
     } else {
-      // On desktop, user "confirms" immediately — save to SavedVehicle if from cache/api
-      if (source === 'cache' || source === 'api') {
-        saveToSavedVehicle(vehicle);
-      }
+      // On desktop, always save and select
+      saveToSavedVehicle(vehicle);
       selectVehicle(vehicle);
       if (onVehicleFound) onVehicleFound(vehicle);
       else navigate(createPageUrl('ProductListing') + `?reg=${vehicle.registration}`);
@@ -150,121 +148,38 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
     setError('');
     toast.loading('Fetching vehicle details…', { id: 'vehicle-lookup' });
 
-    // ── STEP 1: Fetch saved vehicles FRESH from DB (not stale cache) ──
-    let allSaved = [];
-    try {
-      allSaved = await base44.entities.SavedVehicle.list();
-      console.log('[VehicleRegLookup] savedVehicles returned:', allSaved.length, allSaved.map(v => ({
-        id: v.id,
-        reg_stored: v.reg_number || v.registration,
-        reg_normalized: normalizeReg(v.reg_number || v.registration || ''),
-        make: v.make,
-        model: v.model,
-      })));
-    } catch (err) {
-      console.warn('[VehicleRegLookup] Could not load saved vehicles:', err);
-    }
-
-    // ── STEP 2: Match against saved vehicles using normalized comparison ──
-    const localMatch = allSaved.find(v => {
-      const storedRaw = v.reg_number || v.registration || '';
-      const storedNorm = normalizeReg(storedRaw);
-      console.log(`[VehicleRegLookup] Comparing stored="${storedNorm}" vs searched="${cleanedReg}" → ${storedNorm === cleanedReg ? '✅ MATCH' : '❌'}`);
-      return storedNorm.length > 0 && storedNorm === cleanedReg;
-    });
-
-    if (localMatch) {
-      const savedFuel = safeStr(localMatch.fuel || localMatch.fuel_type);
-      const hasBadFuel = !savedFuel || savedFuel.toLowerCase() === 'not available' || savedFuel === '';
-      if (!hasBadFuel) {
-        console.log('[VehicleRegLookup] matchedVehicle id:', localMatch.id, localMatch);
-        const vehicle = {
-          ...localMatch,
-          registration: localMatch.reg_number || localMatch.registration || cleanedReg,
-          reg_number: localMatch.reg_number || localMatch.registration || cleanedReg,
-          fuel: savedFuel,
-          fuel_type: savedFuel,
-        };
-        console.log('[VehicleRegLookup] selectedVehicle set to:', vehicle);
-        console.log('[VehicleRegLookup] API called: NO (local match used)');
-        resolveVehicle(vehicle, 'saved');
-        return;
-      }
-      console.log('[VehicleRegLookup] Saved vehicle has bad fuel, skipping to API:', savedFuel);
-    }
-
-    console.log('[VehicleRegLookup] SavedVehicle: no match — checking VehicleLookup cache for:', cleanedReg);
-
-    // ── STEP 3: Check VehicleLookup cache table ──
-    let lookupCacheMatch = null;
-    try {
-      const allLookups = await base44.entities.VehicleLookup.list();
-      console.log('[VehicleRegLookup] VehicleLookup cache count:', allLookups.length);
-      lookupCacheMatch = allLookups.find(row => {
-        // Fields are flat on the frontend SDK (registration_normalized is top-level, not row.data.*)
-        const storedNorm = normalizeReg(row.registration_normalized || row.registration_raw || '');
-        console.log(`[VehicleRegLookup] VehicleLookup compare stored="${storedNorm}" vs "${cleanedReg}" → ${storedNorm === cleanedReg ? '✅ MATCH' : '❌'}`);
-        return storedNorm.length > 0 && storedNorm === cleanedReg;
-      });
-    } catch (err) {
-      console.warn('[VehicleRegLookup] Could not load VehicleLookup cache:', err);
-    }
-
-    if (lookupCacheMatch) {
-      const cacheFuel = safeStr(lookupCacheMatch.fuel_type) || safeStr(lookupCacheMatch.fuel);
-      const hasBadCacheFuel = !cacheFuel || cacheFuel.toLowerCase() === 'not available' || cacheFuel === '';
-      if (!hasBadCacheFuel) {
-        console.log('[VehicleRegLookup] ✅ VehicleLookup cache match! id:', lookupCacheMatch.id, lookupCacheMatch);
-        const vehicle = {
-          registration: cleanedReg,
-          reg_number: cleanedReg,
-          make: safeStr(lookupCacheMatch.make),
-          model: safeStr(lookupCacheMatch.model),
-          year: lookupCacheMatch.registration_year,
-          engine_cc: lookupCacheMatch.engine_cc,
-          fuel: cacheFuel,
-          fuel_type: cacheFuel,
-        };
-        console.log('[VehicleRegLookup] selectedVehicle set from cache:', vehicle);
-        resolveVehicle(vehicle, 'cache');
-        return;
-      }
-      console.log('[VehicleRegLookup] VehicleLookup cache has bad fuel, falling through to API:', cacheFuel);
-    }
-
-    console.log('[VehicleRegLookup] VehicleLookup cache: no match — trying backend API for:', cleanedReg);
-
-    // ── STEP 4: Fall back to API lookup ──
+    // Single source of truth: backend handles DB cache + API + upsert
     try {
       const response = await base44.functions.invoke('vehicleLookup', { reg: cleanedReg });
       const data = response.data;
-      console.log('[VehicleRegLookup] API response:', data);
+      console.log('[VehicleRegLookup] Backend response:', data);
 
       if (!data || data.ok === false || data.error) {
         setLoading(false);
         toast.error('Vehicle not found. Redirecting to manual selection…', { id: 'vehicle-lookup' });
-        console.log('[VehicleRegLookup] API no result → showing manual select error');
         setError('Vehicle not found. Please select your vehicle manually.');
         navigate(createPageUrl('VehicleSelection') + '?tab=manual');
         return;
       }
 
+      const fuel = safeStr(data.fuel) || 'Not available';
       const vehicle = {
-        registration: safeStr(data.registration) || cleanedReg,
-        reg_number: safeStr(data.registration) || cleanedReg,
+        registration: safeStr(data.reg) || cleanedReg,
+        reg_number: safeStr(data.reg) || cleanedReg,
         make: safeStr(data.make),
         model: safeStr(data.model),
         year: data.year,
         engine_cc: data.engine_cc,
-        fuel: safeStr(data.fuel) || safeStr(data.fuel_type) || 'Not available',
-        fuel_type: safeStr(data.fuel) || safeStr(data.fuel_type) || 'Not available',
+        fuel,
+        fuel_type: fuel,
+        vehicle_type: data.type || 'car',
       };
 
-      console.log('[VehicleRegLookup] API lookup succeeded. FINAL VEHICLE:', vehicle);
+      console.log('FINAL VEHICLE:', vehicle);
       console.log('FINAL FUEL:', vehicle.fuel);
       resolveVehicle(vehicle, 'api');
     } catch (err) {
-      console.log('[VehicleRegLookup] API error (backend may be unavailable):', err?.message);
+      console.log('[VehicleRegLookup] Backend error:', err?.message);
       setLoading(false);
       toast.dismiss('vehicle-lookup');
       setError('Vehicle not found. Please select your vehicle manually.');
@@ -274,9 +189,7 @@ export default function VehicleRegLookup({ onVehicleFound, compact = false }) {
 
   const handleProceed = async () => {
     setProceeding(true);
-    if (pendingVehicleSource === 'cache' || pendingVehicleSource === 'api') {
-      await saveToSavedVehicle(pendingVehicle);
-    }
+    await saveToSavedVehicle(pendingVehicle);
     await selectVehicle(pendingVehicle);
     setShowMobileConfirm(false);
     setProceeding(false);

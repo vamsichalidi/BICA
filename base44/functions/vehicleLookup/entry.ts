@@ -39,14 +39,15 @@ Deno.serve(async (req) => {
       return Response.json({ ok: false, reason: 'INVALID_FORMAT' }, { status: 400 });
     }
 
-    // 1. Check DB cache first
+    // 1. Check DB cache first — only use it if fuel is known good
+    let existingCacheId = null;
     try {
       const cached = await base44.asServiceRole.entities.VehicleLookup.filter({
         registration_normalized: reg
       });
       if (cached && cached.length > 0) {
         const c = cached[0];
-        // Normalize fuel from cache (old records may have raw values or null)
+        existingCacheId = c.id;
         const cachedFuelRaw = String(c.fuel_type || '').toLowerCase();
         let cachedFuel =
           cachedFuelRaw.includes('petrol') ? 'Petrol' :
@@ -54,24 +55,29 @@ Deno.serve(async (req) => {
           cachedFuelRaw.includes('cng') ? 'CNG' :
           cachedFuelRaw.includes('electric') ? 'Electric' :
           cachedFuelRaw.includes('hybrid') ? 'Hybrid' :
-          'Not available';
+          null;
         // Fallback: extract from model name
-        if (cachedFuel === 'Not available' && c.model) {
+        if (!cachedFuel && c.model) {
           const mLower = c.model.toLowerCase();
           if (mLower.includes('diesel')) cachedFuel = 'Diesel';
           else if (mLower.includes('petrol')) cachedFuel = 'Petrol';
         }
-        return Response.json({
-          ok: true,
-          cached: true,
-          reg: reg,
-          make: c.make,
-          model: c.model,
-          fuel: cachedFuel,
-          engine_cc: c.engine_cc,
-          year: c.registration_year,
-          type: c.vehicle_type || 'car',
-        });
+        // Only use cache if fuel is resolved — otherwise fall through to fresh API call
+        if (cachedFuel) {
+          console.log('[VehicleLookup] Cache hit with good fuel:', cachedFuel);
+          return Response.json({
+            ok: true,
+            cached: true,
+            reg: reg,
+            make: c.make,
+            model: c.model,
+            fuel: cachedFuel,
+            engine_cc: c.engine_cc,
+            year: c.registration_year,
+            type: c.vehicle_type || 'car',
+          });
+        }
+        console.log('[VehicleLookup] Cache hit but bad fuel, re-fetching from API for:', reg);
       }
     } catch (cacheErr) {
       console.warn('[VehicleLookup] Cache read error:', cacheErr.message);
@@ -191,19 +197,25 @@ Deno.serve(async (req) => {
       return Response.json({ ok: false, reason: 'NO_DATA' });
     }
 
-    // 3. Cache result
+    // 3. Cache result — upsert: update stale record or create new
+    const cachePayload = {
+      registration_raw: rawReg,
+      registration_normalized: reg,
+      make,
+      model,
+      registration_year: year,
+      fuel_type: fuel,
+      engine_cc: engine_cc,
+      vehicle_type: type,
+      source: 'rcpro',
+    };
     try {
-      await base44.asServiceRole.entities.VehicleLookup.create({
-        registration_raw: rawReg,
-        registration_normalized: reg,
-        make,
-        model,
-        registration_year: year,
-        fuel_type: fuel,
-        engine_cc: engine_cc,
-        vehicle_type: type,
-        source: 'rcpro',
-      });
+      if (existingCacheId) {
+        await base44.asServiceRole.entities.VehicleLookup.update(existingCacheId, cachePayload);
+        console.log('[VehicleLookup] Cache record updated:', existingCacheId);
+      } else {
+        await base44.asServiceRole.entities.VehicleLookup.create(cachePayload);
+      }
     } catch (saveErr) {
       console.warn('[VehicleLookup] Cache save failed:', saveErr.message);
     }
