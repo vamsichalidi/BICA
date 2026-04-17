@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { ArrowLeft, Shield, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, Shield, CheckCircle2, Car, Bike } from 'lucide-react';
 import RCLookupSection from '@/components/service/RCLookupSection';
 import BikeServiceCombosContent from '@/components/service/BikeServiceCombosContent';
 import { useVehicle } from '@/components/vehicle/VehicleContext';

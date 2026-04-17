@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Car, Bike, ChevronRight, Wrench } from 'lucide-react';
 import NumberPlate from '@/components/vehicle/NumberPlate';
+import SelectedVehicleHeader from '@/components/vehicle/SelectedVehicleHeader';
 import { Button } from '@/components/ui/button';
 import TopHeader from '@/components/navigation/TopHeader';
 import PageContainer from '@/components/layout/PageContainer';
@@ -90,47 +91,7 @@ export default function Home() {
         </div>
 
         {/* Active Vehicle Indicator */}
-        {selectedVehicle && (
-          <div className="bg-green-50 border-b border-green-200 py-3">
-            <PageContainer>
-              <div className="flex items-center justify-between gap-2 flex-wrap">
-                <div className="flex items-center gap-3 min-w-0 flex-1">
-                  <div className="w-8 h-8 rounded-full bg-green-600 flex items-center justify-center shrink-0">
-                    {selectedVehicle?.vehicle_type === 'bike'
-                      ? <Bike className="w-4 h-4 text-white" />
-                      : <Car className="w-4 h-4 text-white" />}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs font-semibold text-green-700 uppercase tracking-wide">Selected Vehicle</p>
-                    <p className="text-sm font-bold text-[#1A1A1A] truncate">
-                      {safeStr(selectedVehicle.make)} {safeStr(selectedVehicle.model)}
-                      {selectedVehicle.year ? ` (${safeStr(selectedVehicle.year)})` : ''}
-                      {selectedVehicle.engine_cc ? ` • ${safeStr(selectedVehicle.engine_cc)}cc` : ''}
-                    </p>
-                    {(selectedVehicle.reg_number || selectedVehicle.registration) && (
-                      <NumberPlate registration={safeStr(selectedVehicle.reg_number || selectedVehicle.registration)} className="mt-0.5" />
-                    )}
-                  </div>
-                </div>
-                <div className="flex items-center gap-3 shrink-0">
-                  <button
-                    onClick={() => navigate(createPageUrl('VehicleSelection'))}
-                    className="text-sm text-green-700 font-semibold hover:text-green-900 underline"
-                  >
-                    Change
-                  </button>
-                  <button
-                    onClick={() => clearVehicle()}
-                    className="text-sm text-red-600 font-semibold hover:text-red-800 flex items-center gap-0.5"
-                    title="Remove vehicle"
-                  >
-                    ❌
-                  </button>
-                </div>
-              </div>
-            </PageContainer>
-          </div>
-        )}
+        <SelectedVehicleHeader />
 
       {/* Main Content */}
       <PageContainer className="py-6 sm:py-8 lg:py-10 space-y-6 sm:space-y-8 lg:space-y-10">
