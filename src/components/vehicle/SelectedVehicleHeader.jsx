@@ -31,33 +31,33 @@ export default function SelectedVehicleHeader() {
   const title = [titleParts.join(' '), suffix].filter(Boolean).join(' ');
 
   return (
-    <div className="bg-green-50 border-b border-green-200 py-3">
+    <div className="bg-green-50 border-b border-green-200 py-2.5">
       <PageContainer>
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex items-center justify-between gap-3">
           {/* Left: icon + details */}
-          <div className="flex items-start gap-3 min-w-0 flex-1">
-            <div className="w-8 h-8 rounded-full bg-green-600 flex items-center justify-center shrink-0 mt-0.5">
+          <div className="flex items-center gap-3 min-w-0 flex-1">
+            <div className="w-8 h-8 rounded-full bg-green-600 flex items-center justify-center shrink-0">
               {isBike
                 ? <Bike className="w-4 h-4 text-white" />
                 : <Car className="w-4 h-4 text-white" />}
             </div>
             <div className="min-w-0">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-green-700 mb-0.5">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-green-700 leading-none mb-0.5">
                 Selected Vehicle
               </p>
-              <p className="text-sm font-bold text-[#1A1A1A] leading-snug break-words">
-                {title}
+              {/* Name + engine on one line */}
+              <p className="text-sm font-bold text-[#1A1A1A] leading-snug">
+                {title}{engineCC ? <span className="font-normal text-[#6B6B6B]"> • {engineCC}cc</span> : null}
               </p>
+              {/* Number plate */}
               {reg && (
-                <div className="inline-flex mt-1.5 rounded-md border-[2.5px] border-black overflow-hidden shadow-sm">
-                  {/* IND strip */}
-                  <div className="flex flex-col items-center justify-center bg-[#003A70] px-1.5 gap-0.5">
+                <div className="inline-flex mt-1 rounded border-[2px] border-black overflow-hidden">
+                  <div className="flex flex-col items-center justify-center bg-[#003A70] px-1.5 gap-[2px]">
                     <div className="w-2 h-2 rounded-full bg-[#FFD100]" />
-                    <span className="text-white text-[8px] font-extrabold tracking-widest leading-none">IND</span>
+                    <span className="text-white text-[7px] font-extrabold tracking-widest leading-none">IND</span>
                   </div>
-                  {/* Reg number */}
-                  <div className="bg-white px-3 py-1">
-                    <span className="text-xs font-extrabold tracking-[0.2em] text-[#1A1A1A] uppercase">{reg}</span>
+                  <div className="bg-white px-2.5 py-0.5 flex items-center">
+                    <span className="text-[11px] font-extrabold tracking-[0.2em] text-[#1A1A1A] uppercase">{reg}</span>
                   </div>
                 </div>
               )}
@@ -65,7 +65,7 @@ export default function SelectedVehicleHeader() {
           </div>
 
           {/* Right: Change + Clear */}
-          <div className="flex items-center gap-3 shrink-0 mt-1">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={() => navigate(createPageUrl('VehicleSelection'))}
               className="text-sm text-green-700 font-semibold hover:text-green-900 underline"
@@ -74,7 +74,7 @@ export default function SelectedVehicleHeader() {
             </button>
             <button
               onClick={() => clearVehicle()}
-              className="text-sm text-red-500 hover:text-red-700 font-bold leading-none"
+              className="text-red-500 hover:text-red-700 font-bold text-base leading-none"
               title="Remove vehicle"
             >
               ✕
