@@ -2,9 +2,10 @@ import React, { useState, useEffect } from 'react';
 import ReactDOM from 'react-dom';
 import { X, Car, ArrowRight, CheckCircle2, Loader2, AlertCircle, Wrench } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { base44 } from '@/api/base44Client';
+import { useVehicle } from '@/components/vehicle/VehicleContext';
 
 export default function VehiclePriceModal({ isOpen, onClose, onVehicleFound, pendingCombo }) {
+  const { lookupVehicle } = useVehicle();
   const [reg, setReg] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -30,36 +31,22 @@ export default function VehiclePriceModal({ isOpen, onClose, onVehicleFound, pen
     setLoading(true);
     setError(null);
     try {
-      const res = await base44.functions.invoke('vehicleLookup', { reg: clean });
-      const data = res.data;
-      if (data?.ok && data.make) {
-        setFoundVehicle({
-          make: data.make,
-          model: data.model,
-          fuel: data.fuel,
-          engineCC: data.engine_cc,
-          year: data.year,
-          vehicleType: data.type || 'car',
-          regNumber: clean,
-        });
-        setLoading(false);
-      } else {
-        setError("Vehicle not found. Please try again or enter details manually.");
-        setLoading(false);
-      }
+      const vehicle = await lookupVehicle(clean);
+      setFoundVehicle(vehicle);
+      setLoading(false);
     } catch (err) {
-      setError("Lookup failed. Please try again.");
+      setError('Vehicle not found. Please try again or enter details manually.');
       setLoading(false);
     }
   };
 
-  const needsCC = foundVehicle && !foundVehicle.engineCC;
+  const needsCC = foundVehicle && !foundVehicle.engine_cc;
 
   const handleConfirm = () => {
     if (!foundVehicle) return;
     if (needsCC) {
       if (!manualCC) return;
-      onVehicleFound({ ...foundVehicle, engineCC: parseInt(manualCC) });
+      onVehicleFound({ ...foundVehicle, engine_cc: parseInt(manualCC), engineCC: parseInt(manualCC) });
     } else {
       onVehicleFound(foundVehicle);
     }
@@ -113,9 +100,9 @@ export default function VehiclePriceModal({ isOpen, onClose, onVehicleFound, pen
                   { label: 'Make', value: foundVehicle.make || '—' },
                   { label: 'Model', value: foundVehicle.model || '—' },
                   { label: 'Year', value: foundVehicle.year ? String(foundVehicle.year) : '—' },
-                  { label: 'Fuel', value: foundVehicle.fuel || 'Unknown' },
-                  { label: 'Engine CC', value: foundVehicle.engineCC ? `${foundVehicle.engineCC} cc` : 'Not available' },
-                  { label: 'Type', value: foundVehicle.vehicleType === 'bike' ? '🏍️ Bike' : '🚗 Car' },
+                  { label: 'Fuel', value: (foundVehicle.fuel && foundVehicle.fuel !== 'Not Available') ? foundVehicle.fuel : '—' },
+                  { label: 'Engine CC', value: foundVehicle.engine_cc ? `${foundVehicle.engine_cc} cc` : '—' },
+                  { label: 'Type', value: foundVehicle.vehicle_type === 'bike' ? '🏍️ Bike' : '🚗 Car' },
                 ].map(({ label, value }) => (
                   <div key={label} className="bg-white rounded-xl px-3 py-2">
                     <p className="text-xs text-green-600 mb-0.5">{label}</p>
@@ -124,6 +111,7 @@ export default function VehiclePriceModal({ isOpen, onClose, onVehicleFound, pen
                 ))}
               </div>
               <p className="text-xs text-green-700 mt-2">Reg: {foundVehicle.regNumber}</p>
+
             </div>
 
             {/* CC missing — ask user */}
