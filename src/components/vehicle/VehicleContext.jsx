@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
+import { normalizeMake } from '@/lib/normalizeMake';
 
 const VehicleContext = createContext(null);
 
@@ -9,7 +10,7 @@ function normalizeVehicle(raw) {
   if (!raw) return null;
   return {
     regNumber: raw.regNumber || raw.reg_number || raw.registration || raw.reg || '',
-    make: raw.make || '',
+    make: normalizeMake(raw.make),
     model: raw.model || '',
     year: raw.year || null,
     fuel: raw.fuel || raw.fuel_type || raw.fuelType || null,
