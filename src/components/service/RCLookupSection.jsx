@@ -316,7 +316,7 @@ const RCLookupSection = forwardRef(function RCLookupSection({ vehicle, onVehicle
             { label: 'Make',      value: vehicle.make || '—' },
             { label: 'Model',     value: vehicle.model || '—' },
             { label: 'Year',      value: vehicle.year ? String(vehicle.year) : '—' },
-            { label: 'Fuel',      value: vehicle.fuel || 'Unknown' },
+            { label: 'Fuel',      value: vehicle.fuel || 'Not available' },
             { label: 'Engine CC', value: vehicle.engineCC ? `${vehicle.engineCC} cc` : 'Not available' },
           ].map(({ label, value }) => (
             <div key={label} className="bg-[#F4F4F4] rounded-xl p-3">

@@ -46,13 +46,28 @@ Deno.serve(async (req) => {
       });
       if (cached && cached.length > 0) {
         const c = cached[0];
+        // Normalize fuel from cache (old records may have raw values or null)
+        const cachedFuelRaw = String(c.fuel_type || '').toLowerCase();
+        let cachedFuel =
+          cachedFuelRaw.includes('petrol') ? 'Petrol' :
+          cachedFuelRaw.includes('diesel') ? 'Diesel' :
+          cachedFuelRaw.includes('cng') ? 'CNG' :
+          cachedFuelRaw.includes('electric') ? 'Electric' :
+          cachedFuelRaw.includes('hybrid') ? 'Hybrid' :
+          'Not available';
+        // Fallback: extract from model name
+        if (cachedFuel === 'Not available' && c.model) {
+          const mLower = c.model.toLowerCase();
+          if (mLower.includes('diesel')) cachedFuel = 'Diesel';
+          else if (mLower.includes('petrol')) cachedFuel = 'Petrol';
+        }
         return Response.json({
           ok: true,
           cached: true,
           reg: reg,
           make: c.make,
           model: c.model,
-          fuel: c.fuel_type,
+          fuel: cachedFuel,
           engine_cc: c.engine_cc,
           year: c.registration_year,
           type: c.vehicle_type || 'car',
