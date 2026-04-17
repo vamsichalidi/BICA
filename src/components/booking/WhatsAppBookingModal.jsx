@@ -520,7 +520,7 @@ export default function WhatsAppBookingModal({ onClose }) {
                   <input
                     value={regInput}
                     onChange={e => { setRegInput(e.target.value.toUpperCase()); setErrors({}); }}
-                    placeholder={vehicleType === 'bike' ? 'e.g. MH12AB1234' : 'e.g. TS09EA1234'}
+                    placeholder={vehicleType === 'bike' ? 'e.g. AP16AB1234' : 'e.g. AP16AB1234'}
                     className={`h-11 flex-1 rounded-md border px-3 text-sm bg-white focus:outline-none focus:ring-1 focus:ring-[#003A70] uppercase ${errors.regInput ? 'border-red-500' : 'border-input'}`}
                   />
                   <Button onClick={handleRegLookup} disabled={!regInput.trim() || regLoading} className="h-11 bg-[#003A70] hover:bg-[#002855] px-4">
