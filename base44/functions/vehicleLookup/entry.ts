@@ -123,15 +123,38 @@ Deno.serve(async (req) => {
     const model = v.model || null;
 
     // --- FUEL: try all known key variants ---
-    const fuel =
+    const fuel_raw =
       v.fuel ||
       v.fuel_type ||
       v.fuelType ||
       v.type ||
+      v.vehicle?.fuel ||
       v.vehicle?.fuel_type ||
+      v.vehicleDetails?.fuel ||
       v.vehicleDetails?.fuel_type ||
+      v.rc_data?.fuel ||
       v.rc_data?.fuel_type ||
-      'Unknown';
+      data.data?.fuel ||
+      data.data?.fuel_type ||
+      '';
+
+    console.log('FUEL RAW VALUE:', fuel_raw);
+
+    const fuelLower = String(fuel_raw).toLowerCase();
+    let fuel =
+      fuelLower.includes('petrol') ? 'Petrol' :
+      fuelLower.includes('diesel') ? 'Diesel' :
+      fuelLower.includes('cng') ? 'CNG' :
+      fuelLower.includes('electric') ? 'Electric' :
+      fuelLower.includes('hybrid') ? 'Hybrid' :
+      'Not available';
+
+    // Fallback: extract from model name if still unknown
+    if (fuel === 'Not available' && model) {
+      const mLower = model.toLowerCase();
+      if (mLower.includes('diesel')) fuel = 'Diesel';
+      else if (mLower.includes('petrol')) fuel = 'Petrol';
+    }
 
     // --- ENGINE CC: try all known key variants, parse float safely ---
     const rawCC =
