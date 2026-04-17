@@ -1,7 +1,7 @@
 import React from 'react';
 import { useEffect } from "react";
 import { useLocation, useNavigationType } from 'react-router-dom';
-import { VehicleProvider } from './components/vehicle/VehicleContext';
+import { VehicleProvider } from './components/vehicle/VehicleContext.jsx';
 import { CartProvider } from './components/cart/CartContext';
 import ErrorBoundary from './components/ErrorBoundary';
 import DevErrorBanner from './components/DevErrorBanner';
