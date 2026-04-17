@@ -47,7 +47,7 @@ export default function SelectedVehicleHeader() {
               </p>
               {/* Name + engine on one line */}
               <p className="text-sm font-bold text-[#1A1A1A] leading-snug">
-                {title}{engineCC ? <span className="font-normal text-[#6B6B6B]"> • {engineCC}cc</span> : null}
+                {title}
               </p>
               {/* Number plate */}
               {reg && (
