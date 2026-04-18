@@ -34,12 +34,18 @@
     },
     "usage_limit": {
       "type": "number",
-      "description": "Max times coupon can be used (0 = unlimited)"
+      "description": "Max total uses (0 = unlimited)",
+      "default": 0
+    },
+    "per_user_limit": {
+      "type": "number",
+      "description": "Max uses per user (0 = unlimited)",
+      "default": 1
     },
     "used_count": {
       "type": "number",
       "default": 0,
-      "description": "Number of times used"
+      "description": "Total number of times used"
     },
     "is_active": {
       "type": "boolean",

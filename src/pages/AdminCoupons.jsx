@@ -15,6 +15,7 @@ const EMPTY_FORM = {
   max_discount: '',
   expiry_date: '',
   usage_limit: '',
+  per_user_limit: '1',
   is_active: true,
   description: '',
 };
@@ -42,6 +43,7 @@ export default function AdminCoupons() {
         max_discount: data.max_discount ? Number(data.max_discount) : null,
         expiry_date: data.expiry_date || null,
         usage_limit: data.usage_limit ? Number(data.usage_limit) : 0,
+        per_user_limit: data.per_user_limit !== '' ? Number(data.per_user_limit) : 1,
         is_active: data.is_active,
         description: data.description || '',
       };
@@ -80,6 +82,7 @@ export default function AdminCoupons() {
       max_discount: c.max_discount ?? '',
       expiry_date: c.expiry_date || '',
       usage_limit: c.usage_limit ?? '',
+      per_user_limit: c.per_user_limit ?? '1',
       is_active: c.is_active !== false,
       description: c.description || '',
     });
@@ -188,12 +191,24 @@ export default function AdminCoupons() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#6B6B6B] mb-1">Usage Limit (0 = unlimited)</label>
+                <label className="block text-xs font-semibold text-[#6B6B6B] mb-1">Total Usage Limit (0 = unlimited)</label>
                 <input
                   type="number"
                   value={form.usage_limit}
                   onChange={e => setForm(f => ({ ...f, usage_limit: e.target.value }))}
                   placeholder="100"
+                  min="0"
+                  className="w-full h-10 px-3 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-[#003A70]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#6B6B6B] mb-1">Per User Limit (0 = unlimited)</label>
+                <input
+                  type="number"
+                  value={form.per_user_limit}
+                  onChange={e => setForm(f => ({ ...f, per_user_limit: e.target.value }))}
+                  placeholder="1"
                   min="0"
                   className="w-full h-10 px-3 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-[#003A70]"
                 />

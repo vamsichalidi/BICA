@@ -240,6 +240,7 @@ export default function UnifiedCart() {
                   coupon={coupon}
                   onCouponApplied={applyCoupon}
                   onCouponRemoved={removeCoupon}
+                  customerId={customerId}
                 />
               </div>
 
