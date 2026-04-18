@@ -147,13 +147,14 @@ export function useCart(customerId) {
         cartId: cart.id,
         vehicle_type,
       });
-      // Increment coupon used_count if applied
+      // Mark unique coupon as used (one-time enforcement)
       if (coupon?.couponId) {
         try {
-          const coupons = await base44.entities.Coupon.filter({ id: coupon.couponId });
-          if (coupons.length > 0) {
-            await base44.entities.Coupon.update(coupon.couponId, { used_count: (coupons[0].used_count || 0) + 1 });
-          }
+          await base44.entities.Coupon.update(coupon.couponId, {
+            is_used: true,
+            used_by: customerId || '',
+            used_at: new Date().toISOString(),
+          });
         } catch (_) { /* non-blocking */ }
       }
       await Promise.all(items.map(item =>

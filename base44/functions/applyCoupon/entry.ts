@@ -24,6 +24,11 @@ Deno.serve(async (req) => {
       return Response.json({ valid: false, reason: 'This coupon is no longer active' });
     }
 
+    // Check one-time use — this is the critical security check
+    if (coupon.is_used) {
+      return Response.json({ valid: false, reason: 'This coupon has already been used' });
+    }
+
     // Check expiry
     if (coupon.expiry_date) {
       const expiry = new Date(coupon.expiry_date);
@@ -33,21 +38,9 @@ Deno.serve(async (req) => {
       }
     }
 
-    // Check global usage limit
-    if (coupon.usage_limit > 0 && (coupon.used_count || 0) >= coupon.usage_limit) {
-      return Response.json({ valid: false, reason: 'Coupon usage limit reached' });
-    }
-
-    // Check per-user limit (based on completed UnifiedOrders with this coupon code)
-    const perUserLimit = coupon.per_user_limit ?? 1;
-    if (perUserLimit > 0 && customerId) {
-      const previousOrders = await base44.asServiceRole.entities.UnifiedOrder.filter({
-        customerId,
-        couponCode: normalizedCode,
-      });
-      if (previousOrders.length >= perUserLimit) {
-        return Response.json({ valid: false, reason: 'You have already used this coupon' });
-      }
+    // Check if assigned to a specific user
+    if (coupon.assigned_user_id && customerId && coupon.assigned_user_id !== customerId) {
+      return Response.json({ valid: false, reason: 'This coupon is not valid for your account' });
     }
 
     // Check minimum amount
