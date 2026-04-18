@@ -126,10 +126,12 @@ export function useCart(customerId) {
 
   // ── checkout ─────────────────────────────────────────────────────────────────
   const checkout = useMutation({
-    mutationFn: async () => {
+    mutationFn: async ({ coupon } = {}) => {
       const items = itemsQuery.data || [];
       if (!items.length) throw new Error('Cart is empty');
       const subtotal = items.reduce((s, i) => s + (i.lineTotal || 0), 0);
+      const couponDiscount = coupon?.valid ? (coupon.discount || 0) : 0;
+      const totalAmount = Math.max(0, subtotal - couponDiscount);
       // Infer vehicle_type from localStorage (set when user picks car/bike)
       const vehicle_type = (localStorage.getItem('vehicleType') || 'car') === 'bike' ? 'bike' : 'car';
       const order = await base44.entities.UnifiedOrder.create({
@@ -137,12 +139,23 @@ export function useCart(customerId) {
         customerId,
         currency: 'INR',
         subtotal,
-        totalAmount: subtotal,
+        couponCode: coupon?.code || '',
+        couponDiscount,
+        totalAmount,
         paymentStatus: 'pending',
         orderStatus: 'created',
         cartId: cart.id,
         vehicle_type,
       });
+      // Increment coupon used_count if applied
+      if (coupon?.couponId) {
+        try {
+          const coupons = await base44.entities.Coupon.filter({ id: coupon.couponId });
+          if (coupons.length > 0) {
+            await base44.entities.Coupon.update(coupon.couponId, { used_count: (coupons[0].used_count || 0) + 1 });
+          }
+        } catch (_) { /* non-blocking */ }
+      }
       await Promise.all(items.map(item =>
         base44.entities.OrderItem.create({
           orderId: order.id,

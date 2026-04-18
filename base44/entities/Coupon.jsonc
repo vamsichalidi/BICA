@@ -1,0 +1,59 @@
+{
+  "name": "Coupon",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string",
+      "description": "Unique coupon code (uppercase)"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "flat",
+        "percentage"
+      ],
+      "description": "Discount type"
+    },
+    "value": {
+      "type": "number",
+      "description": "Discount value (amount or %)"
+    },
+    "min_amount": {
+      "type": "number",
+      "description": "Minimum cart total to apply",
+      "default": 0
+    },
+    "max_discount": {
+      "type": "number",
+      "description": "Maximum discount cap for percentage type"
+    },
+    "expiry_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Expiry date (YYYY-MM-DD)"
+    },
+    "usage_limit": {
+      "type": "number",
+      "description": "Max times coupon can be used (0 = unlimited)"
+    },
+    "used_count": {
+      "type": "number",
+      "default": 0,
+      "description": "Number of times used"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether coupon is active"
+    },
+    "description": {
+      "type": "string",
+      "description": "Internal notes"
+    }
+  },
+  "required": [
+    "code",
+    "type",
+    "value"
+  ]
+}

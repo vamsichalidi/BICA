@@ -4,7 +4,8 @@ import { createPageUrl } from '@/utils';
 import { useCartContext } from '@/components/cart/CartContext';
 import PageContainer from '@/components/layout/PageContainer';
 import { Button } from '@/components/ui/button';
-import { Trash2, Plus, Minus, Home, Building2, Loader2, ShoppingCart, ArrowLeft, MapPin, Calendar } from 'lucide-react';
+import { Trash2, Plus, Minus, Home, Building2, Loader2, ShoppingCart, ArrowLeft } from 'lucide-react';
+import CouponSection from '@/components/cart/CouponSection';
 import { toast } from 'sonner';
 
 function ServiceItem({ item, onRemove }) {
@@ -87,7 +88,7 @@ function PartItem({ item, onRemove, onQtyChange }) {
 
 export default function UnifiedCart() {
   const navigate = useNavigate();
-  const { items, grandTotal, isLoading, removeItem, updateQty, updateServiceMode, checkout, customerId, refreshCart } = useCartContext();
+  const { items, grandTotal, finalTotal, isLoading, removeItem, updateQty, checkout, customerId, refreshCart, coupon, applyCoupon, removeCoupon, couponDiscount } = useCartContext();
   const [checkingOut, setCheckingOut] = useState(false);
 
   // Refetch whenever customerId becomes available (e.g. after guest creation)
@@ -112,13 +113,10 @@ export default function UnifiedCart() {
     // 🔥 Track checkout AFTER validation
     window.trackEvent("begin_checkout", {
       currency: "INR",
-      value: grandTotal
+      value: finalTotal
     });
 
-    const order =
-      typeof checkout === "function"
-        ? await checkout()
-        : await checkout.mutateAsync();
+    const order = await checkout.mutateAsync({ coupon });
 
     if (order?.id) {
       navigate(createPageUrl("UnifiedOrderConfirmation") + `?orderId=${order.id}`);
@@ -235,12 +233,40 @@ export default function UnifiedCart() {
                 </div>
               </div>
 
+              {/* Coupon Section */}
+              <div className="bg-white rounded-2xl shadow-sm p-5">
+                <CouponSection
+                  grandTotal={grandTotal}
+                  coupon={coupon}
+                  onCouponApplied={applyCoupon}
+                  onCouponRemoved={removeCoupon}
+                />
+              </div>
+
+              {/* Final Total with discount */}
+              {couponDiscount > 0 && (
+                <div className="bg-white rounded-2xl shadow-sm p-5 space-y-2">
+                  <div className="flex justify-between text-sm text-[#6B6B6B]">
+                    <span>Subtotal</span>
+                    <span>₹{grandTotal.toLocaleString('en-IN')}</span>
+                  </div>
+                  <div className="flex justify-between text-sm text-green-600 font-medium">
+                    <span>Coupon Discount ({coupon.code})</span>
+                    <span>-₹{couponDiscount.toLocaleString('en-IN')}</span>
+                  </div>
+                  <div className="flex justify-between font-bold text-base border-t border-gray-100 pt-2">
+                    <span>Final Total</span>
+                    <span className="text-[#003A70]">₹{finalTotal.toLocaleString('en-IN')}</span>
+                  </div>
+                </div>
+              )}
+
               <Button
                 onClick={handleCheckout}
                 disabled={checkingOut || items.length === 0}
                 className="w-full h-12 bg-[#FFD100] text-[#003A70] hover:bg-[#e6bc00] font-bold text-base"
               >
-                {checkingOut ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Processing…</> : `Proceed to Checkout · ₹${grandTotal.toLocaleString('en-IN')}`}
+                {checkingOut ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Processing…</> : `Proceed to Checkout · ₹${finalTotal.toLocaleString('en-IN')}`}
               </Button>
 
               <p className="text-xs text-center text-[#6B6B6B]">

@@ -10,6 +10,7 @@ const CartCtx = createContext(null);
 
 export function CartProvider({ children }) {
   const [customerId, setCustomerIdState] = useState(() => localStorage.getItem('bica_customer_id') || null);
+  const [coupon, setCoupon] = useState(null); // { code, discount, type, couponId, valid }
 
   const cart = useCart(customerId);
 
@@ -72,8 +73,13 @@ export function CartProvider({ children }) {
     cart.refreshCart();
   };
 
+  const applyCoupon = (couponData) => setCoupon(couponData);
+  const removeCoupon = () => setCoupon(null);
+  const couponDiscount = coupon?.valid ? (coupon.discount || 0) : 0;
+  const finalTotal = Math.max(0, (cart.grandTotal || 0) - couponDiscount);
+
   return (
-    <CartCtx.Provider value={{ customerId, setCustomerId, addPartToCart, ...cart }}>
+    <CartCtx.Provider value={{ customerId, setCustomerId, addPartToCart, coupon, applyCoupon, removeCoupon, couponDiscount, finalTotal, ...cart }}>
       {children}
     </CartCtx.Provider>
   );
