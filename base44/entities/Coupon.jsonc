@@ -6,63 +6,91 @@
       "type": "string",
       "description": "Unique coupon code (uppercase)"
     },
-    "type": {
+    "coupon_type": {
+      "type": "string",
+      "enum": [
+        "public",
+        "private"
+      ],
+      "default": "private",
+      "description": "public = all users, shown in dropdown; private = unique one-time employee code"
+    },
+    "discount_type": {
       "type": "string",
       "enum": [
         "flat",
         "percentage"
       ],
-      "description": "Discount type",
-      "default": "flat"
+      "default": "flat",
+      "description": "Discount type"
     },
-    "value": {
+    "discount_value": {
       "type": "number",
-      "description": "Discount value (amount or %)"
-    },
-    "min_amount": {
-      "type": "number",
-      "description": "Minimum cart total to apply",
-      "default": 0
+      "description": "Discount amount or percentage"
     },
     "max_discount": {
       "type": "number",
-      "description": "Maximum discount cap for percentage type"
+      "description": "Cap for percentage discounts"
+    },
+    "min_order_value": {
+      "type": "number",
+      "default": 0,
+      "description": "Minimum cart total required"
+    },
+    "usage_limit": {
+      "type": "number",
+      "default": 0,
+      "description": "Max total uses for public coupons (0 = unlimited)"
+    },
+    "used_count": {
+      "type": "number",
+      "default": 0,
+      "description": "Total times used (public coupons)"
+    },
+    "per_user_limit": {
+      "type": "number",
+      "default": 1,
+      "description": "Max uses per user for public coupons"
+    },
+    "assigned_user_id": {
+      "type": "string",
+      "description": "Restrict private coupon to specific customerId"
+    },
+    "company_name": {
+      "type": "string",
+      "description": "Company/batch label for grouping employee coupons"
+    },
+    "is_used": {
+      "type": "boolean",
+      "default": false,
+      "description": "One-time use flag for private coupons"
+    },
+    "used_by": {
+      "type": "string",
+      "description": "customerId who used this private coupon"
+    },
+    "used_at": {
+      "type": "string",
+      "description": "ISO timestamp when coupon was used"
     },
     "expiry_date": {
       "type": "string",
       "format": "date",
       "description": "Expiry date (YYYY-MM-DD)"
     },
-    "is_used": {
-      "type": "boolean",
-      "default": false,
-      "description": "Whether this unique code has been used"
-    },
-    "used_by": {
-      "type": "string",
-      "description": "customerId who used this coupon"
-    },
-    "used_at": {
-      "type": "string",
-      "description": "ISO timestamp when coupon was used"
-    },
-    "assigned_user_id": {
-      "type": "string",
-      "description": "Optional: restrict to specific customerId"
-    },
     "is_active": {
       "type": "boolean",
-      "default": true,
-      "description": "Whether coupon is active"
+      "default": true
     },
     "description": {
       "type": "string",
-      "description": "Internal notes (e.g. employee name)"
+      "description": "Internal notes"
     }
   },
   "required": [
     "code",
-    "type",
-    "value"
+    "coupon_type",
+    "discount_type",
+    "discount_value"
   ]
 }
