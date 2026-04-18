@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { 
   Package, AlertCircle, ShoppingCart, TrendingUp, 
-  ArrowRight, Loader2, DollarSign, Users, Eye, Car, Bike, Wrench
+  ArrowRight, Loader2, DollarSign, Users, Eye, Car, Bike, Wrench, Tag
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -319,6 +319,20 @@ export default function AdminDashboard() {
                     <p className="text-sm text-[#6B6B6B]">View and edit all products</p>
                   </div>
                   <ArrowRight className="w-8 h-8 text-[#6B6B6B] opacity-30" />
+                </div>
+              </CardContent>
+            </Card>
+          </Link>
+
+          <Link to={createPageUrl('AdminCoupons')} className="block">
+            <Card className="hover:shadow-lg transition-shadow cursor-pointer">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="font-semibold text-lg mb-1 text-[#1A1A1A]">Employee Coupons</h3>
+                    <p className="text-sm text-[#6B6B6B]">Generate & manage coupon codes</p>
+                  </div>
+                  <Tag className="w-8 h-8 text-[#6B6B6B] opacity-30" />
                 </div>
               </CardContent>
             </Card>

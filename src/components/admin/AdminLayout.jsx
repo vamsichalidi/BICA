@@ -4,7 +4,7 @@ import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { 
   LayoutDashboard, Package, FolderTree, Wrench, MapPin, 
-  ShoppingBag, Users, Settings, Menu, X, LogOut, Home, Loader2, ChevronDown, Shield
+  ShoppingBag, Users, Settings, Menu, X, LogOut, Home, Loader2, ChevronDown, Shield, Tag
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -50,6 +50,7 @@ const navItems = [
       { name: 'Settings',          page: 'AdminServiceSettings' },
     ]
   },
+  { name: 'Coupons', icon: Tag, page: 'AdminCoupons' },
   { name: 'Users', icon: Users, page: 'AdminUsers' },
   { name: 'Settings', icon: Settings, page: 'AdminSettings' },
   { 
