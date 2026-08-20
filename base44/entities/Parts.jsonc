@@ -1,0 +1,59 @@
+{
+  "name": "Parts",
+  "type": "object",
+  "properties": {
+    "PartName": {
+      "type": "string",
+      "description": "Product name"
+    },
+    "SKU": {
+      "type": "string",
+      "description": "Unique SKU identifier"
+    },
+    "Brand": {
+      "type": "string",
+      "description": "Product brand"
+    },
+    "Category": {
+      "type": "string",
+      "description": "Main category"
+    },
+    "SubCategory": {
+      "type": "string",
+      "description": "Sub category"
+    },
+    "Description": {
+      "type": "string",
+      "description": "Product description"
+    },
+    "OE_Number": {
+      "type": "string",
+      "description": "OE number"
+    },
+    "MRP": {
+      "type": "number",
+      "description": "Maximum retail price"
+    },
+    "SellingPrice": {
+      "type": "number",
+      "description": "Selling price"
+    },
+    "Stock": {
+      "type": "number",
+      "description": "Available stock"
+    },
+    "VehicleType": {
+      "type": "string",
+      "enum": [
+        "car",
+        "bike"
+      ],
+      "description": "Vehicle type"
+    }
+  },
+  "required": [
+    "PartName",
+    "SKU",
+    "Category"
+  ]
+}

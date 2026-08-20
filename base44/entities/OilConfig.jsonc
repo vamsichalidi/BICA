@@ -1,0 +1,45 @@
+{
+  "name": "OilConfig",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Oil name e.g. OEM-Spec Fully Synthetic"
+    },
+    "vehicleType": {
+      "type": "string",
+      "enum": [
+        "car",
+        "bike"
+      ],
+      "description": "Which vehicle type this oil applies to"
+    },
+    "isDefault": {
+      "type": "boolean",
+      "default": false,
+      "description": "Default selected oil (no extra charge)"
+    },
+    "upgradePrice": {
+      "type": "number",
+      "default": 0,
+      "description": "Extra charge on top of service price (0 = included)"
+    },
+    "note": {
+      "type": "string",
+      "description": "Short description shown to customer"
+    },
+    "enabled": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether this option is shown to customers"
+    },
+    "sortOrder": {
+      "type": "number",
+      "default": 0
+    }
+  },
+  "required": [
+    "name",
+    "vehicleType"
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "name": "ServiceComboConfig",
+  "type": "object",
+  "properties": {
+    "comboId": {
+      "type": "string",
+      "description": "e.g. basic / smart / proLite / pro"
+    },
+    "name": {
+      "type": "string"
+    },
+    "badge": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "serviceModeAllowed": {
+      "type": "string",
+      "enum": [
+        "home",
+        "garage",
+        "both"
+      ],
+      "default": "both"
+    },
+    "warrantyDays": {
+      "type": "number"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "inactive"
+      ],
+      "default": "active"
+    },
+    "sortOrder": {
+      "type": "number"
+    },
+    "inclusions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "comboId",
+    "name"
+  ]
+}

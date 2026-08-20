@@ -1,0 +1,52 @@
+{
+  "name": "ServiceArea",
+  "type": "object",
+  "properties": {
+    "areaName": {
+      "type": "string",
+      "description": "Area / Locality name e.g. Auto Nagar, Governorpet"
+    },
+    "city": {
+      "type": "string",
+      "description": "City e.g. Vijayawada"
+    },
+    "pincode": {
+      "type": "string",
+      "description": "6-digit pincode"
+    },
+    "homeServiceAvailable": {
+      "type": "boolean",
+      "default": true,
+      "description": "Home service available in this area"
+    },
+    "garageServiceAvailable": {
+      "type": "boolean",
+      "default": true,
+      "description": "Garage service available in this area"
+    },
+    "carServiceAvailable": {
+      "type": "boolean",
+      "default": true,
+      "description": "Car service available in this area"
+    },
+    "bikeServiceAvailable": {
+      "type": "boolean",
+      "default": true,
+      "description": "Bike service available in this area"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "inactive"
+      ],
+      "default": "active",
+      "description": "Active or inactive service area"
+    }
+  },
+  "required": [
+    "areaName",
+    "city",
+    "pincode"
+  ]
+}

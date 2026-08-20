@@ -1,0 +1,131 @@
+{
+  "name": "CartItem",
+  "type": "object",
+  "properties": {
+    "cartId": {
+      "type": "string",
+      "description": "Reference to Cart.id"
+    },
+    "itemType": {
+      "type": "string",
+      "enum": [
+        "service_combo",
+        "part"
+      ],
+      "description": "Type of item"
+    },
+    "title": {
+      "type": "string",
+      "description": "Display title"
+    },
+    "unitPrice": {
+      "type": "number",
+      "description": "Unit price"
+    },
+    "qty": {
+      "type": "number",
+      "default": 1,
+      "description": "Quantity"
+    },
+    "lineTotal": {
+      "type": "number",
+      "description": "Total for this line"
+    },
+    "serviceComboId": {
+      "type": "string",
+      "description": "Reference to ServiceCombo.id"
+    },
+    "vehicleId": {
+      "type": "string",
+      "description": "Reference to Vehicle.id"
+    },
+    "serviceMode": {
+      "type": "string",
+      "enum": [
+        "garage",
+        "home"
+      ],
+      "default": "garage"
+    },
+    "homeFee": {
+      "type": "number",
+      "default": 0
+    },
+    "partId": {
+      "type": "string"
+    },
+    "sku": {
+      "type": "string"
+    },
+    "brand": {
+      "type": "string"
+    },
+    "imageUrl": {
+      "type": "string"
+    },
+    "serviceDate": {
+      "type": "string",
+      "description": "Appointment date (YYYY-MM-DD)"
+    },
+    "serviceSlot": {
+      "type": "string",
+      "description": "Appointment time slot"
+    },
+    "garagePincode": {
+      "type": "string"
+    },
+    "garageLat": {
+      "type": "number"
+    },
+    "garageLng": {
+      "type": "number"
+    },
+    "homeAddressLine1": {
+      "type": "string"
+    },
+    "homeLandmark": {
+      "type": "string"
+    },
+    "homePincode": {
+      "type": "string"
+    },
+    "homeCity": {
+      "type": "string"
+    },
+    "contactPhone": {
+      "type": "string"
+    },
+    "selectedAddons": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "object",
+        "properties": {
+          "addonId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "unitPrice": {
+            "type": "number"
+          },
+          "qty": {
+            "type": "number"
+          },
+          "lineTotal": {
+            "type": "number"
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "cartId",
+    "itemType",
+    "title",
+    "unitPrice",
+    "qty",
+    "lineTotal"
+  ]
+}

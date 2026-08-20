@@ -1,0 +1,40 @@
+{
+  "name": "SavedVehicle",
+  "type": "object",
+  "properties": {
+    "reg_number": {
+      "type": "string",
+      "description": "Vehicle registration number"
+    },
+    "make": {
+      "type": "string",
+      "description": "Vehicle make"
+    },
+    "model": {
+      "type": "string",
+      "description": "Vehicle model"
+    },
+    "year": {
+      "type": "number",
+      "description": "Vehicle year"
+    },
+    "fuel": {
+      "type": "string",
+      "description": "Fuel type (Petrol, Diesel, Electric, Hybrid)"
+    },
+    "engine_cc": {
+      "type": "number",
+      "description": "Engine capacity in cc"
+    },
+    "is_selected": {
+      "type": "boolean",
+      "description": "Whether this vehicle is currently selected",
+      "default": false
+    }
+  },
+  "required": [
+    "make",
+    "model",
+    "year"
+  ]
+}

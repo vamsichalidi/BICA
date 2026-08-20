@@ -1,0 +1,21 @@
+{
+  "name": "BikeEngineCCTier",
+  "type": "object",
+  "properties": {
+    "tierName": {
+      "type": "string",
+      "description": "Tier 1 / Tier 2 / Tier 3"
+    },
+    "minCC": {
+      "type": "number"
+    },
+    "maxCC": {
+      "type": "number",
+      "description": "null = no upper limit"
+    }
+  },
+  "required": [
+    "tierName",
+    "minCC"
+  ]
+}

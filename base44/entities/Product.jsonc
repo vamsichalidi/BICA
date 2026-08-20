@@ -1,0 +1,121 @@
+{
+  "name": "Product",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Product name"
+    },
+    "slug": {
+      "type": "string",
+      "description": "URL-friendly identifier"
+    },
+    "product_code": {
+      "type": "string",
+      "description": "Product code/SKU"
+    },
+    "description": {
+      "type": "string",
+      "description": "Product description"
+    },
+    "price": {
+      "type": "number",
+      "description": "Product price",
+      "default": 100
+    },
+    "original_price": {
+      "type": "number",
+      "description": "Original price before discount"
+    },
+    "brand": {
+      "type": "string",
+      "description": "Product brand"
+    },
+    "category_id": {
+      "type": "string",
+      "description": "Reference to Category table (should point to subcategory, not parent)",
+      "relation": {
+        "entity": "Category",
+        "type": "many-to-one"
+      }
+    },
+    "image_url": {
+      "type": "string",
+      "description": "Main product image",
+      "default": "https://via.placeholder.com/400x400/003A70/FFD100?text=BICA"
+    },
+    "images": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Additional product images"
+    },
+    "specifications": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "stock_quantity": {
+      "type": "number",
+      "description": "Available stock",
+      "default": 0
+    },
+    "is_featured": {
+      "type": "boolean",
+      "description": "Featured product flag",
+      "default": false
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Product active/published status"
+    },
+    "delivery_options": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "home_delivery",
+          "click_collect",
+          "garage_service"
+        ]
+      },
+      "description": "Available delivery options"
+    },
+    "rating": {
+      "type": "number",
+      "description": "Average rating"
+    },
+    "review_count": {
+      "type": "number",
+      "description": "Number of reviews"
+    },
+    "delivery_days": {
+      "type": "number",
+      "description": "Estimated delivery days"
+    },
+    "fitment_mode": {
+      "type": "string",
+      "enum": [
+        "strict",
+        "manual_confirmation"
+      ],
+      "default": "manual_confirmation",
+      "description": "Fitment verification mode - strict requires exact fitment match, manual_confirmation allows manual verification before dispatch"
+    }
+  },
+  "required": [
+    "name",
+    "product_code"
+  ]
+}

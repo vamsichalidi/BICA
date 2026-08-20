@@ -1,0 +1,169 @@
+{
+  "name": "Booking",
+  "type": "object",
+  "properties": {
+    "vehicleMake": {
+      "type": "string"
+    },
+    "vehicleModel": {
+      "type": "string"
+    },
+    "fuel": {
+      "type": "string"
+    },
+    "engineCC": {
+      "type": "number"
+    },
+    "engineTier": {
+      "type": "string",
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ]
+    },
+    "vehicleType": {
+      "type": "string",
+      "enum": [
+        "car",
+        "bike"
+      ],
+      "description": "Whether this is a car or bike booking"
+    },
+    "comboId": {
+      "type": "string"
+    },
+    "comboName": {
+      "type": "string"
+    },
+    "serviceMode": {
+      "type": "string",
+      "enum": [
+        "home",
+        "garage"
+      ]
+    },
+    "homeAddressLine1": {
+      "type": "string",
+      "description": "Full home address line (flat + street)"
+    },
+    "homeLandmark": {
+      "type": "string"
+    },
+    "homeCity": {
+      "type": "string"
+    },
+    "homePincode": {
+      "type": "string"
+    },
+    "userLat": {
+      "type": "number",
+      "description": "Customer home latitude"
+    },
+    "userLng": {
+      "type": "number",
+      "description": "Customer home longitude"
+    },
+    "selectedGarageId": {
+      "type": "string"
+    },
+    "selectedGarageName": {
+      "type": "string"
+    },
+    "garageAddress": {
+      "type": "string"
+    },
+    "garageArea": {
+      "type": "string"
+    },
+    "garageLat": {
+      "type": "number",
+      "description": "Garage latitude"
+    },
+    "garageLng": {
+      "type": "number",
+      "description": "Garage longitude"
+    },
+    "googleMapsUrl": {
+      "type": "string",
+      "description": "Direct Google Maps navigation URL for mechanic"
+    },
+    "selectedDate": {
+      "type": "string"
+    },
+    "selectedTime": {
+      "type": "string"
+    },
+    "addOns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "price": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "totalPrice": {
+      "type": "number"
+    },
+    "name": {
+      "type": "string"
+    },
+    "mobileNumber": {
+      "type": "string"
+    },
+    "whatsappUpdates": {
+      "type": "boolean",
+      "default": true
+    },
+    "selectedOilType": {
+      "type": "string",
+      "description": "Oil selected at booking: oem / premium / idemitsu / castrol"
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "website",
+        "whatsapp"
+      ],
+      "default": "website",
+      "description": "Booking source channel"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "confirmed",
+        "in_progress",
+        "completed",
+        "cancelled"
+      ],
+      "default": "pending"
+    },
+    "bookingRef": {
+      "type": "string",
+      "description": "Human-readable booking reference"
+    },
+    "internalNotes": {
+      "type": "string",
+      "description": "Admin internal notes"
+    }
+  },
+  "required": [
+    "vehicleMake",
+    "comboId",
+    "serviceMode",
+    "name",
+    "mobileNumber",
+    "totalPrice"
+  ]
+}

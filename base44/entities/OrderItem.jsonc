@@ -1,0 +1,66 @@
+{
+  "name": "OrderItem",
+  "type": "object",
+  "properties": {
+    "orderId": {
+      "type": "string",
+      "description": "Reference to UnifiedOrder.id"
+    },
+    "itemType": {
+      "type": "string",
+      "enum": [
+        "service_combo",
+        "part"
+      ]
+    },
+    "title": {
+      "type": "string"
+    },
+    "unitPrice": {
+      "type": "number"
+    },
+    "qty": {
+      "type": "number",
+      "default": 1
+    },
+    "lineTotal": {
+      "type": "number"
+    },
+    "serviceComboId": {
+      "type": "string"
+    },
+    "vehicleId": {
+      "type": "string"
+    },
+    "serviceMode": {
+      "type": "string",
+      "enum": [
+        "garage",
+        "home"
+      ]
+    },
+    "homeFee": {
+      "type": "number"
+    },
+    "partId": {
+      "type": "string"
+    },
+    "sku": {
+      "type": "string"
+    },
+    "brand": {
+      "type": "string"
+    },
+    "imageUrl": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "orderId",
+    "itemType",
+    "title",
+    "unitPrice",
+    "qty",
+    "lineTotal"
+  ]
+}

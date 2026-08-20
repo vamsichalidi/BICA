@@ -1,0 +1,45 @@
+{
+  "name": "Fitment",
+  "type": "object",
+  "properties": {
+    "product_id": {
+      "type": "string",
+      "description": "Reference to Product.id",
+      "relation": {
+        "entity": "Product",
+        "type": "many-to-one"
+      }
+    },
+    "make": {
+      "type": "string",
+      "description": "Vehicle make"
+    },
+    "model": {
+      "type": "string",
+      "description": "Vehicle model"
+    },
+    "year_from": {
+      "type": "number",
+      "description": "Starting year of fitment"
+    },
+    "year_to": {
+      "type": "number",
+      "description": "Ending year of fitment"
+    },
+    "fuel": {
+      "type": "string",
+      "description": "Fuel type (optional)"
+    },
+    "engine_cc": {
+      "type": "number",
+      "description": "Engine capacity in cc (optional)"
+    }
+  },
+  "required": [
+    "product_id",
+    "make",
+    "model",
+    "year_from",
+    "year_to"
+  ]
+}

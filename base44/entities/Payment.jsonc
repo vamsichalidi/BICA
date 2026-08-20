@@ -1,0 +1,56 @@
+{
+  "name": "Payment",
+  "type": "object",
+  "properties": {
+    "orderId": {
+      "type": "string",
+      "description": "Reference to ServiceOrder.id"
+    },
+    "provider": {
+      "type": "string",
+      "enum": [
+        "razorpay",
+        "cod",
+        "other"
+      ],
+      "default": "razorpay",
+      "description": "Payment provider"
+    },
+    "providerOrderId": {
+      "type": "string",
+      "description": "Provider's order ID (optional)"
+    },
+    "providerPaymentId": {
+      "type": "string",
+      "description": "Provider's payment ID (optional)"
+    },
+    "amount": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Payment amount"
+    },
+    "currency": {
+      "type": "string",
+      "default": "INR",
+      "description": "Currency code"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "created",
+        "paid",
+        "failed",
+        "refunded"
+      ],
+      "default": "created",
+      "description": "Payment status"
+    }
+  },
+  "required": [
+    "orderId",
+    "provider",
+    "amount",
+    "currency",
+    "status"
+  ]
+}

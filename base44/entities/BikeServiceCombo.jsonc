@@ -1,0 +1,40 @@
+{
+  "name": "BikeServiceCombo",
+  "type": "object",
+  "properties": {
+    "comboId": {
+      "type": "string",
+      "description": "e.g. basic / smart / pro"
+    },
+    "name": {
+      "type": "string"
+    },
+    "badge": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "inclusions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "inactive"
+      ],
+      "default": "active"
+    },
+    "sortOrder": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "comboId",
+    "name"
+  ]
+}

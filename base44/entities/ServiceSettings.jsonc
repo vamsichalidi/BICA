@@ -1,0 +1,40 @@
+{
+  "name": "ServiceSettings",
+  "type": "object",
+  "properties": {
+    "enableGeolocation": {
+      "type": "boolean",
+      "default": true
+    },
+    "maxGarageSearchRadius": {
+      "type": "number",
+      "default": 20
+    },
+    "defaultTimeSlots": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "bookingConfirmationMessage": {
+      "type": "string"
+    },
+    "homeServiceFee": {
+      "type": "number",
+      "default": 299
+    },
+    "bikeHomeServiceFee": {
+      "type": "number",
+      "default": 99
+    },
+    "bikeDefaultServiceMode": {
+      "type": "string",
+      "enum": [
+        "garage",
+        "home"
+      ],
+      "default": "garage"
+    }
+  },
+  "required": []
+}

@@ -1,0 +1,42 @@
+{
+  "name": "Vehicle",
+  "type": "object",
+  "properties": {
+    "customerId": {
+      "type": "string",
+      "description": "Reference to Customer.id"
+    },
+    "vehicleType": {
+      "type": "string",
+      "enum": [
+        "car",
+        "bike"
+      ],
+      "description": "Vehicle type"
+    },
+    "registrationNumber": {
+      "type": "string",
+      "description": "Registration number (optional)"
+    },
+    "make": {
+      "type": "string",
+      "description": "Vehicle make"
+    },
+    "model": {
+      "type": "string",
+      "description": "Vehicle model"
+    },
+    "variant": {
+      "type": "string",
+      "description": "Vehicle variant"
+    },
+    "fuelOrCc": {
+      "type": "string",
+      "description": "Fuel type (car) or engine CC (bike)"
+    }
+  },
+  "required": [
+    "customerId",
+    "vehicleType"
+  ]
+}

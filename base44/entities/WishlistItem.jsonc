@@ -1,0 +1,27 @@
+{
+  "name": "WishlistItem",
+  "type": "object",
+  "properties": {
+    "product_id": {
+      "type": "string",
+      "description": "Product ID"
+    },
+    "product_name": {
+      "type": "string",
+      "description": "Product name"
+    },
+    "product_image": {
+      "type": "string",
+      "description": "Product image URL"
+    },
+    "price": {
+      "type": "number",
+      "description": "Price when added"
+    }
+  },
+  "required": [
+    "product_id",
+    "product_name",
+    "price"
+  ]
+}

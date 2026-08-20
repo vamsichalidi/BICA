@@ -1,0 +1,36 @@
+{
+  "name": "DeliveryMethod",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Delivery method name"
+    },
+    "price": {
+      "type": "number",
+      "description": "Delivery price in rupees"
+    },
+    "description": {
+      "type": "string",
+      "description": "Delivery method description"
+    },
+    "estimated_time": {
+      "type": "string",
+      "description": "Estimated delivery time"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether this delivery method is active"
+    },
+    "display_order": {
+      "type": "number",
+      "description": "Display order"
+    }
+  },
+  "required": [
+    "name",
+    "price",
+    "estimated_time"
+  ]
+}

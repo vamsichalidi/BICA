@@ -1,0 +1,58 @@
+{
+  "name": "AppEvents",
+  "type": "object",
+  "properties": {
+    "timestamp": {
+      "type": "string",
+      "description": "ISO timestamp of the event"
+    },
+    "actorType": {
+      "type": "string",
+      "enum": [
+        "guest",
+        "user",
+        "admin",
+        "system"
+      ],
+      "description": "Who triggered the event"
+    },
+    "actorId": {
+      "type": "string",
+      "description": "User email or ID (optional)"
+    },
+    "eventType": {
+      "type": "string",
+      "description": "e.g. product_created, price_updated, booking_created"
+    },
+    "entityType": {
+      "type": "string",
+      "description": "Entity affected e.g. Product, ServiceCombo, Booking"
+    },
+    "entityId": {
+      "type": "string",
+      "description": "ID of the affected entity"
+    },
+    "success": {
+      "type": "boolean",
+      "description": "Whether the action succeeded"
+    },
+    "message": {
+      "type": "string",
+      "description": "Human-readable summary"
+    },
+    "details": {
+      "type": "string",
+      "description": "JSON stringified details or additional info"
+    },
+    "isTestMode": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether this event was triggered in test mode"
+    }
+  },
+  "required": [
+    "timestamp",
+    "actorType",
+    "eventType"
+  ]
+}

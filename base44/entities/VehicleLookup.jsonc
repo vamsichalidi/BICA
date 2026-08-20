@@ -1,0 +1,42 @@
+{
+  "name": "VehicleLookup",
+  "type": "object",
+  "properties": {
+    "registration_raw": {
+      "type": "string",
+      "description": "Original registration as entered by user"
+    },
+    "registration_normalized": {
+      "type": "string",
+      "description": "Normalized registration (uppercase, no spaces/hyphens)"
+    },
+    "make": {
+      "type": "string",
+      "description": "Vehicle make"
+    },
+    "model": {
+      "type": "string",
+      "description": "Vehicle model"
+    },
+    "registration_year": {
+      "type": "number",
+      "description": "Year of registration"
+    },
+    "fuel_type": {
+      "type": "string",
+      "description": "Fuel type e.g. Petrol, Diesel"
+    },
+    "engine_cc": {
+      "type": "number",
+      "description": "Engine capacity in cc"
+    },
+    "source": {
+      "type": "string",
+      "default": "regcheck_infinite_loop",
+      "description": "Data source identifier"
+    }
+  },
+  "required": [
+    "registration_normalized"
+  ]
+}

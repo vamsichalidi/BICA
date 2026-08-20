@@ -1,0 +1,75 @@
+{
+  "name": "UnifiedOrder",
+  "type": "object",
+  "properties": {
+    "orderNo": {
+      "type": "string",
+      "description": "Human-readable order number e.g. BICA-2026-000001"
+    },
+    "customerId": {
+      "type": "string",
+      "description": "Reference to Customer.id"
+    },
+    "vehicle_type": {
+      "type": "string",
+      "enum": [
+        "car",
+        "bike"
+      ],
+      "default": "car",
+      "description": "Vehicle type this order is for"
+    },
+    "currency": {
+      "type": "string",
+      "default": "INR"
+    },
+    "subtotal": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Sum of all line totals"
+    },
+    "totalAmount": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Total amount charged"
+    },
+    "paymentStatus": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "paid",
+        "failed",
+        "refunded"
+      ],
+      "default": "pending"
+    },
+    "orderStatus": {
+      "type": "string",
+      "enum": [
+        "created",
+        "booked",
+        "in_progress",
+        "completed",
+        "cancelled"
+      ],
+      "default": "created"
+    },
+    "receiptPdfUrl": {
+      "type": "string",
+      "description": "URL to receipt PDF (optional)"
+    },
+    "cartId": {
+      "type": "string",
+      "description": "Source cart id"
+    }
+  },
+  "required": [
+    "orderNo",
+    "customerId",
+    "currency",
+    "subtotal",
+    "totalAmount",
+    "paymentStatus",
+    "orderStatus"
+  ]
+}

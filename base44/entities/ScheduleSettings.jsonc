@@ -1,0 +1,65 @@
+{
+  "name": "ScheduleSettings",
+  "type": "object",
+  "properties": {
+    "opening_time": {
+      "type": "string",
+      "default": "09:00",
+      "description": "Business opening time in HH:MM (24h format)"
+    },
+    "closing_time": {
+      "type": "string",
+      "default": "20:00",
+      "description": "Business closing time in HH:MM (24h format)"
+    },
+    "min_advance_hours": {
+      "type": "number",
+      "default": 6,
+      "description": "Minimum hours in advance a booking must be made"
+    },
+    "slot_interval_minutes": {
+      "type": "number",
+      "default": 60,
+      "description": "Minutes between each available time slot"
+    },
+    "allow_same_day": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether same-day bookings are allowed (subject to lead time)"
+    },
+    "working_days": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat"
+      ],
+      "description": "Days of the week when business is open e.g. ['Mon','Tue','Wed','Thu','Fri','Sat']"
+    },
+    "max_bookings_per_slot": {
+      "type": "number",
+      "default": 5,
+      "description": "Maximum number of bookings allowed per time slot"
+    },
+    "buffer_minutes": {
+      "type": "number",
+      "default": 0,
+      "description": "Buffer time in minutes between consecutive bookings"
+    },
+    "closed_dates": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "Holiday or closure dates in YYYY-MM-DD format"
+    }
+  },
+  "required": []
+}

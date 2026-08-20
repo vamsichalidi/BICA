@@ -1,0 +1,50 @@
+{
+  "name": "ServiceCombo",
+  "type": "object",
+  "properties": {
+    "vehicleType": {
+      "type": "string",
+      "enum": [
+        "car",
+        "bike"
+      ],
+      "description": "Vehicle type this combo applies to"
+    },
+    "comboName": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Combo name"
+    },
+    "includes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "List of services included"
+    },
+    "basePrice": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Base price in INR"
+    },
+    "homeServiceFee": {
+      "type": "number",
+      "minimum": 0,
+      "default": 99,
+      "description": "Additional fee for home service"
+    },
+    "isActive": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether combo is active"
+    }
+  },
+  "required": [
+    "vehicleType",
+    "comboName",
+    "includes",
+    "basePrice",
+    "homeServiceFee",
+    "isActive"
+  ]
+}

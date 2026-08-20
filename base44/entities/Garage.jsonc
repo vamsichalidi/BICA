@@ -1,0 +1,53 @@
+{
+  "name": "Garage",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Garage name"
+    },
+    "address": {
+      "type": "string",
+      "description": "Full address"
+    },
+    "area": {
+      "type": "string",
+      "description": "Area / locality"
+    },
+    "city": {
+      "type": "string",
+      "description": "City"
+    },
+    "pincode": {
+      "type": "string",
+      "description": "Pincode"
+    },
+    "latitude": {
+      "type": "number",
+      "description": "Latitude for distance calc"
+    },
+    "longitude": {
+      "type": "number",
+      "description": "Longitude for distance calc"
+    },
+    "phone": {
+      "type": "string",
+      "description": "Contact phone"
+    },
+    "openingHours": {
+      "type": "string",
+      "description": "e.g. Mon\u2013Sat 8am\u20137pm"
+    },
+    "active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Is garage active"
+    }
+  },
+  "required": [
+    "name",
+    "address",
+    "city",
+    "pincode"
+  ]
+}

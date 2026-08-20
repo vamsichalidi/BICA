@@ -1,0 +1,29 @@
+{
+  "name": "Cart",
+  "type": "object",
+  "properties": {
+    "customerId": {
+      "type": "string",
+      "description": "Reference to Customer.id"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "checked_out"
+      ],
+      "default": "active",
+      "description": "Cart status"
+    },
+    "currency": {
+      "type": "string",
+      "default": "INR",
+      "description": "Currency code"
+    }
+  },
+  "required": [
+    "customerId",
+    "status",
+    "currency"
+  ]
+}

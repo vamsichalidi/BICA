@@ -1,0 +1,26 @@
+{
+  "name": "BikeComboTierPrice",
+  "type": "object",
+  "properties": {
+    "comboId": {
+      "type": "string",
+      "description": "ref BikeServiceCombo.comboId"
+    },
+    "tierId": {
+      "type": "string",
+      "description": "ref BikeEngineCCTier.id"
+    },
+    "garagePrice": {
+      "type": "number"
+    },
+    "homeAddonFee": {
+      "type": "number",
+      "default": 100
+    }
+  },
+  "required": [
+    "comboId",
+    "tierId",
+    "garagePrice"
+  ]
+}

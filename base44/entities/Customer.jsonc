@@ -1,0 +1,28 @@
+{
+  "name": "Customer",
+  "type": "object",
+  "properties": {
+    "fullName": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Customer full name"
+    },
+    "phone": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Customer phone number"
+    },
+    "email": {
+      "type": "string",
+      "description": "Customer email (optional)"
+    },
+    "defaultAddress": {
+      "type": "string",
+      "description": "Default address (optional)"
+    }
+  },
+  "required": [
+    "fullName",
+    "phone"
+  ]
+}

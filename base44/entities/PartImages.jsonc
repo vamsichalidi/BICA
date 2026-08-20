@@ -1,0 +1,22 @@
+{
+  "name": "PartImages",
+  "type": "object",
+  "properties": {
+    "SKU": {
+      "type": "string",
+      "description": "Reference to Parts.SKU"
+    },
+    "ImageURL": {
+      "type": "string",
+      "description": "Image URL"
+    },
+    "SortOrder": {
+      "type": "number",
+      "description": "Display order"
+    }
+  },
+  "required": [
+    "SKU",
+    "ImageURL"
+  ]
+}

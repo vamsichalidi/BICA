@@ -1,0 +1,97 @@
+{
+  "name": "ServiceOrder",
+  "type": "object",
+  "properties": {
+    "orderNo": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Human-readable order number e.g. BICA-2026-000001"
+    },
+    "customerId": {
+      "type": "string",
+      "description": "Reference to Customer.id"
+    },
+    "vehicleId": {
+      "type": "string",
+      "description": "Reference to Vehicle.id"
+    },
+    "serviceComboId": {
+      "type": "string",
+      "description": "Reference to ServiceCombo.id"
+    },
+    "serviceMode": {
+      "type": "string",
+      "enum": [
+        "garage",
+        "home"
+      ],
+      "default": "garage",
+      "description": "Service delivery mode"
+    },
+    "subtotal": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Subtotal before home fee"
+    },
+    "homeFee": {
+      "type": "number",
+      "minimum": 0,
+      "default": 0,
+      "description": "Home service fee (0 if garage)"
+    },
+    "totalAmount": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Total amount charged"
+    },
+    "currency": {
+      "type": "string",
+      "default": "INR",
+      "description": "Currency code"
+    },
+    "paymentStatus": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "paid",
+        "failed",
+        "refunded"
+      ],
+      "default": "pending",
+      "description": "Payment status"
+    },
+    "orderStatus": {
+      "type": "string",
+      "enum": [
+        "created",
+        "booked",
+        "in_progress",
+        "completed",
+        "cancelled"
+      ],
+      "default": "created",
+      "description": "Order lifecycle status"
+    },
+    "receiptPdfUrl": {
+      "type": "string",
+      "description": "URL to receipt PDF (optional)"
+    },
+    "receiptPdfFileId": {
+      "type": "string",
+      "description": "File ID for receipt PDF (optional)"
+    }
+  },
+  "required": [
+    "orderNo",
+    "customerId",
+    "vehicleId",
+    "serviceComboId",
+    "serviceMode",
+    "subtotal",
+    "homeFee",
+    "totalAmount",
+    "currency",
+    "paymentStatus",
+    "orderStatus"
+  ]
+}

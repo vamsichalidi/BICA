@@ -1,0 +1,44 @@
+{
+  "name": "Category",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Category name"
+    },
+    "slug": {
+      "type": "string",
+      "description": "URL-friendly identifier"
+    },
+    "icon": {
+      "type": "string",
+      "description": "Lucide icon name"
+    },
+    "image_url": {
+      "type": "string",
+      "description": "Category image"
+    },
+    "vehicle_type": {
+      "type": "string",
+      "enum": [
+        "bike",
+        "car"
+      ],
+      "description": "Vehicle type this category belongs to"
+    },
+    "parent_id": {
+      "type": "string",
+      "description": "Parent category ID for subcategories"
+    },
+    "display_order": {
+      "type": "number",
+      "description": "Order for display"
+    }
+  },
+  "required": [
+    "name",
+    "slug",
+    "vehicle_type"
+  ],
+  "rls": {}
+}

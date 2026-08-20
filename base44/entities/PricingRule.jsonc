@@ -1,0 +1,31 @@
+{
+  "name": "PricingRule",
+  "type": "object",
+  "properties": {
+    "tierName": {
+      "type": "string",
+      "description": "A / B / C / D"
+    },
+    "minCC": {
+      "type": "number"
+    },
+    "maxCC": {
+      "type": "number"
+    },
+    "comboId": {
+      "type": "string"
+    },
+    "price": {
+      "type": "number"
+    },
+    "homeServiceFee": {
+      "type": "number",
+      "default": 299
+    }
+  },
+  "required": [
+    "tierName",
+    "comboId",
+    "price"
+  ]
+}

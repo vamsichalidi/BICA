@@ -1,0 +1,49 @@
+{
+  "name": "PickupLocation",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Location name"
+    },
+    "address": {
+      "type": "string",
+      "description": "Full address"
+    },
+    "city": {
+      "type": "string",
+      "description": "City"
+    },
+    "pincode": {
+      "type": "string",
+      "description": "Pincode"
+    },
+    "latitude": {
+      "type": "number",
+      "description": "Latitude coordinate"
+    },
+    "longitude": {
+      "type": "number",
+      "description": "Longitude coordinate"
+    },
+    "opening_hours": {
+      "type": "string",
+      "description": "Opening hours"
+    },
+    "phone": {
+      "type": "string",
+      "description": "Contact phone"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether this location is active"
+    }
+  },
+  "required": [
+    "name",
+    "address",
+    "city",
+    "pincode"
+  ]
+}

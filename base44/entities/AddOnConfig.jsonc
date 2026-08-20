@@ -1,0 +1,56 @@
+{
+  "name": "AddOnConfig",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "priceType": {
+      "type": "string",
+      "enum": [
+        "fixed",
+        "startingFrom"
+      ],
+      "default": "fixed"
+    },
+    "price": {
+      "type": "number"
+    },
+    "garageOnly": {
+      "type": "boolean",
+      "default": false
+    },
+    "homeAllowed": {
+      "type": "boolean",
+      "default": true
+    },
+    "requiresApproval": {
+      "type": "boolean",
+      "default": false
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "inactive"
+      ],
+      "default": "active"
+    },
+    "vehicleType": {
+      "type": "string",
+      "enum": [
+        "car",
+        "bike"
+      ],
+      "default": "car",
+      "description": "Which vehicle type this add-on applies to"
+    }
+  },
+  "required": [
+    "name",
+    "price"
+  ]
+}
